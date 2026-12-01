@@ -1,0 +1,239 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import * as bcrypt from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { App } from 'supertest/types';
+import { AI_CLIENT } from '../src/ai/ai-client';
+import { AppModule } from '../src/app.module';
+import {
+  Difficulty,
+  QuestionSource,
+  QuestionStatus,
+  QuestionType,
+  Role,
+} from '../src/generated/prisma/client';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { setupApp } from '../src/setup-app';
+import { FakeAi } from './fake-ai';
+
+const PASSWORD = 'Password@123';
+
+/** FR-23: AI rà soát câu chờ duyệt / câu import, gắn cờ cảnh báo. */
+describe('AI rà soát câu hỏi (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  const fake = new FakeAi();
+  const emails: string[] = [];
+  let instructor: { id: string; token: string };
+  let student: { id: string; token: string };
+  let courseId: string;
+  let topicId: string;
+  const ids: Record<string, string> = {};
+
+  const http = () => request(app.getHttpServer());
+  const as = (u: { token: string }) => ({ Authorization: `Bearer ${u.token}` });
+  const review = (body: object = {}, u = instructor) =>
+    http()
+      .post(`/api/manage/courses/${courseId}/ai/review-questions`)
+      .set(as(u))
+      .send(body);
+
+  async function createUser(role: Role) {
+    const email = `review-${randomUUID()}@e2e.local`;
+    emails.push(email);
+    const user = await prisma.user.create({
+      data: {
+        email,
+        fullName: role,
+        role,
+        passwordHash: await bcrypt.hash(PASSWORD, 4),
+      },
+    });
+    const res = await http()
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(200);
+    return {
+      id: user.id,
+      token: (res.body as { accessToken: string }).accessToken,
+    };
+  }
+
+  async function question(
+    key: string,
+    content: string,
+    extra: {
+      status?: QuestionStatus;
+      source?: QuestionSource;
+      ownerId?: string;
+      at?: number;
+    } = {},
+  ) {
+    const q = await prisma.question.create({
+      data: {
+        courseId,
+        topicId,
+        createdById: extra.ownerId ?? instructor.id,
+        ownerId: extra.ownerId,
+        type: QuestionType.SINGLE,
+        difficulty: Difficulty.EASY,
+        content,
+        status: extra.status ?? QuestionStatus.DRAFT,
+        source: extra.source ?? QuestionSource.AI,
+        // Thứ tự tạo cố định để biết câu nào đứng thứ mấy trong lô (mới trước)
+        createdAt: new Date(Date.now() - (extra.at ?? 0) * 1000),
+        options: {
+          create: [
+            { content: 'a', isCorrect: true, position: 0 },
+            { content: 'b', isCorrect: false, position: 1 },
+          ],
+        },
+      },
+    });
+    ids[key] = q.id;
+  }
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(AI_CLIENT)
+      .useValue(fake)
+      .compile();
+    app = moduleRef.createNestApplication();
+    setupApp(app);
+    await app.init();
+    prisma = app.get(PrismaService);
+
+    instructor = await createUser(Role.INSTRUCTOR);
+    student = await createUser(Role.STUDENT);
+    const course = await prisma.course.create({
+      data: {
+        slug: `review-${randomUUID()}`,
+        title: 'Rà soát',
+        instructorId: instructor.id,
+        topics: { create: { name: 'HTTP' } },
+      },
+      include: { topics: true },
+    });
+    courseId = course.id;
+    topicId = course.topics[0].id;
+
+    await question('draft1', 'Cổng mặc định của HTTP?', { at: 1 });
+    await question('draft2', 'HTTP có trạng thái không?', { at: 2 });
+    await question('imported', 'Mã 404 nghĩa là gì?', {
+      status: QuestionStatus.ACTIVE,
+      source: QuestionSource.IMPORT,
+      at: 3,
+    });
+    await question('active', 'GET dùng để làm gì?', {
+      status: QuestionStatus.ACTIVE,
+      source: QuestionSource.MANUAL,
+      at: 4,
+    });
+    await question('personal', 'Câu riêng của học viên', {
+      status: QuestionStatus.PERSONAL,
+      ownerId: student.id,
+      at: 5,
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.course.deleteMany({ where: { instructorId: instructor.id } });
+    await prisma.user.deleteMany({ where: { email: { in: emails } } });
+    await app.close();
+  });
+
+  beforeEach(() => {
+    fake.failing = false;
+  });
+
+  it('chỉ giảng viên của khóa; giảng viên không đặt được trạng thái PERSONAL', async () => {
+    await review({}, student).expect(403);
+    await review({ questionIds: [randomUUID()] }).expect(404);
+    await http()
+      .patch(`/api/manage/questions/${ids.draft1}`)
+      .set(as(instructor))
+      .send({ status: 'PERSONAL' })
+      .expect(400);
+  });
+
+  it('gắn cờ cho câu chờ duyệt và câu import; câu cá nhân và câu đã dùng không bị rà; kết quả sai bị loại', async () => {
+    fake.json.REVIEW_QUESTIONS = {
+      items: [
+        {
+          index: 1,
+          flags: ['WRONG_KEY', 'WRONG_KEY'],
+          note: 'Cổng 80 mới đúng',
+        },
+        { index: 2, flags: [], note: '' },
+        { index: 3, flags: ['DUPLICATE'], note: 'Trùng câu ngân hàng' },
+        { index: 9, flags: ['AMBIGUOUS'], note: 'index lạ' },
+        { index: 1, flags: [], note: 'lặp' },
+        { index: 2, flags: ['NOT_A_FLAG'], note: 'sai enum' },
+      ],
+    };
+    const res = await review().expect(200);
+    expect(res.body).toEqual({ reviewed: 3, flagged: 2, rejected: 3 });
+
+    const prompt = fake.last.REVIEW_QUESTIONS?.prompt ?? '';
+    // Lô gồm 2 câu chờ duyệt + câu import, mới trước
+    expect(prompt).toContain('1. [SINGLE] Cổng mặc định của HTTP?');
+    expect(prompt).toContain('3. [SINGLE] Mã 404 nghĩa là gì?');
+    expect(prompt).not.toContain('Câu riêng của học viên');
+    // Câu đang dùng chỉ để so trùng, không bị rà
+    expect(prompt).toMatch(
+      /<ngan_hang>[\s\S]*GET dùng để làm gì\?[\s\S]*<\/ngan_hang>/,
+    );
+
+    const stored = await prisma.aiQuestionReview.findUniqueOrThrow({
+      where: { questionId: ids.draft1 },
+    });
+    expect(stored).toMatchObject({ flags: ['WRONG_KEY'], model: 'fake' });
+
+    // Lọc ngân hàng theo cờ
+    const list = (flag: string) =>
+      http()
+        .get(`/api/manage/courses/${courseId}/questions?flag=${flag}`)
+        .set(as(instructor))
+        .expect(200)
+        .then(
+          (r) =>
+            r.body as {
+              items: { id: string; aiReview: { flags: string[] } | null }[];
+            },
+        );
+    expect((await list('WRONG_KEY')).items.map((q) => q.id)).toEqual([
+      ids.draft1,
+    ]);
+    expect((await list('ANY')).items).toHaveLength(2);
+
+    // Lần sau không rà lại câu đã rà bằng cùng model
+    const again = await review().expect(200);
+    expect(again.body).toEqual({
+      reviewed: 0,
+      flagged: 0,
+      rejected: 0,
+    });
+  });
+
+  it('sửa câu thì xóa cờ cũ; AI lỗi thì 503 nhưng vẫn duyệt được', async () => {
+    await http()
+      .patch(`/api/manage/questions/${ids.draft1}`)
+      .set(as(instructor))
+      .send({ content: 'Cổng mặc định của HTTP là bao nhiêu?' })
+      .expect(200);
+    expect(
+      await prisma.aiQuestionReview.count({
+        where: { questionId: ids.draft1 },
+      }),
+    ).toBe(0);
+
+    fake.failing = true;
+    await review({ questionIds: [ids.draft1] }).expect(503);
+    await http()
+      .patch(`/api/manage/questions/${ids.draft1}`)
+      .set(as(instructor))
+      .send({ status: 'ACTIVE' })
+      .expect(200);
+  });
+});

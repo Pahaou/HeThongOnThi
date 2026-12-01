@@ -5,6 +5,7 @@ import type { ManageCourse } from '../../lib/courses'
 import {
   DIFFICULTY_LABEL,
   LETTERS,
+  REVIEW_FLAG_LABEL,
   SOURCE_LABEL,
   TYPE_LABEL,
   type Question,
@@ -27,12 +28,15 @@ export function QuestionBankPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [showImport, setShowImport] = useState(false)
   const [showAi, setShowAi] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const topicId = params.get('topic') ?? ''
   const type = params.get('type') ?? ''
   const difficulty = params.get('difficulty') ?? ''
   const q = params.get('q') ?? ''
   const status = params.get('status') ?? ''
+  const flag = params.get('flag') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
 
   function setFilter(key: string, value: string) {
@@ -59,10 +63,11 @@ export function QuestionBankPage() {
     if (difficulty) qs.set('difficulty', difficulty)
     if (q) qs.set('q', q)
     if (status) qs.set('status', status)
+    if (flag) qs.set('flag', flag)
     return api<QuestionList>(`/manage/courses/${courseId}/questions?${qs}`)
       .then(setList)
       .catch((e: Error) => setError(e.message))
-  }, [courseId, topicId, type, difficulty, q, status, page])
+  }, [courseId, topicId, type, difficulty, q, status, flag, page])
 
   useEffect(() => {
     api<ManageCourse>(`/manage/courses/${courseId}`)
@@ -123,6 +128,39 @@ export function QuestionBankPage() {
     await reloadAll()
   }
 
+  /** AI rà soát tối đa 20 câu chờ duyệt / nhập từ Excel chưa rà; chỉ gắn cờ cảnh báo */
+  async function aiReview() {
+    setReviewing(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const [r, status] = await Promise.all([
+        api<{ reviewed: number; flagged: number; rejected: number }>(
+          `/manage/courses/${courseId}/ai/review-questions`,
+          { method: 'POST', body: JSON.stringify({}) },
+        ),
+        api<{ webSearch: boolean }>('/ai/status').catch(() => null),
+      ])
+      setNotice(
+        r.reviewed === 0
+          ? 'Không còn câu chờ duyệt hay câu nhập từ Excel nào chưa được rà.'
+          : `AI đã rà ${r.reviewed} câu, ${r.flagged} câu có cảnh báo.` +
+              (r.rejected ? ` Bỏ ${r.rejected} kết quả AI trả sai định dạng.` : '') +
+              ' Cảnh báo chỉ để tham khảo, bạn vẫn quyết định duyệt hay không.' +
+              // Đo thực tế trên qwen2.5:3b: báo nhầm nhiều câu đúng (docs/hieu-nang.md)
+              (status?.webSearch === false
+                ? ' AI đang chạy trên máy (model nhỏ): kết quả rà soát kém tin cậy, hay báo nhầm câu đúng.'
+                : ''),
+      )
+      if (r.flagged > 0) setFilter('flag', 'ANY')
+      else await loadQuestions()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setReviewing(false)
+    }
+  }
+
   async function approve(question: Question) {
     try {
       await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'ACTIVE' }) })
@@ -162,6 +200,9 @@ export function QuestionBankPage() {
           <button className="secondary" onClick={() => setShowAi((v) => !v)} disabled={topics.length === 0}>
             {showAi ? 'Đóng AI' : '✦ Tạo bằng AI'}
           </button>
+          <button className="secondary" onClick={() => void aiReview()} disabled={reviewing}>
+            {reviewing ? 'AI đang rà soát...' : '✦ AI rà soát'}
+          </button>
           <button className="secondary" onClick={() => setShowImport((v) => !v)}>
             {showImport ? 'Đóng nhập Excel' : 'Nhập từ Excel'}
           </button>
@@ -172,6 +213,7 @@ export function QuestionBankPage() {
       </div>
 
       {error && <p className="error">{error}</p>}
+      {notice && <p className="notice">{notice}</p>}
       {showImport && <ImportPanel courseId={courseId} onImported={() => void reloadAll()} />}
       {showAi && (
         <AiGeneratePanel
@@ -241,6 +283,15 @@ export function QuestionBankPage() {
               <option value="ACTIVE">Đang dùng</option>
               <option value="ARCHIVED">Lưu trữ</option>
             </select>
+            <select value={flag} onChange={(e) => setFilter('flag', e.target.value)} aria-label="Cảnh báo AI">
+              <option value="">Mọi cảnh báo AI</option>
+              <option value="ANY">Có cảnh báo</option>
+              {Object.entries(REVIEW_FLAG_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
             <select value={difficulty} onChange={(e) => setFilter('difficulty', e.target.value)}>
               <option value="">Mọi độ khó</option>
               {Object.entries(DIFFICULTY_LABEL).map(([v, l]) => (
@@ -307,6 +358,16 @@ export function QuestionBankPage() {
                     <span className="badge">{SOURCE_LABEL[question.source]}</span>
                   )}
                 </div>
+                {question.aiReview && question.aiReview.flags.length > 0 && (
+                  <div className="review-flags" role="note">
+                    {question.aiReview.flags.map((f) => (
+                      <span key={f} className="badge warn">
+                        ⚠ {REVIEW_FLAG_LABEL[f]}
+                      </span>
+                    ))}
+                    {question.aiReview.note && <span className="small">{question.aiReview.note}</span>}
+                  </div>
+                )}
                 <p className="question-content pre-line">{question.content}</p>
                 <ul className="answer-list">
                   {question.options.map((o, i) => (

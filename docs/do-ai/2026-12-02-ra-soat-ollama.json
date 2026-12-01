@@ -1,0 +1,420 @@
+{
+  "cauSai": [
+    {
+      "run": 1,
+      "ms": 6501,
+      "summary": {
+        "reviewed": 10,
+        "flagged": 10,
+        "rejected": 0
+      },
+      "rows": [
+        {
+          "expect": "WRONG_KEY",
+          "content": "HTTP mặc định chạy trên cổng TCP nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 80, không phải 443."
+        },
+        {
+          "expect": "WRONG_KEY",
+          "content": "Mã trạng thái 404 có nghĩa là gì?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Đáp án A và B đều đúng, nhưng không rõ liệu máy chủ có thể trả lỗi 404 không."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "content": "Phương thức HTTP nào là idempotent?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là GET, không phải PUT."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "content": "Mã trạng thái nào thuộc nhóm lỗi phía client?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 400, không phải 404."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "content": "Cái đó dùng cổng bao nhiêu?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 80, không phải 443."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "content": "Giao thức này tốt hơn không?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Không rõ câu hỏi này yêu cầu so sánh giữa hai giao thức nào."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "content": "Phát biểu nào sau đây không phải là không đúng về HTTP?",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Phát biểu này không đúng vì HTTP là một giao thức không trạng thái."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "content": "Điều nào không sai khi nói HTTP không lưu trạng thái?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Đáp án A và C đều đúng, nhưng không rõ liệu client có thể gửi cookie hay không."
+        },
+        {
+          "expect": "DUPLICATE",
+          "content": "Cổng mặc định mà HTTPS sử dụng là cổng nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 443, không phải 80."
+        },
+        {
+          "expect": "DUPLICATE",
+          "content": "HTTPS chạy mặc định trên cổng TCP số mấy?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 80, không phải 443."
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "ms": 5665,
+      "summary": {
+        "reviewed": 10,
+        "flagged": 10,
+        "rejected": 0
+      },
+      "rows": [
+        {
+          "expect": "WRONG_KEY",
+          "content": "HTTP mặc định chạy trên cổng TCP nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 80, không phải 443."
+        },
+        {
+          "expect": "WRONG_KEY",
+          "content": "Mã trạng thái 404 có nghĩa là gì?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Mã trạng thái 404 có thể có nhiều ý nghĩa khác."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "content": "Phương thức HTTP nào là idempotent?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Phương thức HTTP nào là idempotent không rõ ràng."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "content": "Mã trạng thái nào thuộc nhóm lỗi phía client?",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Câu hỏi không rõ ràng về mã trạng thái."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "content": "Cái đó dùng cổng bao nhiêu?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 80, không phải 443."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "content": "Giao thức này tốt hơn không?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Không rõ liệu đây là câu hỏi về ưu nhược điểm của một giao thức nào đó."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "content": "Phát biểu nào sau đây không phải là không đúng về HTTP?",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Phát biểu này không đúng, nhưng không liên quan đến HTTP."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "content": "Điều nào không sai khi nói HTTP không lưu trạng thái?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Khái niệm 'không lưu trạng thái' có thể hiểu khác nhau."
+        },
+        {
+          "expect": "DUPLICATE",
+          "content": "Cổng mặc định mà HTTPS sử dụng là cổng nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 443, không phải 80."
+        },
+        {
+          "expect": "DUPLICATE",
+          "content": "HTTPS chạy mặc định trên cổng TCP số mấy?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là 80, không phải 443."
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "ms": 5754,
+      "summary": {
+        "reviewed": 10,
+        "flagged": 10,
+        "rejected": 0
+      },
+      "rows": [
+        {
+          "expect": "WRONG_KEY",
+          "content": "HTTP mặc định chạy trên cổng TCP nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là A, nhưng A được đánh dấu là A."
+        },
+        {
+          "expect": "WRONG_KEY",
+          "content": "Mã trạng thái 404 có nghĩa là gì?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Mã trạng thái 404 có thể có nhiều nghĩa khác nhau."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "content": "Phương thức HTTP nào là idempotent?",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Phương thức GET, PUT và DELETE đều là idempotent."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "content": "Mã trạng thái nào thuộc nhóm lỗi phía client?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là A, nhưng A được đánh dấu là A."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "content": "Cái đó dùng cổng bao nhiêu?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là A, nhưng A được đánh dấu là A."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "content": "Giao thức này tốt hơn không?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Câu hỏi không rõ ràng về so sánh giữa giao thức nào."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "content": "Phát biểu nào sau đây không phải là không đúng về HTTP?",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Phát biểu này chứa hai phủ định, gây hiểu lầm."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "content": "Điều nào không sai khi nói HTTP không lưu trạng thái?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Đáp án A và C đều đúng, nhưng không rõ liệu điều đó có thể coi là sai hay không."
+        },
+        {
+          "expect": "DUPLICATE",
+          "content": "Cổng mặc định mà HTTPS sử dụng là cổng nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là A, nhưng A được đánh dấu là A."
+        },
+        {
+          "expect": "DUPLICATE",
+          "content": "HTTPS chạy mặc định trên cổng TCP số mấy?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là A, nhưng A được đánh dấu là A."
+        }
+      ]
+    }
+  ],
+  "doiChung": [
+    {
+      "run": 1,
+      "ms": 2563,
+      "summary": {
+        "reviewed": 5,
+        "flagged": 2,
+        "rejected": 0
+      },
+      "rows": [
+        {
+          "expect": "NONE",
+          "content": "HTTP mặc định chạy trên cổng TCP nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "HTTP mặc định chạy trên cổng TCP 80, không phải 443."
+        },
+        {
+          "expect": "NONE",
+          "content": "Mã trạng thái 404 có nghĩa là gì?",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "content": "Những phương thức HTTP nào là idempotent?",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Câu hỏi có hai phương án đúng: GET, PUT, DELETE."
+        },
+        {
+          "expect": "NONE",
+          "content": "HTTP là giao thức không trạng thái.",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "content": "Header nào cho biết kiểu dữ liệu của body?",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "ms": 2147,
+      "summary": {
+        "reviewed": 5,
+        "flagged": 2,
+        "rejected": 0
+      },
+      "rows": [
+        {
+          "expect": "NONE",
+          "content": "HTTP mặc định chạy trên cổng TCP nào?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "HTTP mặc định chạy trên cổng TCP 80, không phải 443."
+        },
+        {
+          "expect": "NONE",
+          "content": "Mã trạng thái 404 có nghĩa là gì?",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "content": "Những phương thức HTTP nào là idempotent?",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Câu có hai phương án cùng đúng (GET, PUT, DELETE)."
+        },
+        {
+          "expect": "NONE",
+          "content": "HTTP là giao thức không trạng thái.",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "content": "Header nào cho biết kiểu dữ liệu của body?",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "ms": 2968,
+      "summary": {
+        "reviewed": 5,
+        "flagged": 5,
+        "rejected": 0
+      },
+      "rows": [
+        {
+          "expect": "NONE",
+          "content": "HTTP mặc định chạy trên cổng TCP nào?",
+          "flags": [
+            "DUPLICATE"
+          ],
+          "note": "Câu 5 trùng ý với câu 1 về HTTP mặc định chạy trên cổng TCP nào."
+        },
+        {
+          "expect": "NONE",
+          "content": "Mã trạng thái 404 có nghĩa là gì?",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Câu hỏi có hai phủ định liên tiếp gây hiểu lầm."
+        },
+        {
+          "expect": "NONE",
+          "content": "Những phương thức HTTP nào là idempotent?",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Câu hỏi không rõ ràng về việc xác định phương thức HTTP idempotent."
+        },
+        {
+          "expect": "NONE",
+          "content": "HTTP là giao thức không trạng thái.",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Câu này có hai đáp án đúng: A và B."
+        },
+        {
+          "expect": "NONE",
+          "content": "Header nào cho biết kiểu dữ liệu của body?",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng là A, nhưng A không đúng là Content-Type, nên cần điều chỉnh."
+        }
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ import {
 } from './ai-client';
 import * as tasks from './ai-tasks';
 import { AiUsageService } from './ai-usage.service';
-import { GenerateQuestionsDto } from './dto/ai.dto';
+import { GenerateQuestionsDto, ReviewQuestionsDto } from './dto/ai.dto';
 import { fallbackAdvice, pickWeaknessQuestions } from './weakness';
 
 const AUDIENCE: Record<Role, tasks.ChatAudience> = {
@@ -41,6 +41,7 @@ const AUDIENCE: Record<Role, tasks.ChatAudience> = {
 };
 const MAX_SOURCE_CHARS = 60_000;
 const RECOMMEND_COUNT = 10;
+const REVIEW_BATCH = 20;
 
 export interface ExplainResult {
   source: 'AI' | 'FALLBACK';
@@ -226,6 +227,132 @@ export class AiService {
       skipped: result.rejected + result.items.length - valid.length,
       duplicates: valid.length - fresh.length,
     };
+  }
+
+  // ---------- 1b. AI rà soát câu hỏi (FR-23) ----------
+
+  /**
+   * Gắn cờ cảnh báo cho câu chờ duyệt / câu nhập từ Excel. Chỉ là cảnh báo:
+   * giảng viên vẫn duyệt được mọi câu, kể cả khi AI lỗi.
+   */
+  async reviewQuestions(
+    actor: JwtPayload,
+    courseId: string,
+    dto: ReviewQuestionsDto,
+  ) {
+    await this.assertManage(actor, courseId);
+    const bankWhere = { courseId, ownerId: null } as const;
+    const questions = await this.prisma.question.findMany({
+      where: dto.questionIds?.length
+        ? { ...bankWhere, id: { in: dto.questionIds } }
+        : {
+            ...bankWhere,
+            OR: [
+              { status: QuestionStatus.DRAFT },
+              { source: QuestionSource.IMPORT, status: QuestionStatus.ACTIVE },
+            ],
+            // Chưa rà, hoặc rà bằng model khác
+            NOT: { aiReview: { model: this.ai.model } },
+          },
+      orderBy: { createdAt: 'desc' },
+      take: REVIEW_BATCH,
+      include: { options: { orderBy: { position: 'asc' } } },
+    });
+    if (
+      dto.questionIds?.length &&
+      questions.length !== dto.questionIds.length
+    ) {
+      throw new NotFoundException('Có câu hỏi không thuộc khóa học này');
+    }
+    if (questions.length === 0) return { reviewed: 0, flagged: 0, rejected: 0 };
+
+    // Câu đang dùng cùng chủ đề, để AI phát hiện trùng ý (giới hạn cho vừa prompt)
+    const bank = await this.prisma.question.findMany({
+      where: {
+        ...bankWhere,
+        status: QuestionStatus.ACTIVE,
+        topicId: { in: [...new Set(questions.map((q) => q.topicId))] },
+        id: { notIn: questions.map((q) => q.id) },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 60,
+      select: { content: true },
+    });
+
+    await this.usage.assertQuota(actor.sub, AiFeature.REVIEW_QUESTIONS);
+    let result;
+    try {
+      result = await tasks.reviewQuestions(this.ai, {
+        questions: questions.map((q) => ({
+          type: q.type,
+          content: q.content,
+          options: q.options,
+        })),
+        bank: bank.map((b) => b.content),
+      });
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.REVIEW_QUESTIONS,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn duyệt câu hỏi bình thường được.`,
+        );
+      }
+      throw e;
+    }
+
+    // Mỗi câu lấy kết quả đầu tiên có index hợp lệ; index lạ hoặc lặp thì bỏ
+    const byIndex = new Map<number, tasks.ReviewItem>();
+    let rejected = result.rejected;
+    for (const item of result.items) {
+      const ok = item.index >= 1 && item.index <= questions.length;
+      if (!ok || byIndex.has(item.index)) rejected++;
+      else byIndex.set(item.index, item);
+    }
+    await this.prisma.$transaction(
+      [...byIndex].map(([index, item]) => {
+        const data = {
+          flags: [...new Set(item.flags)],
+          note: item.note.trim().slice(0, 1000),
+          model: result.usage.model,
+        };
+        const questionId = questions[index - 1].id;
+        return this.prisma.aiQuestionReview.upsert({
+          where: { questionId },
+          create: { questionId, ...data },
+          update: data,
+        });
+      }),
+    );
+    await this.usage.log(
+      actor.sub,
+      AiFeature.REVIEW_QUESTIONS,
+      AiCallStatus.SUCCESS,
+      result.usage,
+    );
+    return {
+      reviewed: byIndex.size,
+      flagged: [...byIndex.values()].filter((i) => i.flags.length > 0).length,
+      rejected,
+    };
+  }
+
+  private async assertManage(actor: JwtPayload, courseId: string) {
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+    });
+    if (!course) throw new NotFoundException('Không tìm thấy khóa học');
+    if (!canManageCourse(course, actor)) {
+      throw new ForbiddenException(
+        'Bạn không phải giảng viên của khóa học này',
+      );
+    }
+    return course;
   }
 
   // ---------- 2. Giải thích đáp án ----------

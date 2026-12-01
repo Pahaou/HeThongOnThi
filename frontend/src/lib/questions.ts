@@ -35,6 +35,16 @@ export interface QuestionOption {
   isCorrect: boolean
 }
 
+export type ReviewFlag = 'WRONG_KEY' | 'MULTIPLE_CORRECT' | 'AMBIGUOUS' | 'DOUBLE_NEGATIVE' | 'DUPLICATE'
+
+export const REVIEW_FLAG_LABEL: Record<ReviewFlag, string> = {
+  WRONG_KEY: 'Nghi sai đáp án',
+  MULTIPLE_CORRECT: 'Nhiều đáp án cùng đúng',
+  AMBIGUOUS: 'Câu mơ hồ',
+  DOUBLE_NEGATIVE: 'Phủ định kép',
+  DUPLICATE: 'Trùng ý',
+}
+
 export interface Question {
   id: string
   type: QuestionType
@@ -45,6 +55,8 @@ export interface Question {
   explanation: string
   /** Đoạn tài liệu làm căn cứ (câu AI sinh) */
   sourceExcerpt: string | null
+  /** Cờ cảnh báo AI rà soát (chỉ là cảnh báo) */
+  aiReview: { flags: ReviewFlag[]; note: string; model: string } | null
   topic: { id: string; name: string }
   lesson: { id: string; title: string } | null
   options: Required<QuestionOption>[]

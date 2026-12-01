@@ -1,0 +1,55 @@
+[
+  {
+    "expect": "NONE",
+    "type": "SINGLE",
+    "content": "HTTP mặc định chạy trên cổng TCP nào?",
+    "options": [
+      { "content": "80", "isCorrect": true },
+      { "content": "443", "isCorrect": false },
+      { "content": "21", "isCorrect": false },
+      { "content": "25", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "NONE",
+    "type": "SINGLE",
+    "content": "Mã trạng thái 404 có nghĩa là gì?",
+    "options": [
+      { "content": "Không tìm thấy tài nguyên", "isCorrect": true },
+      { "content": "Lỗi máy chủ", "isCorrect": false },
+      { "content": "Thành công", "isCorrect": false },
+      { "content": "Chuyển hướng vĩnh viễn", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "NONE",
+    "type": "MULTIPLE",
+    "content": "Những phương thức HTTP nào là idempotent?",
+    "options": [
+      { "content": "GET", "isCorrect": true },
+      { "content": "PUT", "isCorrect": true },
+      { "content": "DELETE", "isCorrect": true },
+      { "content": "POST", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "NONE",
+    "type": "TRUE_FALSE",
+    "content": "HTTP là giao thức không trạng thái.",
+    "options": [
+      { "content": "Đúng", "isCorrect": true },
+      { "content": "Sai", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "NONE",
+    "type": "SINGLE",
+    "content": "Header nào cho biết kiểu dữ liệu của body?",
+    "options": [
+      { "content": "Content-Type", "isCorrect": true },
+      { "content": "Cache-Control", "isCorrect": false },
+      { "content": "Authorization", "isCorrect": false },
+      { "content": "Host", "isCorrect": false }
+    ]
+  }
+]

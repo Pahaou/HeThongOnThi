@@ -65,4 +65,9 @@
   - Lỗi thường gặp: gán tính chất sai cho HTTP/2 ("dùng nhiều kết nối TCP"), coi HTTP chạy "cổng 80 và 443", sai tên mã ("201 OK"), nhiều câu cùng ý về HTTP/2 trong một lượt (loại trùng chỉ bắt câu trùng chữ, không bắt trùng ý).
   - Dù prompt cho phép trộn ba loại, cả 29 câu đều là "một đáp án": `qwen2.5:3b` không theo yêu cầu trộn loại.
   - Đoạn căn cứ có ở mọi câu và phần lớn chép đúng nguyên văn tài liệu, nên giảng viên đối chiếu nhanh được. Đây là điểm cải thiện chính của T20 với model nhỏ.
+- **AI rà soát câu hỏi (T21, 02/12/2026)**, cùng máy và model. Bộ 10 câu cố tình sai, mỗi loại lỗi 2 câu (`backend/scripts/fixtures/review-10.json`), cộng nhóm đối chứng 5 câu đúng (`review-good-5.json`); mỗi bộ chạy 3 lần, mỗi lần một khóa mới. Kết quả từng câu ở `docs/do-ai/2026-12-02-ra-soat-ollama.json`.
+  - Thời gian 5,7–6,5 giây cho lô 10 câu, 2,1–3,0 giây cho lô 5 câu. Token lô 10 câu: vào 774, ra 421–436.
+  - Câu sai được gắn cờ: 10/10 cả 3 lần; nhưng **đúng loại lỗi chỉ 3, 3, 4 trên 10**. Bắt đúng ổn định: phủ định kép rõ ("không phải là không đúng"), câu hỏi thiếu chủ ngữ ("Giao thức này tốt hơn không?"), đáp án cổng 80/443 bị đánh dấu ngược. Hai câu trùng ý (HTTPS cổng 443) chưa lần nào được gắn DUPLICATE.
+  - Nhóm đối chứng: **cảnh báo nhầm 2, 2, 5 trên 5 câu đúng**. Nhiều ghi chú vô nghĩa ("Đáp án đúng là A, nhưng A được đánh dấu là A").
+  - Kết luận: trên `qwen2.5:3b` tính năng rà soát gần như gắn cờ mọi câu, chưa giúp lọc câu. Giao diện ghi rõ điều này khi chạy AI trên máy. Cần đo lại với Claude (`claude-sonnet-5-5`) khi có API key.
 - Kết luận: dùng được để demo luồng AI thật không tốn phí. Câu AI sinh **phải** được giảng viên duyệt (app đã bắt buộc). Muốn chất lượng cao hơn thì dùng Claude API hoặc model lớn hơn trên máy có GPU nhiều VRAM hơn.
