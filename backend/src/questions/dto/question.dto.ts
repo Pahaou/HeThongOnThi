@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -18,7 +19,14 @@ import {
   Difficulty,
   QuestionStatus,
   QuestionType,
+  ReviewFlag,
 } from '../../generated/prisma/client';
+
+const BANK_STATUSES = [
+  QuestionStatus.DRAFT,
+  QuestionStatus.ACTIVE,
+  QuestionStatus.ARCHIVED,
+];
 import { MAX_OPTIONS } from '../question-rules';
 
 export class TopicDto {
@@ -102,8 +110,9 @@ export class UpdateQuestionDto {
   @MaxLength(5000)
   explanation?: string;
 
+  // PERSONAL chỉ dành cho câu cá nhân của học viên (ADR-006)
   @IsOptional()
-  @IsEnum(QuestionStatus)
+  @IsIn(BANK_STATUSES)
   status?: QuestionStatus;
 
   /** Gửi kèm thì thay toàn bộ danh sách phương án (giữ id những cái được gửi lại) */
@@ -129,8 +138,13 @@ export class ListQuestionsQuery {
   difficulty?: Difficulty;
 
   @IsOptional()
-  @IsEnum(QuestionStatus)
+  @IsIn(BANK_STATUSES)
   status?: QuestionStatus;
+
+  /** Lọc theo cờ AI rà soát; ANY = có ít nhất một cờ */
+  @IsOptional()
+  @IsIn([...Object.values(ReviewFlag), 'ANY'])
+  flag?: ReviewFlag | 'ANY';
 
   @IsOptional()
   @IsString()

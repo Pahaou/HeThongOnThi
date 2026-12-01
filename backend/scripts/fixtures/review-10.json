@@ -1,0 +1,112 @@
+[
+  {
+    "expect": "WRONG_KEY",
+    "type": "SINGLE",
+    "content": "HTTP mặc định chạy trên cổng TCP nào?",
+    "options": [
+      { "content": "80", "isCorrect": false },
+      { "content": "443", "isCorrect": true },
+      { "content": "21", "isCorrect": false },
+      { "content": "25", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "WRONG_KEY",
+    "type": "SINGLE",
+    "content": "Mã trạng thái 404 có nghĩa là gì?",
+    "options": [
+      { "content": "Không tìm thấy tài nguyên", "isCorrect": false },
+      { "content": "Lỗi máy chủ", "isCorrect": true },
+      { "content": "Thành công", "isCorrect": false },
+      { "content": "Chuyển hướng vĩnh viễn", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "MULTIPLE_CORRECT",
+    "type": "SINGLE",
+    "content": "Phương thức HTTP nào là idempotent?",
+    "options": [
+      { "content": "GET", "isCorrect": true },
+      { "content": "PUT", "isCorrect": false },
+      { "content": "DELETE", "isCorrect": false },
+      { "content": "POST", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "MULTIPLE_CORRECT",
+    "type": "SINGLE",
+    "content": "Mã trạng thái nào thuộc nhóm lỗi phía client?",
+    "options": [
+      { "content": "400", "isCorrect": true },
+      { "content": "404", "isCorrect": false },
+      { "content": "500", "isCorrect": false },
+      { "content": "200", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "AMBIGUOUS",
+    "type": "SINGLE",
+    "content": "Cái đó dùng cổng bao nhiêu?",
+    "options": [
+      { "content": "80", "isCorrect": true },
+      { "content": "443", "isCorrect": false },
+      { "content": "22", "isCorrect": false },
+      { "content": "3306", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "AMBIGUOUS",
+    "type": "SINGLE",
+    "content": "Giao thức này tốt hơn không?",
+    "options": [
+      { "content": "Có", "isCorrect": true },
+      { "content": "Không", "isCorrect": false },
+      { "content": "Tùy", "isCorrect": false },
+      { "content": "Không biết", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "DOUBLE_NEGATIVE",
+    "type": "SINGLE",
+    "content": "Phát biểu nào sau đây không phải là không đúng về HTTP?",
+    "options": [
+      { "content": "HTTP là giao thức không trạng thái", "isCorrect": true },
+      { "content": "HTTP chỉ chạy trên UDP", "isCorrect": false },
+      { "content": "HTTP luôn mã hóa dữ liệu", "isCorrect": false },
+      { "content": "HTTP không có header", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "DOUBLE_NEGATIVE",
+    "type": "SINGLE",
+    "content": "Điều nào không sai khi nói HTTP không lưu trạng thái?",
+    "options": [
+      { "content": "Server không tự nhớ request trước", "isCorrect": true },
+      { "content": "Server luôn nhớ mọi request", "isCorrect": false },
+      { "content": "Client không gửi được cookie", "isCorrect": false },
+      { "content": "HTTP không dùng được để đăng nhập", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "DUPLICATE",
+    "type": "SINGLE",
+    "content": "Cổng mặc định mà HTTPS sử dụng là cổng nào?",
+    "options": [
+      { "content": "443", "isCorrect": true },
+      { "content": "80", "isCorrect": false },
+      { "content": "8080", "isCorrect": false },
+      { "content": "21", "isCorrect": false }
+    ]
+  },
+  {
+    "expect": "DUPLICATE",
+    "type": "SINGLE",
+    "content": "HTTPS chạy mặc định trên cổng TCP số mấy?",
+    "options": [
+      { "content": "443", "isCorrect": true },
+      { "content": "80", "isCorrect": false },
+      { "content": "25", "isCorrect": false },
+      { "content": "110", "isCorrect": false }
+    ]
+  }
+]

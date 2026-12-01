@@ -26,6 +26,7 @@ import { validateOptions } from './question-rules';
 
 const QUESTION_INCLUDE = {
   topic: { select: { id: true, name: true } },
+  aiReview: { select: { flags: true, note: true, model: true } },
   lesson: { select: { id: true, title: true } },
   options: {
     orderBy: { position: 'asc' },
@@ -126,6 +127,11 @@ export class QuestionsService {
       // Mặc định ẩn câu đã lưu trữ
       status: query.status ?? { not: QuestionStatus.ARCHIVED },
       content: query.q ? { contains: query.q, mode: 'insensitive' } : undefined,
+      aiReview: !query.flag
+        ? undefined
+        : query.flag === 'ANY'
+          ? { flags: { isEmpty: false } }
+          : { flags: { has: query.flag } },
     };
     const [total, items] = await Promise.all([
       this.prisma.question.count({ where }),
@@ -239,6 +245,8 @@ export class QuestionsService {
     }
     // Giải thích AI đã lưu dựa trên nội dung cũ (có thể cả đáp án cũ)
     await this.prisma.aiExplanation.deleteMany({ where: { questionId } });
+    // Cờ rà soát dựa trên nội dung cũ: rà lại sau khi sửa
+    await this.prisma.aiQuestionReview.deleteMany({ where: { questionId } });
     return this.get(actor, questionId);
   }
 

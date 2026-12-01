@@ -52,6 +52,15 @@ export class GenerateQuestionsDto {
   types?: QuestionType[];
 }
 
+/** Rà soát các câu chỉ định, hoặc tự chọn tối đa 20 câu chờ duyệt/nhập từ Excel chưa rà */
+export class ReviewQuestionsDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
+  questionIds?: string[];
+}
+
 export class ChatTurnDto {
   @IsIn(['user', 'assistant'])
   role!: 'user' | 'assistant';

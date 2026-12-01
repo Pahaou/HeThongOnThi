@@ -258,9 +258,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T21: AI rà soát câu hỏi (FR-23)
 **Mô tả:** Với câu DRAFT và câu import: AI gắn cờ `WRONG_KEY`, `MULTIPLE_CORRECT`, `AMBIGUOUS`, `DOUBLE_NEGATIVE`, `DUPLICATE` kèm ghi chú. Chỉ là cảnh báo.
 **Tiêu chí đạt:**
-- [ ] Rà soát theo lô, giới hạn `AI_LIMIT_REVIEW`; AI lỗi thì câu vẫn duyệt được bình thường
+- [x] Rà soát theo lô, giới hạn `AI_LIMIT_REVIEW`; AI lỗi thì câu vẫn duyệt được bình thường
 **Kiểm chứng:**
-- [ ] e2e với AI giả; thử thật trên 10 câu cố tình sai, ghi số câu bắt được
+- [x] e2e với AI giả; thử thật trên 10 câu cố tình sai, ghi số câu bắt được (Ollama: gắn cờ 10/10 nhưng đúng loại lỗi 3–4/10, báo nhầm 2–5/5 câu đúng ở nhóm đối chứng; xem `docs/hieu-nang.md`)
 **Cỡ:** M
 
 #### T22: Màn duyệt hàng loạt (FR-24)

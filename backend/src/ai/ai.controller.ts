@@ -23,7 +23,11 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { AiService } from './ai.service';
-import { ChatDto, GenerateQuestionsDto } from './dto/ai.dto';
+import {
+  ChatDto,
+  GenerateQuestionsDto,
+  ReviewQuestionsDto,
+} from './dto/ai.dto';
 import { AiExamLock } from './exam-lock.guard';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
@@ -66,6 +70,17 @@ export class AiController {
     @UploadedFile() file: Express.Multer.File | undefined,
   ) {
     return this.ai.generateQuestions(actor, courseId, dto, file);
+  }
+
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Post('manage/courses/:courseId/ai/review-questions')
+  @HttpCode(HttpStatus.OK)
+  review(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: ReviewQuestionsDto,
+  ) {
+    return this.ai.reviewQuestions(actor, courseId, dto);
   }
 
   @Post('ai/questions/:id/explain')
