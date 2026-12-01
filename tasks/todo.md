@@ -48,7 +48,7 @@ Lệnh kiểm chứng dùng chung (trong `backend/`): `npm test`, `npm run test:
 - [x] Học viên thấy "Tính năng AI chưa được bật" thay vì tên biến cấu hình
 - [x] Tinh chỉnh UI: màu trạng thái thành token có bản tối, màn giám thị nổi bật thí sinh mất kết nối, nút Sửa/Xóa tách xa, thẻ khóa học màu phẳng, vòng focus bàn phím
 - [x] Khóa "JavaScript cơ bản" trong DB dev đã bật lại 26/11. Không có test nào đổi trạng thái khóa học, nhiều khả năng do bấm "Chuyển về nháp" khi chạy thử giao diện
-- [ ] E2E và backend dev dùng chung hàng đợi Redis: chạy e2e khi đang bật backend dev thì test giám thị chập chờn (job chấm bị tiến trình khác lấy). Cân nhắc cho e2e dùng prefix hàng đợi riêng
+- [x] E2E và backend dev dùng chung hàng đợi Redis: chạy e2e khi đang bật backend dev thì test giám thị chập chờn (job chấm bị tiến trình khác lấy). Đã cho e2e dùng prefix riêng `hton-e2e` (`QUEUE_PREFIX`, `test/e2e-env.ts`); kiểm chứng ở T15
 
 ## Giai đoạn B: Triển khai (máy cá nhân trước)
 
@@ -206,7 +206,7 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T15: Kiểm chứng prefix hàng đợi riêng cho e2e (Phần 2)
 **Mô tả:** Code đã có (`QUEUE_PREFIX` trong `exams.module.ts`, `test/e2e-env.ts` đặt `hton-e2e`) nhưng chưa kiểm chứng. Việc còn lại là chạy thử và tick mục tương ứng trong "Sửa sau khi chạy thử".
 **Tiêu chí đạt:**
-- [ ] Bật backend dev, chạy `test:e2e` 3 lần liên tiếp: `proctor.e2e-spec` qua cả 3
+- [x] Bật backend dev, chạy `test:e2e` 3 lần liên tiếp: `proctor.e2e-spec` qua cả 3 (02/12: 82/82 cả 3 lần)
 **Cỡ:** XS
 
 #### T16: Cấu hình model theo tác vụ
