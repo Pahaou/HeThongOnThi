@@ -273,9 +273,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 
 #### T23: AI bổ sung giải thích còn thiếu (FR-25)
 **Tiêu chí đạt:**
-- [ ] Giải thích mới ở trạng thái chờ duyệt, không ghi đè ngay vào câu ACTIVE
+- [x] Giải thích mới ở trạng thái chờ duyệt, không ghi đè ngay vào câu ACTIVE
 **Kiểm chứng:**
-- [ ] e2e
+- [x] e2e (đề xuất không ghi đè, dùng/bỏ, bỏ qua câu cá nhân và câu đã có giải thích)
 **Cỡ:** S
 
 #### T24: AI đề xuất ma trận đề và sinh bù (FR-26)

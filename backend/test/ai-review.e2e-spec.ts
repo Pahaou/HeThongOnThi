@@ -301,4 +301,66 @@ describe('AI rà soát câu hỏi (e2e)', () => {
         .status,
     ).toBe(QuestionStatus.ARCHIVED);
   });
+
+  it('AI viết giải thích còn thiếu: chỉ là đề xuất, giảng viên dùng hoặc bỏ', async () => {
+    const fill = (body: object, u = instructor) =>
+      http()
+        .post(`/api/manage/courses/${courseId}/ai/fill-explanations`)
+        .set(as(u))
+        .send(body);
+    await prisma.question.update({
+      where: { id: ids.imported },
+      data: { explanation: 'Giải thích có sẵn' },
+    });
+    await fill({}, student).expect(403);
+    // Câu cá nhân và câu đã có giải thích không được gửi cho AI
+    expect(
+      (await fill({ questionIds: [ids.personal, ids.imported] }).expect(200))
+        .body,
+    ).toEqual({ suggested: 0, rejected: 0 });
+
+    fake.json.FILL_EXPLANATIONS = {
+      items: [
+        { index: 1, explanation: '  GET dùng để lấy tài nguyên.  ' },
+        { index: 2, explanation: 'index lạ' },
+        { index: 1, explanation: 'lặp' },
+        { index: 1 },
+      ],
+    };
+    const res = await fill({ questionIds: [ids.active] }).expect(200);
+    expect(res.body).toEqual({ suggested: 1, rejected: 3 });
+    expect(fake.last.FILL_EXPLANATIONS?.tier).toBe('fast');
+
+    let q = await prisma.question.findUniqueOrThrow({
+      where: { id: ids.active },
+    });
+    // Câu đang dùng không bị ghi đè giải thích
+    expect(q.explanation).toBe('');
+    expect(q.suggestedExplanation).toBe('GET dùng để lấy tài nguyên.');
+
+    // Dùng bản AI: chép vào giải thích, đề xuất tự bỏ
+    await http()
+      .patch(`/api/manage/questions/${ids.active}`)
+      .set(as(instructor))
+      .send({ explanation: q.suggestedExplanation })
+      .expect(200);
+    q = await prisma.question.findUniqueOrThrow({ where: { id: ids.active } });
+    expect(q).toMatchObject({
+      explanation: 'GET dùng để lấy tài nguyên.',
+      suggestedExplanation: null,
+    });
+
+    // Bỏ đề xuất
+    await prisma.question.update({
+      where: { id: ids.draft2 },
+      data: { suggestedExplanation: 'Đề xuất chưa hay' },
+    });
+    await http()
+      .patch(`/api/manage/questions/${ids.draft2}`)
+      .set(as(instructor))
+      .send({ dismissSuggestion: true })
+      .expect(200);
+    q = await prisma.question.findUniqueOrThrow({ where: { id: ids.draft2 } });
+    expect(q).toMatchObject({ explanation: '', suggestedExplanation: null });
+  });
 });
