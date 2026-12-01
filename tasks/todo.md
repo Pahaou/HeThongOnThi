@@ -266,9 +266,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T22: Màn duyệt hàng loạt (FR-24)
 **Mô tả:** Lọc theo cờ cảnh báo, sửa nhanh trong dòng, chọn nhiều câu để duyệt hoặc loại.
 **Tiêu chí đạt:**
-- [ ] Duyệt 20 câu trong một thao tác; sửa trong dòng vẫn qua `validateOptions`
+- [x] Duyệt 20 câu trong một thao tác; sửa trong dòng vẫn qua `validateOptions` (câu chưa hợp lệ bị giữ lại và báo tên)
 **Kiểm chứng:**
-- [ ] e2e API duyệt/loại hàng loạt (chỉ giảng viên của khóa); ảnh chụp sáng/tối
+- [x] e2e API duyệt/loại hàng loạt (chỉ giảng viên của khóa); ảnh chụp sáng/tối (`docs/img/gv-duyet-hang-loat*.png`, `gv-canh-bao-ai.png`)
 **Cỡ:** M
 
 #### T23: AI bổ sung giải thích còn thiếu (FR-25)

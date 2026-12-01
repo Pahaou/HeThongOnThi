@@ -30,6 +30,9 @@ export function QuestionBankPage() {
   const [showAi, setShowAi] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  // Câu chờ duyệt đang được chọn để duyệt/loại hàng loạt
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
 
   const topicId = params.get('topic') ?? ''
   const type = params.get('type') ?? ''
@@ -78,6 +81,8 @@ export function QuestionBankPage() {
 
   useEffect(() => {
     void loadQuestions()
+    // Đổi bộ lọc/trang thì bỏ chọn, tránh duyệt nhầm câu không còn nhìn thấy
+    setSelected(new Set())
   }, [loadQuestions])
 
   const reloadAll = () => Promise.all([loadTopics(), loadQuestions()])
@@ -158,6 +163,40 @@ export function QuestionBankPage() {
       setError((err as Error).message)
     } finally {
       setReviewing(false)
+    }
+  }
+
+  function toggle(id: string) {
+    setSelected((cur) => {
+      const next = new Set(cur)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  async function bulk(action: 'APPROVE' | 'REJECT') {
+    if (action === 'REJECT' && !confirm(`Loại ${selected.size} câu (chuyển vào lưu trữ)?`)) return
+    setBulkBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const r = await api<{ updated: number; notDraft: number; invalid: { id: string; content: string }[] }>(
+        `/manage/courses/${courseId}/questions/bulk`,
+        { method: 'POST', body: JSON.stringify({ ids: [...selected], action }) },
+      )
+      setNotice(
+        `${action === 'APPROVE' ? 'Đã duyệt' : 'Đã loại'} ${r.updated} câu.` +
+          (r.invalid.length
+            ? ` ${r.invalid.length} câu chưa hợp lệ, cần sửa trước khi duyệt: ${r.invalid.map((q) => `"${q.content.slice(0, 40)}"`).join(', ')}.`
+            : ''),
+      )
+      setSelected(new Set(r.invalid.map((q) => q.id)))
+      await reloadAll()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBulkBusy(false)
     }
   }
 
@@ -325,6 +364,33 @@ export function QuestionBankPage() {
             </div>
           )}
 
+          {(list?.items.some((x) => x.status === 'DRAFT') || selected.size > 0) && (
+            <div className="card bulk-bar" role="toolbar" aria-label="Duyệt hàng loạt">
+              <span className="small">
+                {selected.size ? `Đã chọn ${selected.size} câu chờ duyệt` : 'Chọn câu chờ duyệt để duyệt hoặc loại nhiều câu'}
+              </span>
+              <button
+                className="link small"
+                onClick={() => setSelected(new Set(list?.items.filter((x) => x.status === 'DRAFT').map((x) => x.id)))}
+              >
+                Chọn tất cả trên trang
+              </button>
+              {selected.size > 0 && (
+                <>
+                  <button onClick={() => void bulk('APPROVE')} disabled={bulkBusy}>
+                    Duyệt {selected.size} câu
+                  </button>
+                  <button className="secondary" onClick={() => void bulk('REJECT')} disabled={bulkBusy}>
+                    Loại
+                  </button>
+                  <button className="link small" onClick={() => setSelected(new Set())}>
+                    Bỏ chọn
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           {!list && <p className="muted">Đang tải...</p>}
           {list && (
             <p className="muted small">
@@ -348,6 +414,14 @@ export function QuestionBankPage() {
             ) : (
               <article key={question.id} className="card question-card">
                 <div className="question-meta">
+                  {question.status === 'DRAFT' && (
+                    <input
+                      type="checkbox"
+                      checked={selected.has(question.id)}
+                      onChange={() => toggle(question.id)}
+                      aria-label={`Chọn câu: ${question.content.slice(0, 60)}`}
+                    />
+                  )}
                   <span className="badge">{question.topic.name}</span>
                   <span className="badge">{TYPE_LABEL[question.type]}</span>
                   <span className={`badge diff-${question.difficulty.toLowerCase()}`}>
