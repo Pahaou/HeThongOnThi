@@ -84,7 +84,7 @@ Kết quả chạy ngày 02/12/2026 (bản sao trên Hugging Face `tridm/VMLU`):
 ## Tính năng AI
 Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
 
-- **Claude API** (mặc định, trả phí): đặt `ANTHROPIC_API_KEY` (model `claude-opus-5-5`).
+- **Claude API** (mặc định, trả phí): đặt `ANTHROPIC_API_KEY`. Model theo tác vụ ([ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`) cho sinh câu hỏi và chat, `ANTHROPIC_MODEL_FAST` (mặc định `claude-haiku-5-5`) cho giải thích, gợi ý, tóm tắt. Mỗi lượt gọi ghi tên model vào `ai_usages.model`.
 - **AI chạy trên máy, miễn phí ([Ollama](https://ollama.com))**: cài Ollama, chạy `ollama pull qwen2.5:3b`, rồi đặt `AI_PROVIDER=ollama` (tùy chọn `OLLAMA_MODEL`, `OLLAMA_URL`; mặc định `qwen2.5:3b`, `http://localhost:11434`). Trong cụm production chạy bằng Docker, backend gọi Ollama trên máy chủ qua `http://host.docker.internal:11434` (đã cấu hình sẵn). Model nhỏ không đọc được PDF: chọn bài học hoặc dán nội dung. Chất lượng thực đo ở [hieu-nang.md](docs/hieu-nang.md#ai-chạy-trên-máy-ollama).
 
 | Tính năng | Ai dùng | Dự phòng khi AI không phản hồi |

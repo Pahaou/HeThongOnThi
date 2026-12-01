@@ -5,7 +5,27 @@ import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
 export const AI_CLIENT = Symbol('AI_CLIENT');
-export const AI_MODEL = 'claude-opus-5-5';
+// Model mặc định theo tác vụ (ADR-006); đổi bằng ANTHROPIC_MODEL / ANTHROPIC_MODEL_FAST
+export const DEFAULT_MODEL = 'claude-sonnet-5-5';
+export const DEFAULT_FAST_MODEL = 'claude-haiku-5-5';
+// Model nhận tham số `fallbacks` (chuyển model khác khi bị từ chối). Haiku không có:
+// gửi lên sẽ bị 400, nên Haiku bị từ chối thì quy về dự phòng như mọi lỗi AI khác.
+const SERVER_FALLBACK_MODELS = new Set([
+  'claude-sonnet-5-5',
+  'claude-opus-5-5',
+  'claude-opus-5',
+  'claude-fable-5-1',
+  'claude-fable-5-2',
+]);
+
+export function fallbackParams(model: string) {
+  return SERVER_FALLBACK_MODELS.has(model)
+    ? {
+        betas: ['server-side-fallback-2026-07-01'] as Anthropic.AnthropicBeta[],
+        fallbacks: 'default' as const,
+      }
+    : {};
+}
 
 /** AI không dùng được lúc này (chưa cấu hình, lỗi mạng, hết giờ, từ chối, sai định dạng). */
 export class AiUnavailableError extends Error {}
@@ -13,6 +33,8 @@ export class AiUnavailableError extends Error {}
 export interface AiUsageInfo {
   inputTokens: number;
   outputTokens: number;
+  /** Model đã thật sự trả lời (có thể là model dự phòng phía server) */
+  model: string;
 }
 
 const GeneratedQuestionSchema = z.object({
@@ -65,8 +87,10 @@ export interface ChatInput {
 /** Ranh giới duy nhất gọi AI; test thay bằng bản giả qua token AI_CLIENT. */
 export interface AiClient {
   readonly available: boolean;
-  /** Tên model hiển thị ở trang trạng thái */
+  /** Model cho tác vụ nặng: sinh câu hỏi, rà soát, ma trận đề, chat */
   readonly model: string;
+  /** Model cho tác vụ ngắn: giải thích, lời khuyên, tóm tắt */
+  readonly fastModel: string;
   generateQuestions(
     input: GenerateInput,
   ): Promise<{ questions: GeneratedQuestion[]; usage: AiUsageInfo }>;
@@ -156,10 +180,14 @@ export class AnthropicAiClient implements AiClient {
   private readonly logger = new Logger(AnthropicAiClient.name);
   private readonly client: Anthropic | null;
   readonly available: boolean;
-  readonly model = AI_MODEL;
+  readonly model: string;
+  readonly fastModel: string;
 
   constructor(config: ConfigService) {
     const apiKey = config.get<string>('ANTHROPIC_API_KEY');
+    this.model = config.get<string>('ANTHROPIC_MODEL') || DEFAULT_MODEL;
+    this.fastModel =
+      config.get<string>('ANTHROPIC_MODEL_FAST') || DEFAULT_FAST_MODEL;
     this.available = !!apiKey;
     // Thử lại 1 lần cho lỗi tạm thời (429/5xx/mạng); thời gian chờ đặt theo từng lời gọi
     this.client = apiKey ? new Anthropic({ apiKey, maxRetries: 1 }) : null;
@@ -183,7 +211,7 @@ export class AnthropicAiClient implements AiClient {
     const response = await this.call(() =>
       client.messages.parse(
         {
-          model: AI_MODEL,
+          model: this.model,
           max_tokens: 16000,
           system: GENERATE_SYSTEM,
           output_config: {
@@ -200,7 +228,7 @@ export class AnthropicAiClient implements AiClient {
     }
     return {
       questions: response.parsed_output.questions,
-      usage: usageOf(response.usage),
+      usage: usageOf(response),
     };
   }
 
@@ -209,10 +237,9 @@ export class AnthropicAiClient implements AiClient {
     const response = await this.call(() =>
       client.beta.messages.create(
         {
-          model: AI_MODEL,
+          model: this.fastModel,
           max_tokens: 2000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
+          ...fallbackParams(this.fastModel),
           output_config: { effort: 'low' },
           system: EXPLAIN_SYSTEM,
           messages: [{ role: 'user', content: explainMessage(input) }],
@@ -220,7 +247,7 @@ export class AnthropicAiClient implements AiClient {
         { timeout: EXPLAIN_TIMEOUT_MS },
       ),
     );
-    return { text: textOf(response), usage: usageOf(response.usage) };
+    return { text: textOf(response), usage: usageOf(response) };
   }
 
   async advise(input: AdviceInput) {
@@ -228,10 +255,9 @@ export class AnthropicAiClient implements AiClient {
     const response = await this.call(() =>
       client.beta.messages.create(
         {
-          model: AI_MODEL,
+          model: this.fastModel,
           max_tokens: 1000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
+          ...fallbackParams(this.fastModel),
           output_config: { effort: 'low' },
           system: ADVICE_SYSTEM,
           messages: [{ role: 'user', content: adviceMessage(input) }],
@@ -239,7 +265,7 @@ export class AnthropicAiClient implements AiClient {
         { timeout: ADVICE_TIMEOUT_MS },
       ),
     );
-    return { text: textOf(response), usage: usageOf(response.usage) };
+    return { text: textOf(response), usage: usageOf(response) };
   }
 
   async chat(input: ChatInput) {
@@ -247,15 +273,18 @@ export class AnthropicAiClient implements AiClient {
     const messages: Anthropic.Beta.BetaMessageParam[] = input.messages.map(
       (m) => ({ role: m.role, content: m.content }),
     );
-    const usage: AiUsageInfo = { inputTokens: 0, outputTokens: 0 };
+    const usage: AiUsageInfo = {
+      inputTokens: 0,
+      outputTokens: 0,
+      model: this.model,
+    };
     // Tra web lâu có thể trả pause_turn: gửi lại để AI viết tiếp, tối đa vài lần
     for (let round = 0; round < 3; round++) {
       const stream = client.beta.messages.stream(
         {
-          model: AI_MODEL,
+          model: this.model,
           max_tokens: 16000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
+          ...fallbackParams(this.model),
           output_config: { effort: 'low' },
           system: chatSystem(input.audience),
           tools: [
@@ -269,6 +298,7 @@ export class AnthropicAiClient implements AiClient {
       const final = await this.call(() => stream.finalMessage());
       usage.inputTokens += final.usage.input_tokens;
       usage.outputTokens += final.usage.output_tokens;
+      usage.model = final.model;
       if (final.stop_reason === 'refusal') {
         throw new AiUnavailableError('AI từ chối trả lời câu này');
       }
@@ -304,11 +334,15 @@ export class AnthropicAiClient implements AiClient {
   }
 }
 
-function usageOf(u: {
-  input_tokens: number;
-  output_tokens: number;
+function usageOf(response: {
+  model: string;
+  usage: { input_tokens: number; output_tokens: number };
 }): AiUsageInfo {
-  return { inputTokens: u.input_tokens, outputTokens: u.output_tokens };
+  return {
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
+    model: response.model,
+  };
 }
 
 /** Ghép các khối text; bị từ chối hoặc rỗng thì coi như AI không dùng được. */

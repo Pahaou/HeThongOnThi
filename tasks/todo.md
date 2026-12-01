@@ -212,11 +212,11 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T16: Cấu hình model theo tác vụ
 **Mô tả:** Bỏ `AI_MODEL` hard-code. `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`) cho sinh câu, rà soát, ma trận và chat; `ANTHROPIC_MODEL_FAST` (mặc định `claude-haiku-5-5`) cho giải thích, gợi ý, tóm tắt. Thêm cột `ai_usages.model`.
 **Tiêu chí đạt:**
-- [ ] `.env.example`, `.env.prod.example`, `docker-compose.prod.yml`, README cập nhật
-- [ ] Lời gọi Haiku không gửi `fallbacks` (không hỗ trợ); bị từ chối thì quy về dự phòng
-- [ ] Mỗi dòng `ai_usages` mới có `model`
+- [x] `.env.example`, `.env.prod.example`, `docker-compose.prod.yml`, README cập nhật
+- [x] Lời gọi Haiku không gửi `fallbacks` (không hỗ trợ); bị từ chối thì quy về dự phòng
+- [x] Mỗi dòng `ai_usages` mới có `model`
 **Kiểm chứng:**
-- [ ] e2e kiểm tra cột `model`; unit test client đọc đúng biến môi trường
+- [x] e2e kiểm tra cột `model`; unit test client đọc đúng biến môi trường
 **Cỡ:** S
 
 #### T17: Hàm dùng chung gọi AI có cấu trúc

@@ -23,11 +23,12 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApp } from '../src/setup-app';
 
 const PASSWORD = 'Password@123';
-const usage = { inputTokens: 100, outputTokens: 50 };
+const usage = { inputTokens: 100, outputTokens: 50, model: 'fake' };
 
 /** AI giả: không gọi Claude thật; bật `failing` để kiểm tra phương án dự phòng. */
 class FakeAi implements AiClient {
   model = 'fake';
+  fastModel = 'fake';
   available = true;
   failing = false;
   calls = { generate: 0, explain: 0, advise: 0, chat: 0 };
@@ -504,5 +505,12 @@ describe('AI features (e2e, AI giả)', () => {
     await chat(student, ask).expect(200);
     await chat(student, ask).expect(200);
     await chat(student, ask).expect(429);
+
+    // Mọi lượt AI (cả lượt lỗi) ghi kèm tên model
+    const rows = await prisma.aiUsage.findMany({
+      where: { userId: { in: [student.id, instructor.id] } },
+    });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.model === 'fake')).toBe(true);
   });
 });

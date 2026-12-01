@@ -42,6 +42,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hton.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?đặt ADMIN_PASSWORD}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      ANTHROPIC_MODEL_FAST: ${ANTHROPIC_MODEL_FAST:-claude-haiku-5-5}
       # AI chạy trên máy, miễn phí: AI_PROVIDER=ollama (xem README, mục AI)
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}

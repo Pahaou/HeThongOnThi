@@ -554,6 +554,8 @@ model AiUsage {
   status       AiCallStatus
   inputTokens  Int          @default(0) @map("input_tokens")
   outputTokens Int          @default(0) @map("output_tokens")
+  // Model đã trả lời (null với dòng ghi trước GĐ7 hoặc khi AI chưa được gọi)
+  model        String?
   error        String?
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
