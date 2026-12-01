@@ -14,7 +14,9 @@ import { canManageCourse } from '../courses/course-access';
 import {
   AiCallStatus,
   AiFeature,
+  ExamAttemptStatus,
   QuestionSource,
+  Role,
   QuestionStatus,
 } from '../generated/prisma/client';
 import { assertLearner } from '../practice/learner-access';
@@ -24,7 +26,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { validateOptions } from '../questions/question-rules';
 import {
   AI_CLIENT,
+  AI_DISABLED_MESSAGE,
   type AiClient,
+  type ChatInput,
+  type ChatTurn,
   AiUnavailableError,
   type AiUsageInfo,
 } from './ai-client';
@@ -36,6 +41,12 @@ const DEFAULT_LIMITS: Record<AiFeature, number> = {
   GENERATE_QUESTIONS: 20,
   EXPLAIN: 30,
   ADVICE: 10,
+  CHAT: 50,
+};
+const AUDIENCE: Record<Role, ChatInput['audience']> = {
+  STUDENT: 'học viên',
+  INSTRUCTOR: 'giảng viên',
+  ADMIN: 'quản trị viên',
 };
 const MAX_SOURCE_CHARS = 60_000;
 const RECOMMEND_COUNT = 10;
@@ -66,6 +77,7 @@ export class AiService {
       ),
       EXPLAIN: num('AI_LIMIT_EXPLAIN', DEFAULT_LIMITS.EXPLAIN),
       ADVICE: num('AI_LIMIT_ADVICE', DEFAULT_LIMITS.ADVICE),
+      CHAT: num('AI_LIMIT_CHAT', DEFAULT_LIMITS.CHAT),
     };
   }
 
@@ -401,6 +413,59 @@ export class AiService {
       count: RECOMMEND_COUNT,
     });
     return { overview, unresolvedWrong, questionIds };
+  }
+
+  // ---------- 4. Trợ lý chat cho mọi người dùng ----------
+
+  /** Chat nhiều lượt, chữ gửi dần qua onText. Lỗi trước khi có chữ nào thì ném HttpException. */
+  async chat(
+    user: JwtPayload,
+    messages: ChatTurn[],
+    onText: (delta: string) => void,
+    signal: AbortSignal,
+  ) {
+    if (messages[messages.length - 1].role !== 'user') {
+      throw new BadRequestException('Tin nhắn cuối phải là câu hỏi');
+    }
+    if (!this.ai.available) {
+      throw new ServiceUnavailableException(AI_DISABLED_MESSAGE);
+    }
+    // Đang làm bài thi thì không cho hỏi AI ở tab khác
+    const taking = await this.prisma.examAttempt.count({
+      where: {
+        status: ExamAttemptStatus.IN_PROGRESS,
+        deadlineAt: { gt: new Date() },
+        candidate: { userId: user.sub },
+      },
+    });
+    if (taking > 0) {
+      throw new ForbiddenException(
+        'Bạn đang trong giờ thi, trợ lý AI tạm khóa tới khi nộp bài',
+      );
+    }
+    await this.assertQuota(user.sub, AiFeature.CHAT);
+    try {
+      const { usage } = await this.ai.chat({
+        messages,
+        audience: AUDIENCE[user.role],
+        onText,
+        signal,
+      });
+      await this.log(user.sub, AiFeature.CHAT, AiCallStatus.SUCCESS, usage);
+    } catch (e) {
+      if (signal.aborted) return; // người dùng đóng khung chat giữa chừng
+      await this.log(
+        user.sub,
+        AiFeature.CHAT,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(e.message);
+      }
+      throw e;
+    }
   }
 
   private async withinQuota(

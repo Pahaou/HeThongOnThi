@@ -8,6 +8,8 @@ import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
+// Trợ lý AI kéo theo react-markdown: tải riêng sau trang chính
+const AiChatWidget = lazy(() => import('./components/AiChatWidget').then((m) => ({ default: m.AiChatWidget })))
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })))
 const CourseDetailPage = lazy(() =>
   import('./pages/CourseDetailPage').then((m) => ({
@@ -297,6 +299,9 @@ function App() {
             </Routes>
           </Suspense>
         </Main>
+        <Suspense fallback={null}>
+          <AiChatWidget />
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   )

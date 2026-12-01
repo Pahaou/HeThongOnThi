@@ -4,15 +4,18 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { memoryStorage } from 'multer';
 import { extname } from 'node:path';
 import type { JwtPayload } from '../auth/auth.types';
@@ -20,7 +23,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { AiService } from './ai.service';
-import { GenerateQuestionsDto } from './dto/ai.dto';
+import { ChatDto, GenerateQuestionsDto } from './dto/ai.dto';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 // Chặn gọi dồn dập ngoài giới hạn lượt/ngày
@@ -83,5 +86,45 @@ export class AiController {
     @Id('courseId') courseId: string,
   ) {
     return this.ai.startRecommended(user, courseId);
+  }
+
+  /** Trả lời dạng text/plain gửi dần (streaming) để chữ hiện ngay khi AI viết */
+  @Post('ai/chat')
+  async chat(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ChatDto,
+    @Res() res: Response,
+  ) {
+    const abort = new AbortController();
+    res.on('close', () => abort.abort());
+    const start = () => {
+      if (res.headersSent) return;
+      res.status(HttpStatus.OK).set({
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        // Proxy (Caddy/nginx) không gom lại mà gửi ngay từng đoạn
+        'X-Accel-Buffering': 'no',
+      });
+      res.flushHeaders();
+    };
+    try {
+      await this.ai.chat(
+        user,
+        dto.messages,
+        (delta) => {
+          start();
+          res.write(delta);
+        },
+        abort.signal,
+      );
+      start();
+    } catch (e) {
+      // Chưa gửi chữ nào: để Nest trả lỗi JSON như mọi API khác
+      if (!res.headersSent) throw e;
+      const msg =
+        e instanceof HttpException ? e.message : 'AI tạm thời không phản hồi';
+      res.write(`\n\n⚠️ ${msg}`);
+    }
+    res.end();
   }
 }

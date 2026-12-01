@@ -48,6 +48,20 @@ export interface AdviceInput {
   unresolvedWrong: number;
 }
 
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatInput {
+  messages: ChatTurn[];
+  /** Vai trò người hỏi, để AI xưng hô và gợi ý phù hợp */
+  audience: 'giảng viên' | 'học viên' | 'quản trị viên';
+  /** Nhận từng đoạn chữ ngay khi AI viết ra */
+  onText: (delta: string) => void;
+  signal: AbortSignal;
+}
+
 /** Ranh giới duy nhất gọi AI; test thay bằng bản giả qua token AI_CLIENT. */
 export interface AiClient {
   readonly available: boolean;
@@ -58,6 +72,7 @@ export interface AiClient {
   ): Promise<{ questions: GeneratedQuestion[]; usage: AiUsageInfo }>;
   explain(input: ExplainInput): Promise<{ text: string; usage: AiUsageInfo }>;
   advise(input: AdviceInput): Promise<{ text: string; usage: AiUsageInfo }>;
+  chat(input: ChatInput): Promise<{ usage: AiUsageInfo }>;
 }
 
 const DIFFICULTY_TEXT = {
@@ -70,6 +85,8 @@ const DIFFICULTY_TEXT = {
 export const GENERATE_TIMEOUT_MS = 120_000;
 export const EXPLAIN_TIMEOUT_MS = 30_000;
 export const ADVICE_TIMEOUT_MS = 20_000;
+// Chat có tra web nên cho lâu hơn; chữ vẫn hiện dần trong lúc chờ
+export const CHAT_TIMEOUT_MS = 180_000;
 
 /** Câu khi AI chưa bật; hiện cho cả học viên nên không nêu tên biến cấu hình. */
 export const AI_DISABLED_MESSAGE = 'Tính năng AI chưa được bật';
@@ -120,6 +137,18 @@ export function adviceMessage(input: AdviceInput): string {
     )
     .join('\n');
   return `Khóa học: ${input.courseTitle}\nChủ đề yếu:\n${topics || '(chưa có)'}\nSố câu sai chưa làm đúng lại: ${input.unresolvedWrong}`;
+}
+
+export function chatSystem(audience: ChatInput['audience']): string {
+  return [
+    'Bạn là Trợ lý AI của HTON, nền tảng học và ôn thi trực tuyến. Người đang hỏi là ' +
+      audience +
+      '.',
+    'Giúp tra cứu tài liệu, giải thích kiến thức, gợi ý cách học và ôn thi; với giảng viên thì hỗ trợ thêm soạn bài, soạn đề, thiết kế khóa học.',
+    'Trả lời bằng tiếng Việt (trừ khi người dùng dùng ngôn ngữ khác), rõ ràng, dùng markdown khi giúp dễ đọc.',
+    'Khi cần thông tin mới, số liệu, hoặc người dùng muốn tìm tài liệu/nguồn tham khảo: dùng công cụ tìm kiếm web và ghi link nguồn. Không bịa tên sách, link hay số liệu.',
+    'Nếu người dùng nói đang làm bài thi hoặc kiểm tra tính điểm, đừng đưa đáp án; hãy khuyên họ tự làm và giải thích kiến thức sau khi thi xong.',
+  ].join('\n');
 }
 
 @Injectable()
@@ -213,6 +242,42 @@ export class AnthropicAiClient implements AiClient {
     return { text: textOf(response), usage: usageOf(response.usage) };
   }
 
+  async chat(input: ChatInput) {
+    const client = this.requireClient();
+    const messages: Anthropic.Beta.BetaMessageParam[] = input.messages.map(
+      (m) => ({ role: m.role, content: m.content }),
+    );
+    const usage: AiUsageInfo = { inputTokens: 0, outputTokens: 0 };
+    // Tra web lâu có thể trả pause_turn: gửi lại để AI viết tiếp, tối đa vài lần
+    for (let round = 0; round < 3; round++) {
+      const stream = client.beta.messages.stream(
+        {
+          model: AI_MODEL,
+          max_tokens: 16000,
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+          output_config: { effort: 'low' },
+          system: chatSystem(input.audience),
+          tools: [
+            { type: 'web_search_20260209', name: 'web_search', max_uses: 3 },
+          ],
+          messages,
+        },
+        { timeout: CHAT_TIMEOUT_MS, signal: input.signal },
+      );
+      stream.on('text', input.onText);
+      const final = await this.call(() => stream.finalMessage());
+      usage.inputTokens += final.usage.input_tokens;
+      usage.outputTokens += final.usage.output_tokens;
+      if (final.stop_reason === 'refusal') {
+        throw new AiUnavailableError('AI từ chối trả lời câu này');
+      }
+      if (final.stop_reason !== 'pause_turn') return { usage };
+      messages.push({ role: 'assistant', content: final.content });
+    }
+    return { usage };
+  }
+
   private requireClient(): Anthropic {
     if (!this.client) throw new AiUnavailableError(AI_DISABLED_MESSAGE);
     return this.client;
@@ -226,6 +291,7 @@ export class AnthropicAiClient implements AiClient {
       if (e instanceof Anthropic.RateLimitError) {
         throw new AiUnavailableError('AI đang quá tải, thử lại sau');
       }
+      if (e instanceof Anthropic.APIUserAbortError) throw e;
       if (e instanceof Anthropic.APIConnectionTimeoutError) {
         throw new AiUnavailableError('AI phản hồi quá lâu');
       }

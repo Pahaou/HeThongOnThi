@@ -75,5 +75,6 @@ Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI l�
 | Sinh câu hỏi từ tài liệu (PDF/txt/md/bài học) → câu **chờ duyệt** | Giảng viên | Báo lỗi rõ ràng, soạn tay hoặc import Excel |
 | Giải thích đáp án dựa trên bài học liên quan (cache theo câu) | Học viên (câu đã làm) | Giải thích của giảng viên + trích đoạn bài học |
 | Gợi ý ôn theo điểm yếu (chọn câu bằng thuật toán, lời khuyên bằng AI) | Học viên | Lời khuyên soạn sẵn; việc chọn câu không phụ thuộc AI |
+| Trợ lý AI (nút nổi góc phải mọi trang): hỏi đáp nhiều lượt, tra tài liệu trên web có dẫn link, chữ hiện dần | Mọi người đã đăng nhập; **khóa khi đang trong giờ thi** | Báo lỗi trong khung chat. Chỉ chạy với Claude API |
 
-Giới hạn mỗi người trong 24 giờ: `AI_LIMIT_GENERATE`, `AI_LIMIT_EXPLAIN`, `AI_LIMIT_ADVICE` (mặc định 20/30/10), chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` (kèm số token) để theo dõi chi phí.
+Giới hạn mỗi người trong 24 giờ: `AI_LIMIT_GENERATE`, `AI_LIMIT_EXPLAIN`, `AI_LIMIT_ADVICE`, `AI_LIMIT_CHAT` (mặc định 20/30/10/50), chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` (kèm số token) để theo dõi chi phí.
