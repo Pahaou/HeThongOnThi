@@ -2,22 +2,11 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import {
-  ADVICE_SYSTEM,
-  ADVICE_TIMEOUT_MS,
-  AdviceInput,
-  adviceMessage,
   AiClient,
+  AiInvalidOutputError,
+  AiRequest,
   AiUnavailableError,
   AiUsageInfo,
-  EXPLAIN_SYSTEM,
-  EXPLAIN_TIMEOUT_MS,
-  ExplainInput,
-  explainMessage,
-  GENERATE_SYSTEM,
-  GENERATE_TIMEOUT_MS,
-  GeneratedSetSchema,
-  GenerateInput,
-  generatePrompt,
 } from './ai-client';
 
 interface OllamaChatResponse {
@@ -49,42 +38,23 @@ export class OllamaAiClient implements AiClient {
     this.model = config.get<string>('OLLAMA_MODEL') ?? 'qwen2.5:3b';
   }
 
-  async generateQuestions(input: GenerateInput) {
-    if (input.pdfBase64) {
+  async completeJson(req: AiRequest, schema: z.ZodType) {
+    if (req.pdfBase64) {
       throw new AiUnavailableError(
         'AI chạy trên máy chưa đọc được PDF: hãy chọn bài học hoặc dán nội dung',
       );
     }
-    const res = await this.complete(
-      GENERATE_SYSTEM,
-      generatePrompt(input),
-      { timeoutMs: GENERATE_TIMEOUT_MS, maxTokens: 6000 },
-      z.toJSONSchema(GeneratedSetSchema),
-    );
-    let parsed: z.ZodSafeParseResult<z.infer<typeof GeneratedSetSchema>>;
+    // `format` ép model trả JSON theo schema (tạo từ chính schema Zod)
+    const res = await this.complete(req, z.toJSONSchema(schema));
     try {
-      parsed = GeneratedSetSchema.safeParse(JSON.parse(res.text));
+      return { json: JSON.parse(res.text) as unknown, usage: res.usage };
     } catch {
-      throw new AiUnavailableError('AI không trả về bộ câu hỏi hợp lệ');
+      throw new AiInvalidOutputError('AI không trả về JSON hợp lệ');
     }
-    if (!parsed.success) {
-      throw new AiUnavailableError('AI không trả về bộ câu hỏi hợp lệ');
-    }
-    return { questions: parsed.data.questions, usage: res.usage };
   }
 
-  async explain(input: ExplainInput) {
-    return this.complete(EXPLAIN_SYSTEM, explainMessage(input), {
-      timeoutMs: EXPLAIN_TIMEOUT_MS,
-      maxTokens: 800,
-    });
-  }
-
-  async advise(input: AdviceInput) {
-    return this.complete(ADVICE_SYSTEM, adviceMessage(input), {
-      timeoutMs: ADVICE_TIMEOUT_MS,
-      maxTokens: 500,
-    });
+  completeText(req: AiRequest) {
+    return this.complete(req);
   }
 
   // shortcut: chat nhiều lượt + tra web chỉ có trên Claude API; viết bản Ollama nếu cần chạy offline
@@ -96,12 +66,11 @@ export class OllamaAiClient implements AiClient {
 
   /** Mọi lỗi mạng/HTTP/hết giờ/trả rỗng đều thành AiUnavailableError để dùng dự phòng. */
   private async complete(
-    system: string,
-    user: string,
-    // maxTokens: model nhỏ đôi khi lặp chữ không dừng, chặn lại thay vì chờ tới hết giờ
-    { timeoutMs, maxTokens }: { timeoutMs: number; maxTokens: number },
+    req: AiRequest,
     format?: object,
   ): Promise<{ text: string; usage: AiUsageInfo }> {
+    // Model nhỏ đôi khi lặp chữ không dừng: chặn số token thay vì chờ tới hết giờ
+    const maxTokens = Math.min(req.maxTokens, req.tier === 'main' ? 6000 : 800);
     let res: Response;
     try {
       res = await fetch(`${this.url}/api/chat`, {
@@ -118,11 +87,11 @@ export class OllamaAiClient implements AiClient {
           // Bài học dài vượt ngữ cảnh mặc định của Ollama thì bị cắt mất phần đầu
           options: { temperature: 0.3, num_ctx: 8192, num_predict: maxTokens },
           messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: user },
+            { role: 'system', content: req.system },
+            { role: 'user', content: req.prompt },
           ],
         }),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(req.timeoutMs),
       });
     } catch (e) {
       if (e instanceof DOMException && e.name === 'TimeoutError') {

@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
-import { AiUnavailableError } from './ai-client';
+import { AiInvalidOutputError, AiUnavailableError } from './ai-client';
+import { advise, explain, generateQuestions } from './ai-tasks';
 import { OllamaAiClient } from './ollama-client';
 
 const config = (env: Record<string, string>) =>
@@ -47,16 +48,17 @@ describe('OllamaAiClient', () => {
         explanation: 'Mỗi request độc lập.',
       },
     ];
-    fetchMock.mockResolvedValue(reply(JSON.stringify({ questions })));
+    fetchMock.mockResolvedValue(reply(JSON.stringify({ items: questions })));
 
-    const out = await client.generateQuestions({
+    const out = await generateQuestions(client, {
       topicName: 'HTTP',
       difficulty: 'EASY',
       count: 1,
       text: 'HTTP không lưu trạng thái giữa các request.',
     });
 
-    expect(out.questions).toEqual(questions);
+    expect(out.items).toEqual(questions);
+    expect(out.rejected).toBe(0);
     expect(out.usage).toEqual({
       inputTokens: 120,
       outputTokens: 45,
@@ -69,33 +71,65 @@ describe('OllamaAiClient', () => {
       stream: boolean;
       think: boolean;
       options: { num_predict: number };
-      format: { properties: { questions: unknown } };
+      format: { properties: { items: unknown } };
       messages: { role: string; content: string }[];
     };
     expect(body.model).toBe('qwen2.5:3b');
     expect(body.stream).toBe(false);
     expect(body.think).toBe(false);
     expect(body.options.num_predict).toBeGreaterThan(0);
-    expect(body.format.properties.questions).toBeDefined();
+    expect(body.format.properties.items).toBeDefined();
     expect(body.messages[0].role).toBe('system');
     expect(body.messages[1].content).toContain('HTTP không lưu trạng thái');
   });
 
-  it('model trả JSON sai cấu trúc thì dùng phương án dự phòng', async () => {
-    fetchMock.mockResolvedValue(reply('{"questions":[{"type":"ESSAY"}]}'));
-    await expect(
-      client.generateQuestions({
-        topicName: 'HTTP',
-        difficulty: 'EASY',
-        count: 1,
-        text: 'x',
-      }),
-    ).rejects.toBeInstanceOf(AiUnavailableError);
+  const input = {
+    topicName: 'HTTP',
+    difficulty: 'EASY',
+    count: 2,
+    text: 'x',
+  } as const;
+  const good = {
+    type: 'SINGLE',
+    content: 'Cổng mặc định của HTTP?',
+    options: [
+      { content: '80', isCorrect: true },
+      { content: '21', isCorrect: false },
+    ],
+    explanation: '',
+  };
+
+  it('câu sai cấu trúc (sai enum, thiếu trường) bị loại và được đếm, câu đúng vẫn giữ', async () => {
+    fetchMock.mockResolvedValue(
+      reply(
+        JSON.stringify({
+          items: [
+            good,
+            { type: 'ESSAY', content: 'x' },
+            { ...good, options: 'A' },
+          ],
+        }),
+      ),
+    );
+    const out = await generateQuestions(client, input);
+    expect(out.items).toEqual([good]);
+    expect(out.rejected).toBe(2);
+  });
+
+  it('JSON hỏng hoặc không có danh sách thì báo AiInvalidOutputError (vẫn là lỗi dự phòng)', async () => {
+    fetchMock.mockResolvedValueOnce(reply('{"items": [ {"type": '));
+    await expect(generateQuestions(client, input)).rejects.toBeInstanceOf(
+      AiInvalidOutputError,
+    );
+    fetchMock.mockResolvedValueOnce(reply('{"questions": []}'));
+    const err = generateQuestions(client, input);
+    await expect(err).rejects.toBeInstanceOf(AiInvalidOutputError);
+    await expect(err).rejects.toBeInstanceOf(AiUnavailableError);
   });
 
   it('chưa đọc được PDF: báo rõ để giảng viên dán nội dung', async () => {
     await expect(
-      client.generateQuestions({
+      generateQuestions(client, {
         topicName: 'HTTP',
         difficulty: 'EASY',
         count: 1,
@@ -107,7 +141,7 @@ describe('OllamaAiClient', () => {
 
   it('giải thích: trả văn bản và số token', async () => {
     fetchMock.mockResolvedValue(reply('  Vì HTTP không lưu trạng thái.  '));
-    const out = await client.explain({
+    const out = await explain(client, {
       question: 'HTTP có trạng thái không?',
       options: [
         { content: 'Có', isCorrect: false },
@@ -124,22 +158,22 @@ describe('OllamaAiClient', () => {
   it('Ollama tắt, lỗi HTTP, trả rỗng hay hết giờ đều thành AiUnavailableError', async () => {
     const input = { courseTitle: 'Web', weakTopics: [], unresolvedWrong: 0 };
     fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
-    await expect(client.advise(input)).rejects.toBeInstanceOf(
+    await expect(advise(client, input)).rejects.toBeInstanceOf(
       AiUnavailableError,
     );
     fetchMock.mockResolvedValueOnce(
       new Response('{"error":"model not found"}', { status: 404 }),
     );
-    await expect(client.advise(input)).rejects.toBeInstanceOf(
+    await expect(advise(client, input)).rejects.toBeInstanceOf(
       AiUnavailableError,
     );
     fetchMock.mockResolvedValueOnce(reply('   '));
-    await expect(client.advise(input)).rejects.toBeInstanceOf(
+    await expect(advise(client, input)).rejects.toBeInstanceOf(
       AiUnavailableError,
     );
     fetchMock.mockRejectedValueOnce(
       new DOMException('The operation was aborted', 'TimeoutError'),
     );
-    await expect(client.advise(input)).rejects.toThrow(/quá lâu/);
+    await expect(advise(client, input)).rejects.toThrow(/quá lâu/);
   });
 });

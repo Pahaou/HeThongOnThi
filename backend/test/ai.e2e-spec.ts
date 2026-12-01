@@ -4,14 +4,7 @@ import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import {
-  AI_CLIENT,
-  type AiClient,
-  AiUnavailableError,
-  type ChatInput,
-  type GenerateInput,
-  type GeneratedQuestion,
-} from '../src/ai/ai-client';
+import { AI_CLIENT } from '../src/ai/ai-client';
 import { AppModule } from '../src/app.module';
 import {
   Difficulty,
@@ -21,50 +14,9 @@ import {
 } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApp } from '../src/setup-app';
+import { FakeAi } from './fake-ai';
 
 const PASSWORD = 'Password@123';
-const usage = { inputTokens: 100, outputTokens: 50, model: 'fake' };
-
-/** AI giả: không gọi Claude thật; bật `failing` để kiểm tra phương án dự phòng. */
-class FakeAi implements AiClient {
-  model = 'fake';
-  fastModel = 'fake';
-  available = true;
-  failing = false;
-  calls = { generate: 0, explain: 0, advise: 0, chat: 0 };
-  lastChat?: ChatInput;
-  lastGenerate?: GenerateInput;
-  generated: GeneratedQuestion[] = [];
-
-  private guard() {
-    if (this.failing) throw new AiUnavailableError('AI phản hồi quá lâu');
-  }
-  generateQuestions(input: GenerateInput) {
-    this.calls.generate++;
-    this.lastGenerate = input;
-    this.guard();
-    return Promise.resolve({ questions: this.generated, usage });
-  }
-  explain() {
-    this.calls.explain++;
-    this.guard();
-    return Promise.resolve({ text: 'Giải thích từ AI', usage });
-  }
-  advise() {
-    this.calls.advise++;
-    this.guard();
-    return Promise.resolve({ text: 'Lời khuyên từ AI', usage });
-  }
-  chat(input: ChatInput) {
-    this.calls.chat++;
-    this.lastChat = input;
-    this.guard();
-    input.onText('Xin ');
-    input.onText('chào');
-    return Promise.resolve({ usage });
-  }
-}
-
 interface User {
   id: string;
   token: string;
@@ -82,6 +34,8 @@ describe('AI features (e2e, AI giả)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   const fake = new FakeAi();
+  const setGenerated = (items: unknown[]) =>
+    (fake.json.GENERATE_QUESTIONS = { items });
   const emails: string[] = [];
   let instructor: User;
   let student: User;
@@ -211,7 +165,7 @@ describe('AI features (e2e, AI giả)', () => {
   });
 
   it('sinh câu hỏi: chỉ giảng viên, cần tài liệu, câu sai định dạng bị bỏ, câu hợp lệ chờ duyệt', async () => {
-    fake.generated = [
+    setGenerated([
       {
         type: 'SINGLE',
         content: 'Thuộc tính nào chứa địa chỉ liên kết?',
@@ -240,7 +194,9 @@ describe('AI features (e2e, AI giả)', () => {
         ],
         explanation: '',
       },
-    ];
+      // Sai cấu trúc: loại câu không tồn tại, thiếu phương án → bị loại khi kiểm tra schema
+      { type: 'ESSAY', content: 'Câu tự luận' },
+    ]);
     await generate(
       { topicId, difficulty: 'EASY', count: '3', lessonId },
       undefined,
@@ -254,8 +210,8 @@ describe('AI features (e2e, AI giả)', () => {
       count: '3',
       lessonId,
     }).expect(201);
-    expect(res.body).toEqual({ created: 2, skipped: 1 });
-    expect(fake.lastGenerate?.text).toContain('Thẻ liên kết');
+    expect(res.body).toEqual({ created: 2, skipped: 2 });
+    expect(fake.last.GENERATE_QUESTIONS?.prompt).toContain('Thẻ liên kết');
 
     const drafts = await prisma.question.findMany({
       where: { courseId, source: 'AI' },
@@ -277,13 +233,15 @@ describe('AI features (e2e, AI giả)', () => {
   });
 
   it('sinh câu hỏi từ PDF gửi tài liệu dạng base64; AI lỗi thì báo 503 và ghi nhật ký', async () => {
-    fake.generated = [];
+    setGenerated([]);
     const pdf = Buffer.from('%PDF-1.4 giả');
     await generate(
       { topicId, difficulty: 'MEDIUM', count: '2' },
       { buffer: pdf, name: 'bai.pdf' },
     ).expect(201);
-    expect(fake.lastGenerate?.pdfBase64).toBe(pdf.toString('base64'));
+    expect(fake.last.GENERATE_QUESTIONS?.pdfBase64).toBe(
+      pdf.toString('base64'),
+    );
     // Có file vẫn phải kiểm tra bài học thuộc khóa này
     await generate(
       { topicId, difficulty: 'MEDIUM', count: '2', lessonId: randomUUID() },
@@ -313,7 +271,7 @@ describe('AI features (e2e, AI giả)', () => {
   });
 
   it('sinh câu hỏi: hết lượt trong 24 giờ thì 429 (lượt lỗi không bị tính)', async () => {
-    fake.generated = [];
+    setGenerated([]);
     // Đã dùng 2 lượt thành công ở các test trước; giới hạn là 3
     await generate({
       topicId,
@@ -364,12 +322,12 @@ describe('AI features (e2e, AI giả)', () => {
       source: string;
       content: string;
     };
-    expect(ai).toEqual({ source: 'AI', content: 'Giải thích từ AI' });
-    const before = fake.calls.explain;
+    expect(ai).toEqual({ source: 'AI', content: 'Trả lời từ AI (EXPLAIN)' });
+    const before = fake.count('EXPLAIN');
     await explain().expect(200);
     await explain(instructor).expect(200);
     // Lần sau đọc từ cache, không gọi AI nữa
-    expect(fake.calls.explain).toBe(before);
+    expect(fake.count('EXPLAIN')).toBe(before);
 
     // Giảng viên sửa câu hỏi: giải thích cũ bị bỏ, lần sau AI giải thích lại
     await http()
@@ -378,7 +336,7 @@ describe('AI features (e2e, AI giả)', () => {
       .send({ content: 'Thẻ HTML nào tạo liên kết?' })
       .expect(200);
     await explain().expect(200);
-    expect(fake.calls.explain).toBe(before + 1);
+    expect(fake.count('EXPLAIN')).toBe(before + 1);
 
     // Đổi sang model khác (vd. từ AI trên máy sang Claude): bản cũ không được dùng lại
     await prisma.aiExplanation.update({
@@ -388,11 +346,14 @@ describe('AI features (e2e, AI giả)', () => {
     const regenerated = (await explain(instructor).expect(200)).body as {
       content: string;
     };
-    expect(regenerated.content).toBe('Giải thích từ AI');
-    expect(fake.calls.explain).toBe(before + 2);
+    expect(regenerated.content).toBe('Trả lời từ AI (EXPLAIN)');
+    expect(fake.count('EXPLAIN')).toBe(before + 2);
     await expect(
       prisma.aiExplanation.findUnique({ where: { questionId } }),
-    ).resolves.toMatchObject({ model: 'fake', content: 'Giải thích từ AI' });
+    ).resolves.toMatchObject({
+      model: 'fake',
+      content: 'Trả lời từ AI (EXPLAIN)',
+    });
   });
 
   it('gợi ý ôn theo điểm yếu: chọn câu sai trước, lời khuyên AI, AI lỗi vẫn có lời khuyên dự phòng', async () => {
@@ -408,7 +369,10 @@ describe('AI features (e2e, AI giả)', () => {
     };
     expect(rec.unresolvedWrong).toBe(1);
     expect(rec.questionCount).toBeGreaterThanOrEqual(1);
-    expect(rec.advice).toEqual({ source: 'AI', text: 'Lời khuyên từ AI' });
+    expect(rec.advice).toEqual({
+      source: 'AI',
+      text: 'Trả lời từ AI (ADVICE)',
+    });
 
     fake.failing = true;
     const fb = (
@@ -469,7 +433,7 @@ describe('AI features (e2e, AI giả)', () => {
     const ok = await chat(instructor, ask).expect(200);
     expect(ok.headers['content-type']).toMatch(/text\/plain/);
     expect(ok.text).toBe('Xin chào');
-    expect(fake.lastChat?.audience).toBe('giảng viên');
+    expect(fake.lastChat?.system).toContain('Người đang hỏi là giảng viên');
 
     // Đang trong giờ thi: không gọi AI
     const exam = await prisma.exam.create({
@@ -493,9 +457,9 @@ describe('AI features (e2e, AI giả)', () => {
         },
       },
     });
-    const callsBefore = fake.calls.chat;
+    const callsBefore = fake.count('CHAT');
     await chat(student, ask).expect(403);
-    expect(fake.calls.chat).toBe(callsBefore);
+    expect(fake.count('CHAT')).toBe(callsBefore);
     await prisma.exam.delete({ where: { id: exam.id } });
 
     fake.failing = true;
