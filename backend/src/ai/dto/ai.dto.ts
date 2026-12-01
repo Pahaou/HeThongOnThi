@@ -1,6 +1,10 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -8,6 +12,7 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 import { Difficulty } from '../../generated/prisma/client';
 
@@ -35,4 +40,24 @@ export class GenerateQuestionsDto {
   @IsString()
   @MaxLength(60_000)
   text?: string;
+}
+
+export class ChatTurnDto {
+  @IsIn(['user', 'assistant'])
+  role!: 'user' | 'assistant';
+
+  @IsString()
+  @MaxLength(8000)
+  content!: string;
+}
+
+/** Lịch sử chat do trình duyệt giữ, gửi lại mỗi lượt (server không lưu) */
+export class ChatDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  // shortcut: chỉ giữ 30 lượt gần nhất; cần nhớ dài hơn thì lưu hội thoại vào DB
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => ChatTurnDto)
+  messages!: ChatTurnDto[];
 }

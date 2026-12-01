@@ -8,6 +8,7 @@ import {
   AI_CLIENT,
   type AiClient,
   AiUnavailableError,
+  type ChatInput,
   type GenerateInput,
   type GeneratedQuestion,
 } from '../src/ai/ai-client';
@@ -29,7 +30,8 @@ class FakeAi implements AiClient {
   model = 'fake';
   available = true;
   failing = false;
-  calls = { generate: 0, explain: 0, advise: 0 };
+  calls = { generate: 0, explain: 0, advise: 0, chat: 0 };
+  lastChat?: ChatInput;
   lastGenerate?: GenerateInput;
   generated: GeneratedQuestion[] = [];
 
@@ -51,6 +53,14 @@ class FakeAi implements AiClient {
     this.calls.advise++;
     this.guard();
     return Promise.resolve({ text: 'Lời khuyên từ AI', usage });
+  }
+  chat(input: ChatInput) {
+    this.calls.chat++;
+    this.lastChat = input;
+    this.guard();
+    input.onText('Xin ');
+    input.onText('chào');
+    return Promise.resolve({ usage });
   }
 }
 
@@ -123,6 +133,7 @@ describe('AI features (e2e, AI giả)', () => {
     process.env.AI_LIMIT_GENERATE = '3';
     process.env.AI_LIMIT_EXPLAIN = '3';
     process.env.AI_LIMIT_ADVICE = '2';
+    process.env.AI_LIMIT_CHAT = '2';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(AI_CLIENT)
       .useValue(fake)
@@ -188,6 +199,7 @@ describe('AI features (e2e, AI giả)', () => {
     delete process.env.AI_LIMIT_GENERATE;
     delete process.env.AI_LIMIT_EXPLAIN;
     delete process.env.AI_LIMIT_ADVICE;
+    delete process.env.AI_LIMIT_CHAT;
     await prisma.course.deleteMany({ where: { instructorId: instructor.id } });
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     await app.close();
@@ -441,5 +453,56 @@ describe('AI features (e2e, AI giả)', () => {
       })
       .expect(200);
     expect(res.body).toMatchObject({ isCorrect: true });
+  });
+
+  it('trợ lý chat: gửi chữ dần, biết vai trò, khóa khi đang thi, AI lỗi 503, hết lượt 429', async () => {
+    const chat = (u: User, messages: unknown) =>
+      http().post('/api/ai/chat').set(as(u)).send({ messages });
+    const ask = [{ role: 'user', content: 'Thẻ a là gì?' }];
+
+    await http().post('/api/ai/chat').send({ messages: ask }).expect(401);
+    await chat(student, []).expect(400);
+    await chat(student, [{ role: 'system', content: 'x' }]).expect(400);
+    await chat(student, [{ role: 'assistant', content: 'x' }]).expect(400);
+
+    const ok = await chat(instructor, ask).expect(200);
+    expect(ok.headers['content-type']).toMatch(/text\/plain/);
+    expect(ok.text).toBe('Xin chào');
+    expect(fake.lastChat?.audience).toBe('giảng viên');
+
+    // Đang trong giờ thi: không gọi AI
+    const exam = await prisma.exam.create({
+      data: {
+        courseId,
+        createdById: instructor.id,
+        title: 'Thi',
+        opensAt: new Date(Date.now() - 60_000),
+        closesAt: new Date(Date.now() + 3_600_000),
+        durationSec: 600,
+        candidates: {
+          create: {
+            userId: student.id,
+            attempt: {
+              create: {
+                deadlineAt: new Date(Date.now() + 600_000),
+                totalCount: 1,
+              },
+            },
+          },
+        },
+      },
+    });
+    const callsBefore = fake.calls.chat;
+    await chat(student, ask).expect(403);
+    expect(fake.calls.chat).toBe(callsBefore);
+    await prisma.exam.delete({ where: { id: exam.id } });
+
+    fake.failing = true;
+    await chat(student, ask).expect(503);
+    fake.failing = false;
+    // Lượt lỗi không bị tính: giới hạn 2 vẫn còn đủ 2 lượt
+    await chat(student, ask).expect(200);
+    await chat(student, ask).expect(200);
+    await chat(student, ask).expect(429);
   });
 });

@@ -51,7 +51,7 @@ export class OllamaAiClient implements AiClient {
         'AI chạy trên máy chưa đọc được PDF: hãy chọn bài học hoặc dán nội dung',
       );
     }
-    const res = await this.chat(
+    const res = await this.complete(
       GENERATE_SYSTEM,
       generatePrompt(input),
       { timeoutMs: GENERATE_TIMEOUT_MS, maxTokens: 6000 },
@@ -70,21 +70,28 @@ export class OllamaAiClient implements AiClient {
   }
 
   async explain(input: ExplainInput) {
-    return this.chat(EXPLAIN_SYSTEM, explainMessage(input), {
+    return this.complete(EXPLAIN_SYSTEM, explainMessage(input), {
       timeoutMs: EXPLAIN_TIMEOUT_MS,
       maxTokens: 800,
     });
   }
 
   async advise(input: AdviceInput) {
-    return this.chat(ADVICE_SYSTEM, adviceMessage(input), {
+    return this.complete(ADVICE_SYSTEM, adviceMessage(input), {
       timeoutMs: ADVICE_TIMEOUT_MS,
       maxTokens: 500,
     });
   }
 
+  // shortcut: chat nhiều lượt + tra web chỉ có trên Claude API; viết bản Ollama nếu cần chạy offline
+  chat(): Promise<{ usage: AiUsageInfo }> {
+    return Promise.reject(
+      new AiUnavailableError('Trợ lý chat cần Claude API (ANTHROPIC_API_KEY)'),
+    );
+  }
+
   /** Mọi lỗi mạng/HTTP/hết giờ/trả rỗng đều thành AiUnavailableError để dùng dự phòng. */
-  private async chat(
+  private async complete(
     system: string,
     user: string,
     // maxTokens: model nhỏ đôi khi lặp chữ không dừng, chặn lại thay vì chờ tới hết giờ
