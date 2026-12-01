@@ -13,6 +13,8 @@ backend/src/generated/
 backend/uploads/
 backend/loadtest/data.json
 backend/loadtest/results/
+# Dataset tải về và file Excel sinh ra (xem README, mục "Dữ liệu câu hỏi")
+backend/scripts/data/
 dist-seed/
 backups/
 !.env.prod.example

@@ -187,20 +187,20 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T13: Đưa việc đang dở lên nhánh riêng
 **Mô tả:** Giao diện đăng nhập/đăng ký mới (AuthLayout, AuthHero, LoginForm) và trợ lý chat AI (`POST /api/ai/chat`, widget nổi) đang nằm chưa commit trên `main`. Tách sang `feat/login-ui` và `feat/ai-chat`, chạy e2e mà lần trước chưa chạy được vì Docker chưa bật.
 **Tiêu chí đạt:**
-- [ ] `main` sạch; hai nhánh, hai PR
-- [ ] `ai.e2e-spec` (chat: chữ gửi dần, khóa khi thi, 503, 429) qua
+- [x] `main` sạch; hai nhánh, hai PR (#20, #21; kế hoạch ở #22)
+- [x] `ai.e2e-spec` (chat: chữ gửi dần, khóa khi thi, 503, 429) qua; e2e 82/82
 **Kiểm chứng:**
-- [ ] Đủ bộ lệnh kiểm chứng; mở `/login`, `/register` ở 1440px và 375px
+- [x] Đủ bộ lệnh kiểm chứng; mở `/login`, `/register` ở 1440px và 375px
 **Cỡ:** S
 
 #### T14: Nạp dataset VMLU vào ngân hàng câu hỏi (Phần 1)
 **Mô tả:** Tải 3 file jsonl vào `backend/scripts/data/vmlu/` (gitignore). Script `backend/scripts/vmlu-to-xlsx.ts --subjects 11,12,13,14,18,20 --out <dir>` sinh file theo `IMPORT_COLUMNS`, ≤ `MAX_IMPORT_ROWS` dòng/file. Bỏ tiền tố "A. ", bỏ câu không có đáp án, câu trùng, câu có LaTeX hoặc ảnh; in báo cáo theo từng lý do.
 **Tiêu chí đạt:**
-- [ ] Báo số câu mỗi file và số câu có đáp án (số thật từ lần chạy)
-- [ ] `parseRow()` chạy trên mọi dòng đầu ra: 0 lỗi
-- [ ] README có mục "Dữ liệu câu hỏi": nguồn, tác giả, giấy phép (đọc giấy phép thật trước khi ghi)
+- [x] Báo số câu mỗi file và số câu có đáp án (test 9.833/0, valid 744/744, train 303/303; 6 môn CNTT lấy 98 câu, bỏ 15 câu LaTeX)
+- [x] `parseRow()` chạy trên mọi dòng đầu ra: 0 lỗi
+- [x] README có mục "Dữ liệu câu hỏi": nguồn, tác giả, giấy phép MIT (đọc `LICENSE.txt` của repo gốc)
 **Kiểm chứng:**
-- [ ] Unit test hàm chuyển một dòng; import thử qua ImportPanel trên DB dev
+- [x] Unit test hàm chuyển một dòng (4 test); import thử qua ImportPanel trên DB dev: 98 câu, 6 chủ đề
 **Cỡ:** M
 
 #### T15: Kiểm chứng prefix hàng đợi riêng cho e2e (Phần 2)

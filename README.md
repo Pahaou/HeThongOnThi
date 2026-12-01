@@ -64,6 +64,23 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - [Hiệu năng và kịch bản sự cố](docs/hieu-nang.md)
 - [Rà soát bảo mật](docs/bao-mat.md)
 
+## Dữ liệu câu hỏi
+Ngoài câu giảng viên tự soạn, có thể nạp câu trắc nghiệm CNTT từ **VMLU** (Vietnamese Multitask Language Understanding) của Zalo AI và JAIST: [github.com/ZaloAI-Jaist/VMLU](https://github.com/ZaloAI-Jaist/VMLU), giấy phép MIT (Copyright (c) 2023 Zalo AI and JAIST). Dữ liệu tải về không commit vào repo.
+
+```bash
+cd backend && mkdir -p scripts/data/vmlu && cd scripts/data/vmlu
+for f in test valid train; do curl -sSLO https://huggingface.co/datasets/tridm/VMLU/resolve/main/$f.jsonl; done
+cd ../../.. && npx ts-node scripts/vmlu-to-xlsx.ts            # mặc định 6 môn CNTT, ghi vào scripts/data/vmlu/out/
+npx ts-node scripts/vmlu-to-xlsx.ts --subjects 13,20 --out ./out
+```
+Sau đó vào ngân hàng câu hỏi của khóa học → **Nhập từ Excel** → chọn file sinh ra. Chủ đề là tên môn.
+
+Kết quả chạy ngày 02/12/2026 (bản sao trên Hugging Face `tridm/VMLU`):
+- `test.jsonl` 9.833 câu nhưng **0 câu có đáp án**: VMLU giấu đáp án tập test để chấm bảng xếp hạng. Chỉ `valid.jsonl` (744/744) và `train.jsonl` (303/303) dùng được.
+- 6 môn CNTT lấy được **98 câu**: Tin học ứng dụng 20, Kiến trúc máy tính 20, Mạng máy tính 18, Toán rời rạc 2, Nhập môn lập trình 18, Hệ điều hành 20. Bỏ 15 câu có công thức LaTeX (gần hết môn Toán rời rạc, viết tập hợp bằng `\left \{ … \right \}`), không câu nào trùng hoặc có ảnh.
+- Mọi dòng đầu ra qua `parseRow()` của tính năng import (0 lỗi); đã nhập thử 98 câu qua màn Nhập từ Excel trên DB dev.
+- VMLU không có độ khó: mọi câu là "Trung bình", loại "Một đáp án", phần giải thích ghi mã câu gốc để tra lại.
+
 ## Tính năng AI
 Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
 
