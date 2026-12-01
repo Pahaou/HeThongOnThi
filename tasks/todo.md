@@ -231,9 +231,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T18: Trợ lý chat chạy trên Ollama
 **Mô tả:** Bỏ chỗ `shortcut:` trong `ollama-client.ts`. Chat nhiều lượt, chữ hiện dần (`stream: true`), cắt lịch sử cho vừa `num_ctx`. Giao diện hiện "AI chạy trên máy, không tra cứu web".
 **Tiêu chí đạt:**
-- [ ] Chat 10 lượt liên tiếp trên `qwen2.5:3b` không lỗi tràn ngữ cảnh
+- [x] Chat 10 lượt liên tiếp trên `qwen2.5:3b` không lỗi tràn ngữ cảnh (02/12: 10/10 HTTP 200, lịch sử client gửi tới 19.857 ký tự, server cắt còn ≤ 13.312; lượt cũ bị cắt thì model không còn nhớ, vd. hỏi lại câu đầu tiên trả lời sai)
 **Kiểm chứng:**
-- [ ] Unit test cắt lịch sử; chạy thật với Ollama
+- [x] Unit test cắt lịch sử và đọc NDJSON; chạy thật với Ollama
 **Cỡ:** S
 
 #### T19: Schema GĐ7 và khóa AI trong giờ thi

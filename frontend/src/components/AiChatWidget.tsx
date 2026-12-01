@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Markdown from 'react-markdown'
 import { useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
-import { apiStream } from '../lib/api'
+import { api, apiStream } from '../lib/api'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -37,6 +37,8 @@ export function AiChatWidget() {
   const abortRef = useRef<AbortController | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  // null: chưa biết; false: AI chạy trên máy (Ollama), không tra web được
+  const [webSearch, setWebSearch] = useState<boolean | null>(null)
 
   // Đổi tài khoản thì xóa hội thoại cũ
   useEffect(() => {
@@ -52,6 +54,13 @@ export function AiChatWidget() {
   useEffect(() => {
     if (open) inputRef.current?.focus()
   }, [open])
+
+  useEffect(() => {
+    if (!open || webSearch !== null) return
+    api<{ webSearch: boolean }>('/ai/status')
+      .then((s) => setWebSearch(s.webSearch))
+      .catch(() => undefined)
+  }, [open, webSearch])
 
   // Không hiện khi chưa đăng nhập và trong phòng thi (server cũng khóa chat lúc đang thi)
   if (!user || /^\/exams\/[^/]+\/take/.test(pathname)) return null
@@ -122,7 +131,9 @@ export function AiChatWidget() {
           <header className="ai-chat-head">
             <div>
               <strong>Trợ lý AI</strong>
-              <span className="muted">Tra tài liệu · hỏi bài · gợi ý ôn tập</span>
+              <span className="muted">
+                {webSearch === false ? 'AI chạy trên máy, không tra cứu web' : 'Tra tài liệu · hỏi bài · gợi ý ôn tập'}
+              </span>
             </div>
             <button type="button" className="link" onClick={newChat} disabled={!messages.length && !busy}>
               Cuộc trò chuyện mới
@@ -136,7 +147,7 @@ export function AiChatWidget() {
             {messages.length === 0 && (
               <div className="ai-chat-empty">
                 <p>
-                  Chào {user.fullName}! Mình có thể tìm tài liệu trên web, giải thích kiến thức
+                  Chào {user.fullName}! Mình có thể {webSearch === false ? '' : 'tìm tài liệu trên web, '}giải thích kiến thức
                   {user.role === 'STUDENT' ? ' và gợi ý cách ôn thi.' : ', soạn bài và soạn đề.'}
                 </p>
                 {suggestions.map((s) => (

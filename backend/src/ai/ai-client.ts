@@ -82,6 +82,8 @@ export interface AiClient {
   readonly model: string;
   /** Model cho tác vụ ngắn: giải thích, lời khuyên, tóm tắt */
   readonly fastModel: string;
+  /** Chat có tra cứu web được không (Claude có, Ollama không) */
+  readonly webSearch: boolean;
   /**
    * Trả JSON đã parse nhưng CHƯA kiểm tra: schema chỉ để ép model trả đúng
    * dạng. Kiểm tra từng phần tử nằm ở askJson/askList (ai-tasks.ts).
@@ -102,6 +104,7 @@ export class AnthropicAiClient implements AiClient {
   private readonly logger = new Logger(AnthropicAiClient.name);
   private readonly client: Anthropic | null;
   readonly available: boolean;
+  readonly webSearch = true;
   readonly model: string;
   readonly fastModel: string;
 
