@@ -26,7 +26,9 @@ import { AiService } from './ai.service';
 import {
   ChatDto,
   GenerateQuestionsDto,
+  FillGapDto,
   ReviewQuestionsDto,
+  SuggestBlueprintDto,
 } from './dto/ai.dto';
 import { AiExamLock } from './exam-lock.guard';
 
@@ -92,6 +94,27 @@ export class AiController {
     @Body() dto: ReviewQuestionsDto,
   ) {
     return this.ai.fillExplanations(actor, courseId, dto);
+  }
+
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Post('manage/courses/:courseId/ai/suggest-blueprint')
+  @HttpCode(HttpStatus.OK)
+  suggestBlueprint(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: SuggestBlueprintDto,
+  ) {
+    return this.ai.suggestBlueprint(actor, courseId, dto);
+  }
+
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Post('manage/courses/:courseId/ai/fill-gap')
+  fillGap(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: FillGapDto,
+  ) {
+    return this.ai.fillGap(actor, courseId, dto);
   }
 
   @Post('ai/questions/:id/explain')

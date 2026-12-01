@@ -61,6 +61,40 @@ export class ReviewQuestionsDto {
   questionIds?: string[];
 }
 
+export class SuggestBlueprintDto {
+  /** Mục tiêu đề bằng lời, vd. "ôn cuối kỳ, nặng phần HTTP" */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  goal?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(100)
+  totalQuestions?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(180)
+  durationMin?: number;
+}
+
+/** Sinh bù câu cho một ô thiếu của ma trận, tài liệu là nội dung bài học của khóa */
+export class FillGapDto {
+  @IsUUID()
+  topicId!: string;
+
+  @IsEnum(Difficulty)
+  difficulty!: Difficulty;
+
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  count!: number;
+}
+
 export class ChatTurnDto {
   @IsIn(['user', 'assistant'])
   role!: 'user' | 'assistant';
