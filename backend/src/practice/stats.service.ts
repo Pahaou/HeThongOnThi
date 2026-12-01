@@ -45,6 +45,8 @@ export class StatsService {
         WHERE a.user_id = ${user.sub}::uuid
           AND a.course_id = ${courseId}::uuid
           AND pa.is_correct IS NOT NULL
+          -- Câu cá nhân (AI tạo, chưa kiểm duyệt) không tính vào năng lực (ADR-006)
+          AND q.owner_id IS NULL
         GROUP BY q.topic_id, q.difficulty`,
       this.prisma.topic.findMany({
         where: { courseId },
@@ -160,9 +162,11 @@ export class StatsService {
                COALESCE(pa.answered_at, a.submitted_at, a.started_at) AS at
         FROM practice_answers pa
         JOIN practice_attempts a ON a.id = pa.attempt_id
+        JOIN questions q ON q.id = pa.question_id
         WHERE a.user_id = ${userId}::uuid
           AND a.course_id = ${courseId}::uuid
           AND pa.is_correct IS NOT NULL
+          AND q.owner_id IS NULL
       )
       SELECT question_id,
              count(*) FILTER (WHERE NOT is_correct) AS wrong_count,

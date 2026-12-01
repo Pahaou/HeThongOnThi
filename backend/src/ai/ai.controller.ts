@@ -24,6 +24,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { AiService } from './ai.service';
 import { ChatDto, GenerateQuestionsDto } from './dto/ai.dto';
+import { AiExamLock } from './exam-lock.guard';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 // Chặn gọi dồn dập ngoài giới hạn lượt/ngày
@@ -31,6 +32,7 @@ const AI_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 const SOURCE_EXTENSIONS = new Set(['.pdf', '.txt', '.md']);
 
 @Throttle(AI_THROTTLE)
+@AiExamLock()
 @Controller()
 export class AiController {
   constructor(private readonly ai: AiService) {}

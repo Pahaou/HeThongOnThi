@@ -458,7 +458,7 @@ describe('AI features (e2e, AI giả)', () => {
       },
     });
     const callsBefore = fake.count('CHAT');
-    await chat(student, ask).expect(403);
+    await chat(student, ask).expect(423);
     expect(fake.count('CHAT')).toBe(callsBefore);
     await prisma.exam.delete({ where: { id: exam.id } });
 

@@ -16,18 +16,24 @@ enum Role {
 }
 
 model User {
-  id                String            @id @default(uuid()) @db.Uuid
-  email             String            @unique
-  passwordHash      String            @map("password_hash")
-  fullName          String            @map("full_name")
-  role              Role              @default(STUDENT)
-  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  id                String             @id @default(uuid()) @db.Uuid
+  email             String             @unique
+  passwordHash      String             @map("password_hash")
+  fullName          String             @map("full_name")
+  role              Role               @default(STUDENT)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   refreshTokens     RefreshToken[]
   courses           Course[]
   enrollments       Enrollment[]
   learningPaths     LearningPath[]
-  questions         Question[]
+  questions         Question[]         @relation("QuestionCreatedBy")
+  // GĐ7: câu cá nhân (học viên) và câu học viên đề xuất cho giảng viên
+  ownedQuestions    Question[]         @relation("QuestionOwner")
+  proposedQuestions Question[]         @relation("QuestionProposedBy")
+  questionSets      QuestionSet[]
+  chats             ChatConversation[]
+  aiReports         AiReport[]
   attempts          PracticeAttempt[]
   examsCreated      Exam[]
   extensionsGranted TimeExtension[]
@@ -78,6 +84,7 @@ model Course {
   blueprints   ExamBlueprint[]
   attempts     PracticeAttempt[]
   exams        Exam[]
+  questionSets QuestionSet[]
 
   @@index([instructorId])
   @@index([published])
@@ -112,6 +119,7 @@ model Lesson {
   progress    LessonProgress[]
   lastOf      Enrollment[]
   questions   Question[]
+  sets        QuestionSet[]
 
   @@index([chapterId, position])
   @@map("lessons")
@@ -216,6 +224,8 @@ enum QuestionStatus {
   DRAFT
   ACTIVE
   ARCHIVED
+  // Câu cá nhân của học viên do AI sinh (GĐ7): chỉ chủ sở hữu thấy, không vào ngân hàng chung
+  PERSONAL
 }
 
 model Topic {
@@ -233,29 +243,48 @@ model Topic {
 }
 
 model Question {
-  id            String           @id @default(uuid()) @db.Uuid
-  courseId      String           @map("course_id") @db.Uuid
-  topicId       String           @map("topic_id") @db.Uuid
+  id                   String            @id @default(uuid()) @db.Uuid
+  courseId             String            @map("course_id") @db.Uuid
+  topicId              String            @map("topic_id") @db.Uuid
   // Bài học liên quan, để AI giải thích dựa trên nội dung bài (giai đoạn 4)
-  lessonId      String?          @map("lesson_id") @db.Uuid
-  createdById   String           @map("created_by_id") @db.Uuid
-  type          QuestionType
-  difficulty    Difficulty
-  content       String
-  explanation   String           @default("")
-  source        QuestionSource   @default(MANUAL)
-  status        QuestionStatus   @default(ACTIVE)
-  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz
-  course        Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  topic         Topic            @relation(fields: [topicId], references: [id], onDelete: NoAction)
-  lesson        Lesson?          @relation(fields: [lessonId], references: [id], onDelete: SetNull)
-  createdBy     User             @relation(fields: [createdById], references: [id])
-  options       QuestionOption[]
-  answers       PracticeAnswer[]
-  aiExplanation AiExplanation?
+  lessonId             String?           @map("lesson_id") @db.Uuid
+  createdById          String            @map("created_by_id") @db.Uuid
+  type                 QuestionType
+  difficulty           Difficulty
+  content              String
+  explanation          String            @default("")
+  source               QuestionSource    @default(MANUAL)
+  status               QuestionStatus    @default(ACTIVE)
+  // GĐ7 (ADR-006): có giá trị = câu cá nhân của học viên, status PERSONAL; null = ngân hàng chung.
+  // DB kiểm tra: status = PERSONAL khi và chỉ khi owner_id có giá trị
+  ownerId              String?           @map("owner_id") @db.Uuid
+  setId                String?           @map("set_id") @db.Uuid
+  // Đoạn tài liệu làm căn cứ cho câu AI sinh, để giảng viên đối chiếu khi duyệt
+  sourceExcerpt        String?           @map("source_excerpt")
+  // Giải thích AI đề xuất cho câu còn thiếu, chờ giảng viên duyệt mới chép vào explanation
+  suggestedExplanation String?           @map("suggested_explanation")
+  // Học viên đề xuất câu cá nhân này cho giảng viên (câu này là bản chép, DRAFT)
+  proposedById         String?           @map("proposed_by_id") @db.Uuid
+  // Học viên báo câu cá nhân sai
+  reportedAt           DateTime?         @map("reported_at") @db.Timestamptz
+  reportNote           String?           @map("report_note")
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  course               Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic                Topic             @relation(fields: [topicId], references: [id], onDelete: NoAction)
+  lesson               Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  createdBy            User              @relation("QuestionCreatedBy", fields: [createdById], references: [id])
+  owner                User?             @relation("QuestionOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  proposedBy           User?             @relation("QuestionProposedBy", fields: [proposedById], references: [id], onDelete: SetNull)
+  set                  QuestionSet?      @relation(fields: [setId], references: [id], onDelete: Cascade)
+  options              QuestionOption[]
+  answers              PracticeAnswer[]
+  aiExplanation        AiExplanation?
+  aiReview             AiQuestionReview?
 
   @@index([courseId, status])
+  @@index([ownerId])
+  @@index([setId])
   @@index([topicId, difficulty])
   @@map("questions")
 }
@@ -309,6 +338,8 @@ enum PracticeMode {
   MOCK
   // Ôn theo điểm yếu: câu sai chưa khắc phục + chủ đề yếu (giai đoạn 4)
   WEAKNESS
+  // Ôn bộ câu cá nhân do AI sinh (GĐ7)
+  PERSONAL
 }
 
 model PracticeAttempt {
@@ -326,6 +357,11 @@ model PracticeAttempt {
   correctCount Int              @default(0) @map("correct_count")
   // Thang điểm 10, làm tròn 2 chữ số
   score        Float?
+  // GĐ7: đề thi thử do AI cấu hình (yêu cầu gốc + ma trận đã kiểm tra)
+  spec         Json?
+  // GĐ7: ôn bộ câu cá nhân
+  setId        String?          @map("set_id") @db.Uuid
+  set          QuestionSet?     @relation(fields: [setId], references: [id], onDelete: SetNull)
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   course       Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   blueprint    ExamBlueprint?   @relation(fields: [blueprintId], references: [id], onDelete: SetNull)
@@ -535,6 +571,14 @@ enum AiFeature {
   EXPLAIN
   ADVICE
   CHAT
+  // GĐ7
+  REVIEW_QUESTIONS
+  FILL_EXPLANATIONS
+  SUGGEST_BLUEPRINT
+  EXAM_SUMMARY
+  PERSONAL_QUESTIONS
+  MOCK_CONFIG
+  MOCK_ANALYSIS
 }
 
 enum AiCallStatus {
@@ -575,4 +619,101 @@ model AiExplanation {
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@map("ai_explanations")
+}
+
+// ---------- GĐ7: mở rộng AI theo vai trò (ADR-006) ----------
+
+/// Bộ câu cá nhân học viên tự soạn bằng AI
+model QuestionSet {
+  id        String            @id @default(uuid()) @db.Uuid
+  ownerId   String            @map("owner_id") @db.Uuid
+  courseId  String            @map("course_id") @db.Uuid
+  // Nguồn là bài học (null nếu tài liệu riêng)
+  lessonId  String?           @map("lesson_id") @db.Uuid
+  title     String
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  course    Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson    Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  questions Question[]
+  attempts  PracticeAttempt[]
+
+  @@index([ownerId, courseId])
+  @@map("question_sets")
+}
+
+enum ReviewFlag {
+  // Nghi đáp án được đánh dấu đúng là sai
+  WRONG_KEY
+  // Câu một đáp án nhưng có nhiều phương án cùng đúng
+  MULTIPLE_CORRECT
+  AMBIGUOUS
+  DOUBLE_NEGATIVE
+  DUPLICATE
+}
+
+/// Cờ cảnh báo AI gắn cho câu DRAFT/import; chỉ là cảnh báo, giảng viên quyết định
+model AiQuestionReview {
+  questionId String       @id @map("question_id") @db.Uuid
+  flags      ReviewFlag[]
+  note       String       @default("")
+  model      String
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  question   Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("ai_question_reviews")
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+model ChatConversation {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  title     String
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid()) @db.Uuid
+  conversationId String           @map("conversation_id") @db.Uuid
+  role           ChatRole
+  content        String
+  // Trang đang mở lúc hỏi: { lessonId } hoặc { practiceAttemptId }
+  context        Json?
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("chat_messages")
+}
+
+enum AiReportKind {
+  EXAM_SUMMARY
+  MOCK_ANALYSIS
+  LESSON_SUMMARY
+}
+
+/// Nhận xét dài của AI, lưu để mở lại không phải gọi AI
+model AiReport {
+  id        String       @id @default(uuid()) @db.Uuid
+  kind      AiReportKind
+  // exam_id / practice_attempt_id / lesson_id tùy kind
+  subjectId String       @map("subject_id") @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  content   String
+  model     String
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, subjectId, userId])
+  @@map("ai_reports")
 }

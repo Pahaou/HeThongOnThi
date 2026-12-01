@@ -4,6 +4,8 @@ import { PracticeModule } from '../practice/practice.module';
 import { AI_CLIENT, AnthropicAiClient } from './ai-client';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
+import { AiUsageService } from './ai-usage.service';
+import { ExamLockGuard } from './exam-lock.guard';
 import { OllamaAiClient } from './ollama-client';
 
 @Module({
@@ -11,6 +13,8 @@ import { OllamaAiClient } from './ollama-client';
   controllers: [AiController],
   providers: [
     AiService,
+    AiUsageService,
+    ExamLockGuard,
     {
       provide: AI_CLIENT,
       inject: [ConfigService],
@@ -21,5 +25,7 @@ import { OllamaAiClient } from './ollama-client';
           : new AnthropicAiClient(config),
     },
   ],
+  // Dùng lại ở các module AI khác (đếm lượt, khóa trong giờ thi, gọi AI)
+  exports: [AI_CLIENT, AiUsageService, ExamLockGuard],
 })
 export class AiModule {}
