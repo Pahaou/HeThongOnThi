@@ -12,6 +12,7 @@ import {
   AiCallStatus,
   AiFeature,
   QuestionSource,
+  QuestionType,
   Role,
   QuestionStatus,
 } from '../generated/prisma/client';
@@ -19,6 +20,7 @@ import { assertLearner } from '../practice/learner-access';
 import { PracticeService } from '../practice/practice.service';
 import { StatsService } from '../practice/stats.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { normalizeContent } from '../questions/normalize';
 import { validateOptions } from '../questions/question-rules';
 import {
   AI_CLIENT,
@@ -120,6 +122,24 @@ export class AiService {
     }
 
     await this.usage.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
+    // Few-shot: vài câu đã duyệt cùng chủ đề làm mẫu (ngân hàng chung, không lấy câu cá nhân)
+    const examples = await this.prisma.question.findMany({
+      where: {
+        topicId: topic.id,
+        status: QuestionStatus.ACTIVE,
+        ownerId: null,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 3,
+      select: {
+        type: true,
+        content: true,
+        options: {
+          orderBy: { position: 'asc' },
+          select: { content: true, isCorrect: true },
+        },
+      },
+    });
     let result;
     try {
       result = await tasks.generateQuestions(this.ai, {
@@ -128,6 +148,8 @@ export class AiService {
         count: dto.count,
         text,
         pdfBase64,
+        types: dto.types,
+        examples,
       });
     } catch (e) {
       await this.usage.log(
@@ -145,11 +167,28 @@ export class AiService {
       throw e;
     }
 
+    // Sai luật phương án hoặc sai loại được chọn: bỏ
+    const allowed = new Set(dto.types ?? Object.values(QuestionType));
     const valid = result.items.filter(
-      (q) => q.content.trim() && validateOptions(q.type, q.options) === null,
+      (q) =>
+        q.content.trim() &&
+        allowed.has(q.type) &&
+        validateOptions(q.type, q.options) === null,
     );
+    // Trùng với câu đã có trong ngân hàng của khóa, hoặc trùng nhau trong cùng lượt: bỏ
+    const existing = await this.prisma.question.findMany({
+      where: { courseId, ownerId: null },
+      select: { content: true },
+    });
+    const seen = new Set(existing.map((q) => normalizeContent(q.content)));
+    const fresh = valid.filter((q) => {
+      const key = normalizeContent(q.content);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     await this.prisma.$transaction(
-      valid.map((q) =>
+      fresh.map((q) =>
         this.prisma.question.create({
           data: {
             courseId,
@@ -160,6 +199,7 @@ export class AiService {
             difficulty: dto.difficulty,
             content: q.content.trim(),
             explanation: q.explanation.trim(),
+            sourceExcerpt: q.sourceExcerpt.trim().slice(0, 2000) || null,
             source: QuestionSource.AI,
             // Chờ giảng viên duyệt mới vào ngân hàng chính thức
             status: QuestionStatus.DRAFT,
@@ -181,9 +221,10 @@ export class AiService {
       result.usage,
     );
     return {
-      created: valid.length,
-      // Câu sai cấu trúc (bị loại khi kiểm tra schema) và câu sai luật phương án
+      created: fresh.length,
+      // Câu sai cấu trúc (bị loại khi kiểm tra schema), sai luật phương án hoặc sai loại
       skipped: result.rejected + result.items.length - valid.length,
+      duplicates: valid.length - fresh.length,
     };
   }
 

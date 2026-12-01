@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../../lib/api'
-import { DIFFICULTY_LABEL, type Topic } from '../../lib/questions'
+import { DIFFICULTY_LABEL, TYPE_LABEL, type QuestionType, type Topic } from '../../lib/questions'
 
 interface LessonRef {
   id: string
@@ -25,6 +25,7 @@ export function AiGeneratePanel({
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [types, setTypes] = useState<QuestionType[]>(['SINGLE', 'MULTIPLE', 'TRUE_FALSE'])
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -33,6 +34,8 @@ export function AiGeneratePanel({
     body.append('topicId', String(form.get('topicId')))
     body.append('difficulty', String(form.get('difficulty')))
     body.append('count', String(form.get('count')))
+    if (types.length === 0) return setError('Chọn ít nhất một loại câu')
+    body.append('types', types.join(','))
     if (kind === 'lesson') body.append('lessonId', String(form.get('lessonId')))
     if (kind === 'text') body.append('text', String(form.get('text')))
     if (kind === 'file') {
@@ -44,13 +47,17 @@ export function AiGeneratePanel({
     setError(null)
     setMessage(null)
     try {
-      const res = await api<{ created: number; skipped: number }>(`/manage/courses/${courseId}/ai/generate-questions`, {
-        method: 'POST',
-        body,
-      })
+      const res = await api<{ created: number; skipped: number; duplicates: number }>(
+        `/manage/courses/${courseId}/ai/generate-questions`,
+        { method: 'POST', body },
+      )
+      const dropped = [
+        res.skipped ? `${res.skipped} câu sai định dạng` : '',
+        res.duplicates ? `${res.duplicates} câu trùng ngân hàng hoặc trùng nhau` : '',
+      ].filter(Boolean)
       setMessage(
         `AI đã đề xuất ${res.created} câu (đang ở trạng thái chờ duyệt)` +
-          (res.skipped ? `, bỏ ${res.skipped} câu sai định dạng.` : '.'),
+          (dropped.length ? `; đã bỏ ${dropped.join(', ')}.` : '.'),
       )
       onCreated(res.created)
     } catch (err) {
@@ -95,6 +102,20 @@ export function AiGeneratePanel({
           <input name="count" type="number" min={1} max={20} defaultValue={5} required />
         </label>
       </div>
+
+      <fieldset className="topic-picks">
+        <legend className="small muted">Loại câu</legend>
+        {(Object.keys(TYPE_LABEL) as QuestionType[]).map((t) => (
+          <label key={t} className="choice">
+            <input
+              type="checkbox"
+              checked={types.includes(t)}
+              onChange={(e) => setTypes((cur) => (e.target.checked ? [...cur, t] : cur.filter((x) => x !== t)))}
+            />
+            {TYPE_LABEL[t]}
+          </label>
+        ))}
+      </fieldset>
 
       <fieldset className="topic-picks">
         <legend className="small muted">Tài liệu</legend>

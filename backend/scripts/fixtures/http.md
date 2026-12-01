@@ -1,0 +1,7 @@
+HTTP (HyperText Transfer Protocol) là giao thức tầng ứng dụng dùng để trao đổi dữ liệu giữa trình duyệt (client) và máy chủ web (server). HTTP hoạt động theo mô hình yêu cầu – phản hồi: client gửi một request, server trả về một response. HTTP là giao thức không trạng thái (stateless): mỗi request độc lập, server không tự nhớ các request trước đó; muốn duy trì phiên đăng nhập thì phải dùng thêm cookie hoặc token.
+
+Mặc định HTTP chạy trên TCP cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443. Một request gồm dòng yêu cầu (phương thức, đường dẫn, phiên bản), các header và phần thân (body) nếu có. Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa. GET, PUT và DELETE là idempotent: gửi lặp lại nhiều lần cho cùng kết quả như gửi một lần; POST thì không.
+
+Response có mã trạng thái gồm 3 chữ số. Nhóm 2xx là thành công (200 OK, 201 Created). Nhóm 3xx là chuyển hướng (301 Moved Permanently, 304 Not Modified). Nhóm 4xx là lỗi phía client (400 Bad Request, 401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found). Nhóm 5xx là lỗi phía server (500 Internal Server Error, 503 Service Unavailable).
+
+Header Content-Type cho biết kiểu dữ liệu của body, ví dụ application/json hoặc text/html. Header Cache-Control điều khiển việc lưu đệm; với max-age=3600 trình duyệt được dùng bản lưu trong 3600 giây. HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1.

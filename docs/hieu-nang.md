@@ -59,4 +59,10 @@
 - Đổi prompt (cấm câu phủ định và phương án chồng ý; nêu đủ mọi đáp án đúng) và giới hạn số token đầu ra nâng tỉ lệ câu dùng được từ 3/10 lên 5–6/10, và hết trường hợp giải thích chạy quá 30 giây.
 - `qwen3:4b` bị loại: không vừa VRAM (16 token/giây), sinh 10 câu quá 120 giây nên rơi về dự phòng.
 - Đặt model không tồn tại: sinh câu hỏi trả 503 có hướng dẫn soạn tay, giải thích và gợi ý dùng dự phòng, không có lỗi 500.
+- **Đo lại sau khi nâng cấp sinh câu hỏi (T20, 02/12/2026)**, cùng máy và model, 3 lần × 10 câu, độ khó trung bình, mỗi lần một khóa mới (không có câu mẫu, không có câu để loại trùng). Đoạn tài liệu HTTP gốc của lần đo 27/11 không được lưu nên đã viết lại một đoạn cùng phạm vi (1.559 ký tự) và lưu tại `backend/scripts/fixtures/http.md`; kết quả từng câu ở `docs/do-ai/2026-12-02-sinh-cau-http-ollama.json`. Vì tài liệu khác, so sánh với 3/6/5 chỉ mang tính tương đối.
+  - Thời gian 27,6–31,5 giây (cũ 21–27). Token vào 784, ra 1.992–2.257 mỗi lần (cũ 444 / 953): prompt dài hơn vì thêm luật loại câu, và mỗi câu kèm đoạn căn cứ.
+  - Câu dùng được ngay, không phải sửa (Claude Code chấm theo tiêu chí: đúng theo tài liệu, một đáp án đúng rõ ràng, phương án nhiễu hợp lý, không sai thuật ngữ): **1, 7, 5 trên 10**. Lần 3 app loại 1 câu sai định dạng. Không cải thiện rõ so với 3/6/5.
+  - Lỗi thường gặp: gán tính chất sai cho HTTP/2 ("dùng nhiều kết nối TCP"), coi HTTP chạy "cổng 80 và 443", sai tên mã ("201 OK"), nhiều câu cùng ý về HTTP/2 trong một lượt (loại trùng chỉ bắt câu trùng chữ, không bắt trùng ý).
+  - Dù prompt cho phép trộn ba loại, cả 29 câu đều là "một đáp án": `qwen2.5:3b` không theo yêu cầu trộn loại.
+  - Đoạn căn cứ có ở mọi câu và phần lớn chép đúng nguyên văn tài liệu, nên giảng viên đối chiếu nhanh được. Đây là điểm cải thiện chính của T20 với model nhỏ.
 - Kết luận: dùng được để demo luồng AI thật không tốn phí. Câu AI sinh **phải** được giảng viên duyệt (app đã bắt buộc). Muốn chất lượng cao hơn thì dùng Claude API hoặc model lớn hơn trên máy có GPU nhiều VRAM hơn.

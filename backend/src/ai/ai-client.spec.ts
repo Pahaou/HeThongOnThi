@@ -85,6 +85,7 @@ describe('AnthropicAiClient + askList: đầu ra hỏng', () => {
         { content: 'Sai', isCorrect: false },
       ],
       explanation: '',
+      sourceExcerpt: 'HTTP không lưu trạng thái.',
     };
     create.mockResolvedValue(
       message(JSON.stringify({ items: [good, { type: 'ESSAY' }] })),
