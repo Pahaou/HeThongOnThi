@@ -222,10 +222,10 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T17: Hàm dùng chung gọi AI có cấu trúc
 **Mô tả:** Một hàm: gọi AI → parse JSON → kiểm tra bằng schema Zod → trả kết quả hoặc lỗi có kiểu (`AiUnavailableError`, `AiInvalidOutputError`). Claude dùng structured output, Ollama dùng `format` JSON schema. Chuyển sinh câu, giải thích, gợi ý (5.5) sang hàm này.
 **Tiêu chí đạt:**
-- [ ] Không còn đoạn parse JSON riêng lẻ trong từng tính năng
-- [ ] Số bản ghi bị loại được đếm và trả về cho người dùng
+- [x] Không còn đoạn parse JSON riêng lẻ trong từng tính năng
+- [x] Số bản ghi bị loại được đếm và trả về cho người dùng
 **Kiểm chứng:**
-- [ ] Unit test với đầu ra hỏng (JSON lỗi, thiếu trường, sai enum) cho cả hai client; e2e AI cũ vẫn qua
+- [x] Unit test với đầu ra hỏng (JSON lỗi, thiếu trường, sai enum) cho cả hai client; e2e AI cũ vẫn qua
 **Cỡ:** M
 
 #### T18: Trợ lý chat chạy trên Ollama

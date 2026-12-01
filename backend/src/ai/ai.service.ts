@@ -28,11 +28,11 @@ import {
   AI_CLIENT,
   AI_DISABLED_MESSAGE,
   type AiClient,
-  type ChatInput,
   type ChatTurn,
   AiUnavailableError,
   type AiUsageInfo,
 } from './ai-client';
+import * as tasks from './ai-tasks';
 import { GenerateQuestionsDto } from './dto/ai.dto';
 import { fallbackAdvice, pickWeaknessQuestions } from './weakness';
 
@@ -43,7 +43,7 @@ const DEFAULT_LIMITS: Record<AiFeature, number> = {
   ADVICE: 10,
   CHAT: 50,
 };
-const AUDIENCE: Record<Role, ChatInput['audience']> = {
+const AUDIENCE: Record<Role, tasks.ChatAudience> = {
   STUDENT: 'học viên',
   INSTRUCTOR: 'giảng viên',
   ADMIN: 'quản trị viên',
@@ -146,7 +146,7 @@ export class AiService {
     await this.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
     let result;
     try {
-      result = await this.ai.generateQuestions({
+      result = await tasks.generateQuestions(this.ai, {
         topicName: topic.name,
         difficulty: dto.difficulty,
         count: dto.count,
@@ -169,7 +169,7 @@ export class AiService {
       throw e;
     }
 
-    const valid = result.questions.filter(
+    const valid = result.items.filter(
       (q) => q.content.trim() && validateOptions(q.type, q.options) === null,
     );
     await this.prisma.$transaction(
@@ -206,7 +206,8 @@ export class AiService {
     );
     return {
       created: valid.length,
-      skipped: result.questions.length - valid.length,
+      // Câu sai cấu trúc (bị loại khi kiểm tra schema) và câu sai luật phương án
+      skipped: result.rejected + result.items.length - valid.length,
     };
   }
 
@@ -265,7 +266,7 @@ export class AiService {
       return fallback('Bạn đã dùng hết lượt giải thích AI hôm nay');
     }
     try {
-      const result = await this.ai.explain({
+      const result = await tasks.explain(this.ai, {
         question: question.content,
         options: question.options.map((o) => ({
           content: o.content,
@@ -327,7 +328,7 @@ export class AiService {
       };
     } else {
       try {
-        const r = await this.ai.advise({
+        const r = await tasks.advise(this.ai, {
           courseTitle: course.title,
           weakTopics: weakTopics.map((t) => ({
             name: t.name,
@@ -447,7 +448,7 @@ export class AiService {
     try {
       const { usage } = await this.ai.chat({
         messages,
-        audience: AUDIENCE[user.role],
+        system: tasks.chatSystem(AUDIENCE[user.role]),
         onText,
         signal,
       });
