@@ -19,6 +19,7 @@ import {
   OptionDto,
   TopicDto,
   UpdateQuestionDto,
+  BulkQuestionsDto,
 } from './dto/question.dto';
 import { parseRow, ParsedQuestion } from './excel-import';
 import { ImportFileError, readQuestionRows } from './excel-workbook';
@@ -144,6 +145,47 @@ export class QuestionsService {
       }),
     ]);
     return { total, page: query.page, pageSize: query.pageSize, items };
+  }
+
+  /**
+   * Duyệt hoặc loại nhiều câu chờ duyệt. Chỉ tác động câu DRAFT của ngân hàng
+   * khóa này; câu duyệt vẫn phải qua luật phương án như khi sửa từng câu.
+   */
+  async bulk(actor: JwtPayload, courseId: string, dto: BulkQuestionsDto) {
+    await this.assertCourse(actor, courseId);
+    const questions = await this.prisma.question.findMany({
+      where: { id: { in: dto.ids }, courseId, ownerId: null },
+      include: { options: true },
+    });
+    if (questions.length !== new Set(dto.ids).size) {
+      throw new NotFoundException('Có câu hỏi không thuộc khóa học này');
+    }
+    const drafts = questions.filter((q) => q.status === QuestionStatus.DRAFT);
+    const invalid =
+      dto.action === 'APPROVE'
+        ? drafts.filter((q) => validateOptions(q.type, q.options) !== null)
+        : [];
+    const target = drafts.filter((q) => !invalid.includes(q));
+    const { count } = await this.prisma.question.updateMany({
+      // Lọc lại theo trạng thái để hai thao tác đồng thời không duyệt chồng
+      where: {
+        id: { in: target.map((q) => q.id) },
+        status: QuestionStatus.DRAFT,
+      },
+      data: {
+        status:
+          dto.action === 'APPROVE'
+            ? QuestionStatus.ACTIVE
+            : QuestionStatus.ARCHIVED,
+      },
+    });
+    return {
+      updated: count,
+      // Câu không ở trạng thái chờ duyệt thì bỏ qua
+      notDraft: questions.length - drafts.length,
+      // Câu chưa hợp lệ (vd. một đáp án mà có 2 đáp án đúng) phải sửa trước khi duyệt
+      invalid: invalid.map((q) => ({ id: q.id, content: q.content })),
+    };
   }
 
   async get(actor: JwtPayload, questionId: string) {

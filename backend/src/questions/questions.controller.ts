@@ -27,6 +27,7 @@ import {
   ListQuestionsQuery,
   TopicDto,
   UpdateQuestionDto,
+  BulkQuestionsDto,
 } from './dto/question.dto';
 import { buildQuestionTemplate } from './excel-workbook';
 import { QuestionsService } from './questions.service';
@@ -122,6 +123,16 @@ export class QuestionsController {
     @UploadedFile() file: Express.Multer.File | undefined,
   ) {
     return this.questions.importExcel(actor, courseId, file);
+  }
+
+  @Post('courses/:courseId/questions/bulk')
+  @HttpCode(HttpStatus.OK)
+  bulk(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: BulkQuestionsDto,
+  ) {
+    return this.questions.bulk(actor, courseId, dto);
   }
 
   @Get('questions/:id')

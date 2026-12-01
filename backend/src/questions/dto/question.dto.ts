@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  IsArray,
   ArrayMaxSize,
   ArrayMinSize,
   IsBoolean,
@@ -164,4 +165,16 @@ export class ListQuestionsQuery {
   @Min(1)
   @Max(100)
   pageSize: number = 20;
+}
+
+/** Duyệt (DRAFT → ACTIVE) hoặc loại (DRAFT → ARCHIVED) nhiều câu một lần */
+export class BulkQuestionsDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @IsUUID('all', { each: true })
+  ids!: string[];
+
+  @IsIn(['APPROVE', 'REJECT'])
+  action!: 'APPROVE' | 'REJECT';
 }

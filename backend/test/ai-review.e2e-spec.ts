@@ -236,4 +236,69 @@ describe('AI rà soát câu hỏi (e2e)', () => {
       .send({ status: 'ACTIVE' })
       .expect(200);
   });
+
+  it('duyệt / loại hàng loạt: 20 câu một lần, câu chưa hợp lệ phải sửa trước, chỉ giảng viên của khóa', async () => {
+    const bulk = (body: object, u = instructor) =>
+      http()
+        .post(`/api/manage/courses/${courseId}/questions/bulk`)
+        .set(as(u))
+        .send(body);
+    const created = await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        prisma.question.create({
+          data: {
+            courseId,
+            topicId,
+            createdById: instructor.id,
+            type: QuestionType.SINGLE,
+            difficulty: Difficulty.EASY,
+            content: `Câu hàng loạt ${i}`,
+            status: QuestionStatus.DRAFT,
+            source: QuestionSource.AI,
+            options: {
+              create: [
+                // Câu 0 sai luật: một đáp án mà có hai phương án đúng
+                { content: 'a', isCorrect: true, position: 0 },
+                { content: 'b', isCorrect: i === 0, position: 1 },
+              ],
+            },
+          },
+        }),
+      ),
+    );
+    const draftIds = created.map((q) => q.id);
+    const other = await createUser(Role.INSTRUCTOR);
+
+    await bulk({ ids: draftIds, action: 'APPROVE' }, student).expect(403);
+    await bulk({ ids: draftIds, action: 'APPROVE' }, other).expect(403);
+    await bulk({ ids: [...draftIds, ids.personal], action: 'APPROVE' }).expect(
+      404,
+    );
+    await bulk({ ids: draftIds, action: 'DELETE' }).expect(400);
+
+    const res = await bulk({
+      ids: [...draftIds, ids.active],
+      action: 'APPROVE',
+    }).expect(200);
+    expect(res.body).toEqual({
+      updated: 19,
+      notDraft: 1,
+      invalid: [{ id: draftIds[0], content: 'Câu hàng loạt 0' }],
+    });
+    expect(
+      await prisma.question.count({
+        where: { id: { in: draftIds }, status: QuestionStatus.ACTIVE },
+      }),
+    ).toBe(19);
+
+    const rejected = await bulk({
+      ids: [draftIds[0]],
+      action: 'REJECT',
+    }).expect(200);
+    expect((rejected.body as { updated: number }).updated).toBe(1);
+    expect(
+      (await prisma.question.findUniqueOrThrow({ where: { id: draftIds[0] } }))
+        .status,
+    ).toBe(QuestionStatus.ARCHIVED);
+  });
 });
