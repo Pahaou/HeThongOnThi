@@ -34,8 +34,13 @@ describe('AI features (e2e, AI giả)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   const fake = new FakeAi();
-  const setGenerated = (items: unknown[]) =>
-    (fake.json.GENERATE_QUESTIONS = { items });
+  // Câu hợp lệ cần đoạn căn cứ; câu cố tình sai cấu trúc thì để nguyên
+  const setGenerated = (items: object[]) =>
+    (fake.json.GENERATE_QUESTIONS = {
+      items: items.map((q) =>
+        'explanation' in q ? { sourceExcerpt: 'Thẻ a dùng href.', ...q } : q,
+      ),
+    });
   const emails: string[] = [];
   let instructor: User;
   let student: User;
@@ -85,7 +90,7 @@ describe('AI features (e2e, AI giả)', () => {
 
   beforeAll(async () => {
     // Giới hạn thấp để kiểm tra hết lượt
-    process.env.AI_LIMIT_GENERATE = '3';
+    process.env.AI_LIMIT_GENERATE = '4';
     process.env.AI_LIMIT_EXPLAIN = '3';
     process.env.AI_LIMIT_ADVICE = '2';
     process.env.AI_LIMIT_CHAT = '2';
@@ -210,7 +215,7 @@ describe('AI features (e2e, AI giả)', () => {
       count: '3',
       lessonId,
     }).expect(201);
-    expect(res.body).toEqual({ created: 2, skipped: 2 });
+    expect(res.body).toEqual({ created: 2, skipped: 2, duplicates: 0 });
     expect(fake.last.GENERATE_QUESTIONS?.prompt).toContain('Thẻ liên kết');
 
     const drafts = await prisma.question.findMany({
@@ -270,9 +275,67 @@ describe('AI features (e2e, AI giả)', () => {
     ).toBe(1);
   });
 
+  it('sinh câu hỏi: chọn loại câu, dùng câu đã duyệt làm mẫu, loại câu trùng, lưu đoạn căn cứ', async () => {
+    const single = (content: string) => ({
+      type: 'SINGLE',
+      content,
+      options: [
+        { content: 'đúng', isCorrect: true },
+        { content: 'sai', isCorrect: false },
+      ],
+      explanation: '',
+      sourceExcerpt: 'Đoạn trích làm căn cứ.',
+    });
+    setGenerated([
+      // Trùng câu ngân hàng (chỉ khác hoa thường, dấu câu, khoảng trắng)
+      single('  thẻ NÀO tạo liên kết  '),
+      // Trùng nhau trong cùng lượt
+      single('Thẻ img dùng để làm gì?'),
+      single('Thẻ img dùng để làm gì'),
+      // Không thuộc loại được chọn
+      {
+        type: 'TRUE_FALSE',
+        content: 'Thẻ p là đoạn văn.',
+        options: [
+          { content: 'Đúng', isCorrect: true },
+          { content: 'Sai', isCorrect: false },
+        ],
+        explanation: '',
+      },
+    ]);
+    await generate({
+      topicId,
+      difficulty: 'EASY',
+      count: '4',
+      text: 'Tài liệu',
+      types: 'ESSAY',
+    }).expect(400);
+    const res = await generate({
+      topicId,
+      difficulty: 'EASY',
+      count: '4',
+      text: 'Tài liệu',
+      types: 'SINGLE',
+    }).expect(201);
+    expect(res.body).toEqual({ created: 1, skipped: 1, duplicates: 2 });
+
+    const prompt = fake.last.GENERATE_QUESTIONS?.prompt ?? '';
+    expect(prompt).toContain('Chỉ dùng các loại: SINGLE');
+    expect(prompt).not.toContain('TRUE_FALSE (');
+    // Câu ACTIVE cùng chủ đề làm mẫu
+    expect(prompt).toContain('<cau_mau>');
+    expect(prompt).toContain('Thẻ nào tạo liên kết?');
+
+    const created = await prisma.question.findFirstOrThrow({
+      where: { courseId, content: 'Thẻ img dùng để làm gì?' },
+    });
+    expect(created.status).toBe('DRAFT');
+    expect(created.sourceExcerpt).toBe('Đoạn trích làm căn cứ.');
+  });
+
   it('sinh câu hỏi: hết lượt trong 24 giờ thì 429 (lượt lỗi không bị tính)', async () => {
     setGenerated([]);
-    // Đã dùng 2 lượt thành công ở các test trước; giới hạn là 3
+    // Đã dùng 3 lượt thành công ở các test trước; giới hạn là 4
     await generate({
       topicId,
       difficulty: 'EASY',

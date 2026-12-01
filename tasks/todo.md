@@ -250,9 +250,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T20: Nâng cấp sinh câu hỏi (FR-22)
 **Mô tả:** Chọn loại câu; 2–3 câu ACTIVE cùng chủ đề làm mẫu; loại câu trùng với ngân hàng và trùng trong lượt (so nội dung đã chuẩn hóa); mỗi câu lưu `source_excerpt`.
 **Tiêu chí đạt:**
-- [ ] Màn duyệt hiện đoạn căn cứ cạnh câu; báo số câu bị loại vì trùng và vì sai định dạng
+- [x] Màn duyệt hiện đoạn căn cứ cạnh câu; báo số câu bị loại vì trùng và vì sai định dạng
 **Kiểm chứng:**
-- [ ] e2e loại trùng; đo lại 3 lần × 10 câu với đoạn HTTP như `docs/hieu-nang.md`, so với kết quả cũ 3/6/5 trên 10
+- [x] e2e loại trùng; đo lại 3 lần × 10 câu với đoạn HTTP như `docs/hieu-nang.md`, so với kết quả cũ 3/6/5 trên 10 (02/12, Ollama: 1/7/5, không cải thiện rõ; tài liệu HTTP gốc không còn nên so tương đối)
 **Cỡ:** M
 
 #### T21: AI rà soát câu hỏi (FR-23)

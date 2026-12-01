@@ -1936,3 +1936,12 @@ label.choice {
     animation: none;
   }
 }
+
+/* Đoạn tài liệu làm căn cứ cho câu AI sinh, để giảng viên đối chiếu khi duyệt */
+.source-excerpt {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ai);
+  background: color-mix(in srgb, var(--ai) 6%, var(--surface));
+  border-radius: 4px;
+}

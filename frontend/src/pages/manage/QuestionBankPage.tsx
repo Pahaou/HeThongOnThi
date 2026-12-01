@@ -320,6 +320,11 @@ export function QuestionBankPage() {
                   <p className="muted small pre-line">Giải thích: {question.explanation}</p>
                 )}
                 {question.lesson && <p className="muted small">Bài học: {question.lesson.title}</p>}
+                {question.status === 'DRAFT' && question.sourceExcerpt && (
+                  <blockquote className="source-excerpt small">
+                    <strong>Căn cứ trong tài liệu:</strong> {question.sourceExcerpt}
+                  </blockquote>
+                )}
                 <div className="row tight">
                   {question.status === 'DRAFT' && (
                     <button onClick={() => void approve(question)}>Duyệt</button>

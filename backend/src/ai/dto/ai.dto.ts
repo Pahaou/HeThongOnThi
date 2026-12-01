@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -14,7 +14,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { Difficulty } from '../../generated/prisma/client';
+import { Difficulty, QuestionType } from '../../generated/prisma/client';
 
 /** Gửi dạng multipart (kèm file) nên số phải tự chuyển kiểu */
 export class GenerateQuestionsDto {
@@ -40,6 +40,16 @@ export class GenerateQuestionsDto {
   @IsString()
   @MaxLength(60_000)
   text?: string;
+
+  /** Loại câu muốn sinh, gửi dạng "SINGLE,TRUE_FALSE"; bỏ trống = trộn cả ba */
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',').filter(Boolean) : value,
+  )
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsEnum(QuestionType, { each: true })
+  types?: QuestionType[];
 }
 
 export class ChatTurnDto {

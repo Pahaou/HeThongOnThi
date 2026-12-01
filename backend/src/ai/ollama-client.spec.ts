@@ -46,6 +46,7 @@ describe('OllamaAiClient', () => {
           { content: 'Sai', isCorrect: false },
         ],
         explanation: 'Mỗi request độc lập.',
+        sourceExcerpt: 'HTTP không lưu trạng thái giữa các request.',
       },
     ];
     fetchMock.mockResolvedValue(reply(JSON.stringify({ items: questions })));
@@ -97,6 +98,7 @@ describe('OllamaAiClient', () => {
       { content: '21', isCorrect: false },
     ],
     explanation: '',
+    sourceExcerpt: 'HTTP dùng cổng 80.',
   };
 
   it('câu sai cấu trúc (sai enum, thiếu trường) bị loại và được đếm, câu đúng vẫn giữ', async () => {

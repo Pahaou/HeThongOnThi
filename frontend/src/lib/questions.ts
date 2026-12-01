@@ -43,6 +43,8 @@ export interface Question {
   source: QuestionSource
   content: string
   explanation: string
+  /** Đoạn tài liệu làm căn cứ (câu AI sinh) */
+  sourceExcerpt: string | null
   topic: { id: string; name: string }
   lesson: { id: string; title: string } | null
   options: Required<QuestionOption>[]
