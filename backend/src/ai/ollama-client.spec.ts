@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { AiInvalidOutputError, AiUnavailableError } from './ai-client';
 import { advise, explain, generateQuestions } from './ai-tasks';
-import { OllamaAiClient } from './ollama-client';
+import { CHAT_BUDGET_CHARS, fitHistory, OllamaAiClient } from './ollama-client';
 
 const config = (env: Record<string, string>) =>
   ({ get: (k: string) => env[k] }) as unknown as ConfigService;
@@ -175,5 +175,117 @@ describe('OllamaAiClient', () => {
       new DOMException('The operation was aborted', 'TimeoutError'),
     );
     await expect(advise(client, input)).rejects.toThrow(/quá lâu/);
+  });
+});
+
+describe('OllamaAiClient: chat', () => {
+  const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+  const client = new OllamaAiClient(config({ OLLAMA_MODEL: 'qwen2.5:3b' }));
+  beforeEach(() => {
+    fetchMock.mockReset();
+    global.fetch = fetchMock;
+  });
+
+  /** Giả luồng NDJSON, cố tình cắt một dòng ra hai lần gửi */
+  function ndjson(lines: object[]) {
+    const text = lines.map((l) => JSON.stringify(l)).join('\n') + '\n';
+    const mid = Math.floor(text.length / 2);
+    const enc = new TextEncoder();
+    return new Response(
+      new ReadableStream({
+        start(c) {
+          c.enqueue(enc.encode(text.slice(0, mid)));
+          c.enqueue(enc.encode(text.slice(mid)));
+          c.close();
+        },
+      }),
+      { status: 200 },
+    );
+  }
+
+  it('gửi stream: true, chữ đến dần, đọc số token ở dòng cuối', async () => {
+    fetchMock.mockResolvedValue(
+      ndjson([
+        { message: { content: 'Xin ' } },
+        { message: { content: 'chào' } },
+        {
+          message: { content: '' },
+          done: true,
+          prompt_eval_count: 30,
+          eval_count: 2,
+        },
+      ]),
+    );
+    const parts: string[] = [];
+    const out = await client.chat({
+      system: 'sys',
+      messages: [{ role: 'user', content: 'Chào' }],
+      onText: (d) => parts.push(d),
+      signal: new AbortController().signal,
+    });
+    expect(parts.join('')).toBe('Xin chào');
+    expect(out.usage).toEqual({
+      inputTokens: 30,
+      outputTokens: 2,
+      model: 'qwen2.5:3b',
+    });
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string) as {
+      stream: boolean;
+      messages: { role: string }[];
+    };
+    expect(body.stream).toBe(true);
+    expect(body.messages.map((m) => m.role)).toEqual(['system', 'user']);
+  });
+
+  it('dòng lỗi giữa luồng hoặc không có chữ nào thành AiUnavailableError', async () => {
+    const args = {
+      system: 's',
+      messages: [{ role: 'user' as const, content: 'x' }],
+      onText: () => undefined,
+      signal: new AbortController().signal,
+    };
+    fetchMock.mockResolvedValueOnce(ndjson([{ error: 'model not found' }]));
+    await expect(client.chat(args)).rejects.toBeInstanceOf(AiUnavailableError);
+    fetchMock.mockResolvedValueOnce(ndjson([{ done: true }]));
+    await expect(client.chat(args)).rejects.toBeInstanceOf(AiUnavailableError);
+  });
+});
+
+describe('fitHistory: cắt lịch sử cho vừa ngữ cảnh', () => {
+  const turn = (role: 'user' | 'assistant', n: number) => ({
+    role,
+    content: 'x'.repeat(n),
+  });
+
+  it('giữ lượt gần nhất vừa ngân sách, lượt đầu là câu hỏi', () => {
+    const history = [
+      turn('user', 50),
+      turn('assistant', 50),
+      turn('user', 50),
+      turn('assistant', 50),
+      turn('user', 50),
+    ];
+    // 160: vừa 3 lượt cuối (150 ký tự), bắt đầu bằng câu hỏi
+    expect(fitHistory(history, 160)).toEqual(history.slice(2));
+    // 110: vừa 2 lượt cuối nhưng lượt đầu là trả lời của AI nên bỏ, còn câu hỏi cuối
+    expect(fitHistory(history, 110)).toEqual([turn('user', 50)]);
+    expect(fitHistory(history, 10_000)).toEqual(history);
+  });
+
+  it('câu hỏi cuối quá dài vẫn giữ, bị cắt cho vừa', () => {
+    const out = fitHistory([turn('user', 500)], 100);
+    expect(out).toEqual([turn('user', 100)]);
+  });
+
+  it('10 lượt dài vẫn vừa CHAT_BUDGET_CHARS', () => {
+    const history = Array.from({ length: 20 }, (_, i) =>
+      turn(i % 2 ? 'assistant' : 'user', 2000),
+    );
+    const out = fitHistory(history, CHAT_BUDGET_CHARS);
+    expect(out.reduce((n, m) => n + m.content.length, 0)).toBeLessThanOrEqual(
+      CHAT_BUDGET_CHARS,
+    );
+    expect(out[0].role).toBe('user');
+    expect(out.at(-1)).toEqual(history.at(-1));
   });
 });

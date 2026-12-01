@@ -448,7 +448,7 @@ export class AiService {
     try {
       const { usage } = await this.ai.chat({
         messages,
-        system: tasks.chatSystem(AUDIENCE[user.role]),
+        system: tasks.chatSystem(AUDIENCE[user.role], this.ai.webSearch),
         onText,
         signal,
       });
@@ -528,6 +528,7 @@ export class AiService {
       available: this.ai.available,
       model: this.ai.model,
       fastModel: this.ai.fastModel,
+      webSearch: this.ai.webSearch,
     };
   }
 }

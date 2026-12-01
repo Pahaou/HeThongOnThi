@@ -17,6 +17,7 @@ export class FakeAi implements AiClient {
   model = 'fake';
   fastModel = 'fake';
   available = true;
+  webSearch = true;
   failing = false;
   json: Record<string, unknown> = {};
   text: Record<string, string> = {};

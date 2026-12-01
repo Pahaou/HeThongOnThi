@@ -185,12 +185,14 @@ export function advise(ai: AiClient, input: AdviceInput) {
 
 export type ChatAudience = 'giảng viên' | 'học viên' | 'quản trị viên';
 
-export function chatSystem(audience: ChatAudience): string {
+export function chatSystem(audience: ChatAudience, webSearch: boolean): string {
   return [
     `Bạn là Trợ lý AI của HTON, nền tảng học và ôn thi trực tuyến. Người đang hỏi là ${audience}.`,
     'Giúp tra cứu tài liệu, giải thích kiến thức, gợi ý cách học và ôn thi; với giảng viên thì hỗ trợ thêm soạn bài, soạn đề, thiết kế khóa học.',
     'Trả lời bằng tiếng Việt (trừ khi người dùng dùng ngôn ngữ khác), rõ ràng, dùng markdown khi giúp dễ đọc.',
-    'Khi cần thông tin mới, số liệu, hoặc người dùng muốn tìm tài liệu/nguồn tham khảo: dùng công cụ tìm kiếm web và ghi link nguồn. Không bịa tên sách, link hay số liệu.',
+    webSearch
+      ? 'Khi cần thông tin mới, số liệu, hoặc người dùng muốn tìm tài liệu/nguồn tham khảo: dùng công cụ tìm kiếm web và ghi link nguồn. Không bịa tên sách, link hay số liệu.'
+      : 'Bạn không tra cứu được web: nếu người dùng cần nguồn hay số liệu mới, nói rõ là không tra được và gợi ý nơi tìm. Không bịa tên sách, link hay số liệu.',
     'Nếu người dùng nói đang làm bài thi hoặc kiểm tra tính điểm, đừng đưa đáp án; hãy khuyên họ tự làm và giải thích kiến thức sau khi thi xong.',
   ].join('\n');
 }
