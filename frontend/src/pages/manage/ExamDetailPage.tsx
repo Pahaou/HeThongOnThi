@@ -11,6 +11,7 @@ import {
 } from '../../lib/exams'
 import { formatDateTime } from '../../lib/practice'
 import { DIFFICULTY_LABEL } from '../../lib/questions'
+import { ExamSummaryPanel } from './ExamSummaryPanel'
 
 function attemptStatus(r: ExamResultRow): string {
   if (!r.attempt) return 'Chưa vào thi'
@@ -385,6 +386,9 @@ export function ExamDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Chỉ tóm tắt khi kỳ thi đã đóng (server cũng kiểm tra) */}
+      {new Date(exam.closesAt) < new Date() && <ExamSummaryPanel examId={exam.id} />}
     </section>
   )
 }

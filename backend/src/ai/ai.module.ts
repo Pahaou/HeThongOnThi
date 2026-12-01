@@ -6,6 +6,7 @@ import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { AiUsageService } from './ai-usage.service';
 import { ExamLockGuard } from './exam-lock.guard';
+import { ExamSummaryService } from './exam-summary.service';
 import { OllamaAiClient } from './ollama-client';
 
 @Module({
@@ -15,6 +16,7 @@ import { OllamaAiClient } from './ollama-client';
     AiService,
     AiUsageService,
     ExamLockGuard,
+    ExamSummaryService,
     {
       provide: AI_CLIENT,
       inject: [ConfigService],

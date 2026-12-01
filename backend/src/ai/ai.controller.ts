@@ -31,6 +31,7 @@ import {
   SuggestBlueprintDto,
 } from './dto/ai.dto';
 import { AiExamLock } from './exam-lock.guard';
+import { ExamSummaryService } from './exam-summary.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 // Chặn gọi dồn dập ngoài giới hạn lượt/ngày
@@ -41,7 +42,10 @@ const SOURCE_EXTENSIONS = new Set(['.pdf', '.txt', '.md']);
 @AiExamLock()
 @Controller()
 export class AiController {
-  constructor(private readonly ai: AiService) {}
+  constructor(
+    private readonly ai: AiService,
+    private readonly summaries: ExamSummaryService,
+  ) {}
 
   @Get('ai/status')
   status() {
@@ -115,6 +119,14 @@ export class AiController {
     @Body() dto: FillGapDto,
   ) {
     return this.ai.fillGap(actor, courseId, dto);
+  }
+
+  /** Tóm tắt kết quả lớp sau kỳ thi; gọi lại thì dùng bản đã lưu */
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Post('manage/exams/:id/ai/summary')
+  @HttpCode(HttpStatus.OK)
+  examSummary(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.summaries.summarize(actor, id);
   }
 
   @Post('ai/questions/:id/explain')

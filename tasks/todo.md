@@ -287,9 +287,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 
 #### T25: Tóm tắt kết quả kỳ thi (FR-27)
 **Tiêu chí đạt:**
-- [ ] Chỉ chạy khi kỳ thi đã đóng và mọi bài đã chấm; số liệu do server tính, AI chỉ diễn giải; lưu `ai_reports`
+- [x] Chỉ chạy khi kỳ thi đã đóng và mọi bài đã chấm; số liệu do server tính, AI chỉ diễn giải; lưu `ai_reports`
 **Kiểm chứng:**
-- [ ] e2e: kỳ thi đang mở trả 409; AI lỗi vẫn hiện bảng số liệu
+- [x] e2e: kỳ thi đang mở trả 409; AI lỗi vẫn hiện bảng số liệu (AI chỉ nhận số liệu tổng hợp, không có tên/email thí sinh)
 **Cỡ:** S
 
 ### Ưu tiên 3: AI cho học viên
