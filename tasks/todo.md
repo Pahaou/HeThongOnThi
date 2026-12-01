@@ -239,10 +239,10 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T19: Schema GĐ7 và khóa AI trong giờ thi
 **Mô tả:** Một migration cho mọi thay đổi trong `docs/erd.md` mục GĐ7 (câu cá nhân, `question_sets`, `ai_question_reviews`, `practice_attempts.spec`, chat, `ai_reports`, enum mới). Guard dùng chung trả 423 `EXAM_IN_PROGRESS` cho mọi route AI của học viên khi đang thi chính thức hoặc thi thử tính giờ. Thêm `owner_id IS NULL` vào ngân hàng, thống kê, đếm câu khi xóa chủ đề (ADR-006).
 **Tiêu chí đạt:**
-- [ ] Migration chạy được trên DB dev có dữ liệu; ràng buộc `PERSONAL ⇔ owner_id` có trong DB
-- [ ] Chat đổi từ 403 sang 423
+- [x] Migration chạy được trên DB dev có dữ liệu; ràng buộc `PERSONAL ⇔ owner_id` có trong DB (thử chèn câu PERSONAL không chủ: bị từ chối)
+- [x] Chat đổi từ 403 sang 423
 **Kiểm chứng:**
-- [ ] e2e: mọi route AI học viên trả 423 khi đang thi (danh sách route lấy tự động từ controller để route mới không bị sót)
+- [x] e2e: mọi route AI học viên trả 423 khi đang thi (danh sách route lấy tự động từ router Express; đã thử gỡ khóa thì test đỏ)
 **Cỡ:** M
 
 ### Ưu tiên 2: AI cho giảng viên

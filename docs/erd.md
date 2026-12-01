@@ -275,6 +275,7 @@ erDiagram
         uuid set_id FK "bộ câu cá nhân"
         enum status "DRAFT | ACTIVE | ARCHIVED | PERSONAL (thêm)"
         text source_excerpt "đoạn tài liệu làm căn cứ cho câu AI sinh"
+        text suggested_explanation "giải thích AI đề xuất cho câu thiếu, chờ duyệt"
         uuid proposed_by_id FK "học viên đề xuất câu này cho giảng viên"
         timestamptz reported_at "học viên báo câu cá nhân sai"
         string report_note
@@ -340,3 +341,5 @@ erDiagram
 - **Đề thi thử AI** không tạo `exam_blueprints` mới (bảng đó thuộc giảng viên): ma trận đã kiểm tra lưu vào `practice_attempts.spec`, chọn câu bằng đúng thuật toán MOCK.
 - **`ai_reports`** gom các bản nhận xét dài (tóm tắt kỳ thi, phân tích sau thi thử, tóm tắt bài học) để không gọi AI lại khi mở lại trang. Cache theo model như `ai_explanations`.
 - **Lịch sử chat** chỉ chủ sở hữu đọc được; xóa tài khoản thì xóa theo (cascade).
+- **Ràng buộc `questions_personal_owner_check`** nằm ở migration riêng (`20261201173900_personal_check`) vì Postgres không cho dùng giá trị enum vừa thêm trong cùng transaction.
+- **Khóa AI trong giờ thi** không cần bảng: guard `ExamLockGuard` đếm `exam_attempts` `IN_PROGRESS` và `practice_attempts` MOCK chưa nộp còn trong hạn.

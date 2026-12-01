@@ -81,13 +81,21 @@ export class QuestionsService {
 
   async deleteTopic(actor: JwtPayload, topicId: string) {
     await this.assertTopic(actor, topicId);
-    const count = await this.prisma.question.count({ where: { topicId } });
+    const count = await this.prisma.question.count({
+      where: { topicId, ownerId: null },
+    });
     if (count > 0) {
       throw new BadRequestException(
         `Chủ đề còn ${count} câu hỏi, hãy chuyển hoặc xóa câu hỏi trước`,
       );
     }
-    await this.prisma.topic.delete({ where: { id: topicId } });
+    // Câu cá nhân của học viên không thuộc ngân hàng: xóa theo chủ đề
+    await this.prisma.$transaction([
+      this.prisma.question.deleteMany({
+        where: { topicId, ownerId: { not: null } },
+      }),
+      this.prisma.topic.delete({ where: { id: topicId } }),
+    ]);
   }
 
   private async saveTopic<T>(save: () => Promise<T>): Promise<T> {
@@ -110,6 +118,8 @@ export class QuestionsService {
     await this.assertCourse(actor, courseId);
     const where: Prisma.QuestionWhereInput = {
       courseId,
+      // Câu cá nhân của học viên không thuộc ngân hàng (ADR-006)
+      ownerId: null,
       topicId: query.topicId,
       type: query.type,
       difficulty: query.difficulty,
@@ -338,7 +348,10 @@ export class QuestionsService {
     const question = await this.prisma.question.findUnique({
       where: { id: questionId },
     });
-    if (!question) throw new NotFoundException('Không tìm thấy câu hỏi');
+    // Câu cá nhân của học viên: giảng viên cũng không xem/sửa được (404 để không lộ là có)
+    if (!question || question.ownerId) {
+      throw new NotFoundException('Không tìm thấy câu hỏi');
+    }
     await this.assertCourse(actor, question.courseId);
     return question;
   }

@@ -1,20 +1,16 @@
 import {
   BadRequestException,
   ForbiddenException,
-  HttpException,
-  HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { JwtPayload } from '../auth/auth.types';
 import { canManageCourse } from '../courses/course-access';
 import {
   AiCallStatus,
   AiFeature,
-  ExamAttemptStatus,
   QuestionSource,
   Role,
   QuestionStatus,
@@ -30,19 +26,12 @@ import {
   type AiClient,
   type ChatTurn,
   AiUnavailableError,
-  type AiUsageInfo,
 } from './ai-client';
 import * as tasks from './ai-tasks';
+import { AiUsageService } from './ai-usage.service';
 import { GenerateQuestionsDto } from './dto/ai.dto';
 import { fallbackAdvice, pickWeaknessQuestions } from './weakness';
 
-// Lượt gọi AI tối đa mỗi người trong 24 giờ (đổi bằng biến môi trường)
-const DEFAULT_LIMITS: Record<AiFeature, number> = {
-  GENERATE_QUESTIONS: 20,
-  EXPLAIN: 30,
-  ADVICE: 10,
-  CHAT: 50,
-};
 const AUDIENCE: Record<Role, tasks.ChatAudience> = {
   STUDENT: 'học viên',
   INSTRUCTOR: 'giảng viên',
@@ -60,26 +49,13 @@ export interface ExplainResult {
 
 @Injectable()
 export class AiService {
-  private readonly limits: Record<AiFeature, number>;
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
     private readonly practice: PracticeService,
     @Inject(AI_CLIENT) private readonly ai: AiClient,
-    config: ConfigService,
-  ) {
-    const num = (key: string, d: number) => Number(config.get(key) ?? d) || d;
-    this.limits = {
-      GENERATE_QUESTIONS: num(
-        'AI_LIMIT_GENERATE',
-        DEFAULT_LIMITS.GENERATE_QUESTIONS,
-      ),
-      EXPLAIN: num('AI_LIMIT_EXPLAIN', DEFAULT_LIMITS.EXPLAIN),
-      ADVICE: num('AI_LIMIT_ADVICE', DEFAULT_LIMITS.ADVICE),
-      CHAT: num('AI_LIMIT_CHAT', DEFAULT_LIMITS.CHAT),
-    };
-  }
+    private readonly usage: AiUsageService,
+  ) {}
 
   // ---------- 1. Sinh câu hỏi từ tài liệu ----------
 
@@ -143,7 +119,7 @@ export class AiService {
       );
     }
 
-    await this.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
+    await this.usage.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
     let result;
     try {
       result = await tasks.generateQuestions(this.ai, {
@@ -154,7 +130,7 @@ export class AiService {
         pdfBase64,
       });
     } catch (e) {
-      await this.log(
+      await this.usage.log(
         actor.sub,
         AiFeature.GENERATE_QUESTIONS,
         AiCallStatus.FAILED,
@@ -198,7 +174,7 @@ export class AiService {
         }),
       ),
     );
-    await this.log(
+    await this.usage.log(
       actor.sub,
       AiFeature.GENERATE_QUESTIONS,
       AiCallStatus.SUCCESS,
@@ -262,7 +238,7 @@ export class AiService {
         .join('\n\n'),
     });
 
-    if (!(await this.withinQuota(user.sub, AiFeature.EXPLAIN))) {
+    if (!(await this.usage.withinQuota(user.sub, AiFeature.EXPLAIN))) {
       return fallback('Bạn đã dùng hết lượt giải thích AI hôm nay');
     }
     try {
@@ -281,7 +257,7 @@ export class AiService {
         create: { questionId, ...cached },
         update: cached,
       });
-      await this.log(
+      await this.usage.log(
         user.sub,
         AiFeature.EXPLAIN,
         AiCallStatus.SUCCESS,
@@ -290,7 +266,7 @@ export class AiService {
       return { source: 'AI', content: result.text };
     } catch (e) {
       if (!(e instanceof AiUnavailableError)) throw e;
-      await this.log(
+      await this.usage.log(
         user.sub,
         AiFeature.EXPLAIN,
         AiCallStatus.FALLBACK,
@@ -321,7 +297,7 @@ export class AiService {
 
     let advice: { source: 'AI' | 'FALLBACK'; text: string };
     const noData = overview.total.answered === 0;
-    if (noData || !(await this.withinQuota(user.sub, AiFeature.ADVICE))) {
+    if (noData || !(await this.usage.withinQuota(user.sub, AiFeature.ADVICE))) {
       advice = {
         source: 'FALLBACK',
         text: fallbackAdvice(weakTopics, unresolvedWrong),
@@ -337,7 +313,7 @@ export class AiService {
           })),
           unresolvedWrong,
         });
-        await this.log(
+        await this.usage.log(
           user.sub,
           AiFeature.ADVICE,
           AiCallStatus.SUCCESS,
@@ -346,7 +322,7 @@ export class AiService {
         advice = { source: 'AI', text: r.text };
       } catch (e) {
         if (!(e instanceof AiUnavailableError)) throw e;
-        await this.log(
+        await this.usage.log(
           user.sub,
           AiFeature.ADVICE,
           AiCallStatus.FALLBACK,
@@ -431,20 +407,7 @@ export class AiService {
     if (!this.ai.available) {
       throw new ServiceUnavailableException(AI_DISABLED_MESSAGE);
     }
-    // Đang làm bài thi thì không cho hỏi AI ở tab khác
-    const taking = await this.prisma.examAttempt.count({
-      where: {
-        status: ExamAttemptStatus.IN_PROGRESS,
-        deadlineAt: { gt: new Date() },
-        candidate: { userId: user.sub },
-      },
-    });
-    if (taking > 0) {
-      throw new ForbiddenException(
-        'Bạn đang trong giờ thi, trợ lý AI tạm khóa tới khi nộp bài',
-      );
-    }
-    await this.assertQuota(user.sub, AiFeature.CHAT);
+    await this.usage.assertQuota(user.sub, AiFeature.CHAT);
     try {
       const { usage } = await this.ai.chat({
         messages,
@@ -452,10 +415,15 @@ export class AiService {
         onText,
         signal,
       });
-      await this.log(user.sub, AiFeature.CHAT, AiCallStatus.SUCCESS, usage);
+      await this.usage.log(
+        user.sub,
+        AiFeature.CHAT,
+        AiCallStatus.SUCCESS,
+        usage,
+      );
     } catch (e) {
       if (signal.aborted) return; // người dùng đóng khung chat giữa chừng
-      await this.log(
+      await this.usage.log(
         user.sub,
         AiFeature.CHAT,
         AiCallStatus.FAILED,
@@ -467,59 +435,6 @@ export class AiService {
       }
       throw e;
     }
-  }
-
-  private async withinQuota(
-    userId: string,
-    feature: AiFeature,
-  ): Promise<boolean> {
-    // Chỉ lượt AI trả lời thành công mới bị trừ: AI lỗi hay chưa bật (dự phòng) thì không,
-    // kẻo mỗi lần mở trang lúc AI tắt đã tiêu hết lượt của ngày
-    const used = await this.prisma.aiUsage.count({
-      where: {
-        userId,
-        feature,
-        status: AiCallStatus.SUCCESS,
-        createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-      },
-    });
-    return used < this.limits[feature];
-  }
-
-  private async assertQuota(userId: string, feature: AiFeature) {
-    if (!(await this.withinQuota(userId, feature))) {
-      throw new HttpException(
-        `Bạn đã dùng hết ${this.limits[feature]} lượt AI trong 24 giờ, hãy thử lại sau`,
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-  }
-
-  private async log(
-    userId: string,
-    feature: AiFeature,
-    status: AiCallStatus,
-    usage?: AiUsageInfo,
-    error?: unknown,
-  ) {
-    await this.prisma.aiUsage.create({
-      data: {
-        userId,
-        feature,
-        status,
-        inputTokens: usage?.inputTokens ?? 0,
-        outputTokens: usage?.outputTokens ?? 0,
-        model: usage?.model ?? this.modelFor(feature),
-        error: error instanceof Error ? error.message.slice(0, 500) : undefined,
-      },
-    });
-  }
-
-  /** Model được gọi cho từng tính năng, để ghi cả lượt lỗi vào ai_usages */
-  private modelFor(feature: AiFeature): string {
-    return feature === AiFeature.EXPLAIN || feature === AiFeature.ADVICE
-      ? this.ai.fastModel
-      : this.ai.model;
   }
 
   /** Trạng thái AI cho giao diện (có cấu hình không, model nào) */

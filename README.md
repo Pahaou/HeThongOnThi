@@ -94,4 +94,4 @@ Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI l�
 | Gợi ý ôn theo điểm yếu (chọn câu bằng thuật toán, lời khuyên bằng AI) | Học viên | Lời khuyên soạn sẵn; việc chọn câu không phụ thuộc AI |
 | Trợ lý AI (nút nổi góc phải mọi trang): hỏi đáp nhiều lượt, chữ hiện dần; Claude tra tài liệu trên web có dẫn link, Ollama không tra web (giao diện ghi rõ) và chỉ nhớ các lượt gần nhất vừa ngữ cảnh 8K token | Mọi người đã đăng nhập; **khóa khi đang trong giờ thi** | Báo lỗi trong khung chat |
 
-Giới hạn mỗi người trong 24 giờ: `AI_LIMIT_GENERATE`, `AI_LIMIT_EXPLAIN`, `AI_LIMIT_ADVICE`, `AI_LIMIT_CHAT` (mặc định 20/30/10/50), chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` (kèm số token) để theo dõi chi phí.
+Giới hạn mỗi người trong 24 giờ: `AI_LIMIT_*` theo từng tính năng (bảng `AI_FEATURES` trong `backend/src/ai/ai-usage.service.ts`; vd. `AI_LIMIT_GENERATE` 20, `AI_LIMIT_EXPLAIN` 30, `AI_LIMIT_CHAT` 50), chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` (kèm số token) để theo dõi chi phí.
