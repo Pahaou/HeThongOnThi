@@ -1966,3 +1966,25 @@ label.choice {
   top: 0;
   z-index: 5;
 }
+
+/* Phổ điểm trong tóm tắt kỳ thi */
+.score-bars {
+  display: grid;
+  gap: 4px;
+  max-width: 480px;
+}
+
+.score-bar {
+  display: grid;
+  grid-template-columns: 48px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-bar .bar {
+  display: block;
+  height: 12px;
+  min-width: 2px;
+  border-radius: 6px;
+  background: var(--ai);
+}

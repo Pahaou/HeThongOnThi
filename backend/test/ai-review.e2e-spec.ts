@@ -469,4 +469,131 @@ describe('AI rà soát câu hỏi (e2e)', () => {
       }),
     ).toMatchObject({ status: 'DRAFT', difficulty: 'MEDIUM' });
   });
+
+  it('tóm tắt kỳ thi: chỉ khi đã đóng và chấm xong; số liệu server tính; có cache; AI lỗi vẫn có số liệu', async () => {
+    const [a, b, c] = await Promise.all([
+      createUser(Role.STUDENT),
+      createUser(Role.STUDENT),
+      createUser(Role.STUDENT),
+    ]);
+    const qA = await prisma.question.findUniqueOrThrow({
+      where: { id: ids.active },
+      include: { options: true },
+    });
+    const snap = {
+      type: 'SINGLE',
+      content: qA.content,
+      options: qA.options.map((o) => ({
+        id: o.id,
+        content: o.content,
+        isCorrect: o.isCorrect,
+      })),
+    };
+    const exam = await prisma.exam.create({
+      data: {
+        courseId,
+        createdById: instructor.id,
+        title: 'Giữa kỳ',
+        opensAt: new Date(Date.now() - 7_200_000),
+        closesAt: new Date(Date.now() + 3_600_000),
+        durationSec: 600,
+      },
+    });
+    const attempt = (userId: string, score: number, correct: boolean) =>
+      prisma.examCandidate.create({
+        data: {
+          examId: exam.id,
+          userId,
+          attempt: {
+            create: {
+              status: 'GRADED',
+              deadlineAt: new Date(Date.now() - 3_600_000),
+              totalCount: 1,
+              correctCount: correct ? 1 : 0,
+              score,
+              questions: {
+                create: {
+                  position: 0,
+                  questionId: qA.id,
+                  snapshot: snap,
+                  isCorrect: correct,
+                },
+              },
+            },
+          },
+        },
+        include: { attempt: true },
+      });
+    await attempt(a.id, 4, false);
+    const late = await attempt(b.id, 9, true);
+    await prisma.examCandidate.create({
+      data: { examId: exam.id, userId: c.id },
+    });
+
+    const summary = (u = instructor) =>
+      http().post(`/api/manage/exams/${exam.id}/ai/summary`).set(as(u));
+    await summary(a).expect(403);
+    // Chưa đóng
+    await summary().expect(409);
+    await prisma.exam.update({
+      where: { id: exam.id },
+      data: { closesAt: new Date(Date.now() - 60_000) },
+    });
+    // Còn bài chưa chấm
+    await prisma.examAttempt.update({
+      where: { id: late.attempt!.id },
+      data: { status: 'SUBMITTED' },
+    });
+    const pendingRes = await summary().expect(409);
+    expect((pendingRes.body as { message: string }).message).toContain(
+      'chưa chấm',
+    );
+    await prisma.examAttempt.update({
+      where: { id: late.attempt!.id },
+      data: { status: 'GRADED' },
+    });
+
+    fake.text.EXAM_SUMMARY = '- Lớp yếu phần GET.';
+    const res = await summary().expect(200);
+    expect(res.body).toMatchObject({
+      stats: {
+        candidates: 3,
+        graded: 2,
+        average: 6.5,
+        median: 6.5,
+        min: 4,
+        max: 9,
+        distribution: [
+          { range: '0–2', count: 0 },
+          { range: '2–4', count: 0 },
+          { range: '4–6', count: 1 },
+          { range: '6–8', count: 0 },
+          { range: '8–10', count: 1 },
+        ],
+        hardest: [{ content: qA.content, wrongRate: 0.5, answered: 2 }],
+        topics: [{ name: 'HTTP', accuracy: 0.5, answered: 2 }],
+      },
+      summary: { source: 'AI', content: '- Lớp yếu phần GET.' },
+    });
+    // AI chỉ nhận số liệu tổng hợp, không có tên hay email thí sinh
+    const prompt = fake.last.EXAM_SUMMARY?.prompt ?? '';
+    expect(prompt).toContain('"average": 6.5');
+    expect(prompt).not.toContain('@e2e.local');
+
+    // Gọi lại dùng bản đã lưu
+    const calls = fake.count('EXAM_SUMMARY');
+    await summary().expect(200);
+    expect(fake.count('EXAM_SUMMARY')).toBe(calls);
+
+    // AI lỗi (bản lưu bị xóa): vẫn có số liệu và nhận xét soạn sẵn
+    await prisma.aiReport.deleteMany({ where: { subjectId: exam.id } });
+    fake.failing = true;
+    const fb = (await summary().expect(200)).body as {
+      stats: { graded: number };
+      summary: { source: string; content: string };
+    };
+    expect(fb.stats.graded).toBe(2);
+    expect(fb.summary.source).toBe('FALLBACK');
+    expect(fb.summary.content).toContain('điểm trung bình 6.5');
+  });
 });
