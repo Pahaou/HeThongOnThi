@@ -111,6 +111,11 @@ export class UpdateQuestionDto {
   @MaxLength(5000)
   explanation?: string;
 
+  /** Bỏ giải thích AI đề xuất (đặt explanation thì đề xuất cũng tự bỏ) */
+  @IsOptional()
+  @IsBoolean()
+  dismissSuggestion?: boolean;
+
   // PERSONAL chỉ dành cho câu cá nhân của học viên (ADR-006)
   @IsOptional()
   @IsIn(BANK_STATUSES)

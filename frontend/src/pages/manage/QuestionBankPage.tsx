@@ -29,6 +29,7 @@ export function QuestionBankPage() {
   const [showImport, setShowImport] = useState(false)
   const [showAi, setShowAi] = useState(false)
   const [reviewing, setReviewing] = useState(false)
+  const [filling, setFilling] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   // Câu chờ duyệt đang được chọn để duyệt/loại hàng loạt
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -200,6 +201,42 @@ export function QuestionBankPage() {
     }
   }
 
+  /** AI viết giải thích cho tối đa 10 câu còn thiếu; chỉ là đề xuất */
+  async function aiFill() {
+    setFilling(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const r = await api<{ suggested: number; rejected: number }>(
+        `/manage/courses/${courseId}/ai/fill-explanations`,
+        { method: 'POST', body: JSON.stringify({}) },
+      )
+      setNotice(
+        r.suggested === 0
+          ? 'Không còn câu nào thiếu giải thích (hoặc đang chờ bạn xem đề xuất).'
+          : `AI đã đề xuất giải thích cho ${r.suggested} câu. Xem từng câu rồi bấm "Dùng" hoặc "Bỏ".` +
+              (r.rejected ? ` Bỏ ${r.rejected} kết quả AI trả sai định dạng.` : ''),
+      )
+      await loadQuestions()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setFilling(false)
+    }
+  }
+
+  async function resolveSuggestion(question: Question, use: boolean) {
+    try {
+      await api(`/manage/questions/${question.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(use ? { explanation: question.suggestedExplanation } : { dismissSuggestion: true }),
+      })
+      await loadQuestions()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
   async function approve(question: Question) {
     try {
       await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'ACTIVE' }) })
@@ -241,6 +278,9 @@ export function QuestionBankPage() {
           </button>
           <button className="secondary" onClick={() => void aiReview()} disabled={reviewing}>
             {reviewing ? 'AI đang rà soát...' : '✦ AI rà soát'}
+          </button>
+          <button className="secondary" onClick={() => void aiFill()} disabled={filling}>
+            {filling ? 'AI đang viết...' : '✦ AI viết giải thích'}
           </button>
           <button className="secondary" onClick={() => setShowImport((v) => !v)}>
             {showImport ? 'Đóng nhập Excel' : 'Nhập từ Excel'}
@@ -453,6 +493,21 @@ export function QuestionBankPage() {
                 </ul>
                 {question.explanation && (
                   <p className="muted small pre-line">Giải thích: {question.explanation}</p>
+                )}
+                {question.suggestedExplanation && (
+                  <div className="source-excerpt small">
+                    <p>
+                      <strong>Giải thích AI đề xuất (chưa dùng):</strong> {question.suggestedExplanation}
+                    </p>
+                    <div className="row tight">
+                      <button className="small" onClick={() => void resolveSuggestion(question, true)}>
+                        Dùng
+                      </button>
+                      <button className="link small" onClick={() => void resolveSuggestion(question, false)}>
+                        Bỏ
+                      </button>
+                    </div>
+                  </div>
                 )}
                 {question.lesson && <p className="muted small">Bài học: {question.lesson.title}</p>}
                 {question.status === 'DRAFT' && question.sourceExcerpt && (

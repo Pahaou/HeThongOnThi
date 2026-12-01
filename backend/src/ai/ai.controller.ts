@@ -83,6 +83,17 @@ export class AiController {
     return this.ai.reviewQuestions(actor, courseId, dto);
   }
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Post('manage/courses/:courseId/ai/fill-explanations')
+  @HttpCode(HttpStatus.OK)
+  fillExplanations(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: ReviewQuestionsDto,
+  ) {
+    return this.ai.fillExplanations(actor, courseId, dto);
+  }
+
   @Post('ai/questions/:id/explain')
   @HttpCode(HttpStatus.OK)
   explain(@CurrentUser() user: JwtPayload, @Id() id: string) {

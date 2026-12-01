@@ -42,6 +42,7 @@ const AUDIENCE: Record<Role, tasks.ChatAudience> = {
 const MAX_SOURCE_CHARS = 60_000;
 const RECOMMEND_COUNT = 10;
 const REVIEW_BATCH = 20;
+const FILL_BATCH = 10;
 
 export interface ExplainResult {
   source: 'AI' | 'FALLBACK';
@@ -340,6 +341,88 @@ export class AiService {
       flagged: [...byIndex.values()].filter((i) => i.flags.length > 0).length,
       rejected,
     };
+  }
+
+  // ---------- 1c. AI bổ sung giải thích còn thiếu (FR-25) ----------
+
+  /**
+   * Viết giải thích cho tối đa 10 câu ngân hàng chưa có giải thích. Kết quả
+   * chỉ là đề xuất (suggested_explanation), giảng viên bấm dùng mới thay vào.
+   */
+  async fillExplanations(
+    actor: JwtPayload,
+    courseId: string,
+    dto: ReviewQuestionsDto,
+  ) {
+    await this.assertManage(actor, courseId);
+    const questions = await this.prisma.question.findMany({
+      where: {
+        courseId,
+        ownerId: null,
+        status: { in: [QuestionStatus.DRAFT, QuestionStatus.ACTIVE] },
+        explanation: '',
+        suggestedExplanation: null,
+        ...(dto.questionIds?.length ? { id: { in: dto.questionIds } } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: FILL_BATCH,
+      include: {
+        options: { orderBy: { position: 'asc' } },
+        lesson: { select: { title: true, content: true } },
+      },
+    });
+    if (questions.length === 0) return { suggested: 0, rejected: 0 };
+
+    await this.usage.assertQuota(actor.sub, AiFeature.FILL_EXPLANATIONS);
+    let result;
+    try {
+      result = await tasks.fillExplanations(this.ai, {
+        questions: questions.map((q) => ({
+          content: q.content,
+          options: q.options,
+          lesson: q.lesson ?? undefined,
+        })),
+      });
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.FILL_EXPLANATIONS,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn có thể tự viết giải thích hoặc thử lại sau.`,
+        );
+      }
+      throw e;
+    }
+
+    const byIndex = new Map<number, string>();
+    let rejected = result.rejected;
+    for (const item of result.items) {
+      const text = item.explanation.trim();
+      const ok = item.index >= 1 && item.index <= questions.length && text;
+      if (!ok || byIndex.has(item.index)) rejected++;
+      else byIndex.set(item.index, text.slice(0, 2000));
+    }
+    await this.prisma.$transaction(
+      [...byIndex].map(([index, text]) =>
+        this.prisma.question.updateMany({
+          // Giảng viên vừa tự viết giải thích trong lúc chờ AI thì không đè
+          where: { id: questions[index - 1].id, explanation: '' },
+          data: { suggestedExplanation: text },
+        }),
+      ),
+    );
+    await this.usage.log(
+      actor.sub,
+      AiFeature.FILL_EXPLANATIONS,
+      AiCallStatus.SUCCESS,
+      result.usage,
+    );
+    return { suggested: byIndex.size, rejected };
   }
 
   private async assertManage(actor: JwtPayload, courseId: string) {

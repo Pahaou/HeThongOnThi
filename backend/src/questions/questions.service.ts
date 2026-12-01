@@ -245,6 +245,11 @@ export class QuestionsService {
       content: dto.content?.trim(),
       explanation: dto.explanation?.trim(),
       status: dto.status,
+      // Đã có giải thích mới (tự viết hoặc dùng bản AI) hoặc bấm bỏ: xóa đề xuất
+      suggestedExplanation:
+        dto.explanation !== undefined || dto.dismissSuggestion
+          ? null
+          : undefined,
     };
 
     if (!dto.options) {
