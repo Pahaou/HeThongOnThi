@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
 import { AuthProvider } from './auth/AuthProvider'
@@ -78,13 +78,25 @@ const WrongNotebookPage = lazy(() =>
   })),
 )
 
+// Trang đăng nhập/đăng ký tự vẽ bố cục toàn màn hình, không dùng header/khung chung
+function useFullScreenPage() {
+  const { pathname } = useLocation()
+  return pathname === '/login' || pathname === '/register'
+}
+
+function Main({ children }: { children: ReactNode }) {
+  return <main className={useFullScreenPage() ? undefined : 'container'}>{children}</main>
+}
+
 function Header() {
+  const fullScreen = useFullScreenPage()
   const { user, logout } = useAuth()
   const canManage = user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN'
   // Màn hẹp: menu thu gọn sau nút ☰, chuyển trang thì tự đóng
   const [open, setOpen] = useState(false)
   const location = useLocation()
   useEffect(() => setOpen(false), [location.pathname])
+  if (fullScreen) return null
   return (
     <header className="topbar">
       <Link to="/" className="brand">
@@ -128,7 +140,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Header />
-        <main className="container">
+        <Main>
           <Suspense fallback={<p className="muted">Đang tải...</p>}>
             <Routes>
               <Route path="/" element={<CatalogPage />} />
@@ -284,7 +296,7 @@ function App() {
               <Route path="*" element={<p className="muted">Không tìm thấy trang.</p>} />
             </Routes>
           </Suspense>
-        </main>
+        </Main>
       </AuthProvider>
     </BrowserRouter>
   )
