@@ -31,3 +31,6 @@ Roadmap giai đoạn 4: đúng 3 tính năng AI, có giới hạn số lần g�
 **Đã thử và loại:** `qwen3:4b` cần 4,15 GB nên tràn sang CPU (16 token/giây, sinh 10 câu quá 120 giây) và vẫn ghi phần suy nghĩ vào câu trả lời dù gửi `think: false`.
 **Hệ quả:** chất lượng thấp hơn Claude (số đo ở `docs/hieu-nang.md`); bước giảng viên duyệt câu AI là bắt buộc chứ không chỉ là hình thức. Cache giải thích nay gắn với model: đổi model thì giải thích lại. Giới hạn lượt chỉ đếm lượt thành công, để lượt dự phòng lúc AI tắt không tiêu hết lượt trong ngày.
 
+
+## Cập nhật 2026-12-02: model theo tác vụ
+Thay `claude-opus-5-5` cố định bằng `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`) và `ANTHROPIC_MODEL_FAST` (mặc định `claude-haiku-5-5`); lý do và giới hạn ở ADR-006. Haiku không nhận tham số `fallbacks`, nên bị từ chối thì đi đúng đường dự phòng của ADR này. `ai_usages` ghi thêm cột `model`.

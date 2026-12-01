@@ -57,7 +57,11 @@ describe('OllamaAiClient', () => {
     });
 
     expect(out.questions).toEqual(questions);
-    expect(out.usage).toEqual({ inputTokens: 120, outputTokens: 45 });
+    expect(out.usage).toEqual({
+      inputTokens: 120,
+      outputTokens: 45,
+      model: 'qwen2.5:3b',
+    });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('http://ollama:11434/api/chat');
     const body = JSON.parse(init.body as string) as {
@@ -113,7 +117,7 @@ describe('OllamaAiClient', () => {
     });
     expect(out).toEqual({
       text: 'Vì HTTP không lưu trạng thái.',
-      usage: { inputTokens: 120, outputTokens: 45 },
+      usage: { inputTokens: 120, outputTokens: 45, model: 'qwen2.5:3b' },
     });
   });
 

@@ -37,6 +37,10 @@ export class OllamaAiClient implements AiClient {
   // Lỗi kết nối (Ollama chưa chạy, chưa tải model) xử lý lúc gọi và rơi về dự phòng
   readonly available = true;
   readonly model: string;
+  // Máy demo chỉ nạp được một model (4 GB VRAM): dùng chung cho mọi tác vụ
+  get fastModel(): string {
+    return this.model;
+  }
 
   constructor(config: ConfigService) {
     this.url = (
@@ -139,6 +143,7 @@ export class OllamaAiClient implements AiClient {
       usage: {
         inputTokens: data.prompt_eval_count ?? 0,
         outputTokens: data.eval_count ?? 0,
+        model: this.model,
       },
     };
   }

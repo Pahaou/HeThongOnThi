@@ -245,7 +245,7 @@ export class AiService {
     }
 
     // Chỉ dùng lại giải thích của đúng model đang chạy: đổi model (vd. AI trên máy sang Claude) thì giải thích lại
-    if (question.aiExplanation?.model === this.ai.model) {
+    if (question.aiExplanation?.model === this.ai.fastModel) {
       return { source: 'AI', content: question.aiExplanation.content };
     }
     const fallback = (note: string): ExplainResult => ({
@@ -274,7 +274,7 @@ export class AiService {
         teacherExplanation: question.explanation,
         lesson: question.lesson ?? undefined,
       });
-      const cached = { content: result.text, model: this.ai.model };
+      const cached = { content: result.text, model: result.usage.model };
       await this.prisma.aiExplanation.upsert({
         where: { questionId },
         create: { questionId, ...cached },
@@ -508,14 +508,26 @@ export class AiService {
         status,
         inputTokens: usage?.inputTokens ?? 0,
         outputTokens: usage?.outputTokens ?? 0,
+        model: usage?.model ?? this.modelFor(feature),
         error: error instanceof Error ? error.message.slice(0, 500) : undefined,
       },
     });
   }
 
+  /** Model được gọi cho từng tính năng, để ghi cả lượt lỗi vào ai_usages */
+  private modelFor(feature: AiFeature): string {
+    return feature === AiFeature.EXPLAIN || feature === AiFeature.ADVICE
+      ? this.ai.fastModel
+      : this.ai.model;
+  }
+
   /** Trạng thái AI cho giao diện (có cấu hình không, model nào) */
   status() {
-    return { available: this.ai.available, model: this.ai.model };
+    return {
+      available: this.ai.available,
+      model: this.ai.model,
+      fastModel: this.ai.fastModel,
+    };
   }
 }
 
