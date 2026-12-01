@@ -280,9 +280,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 
 #### T24: AI đề xuất ma trận đề và sinh bù (FR-26)
 **Tiêu chí đạt:**
-- [ ] Ma trận đề xuất qua kiểm tra schema; bảng đủ/thiếu tính từ số câu ACTIVE thật; nút "sinh bù bằng AI" vào DRAFT
+- [x] Ma trận đề xuất qua kiểm tra schema; bảng đủ/thiếu tính từ số câu ACTIVE thật; nút "sinh bù bằng AI" vào DRAFT (tài liệu = nội dung bài học của khóa)
 **Kiểm chứng:**
-- [ ] e2e với AI giả trả ma trận sai (chủ đề lạ, số âm) bị từ chối
+- [x] e2e với AI giả trả ma trận sai (chủ đề lạ, số âm, trùng cặp) bị từ chối
 **Cỡ:** M
 
 #### T25: Tóm tắt kết quả kỳ thi (FR-27)

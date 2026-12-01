@@ -17,6 +17,8 @@ import {
   QuestionStatus,
 } from '../generated/prisma/client';
 import { assertLearner } from '../practice/learner-access';
+import { MAX_PAPER_QUESTIONS } from '../practice/dto/practice.dto';
+import { loadPools, poolKey } from '../practice/question-pool';
 import { PracticeService } from '../practice/practice.service';
 import { StatsService } from '../practice/stats.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -27,11 +29,18 @@ import {
   AI_DISABLED_MESSAGE,
   type AiClient,
   type ChatTurn,
+  AiInvalidOutputError,
   AiUnavailableError,
+  type AiUsageInfo,
 } from './ai-client';
 import * as tasks from './ai-tasks';
 import { AiUsageService } from './ai-usage.service';
-import { GenerateQuestionsDto, ReviewQuestionsDto } from './dto/ai.dto';
+import {
+  FillGapDto,
+  GenerateQuestionsDto,
+  ReviewQuestionsDto,
+  SuggestBlueprintDto,
+} from './dto/ai.dto';
 import { fallbackAdvice, pickWeaknessQuestions } from './weakness';
 
 const AUDIENCE: Record<Role, tasks.ChatAudience> = {
@@ -423,6 +432,166 @@ export class AiService {
       result.usage,
     );
     return { suggested: byIndex.size, rejected };
+  }
+
+  // ---------- 1d. AI đề xuất ma trận đề (FR-26) ----------
+
+  /**
+   * AI đề xuất ma trận; server kiểm tra (chủ đề có thật, số câu dương, không
+   * trùng cặp, không vượt giới hạn) rồi đếm câu ACTIVE để báo chỗ thiếu.
+   * Không lưu gì: giảng viên xem, sửa rồi tự lưu thành đề thi thử.
+   */
+  async suggestBlueprint(
+    actor: JwtPayload,
+    courseId: string,
+    dto: SuggestBlueprintDto,
+  ) {
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      include: {
+        topics: { orderBy: { name: 'asc' } },
+        chapters: {
+          orderBy: { position: 'asc' },
+          include: {
+            lessons: { orderBy: { position: 'asc' }, select: { title: true } },
+          },
+        },
+      },
+    });
+    if (!course) throw new NotFoundException('Không tìm thấy khóa học');
+    if (!canManageCourse(course, actor)) {
+      throw new ForbiddenException(
+        'Bạn không phải giảng viên của khóa học này',
+      );
+    }
+    if (course.topics.length === 0) {
+      throw new BadRequestException('Khóa học chưa có chủ đề nào');
+    }
+    const pools = await loadPools(this.prisma, courseId);
+    const available = (topicId: string, d: string) =>
+      pools.get(poolKey(topicId, d))?.length ?? 0;
+    const totalQuestions = dto.totalQuestions ?? 30;
+    const durationMin = dto.durationMin ?? 45;
+
+    await this.usage.assertQuota(actor.sub, AiFeature.SUGGEST_BLUEPRINT);
+    let suggestion: tasks.BlueprintSuggestion;
+    let usage: AiUsageInfo;
+    try {
+      ({ data: suggestion, usage } = await tasks.suggestBlueprint(this.ai, {
+        courseTitle: course.title,
+        outline: course.chapters.map((c) => ({
+          chapter: c.title,
+          lessons: c.lessons.map((l) => l.title),
+        })),
+        topics: course.topics.map((t) => ({
+          name: t.name,
+          EASY: available(t.id, 'EASY'),
+          MEDIUM: available(t.id, 'MEDIUM'),
+          HARD: available(t.id, 'HARD'),
+        })),
+        goal: dto.goal?.trim() ?? '',
+        totalQuestions,
+        durationMin,
+      }));
+      checkSuggestion(suggestion);
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.SUGGEST_BLUEPRINT,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn có thể tự lập ma trận đề.`,
+        );
+      }
+      throw e;
+    }
+
+    const byName = new Map(
+      course.topics.map((t) => [normalizeContent(t.name), t]),
+    );
+    const rules = suggestion.rules.map((r) => {
+      const topic = byName.get(normalizeContent(r.topic))!;
+      return {
+        topicId: topic.id,
+        topicName: topic.name,
+        difficulty: r.difficulty,
+        count: r.count,
+        available: available(topic.id, r.difficulty),
+      };
+    });
+    await this.usage.log(
+      actor.sub,
+      AiFeature.SUGGEST_BLUEPRINT,
+      AiCallStatus.SUCCESS,
+      usage,
+    );
+    return {
+      title: suggestion.title.trim().slice(0, 200) || 'Đề thi thử',
+      durationSec: suggestion.durationMin * 60,
+      rationale: suggestion.rationale.trim(),
+      rules,
+      shortage: rules
+        .filter((r) => r.available < r.count)
+        .map((r) => ({ ...r, missing: r.count - r.available })),
+    };
+
+    /** Đề xuất phải dùng đúng chủ đề của khóa và đủ điều kiện lưu thành đề */
+    function checkSuggestion(s: tasks.BlueprintSuggestion) {
+      const bad = (why: string) => {
+        throw new AiInvalidOutputError(
+          `AI đề xuất ma trận không hợp lệ (${why})`,
+        );
+      };
+      const names = new Set(
+        course!.topics.map((t) => normalizeContent(t.name)),
+      );
+      if (s.rules.length === 0) bad('không có dòng nào');
+      const keys = new Set<string>();
+      for (const r of s.rules) {
+        if (!names.has(normalizeContent(r.topic)))
+          bad(`chủ đề lạ "${r.topic}"`);
+        if (r.count < 1 || r.count > 100) bad(`số câu ${r.count}`);
+        const key = `${normalizeContent(r.topic)}|${r.difficulty}`;
+        if (keys.has(key)) bad('trùng chủ đề và độ khó');
+        keys.add(key);
+      }
+      const total = s.rules.reduce((n, r) => n + r.count, 0);
+      if (total > MAX_PAPER_QUESTIONS) bad(`tổng ${total} câu`);
+      if (s.durationMin < 1 || s.durationMin > 180)
+        bad(`${s.durationMin} phút`);
+    }
+  }
+
+  /**
+   * Sinh bù câu cho ô thiếu của ma trận: dùng nội dung các bài học của khóa
+   * làm tài liệu, đi qua đúng luồng sinh câu hỏi (vào DRAFT, loại trùng).
+   */
+  async fillGap(actor: JwtPayload, courseId: string, dto: FillGapDto) {
+    await this.assertManage(actor, courseId);
+    const lessons = await this.prisma.lesson.findMany({
+      where: { chapter: { courseId }, content: { not: '' } },
+      orderBy: [{ chapter: { position: 'asc' } }, { position: 'asc' }],
+      select: { title: true, content: true },
+    });
+    const text = lessons
+      .map((l) => `## ${l.title}\n${l.content}`)
+      .join('\n\n')
+      .slice(0, MAX_SOURCE_CHARS);
+    if (!text.trim()) {
+      throw new BadRequestException(
+        'Khóa học chưa có nội dung bài học để AI dựa vào; hãy dùng "Tạo bằng AI" với tài liệu',
+      );
+    }
+    return this.generateQuestions(actor, courseId, {
+      topicId: dto.topicId,
+      difficulty: dto.difficulty,
+      count: dto.count,
+      text,
+    });
   }
 
   private async assertManage(actor: JwtPayload, courseId: string) {

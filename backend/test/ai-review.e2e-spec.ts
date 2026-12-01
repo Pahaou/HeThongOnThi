@@ -363,4 +363,110 @@ describe('AI rà soát câu hỏi (e2e)', () => {
     q = await prisma.question.findUniqueOrThrow({ where: { id: ids.draft2 } });
     expect(q).toMatchObject({ explanation: '', suggestedExplanation: null });
   });
+
+  it('AI đề xuất ma trận: báo đủ/thiếu từ số câu thật; đề xuất sai bị từ chối; sinh bù từ bài học', async () => {
+    const suggest = (body: object = {}, u = instructor) =>
+      http()
+        .post(`/api/manage/courses/${courseId}/ai/suggest-blueprint`)
+        .set(as(u))
+        .send(body);
+    const easy = await prisma.question.count({
+      where: { topicId, difficulty: 'EASY', status: 'ACTIVE', ownerId: null },
+    });
+    const valid = {
+      title: 'Thi thử HTTP',
+      durationMin: 30,
+      rationale: 'Nặng phần cơ bản.',
+      rules: [
+        { topic: '  http ', difficulty: 'EASY', count: 2 },
+        { topic: 'HTTP', difficulty: 'MEDIUM', count: 3 },
+      ],
+    };
+    fake.json.SUGGEST_BLUEPRINT = valid;
+    await suggest({}, student).expect(403);
+    const res = await suggest({ goal: 'Ôn cuối kỳ', totalQuestions: 5 }).expect(
+      200,
+    );
+    expect(res.body).toMatchObject({
+      title: 'Thi thử HTTP',
+      durationSec: 1800,
+      rules: [
+        {
+          topicId,
+          topicName: 'HTTP',
+          difficulty: 'EASY',
+          count: 2,
+          available: easy,
+        },
+        { topicId, difficulty: 'MEDIUM', count: 3, available: 0 },
+      ],
+      shortage: [{ difficulty: 'MEDIUM', missing: 3 }],
+    });
+    const prompt = fake.last.SUGGEST_BLUEPRINT?.prompt ?? '';
+    expect(prompt).toContain(`"HTTP": dễ ${easy}, trung bình 0, khó 0 câu`);
+    expect(prompt).toContain('Ôn cuối kỳ');
+    // Không lưu gì: giảng viên tự lưu thành đề
+    expect(await prisma.examBlueprint.count({ where: { courseId } })).toBe(0);
+
+    for (const [rules, why] of [
+      [[{ topic: 'Không có', difficulty: 'EASY', count: 2 }], 'chủ đề lạ'],
+      [[{ topic: 'HTTP', difficulty: 'EASY', count: -1 }], 'số câu -1'],
+      [
+        [
+          { topic: 'HTTP', difficulty: 'EASY', count: 1 },
+          { topic: 'http', difficulty: 'EASY', count: 1 },
+        ],
+        'trùng',
+      ],
+    ] as const) {
+      fake.json.SUGGEST_BLUEPRINT = { ...valid, rules };
+      const bad = await suggest().expect(503);
+      expect((bad.body as { message: string }).message).toContain(why);
+    }
+
+    // Sinh bù: cần nội dung bài học
+    const fillGap = () =>
+      http()
+        .post(`/api/manage/courses/${courseId}/ai/fill-gap`)
+        .set(as(instructor))
+        .send({ topicId, difficulty: 'MEDIUM', count: 3 });
+    await fillGap().expect(400);
+    await prisma.chapter.create({
+      data: {
+        courseId,
+        title: 'Chương 1',
+        position: 0,
+        lessons: {
+          create: {
+            type: 'READING',
+            title: 'Giao thức HTTP',
+            position: 0,
+            content: 'HTTP dùng cổng 80, HTTPS dùng cổng 443.',
+          },
+        },
+      },
+    });
+    fake.json.GENERATE_QUESTIONS = {
+      items: [
+        {
+          type: 'SINGLE',
+          content: 'HTTPS dùng cổng nào?',
+          options: [
+            { content: '443', isCorrect: true },
+            { content: '80', isCorrect: false },
+          ],
+          explanation: '',
+          sourceExcerpt: 'HTTPS dùng cổng 443.',
+        },
+      ],
+    };
+    const filled = await fillGap().expect(201);
+    expect(filled.body).toMatchObject({ created: 1 });
+    expect(fake.last.GENERATE_QUESTIONS?.prompt).toContain('## Giao thức HTTP');
+    expect(
+      await prisma.question.findFirstOrThrow({
+        where: { courseId, content: 'HTTPS dùng cổng nào?' },
+      }),
+    ).toMatchObject({ status: 'DRAFT', difficulty: 'MEDIUM' });
+  });
 });
