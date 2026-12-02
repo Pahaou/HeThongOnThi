@@ -3,6 +3,7 @@ import { JwtPayload } from '../auth/auth.types';
 import {
   Difficulty,
   PracticeMode,
+  Prisma,
   QuestionStatus,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -59,6 +60,12 @@ export class StatsService {
           courseId,
           mode: PracticeMode.MOCK,
           submittedAt: { not: null },
+          // Đề có câu cá nhân (chưa kiểm duyệt) không tính vào năng lực (ADR-006).
+          // Không dùng NOT: với đề thường spec là NULL, NOT(NULL) cũng loại luôn
+          OR: [
+            { spec: { equals: Prisma.DbNull } },
+            { spec: { path: ['includePersonal'], equals: false } },
+          ],
         },
         orderBy: { submittedAt: 'desc' },
         take: 20,

@@ -33,6 +33,12 @@ import { StatsService } from './stats.service';
 // Cho phép trễ vài giây so với hạn nộp để bù độ trễ mạng
 const DEADLINE_GRACE_MS = 5_000;
 
+const DIFFICULTY_TEXT: Record<Difficulty, string> = {
+  EASY: 'dễ',
+  MEDIUM: 'trung bình',
+  HARD: 'khó',
+};
+
 const ATTEMPT_INCLUDE = {
   course: { select: { id: true, slug: true, title: true } },
   answers: {
@@ -189,6 +195,66 @@ export class PracticeService {
         setId,
       },
     );
+    return this.view(user, id);
+  }
+
+  /**
+   * Thi thử theo ma trận do server dựng (đề AI cấu hình, đề theo điểm yếu).
+   * Chọn câu bằng đúng thuật toán thi thử; thiếu câu thì báo thiếu ô nào.
+   * includePersonal: thêm câu cá nhân của chính người học vào kho chọn.
+   */
+  async startCustomMock(
+    user: JwtPayload,
+    courseId: string,
+    paper: {
+      title: string;
+      durationSec: number;
+      rules: { topicId: string; difficulty: Difficulty; count: number }[];
+      includePersonal: boolean;
+      spec: Prisma.InputJsonValue;
+    },
+  ) {
+    await this.assertLearner(user, courseId);
+    const pools = await loadPools(this.prisma, courseId);
+    if (paper.includePersonal) {
+      const own = await this.prisma.question.findMany({
+        where: { courseId, ownerId: user.sub, status: QuestionStatus.PERSONAL },
+        select: { id: true, topicId: true, difficulty: true },
+      });
+      for (const q of own) {
+        const key = poolKey(q.topicId, q.difficulty);
+        pools.set(key, [...(pools.get(key) ?? []), q.id]);
+      }
+    }
+    const built = buildPaper(
+      paper.rules,
+      (r) => pools.get(poolKey(r.topicId, r.difficulty)) ?? [],
+    );
+    if (!built.ok) {
+      const topics = new Map(
+        (
+          await this.prisma.topic.findMany({
+            where: { id: { in: built.shortages.map((s) => s.topicId) } },
+            select: { id: true, name: true },
+          })
+        ).map((t) => [t.id, t.name]),
+      );
+      throw new BadRequestException(
+        'Kho câu hỏi chưa đủ cho đề này: ' +
+          built.shortages
+            .map(
+              (s) =>
+                `${topics.get(s.topicId)} (${DIFFICULTY_TEXT[s.difficulty as Difficulty]}) cần ${s.count}, có ${s.available}`,
+            )
+            .join('; '),
+      );
+    }
+    const id = await this.createAttempt(user.sub, courseId, built.questionIds, {
+      mode: PracticeMode.MOCK,
+      title: paper.title,
+      deadlineAt: new Date(Date.now() + paper.durationSec * 1000),
+      spec: paper.spec,
+    });
     return this.view(user, id);
   }
 
@@ -356,6 +422,7 @@ export class PracticeService {
       blueprintId?: string;
       setId?: string;
       deadlineAt?: Date;
+      spec?: Prisma.InputJsonValue;
     },
   ): Promise<string> {
     const options = await this.prisma.questionOption.findMany({

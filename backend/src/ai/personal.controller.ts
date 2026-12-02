@@ -13,18 +13,27 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { CreatePersonalSetDto, ReportQuestionDto } from './dto/ai.dto';
+import {
+  AiMockDto,
+  CreatePersonalSetDto,
+  ReportQuestionDto,
+  WeaknessMockDto,
+} from './dto/ai.dto';
+import { MockService } from './mock.service';
 import { AiExamLock } from './exam-lock.guard';
 import { PersonalService } from './personal.service';
 
 const Id = () => Param('id', ParseUUIDPipe);
 
-/** Bộ câu cá nhân của học viên (FR-28); khóa trong giờ thi như mọi route AI. */
+/** AI cho học viên: bộ câu cá nhân (FR-28), đề thi thử AI (FR-29); khóa trong giờ thi. */
 @Throttle({ default: { limit: 10, ttl: 60_000 } })
 @AiExamLock()
 @Controller('ai')
 export class PersonalController {
-  constructor(private readonly personal: PersonalService) {}
+  constructor(
+    private readonly personal: PersonalService,
+    private readonly mocks: MockService,
+  ) {}
 
   @Post('personal-sets')
   create(@CurrentUser() user: JwtPayload, @Body() dto: CreatePersonalSetDto) {
@@ -63,6 +72,18 @@ export class PersonalController {
     @Body() dto: ReportQuestionDto,
   ) {
     return this.personal.report(user, id, dto);
+  }
+
+  /** Đề thi thử từ yêu cầu bằng lời: AI chỉ cấu hình, server chọn câu và chấm */
+  @Post('mock')
+  mock(@CurrentUser() user: JwtPayload, @Body() dto: AiMockDto) {
+    return this.mocks.fromRequest(user, dto);
+  }
+
+  /** Đề theo điểm yếu dựng từ thống kê sẵn có (không gọi AI) */
+  @Post('mock/weakness')
+  weaknessMock(@CurrentUser() user: JwtPayload, @Body() dto: WeaknessMockDto) {
+    return this.mocks.fromWeakness(user, dto);
   }
 
   @Post('personal-questions/:id/propose')

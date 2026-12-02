@@ -1,6 +1,8 @@
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  MinLength,
+  IsBoolean,
   ArrayMinSize,
   IsArray,
   IsEnum,
@@ -131,6 +133,26 @@ export class ReportQuestionDto {
   @IsString()
   @MaxLength(500)
   note?: string;
+}
+
+export class AiMockDto {
+  @IsUUID()
+  courseId!: string;
+
+  /** vd. "30 câu, 45 phút, tập trung HTTP và CSS, khó vừa" */
+  @IsString()
+  @MinLength(3)
+  @MaxLength(500)
+  request!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  includePersonal?: boolean;
+}
+
+export class WeaknessMockDto {
+  @IsUUID()
+  courseId!: string;
 }
 
 export class ChatTurnDto {

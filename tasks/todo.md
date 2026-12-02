@@ -307,9 +307,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T27: Đề thi thử bằng AI (FR-29)
 **Mô tả:** Yêu cầu bằng lời → AI trả cấu hình ma trận → server kiểm tra → chọn câu bằng thuật toán MOCK, tùy chọn thêm câu cá nhân. Nút "Tạo đề theo điểm yếu của tôi" dùng thống kê sẵn có.
 **Tiêu chí đạt:**
-- [ ] Thiếu câu thì báo thiếu chủ đề/độ khó nào; chấm vẫn do server
+- [x] Thiếu câu thì báo thiếu chủ đề/độ khó nào; chấm vẫn do server
 **Kiểm chứng:**
-- [ ] e2e (d) cấu hình sai schema bị từ chối, không tạo `practice_attempts`
+- [x] e2e (d) cấu hình sai schema bị từ chối, không tạo `practice_attempts` (sai kiểu, chủ đề lạ, số câu 0, 999 phút)
 **Cỡ:** M
 
 #### T28: Nâng cấp chat: ngữ cảnh trang và lưu lịch sử (FR-21)

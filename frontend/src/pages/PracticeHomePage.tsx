@@ -192,6 +192,57 @@ export function PracticeHomePage() {
         </div>
       </div>
 
+      <form
+        className="card stack"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const form = new FormData(e.currentTarget)
+          if (!confirm('AI sẽ tạo đề và đồng hồ chạy ngay khi vào bài. Tiếp tục?')) return
+          void start('/ai/mock', {
+            courseId: course.id,
+            request: String(form.get('request')),
+            includePersonal: form.get('includePersonal') === 'on',
+          })
+        }}
+      >
+        <div>
+          <h2>✦ Đề thi thử theo yêu cầu (AI)</h2>
+          <p className="muted small">
+            Nói AI bạn muốn đề thế nào. AI chỉ dựng cấu hình; câu hỏi lấy từ ngân hàng của giảng viên bằng đúng cách
+            sinh đề thi thử, điểm do hệ thống chấm.
+          </p>
+        </div>
+        <textarea
+          name="request"
+          rows={2}
+          minLength={3}
+          maxLength={500}
+          required
+          placeholder="vd. 30 câu, 45 phút, tập trung HTTP và CSS, khó vừa"
+        />
+        <label className="choice">
+          <input type="checkbox" name="includePersonal" /> Thêm câu trong bộ câu cá nhân của tôi (đề này sẽ không tính vào
+          điểm thi thử)
+        </label>
+        <div className="row">
+          <button type="submit" disabled={starting}>
+            Tạo đề bằng AI
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            disabled={starting}
+            onClick={() => {
+              if (confirm('Tạo đề 20 câu, 30 phút từ các chủ đề bạn làm yếu nhất? Đồng hồ chạy ngay khi vào bài.')) {
+                void start('/ai/mock/weakness', { courseId: course.id })
+              }
+            }}
+          >
+            Tạo đề theo điểm yếu của tôi
+          </button>
+        </div>
+      </form>
+
       <div className="card">
         <h2>Lịch sử làm bài</h2>
         {history.length === 0 ? (
