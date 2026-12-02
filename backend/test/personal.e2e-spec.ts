@@ -364,4 +364,143 @@ describe('Bộ câu cá nhân của học viên (e2e)', () => {
     expect(await prisma.question.count({ where: { setId } })).toBe(0);
     expect(await prisma.question.count({ where: { id: copy.id } })).toBe(1);
   });
+
+  it('(d) đề thi thử AI: cấu hình sai bị từ chối, không tạo đề; đúng thì server chọn câu', async () => {
+    const mock = (body: object, u = a) =>
+      http()
+        .post('/api/ai/mock')
+        .set(as(u))
+        .send({ courseId, request: '2 câu HTTP dễ, 20 phút', ...body });
+    const submit = (id: string, u = a) =>
+      http().post(`/api/practice/${id}/submit`).set(as(u)).expect(200);
+    const attempts = () =>
+      prisma.practiceAttempt.count({ where: { userId: a.id, mode: 'MOCK' } });
+    const before = await attempts();
+
+    for (const bad of [
+      { rules: 'không phải mảng' },
+      {
+        title: 'x',
+        durationMin: 20,
+        rules: [{ topic: 'Không có', difficulty: 'EASY', count: 2 }],
+      },
+      {
+        title: 'x',
+        durationMin: 20,
+        rules: [{ topic: 'HTTP', difficulty: 'EASY', count: 0 }],
+      },
+      {
+        title: 'x',
+        durationMin: 999,
+        rules: [{ topic: 'HTTP', difficulty: 'EASY', count: 2 }],
+      },
+    ]) {
+      fake.json.MOCK_CONFIG = bad;
+      await mock({}).expect(503);
+    }
+    expect(await attempts()).toBe(before);
+
+    // Kho thiếu: báo rõ ô nào
+    fake.json.MOCK_CONFIG = {
+      title: 'Ôn HTTP',
+      durationMin: 20,
+      rules: [{ topic: 'http', difficulty: 'EASY', count: 5 }],
+    };
+    const short = await mock({}).expect(400);
+    expect((short.body as { message: string }).message).toContain(
+      'HTTP (dễ) cần 5, có 2',
+    );
+    expect(await attempts()).toBe(before);
+
+    fake.json.MOCK_CONFIG = {
+      title: 'Ôn HTTP',
+      durationMin: 20,
+      rules: [{ topic: ' http ', difficulty: 'EASY', count: 2 }],
+    };
+    const ok = (await mock({}).expect(201)).body as {
+      id: string;
+      mode: string;
+      title: string;
+      deadlineAt: string;
+      questions: { personal: boolean }[];
+    };
+    expect(ok).toMatchObject({ mode: 'MOCK', title: 'Đề AI: Ôn HTTP' });
+    expect(ok.questions).toHaveLength(2);
+    expect(new Date(ok.deadlineAt).getTime() - Date.now()).toBeGreaterThan(
+      19 * 60_000,
+    );
+    expect(fake.last.MOCK_CONFIG?.prompt).toContain('"HTTP": dễ 2');
+    const stored = await prisma.practiceAttempt.findUniqueOrThrow({
+      where: { id: ok.id },
+    });
+    expect(stored.spec).toMatchObject({ source: 'AI', includePersonal: false });
+    // Đang làm đề tính giờ: AI khóa
+    await mock({}).expect(423);
+    await submit(ok.id);
+
+    // Thêm câu cá nhân vào kho chọn; đề có câu cá nhân không tính vào điểm thi thử
+    const set = await prisma.questionSet.create({
+      data: { ownerId: a.id, courseId, title: 'Riêng' },
+    });
+    await prisma.question.create({
+      data: {
+        courseId,
+        topicId,
+        createdById: a.id,
+        ownerId: a.id,
+        setId: set.id,
+        status: 'PERSONAL',
+        type: QuestionType.SINGLE,
+        difficulty: Difficulty.EASY,
+        content: 'Câu riêng cho đề AI',
+        options: {
+          create: [
+            { content: 'đ', isCorrect: true, position: 0 },
+            { content: 's', isCorrect: false, position: 1 },
+          ],
+        },
+      },
+    });
+    fake.json.MOCK_CONFIG = {
+      title: 'Có câu riêng',
+      durationMin: 10,
+      rules: [{ topic: 'HTTP', difficulty: 'EASY', count: 3 }],
+    };
+    await mock({}).expect(400);
+    const withPersonal = (await mock({ includePersonal: true }).expect(201))
+      .body as {
+      id: string;
+      questions: { personal: boolean }[];
+    };
+    expect(withPersonal.questions.filter((q) => q.personal)).toHaveLength(1);
+    await submit(withPersonal.id);
+    const stats = await http()
+      .get(`/api/courses/${courseId}/stats`)
+      .set(as(a))
+      .expect(200);
+    const scores = (
+      stats.body as { mockScores: { id: string }[] }
+    ).mockScores.map((m) => m.id);
+    expect(scores).toContain(ok.id);
+    expect(scores).not.toContain(withPersonal.id);
+  });
+
+  it('đề theo điểm yếu: cần có số liệu ôn tập, dựng từ thống kê không gọi AI', async () => {
+    const weak = (u: User) =>
+      http().post('/api/ai/mock/weakness').set(as(u)).send({ courseId });
+    const outsider = await createUser(Role.STUDENT);
+    await prisma.enrollment.create({ data: { userId: outsider.id, courseId } });
+    await weak(outsider).expect(400);
+
+    const calls = fake.count('MOCK_CONFIG');
+    const res = (await weak(a).expect(201)).body as {
+      id: string;
+      title: string;
+      questions: unknown[];
+    };
+    expect(res.title).toBe('Đề theo điểm yếu: HTTP');
+    expect(res.questions).toHaveLength(2);
+    expect(fake.count('MOCK_CONFIG')).toBe(calls);
+    await http().post(`/api/practice/${res.id}/submit`).set(as(a)).expect(200);
+  });
 });
