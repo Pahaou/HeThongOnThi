@@ -322,9 +322,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 
 #### T29: Phân tích sau thi thử và kế hoạch 7 ngày (FR-30)
 **Tiêu chí đạt:**
-- [ ] Mỗi ngày trong kế hoạch trỏ tới bài học hoặc đề có thật (server kiểm tra id, bỏ mục trỏ sai)
+- [x] Mỗi ngày trong kế hoạch trỏ tới bài học hoặc đề có thật (server kiểm tra id, bỏ mục trỏ sai; AI dùng mã ngắn L1/D1, server ánh xạ lại)
 **Kiểm chứng:**
-- [ ] e2e với AI giả trả id không tồn tại
+- [x] e2e với AI giả trả id không tồn tại
 **Cỡ:** S
 
 ### Demo và tài liệu

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
+import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
 import { api, ApiError } from '../lib/api'
 import {
   formatClock,
@@ -232,6 +233,8 @@ export function PracticePage() {
           </div>
         </div>
       )}
+
+      {done && isMock && <MockAnalysisPanel attemptId={attempt.id} />}
 
       {!done && (
         <div className="card exam-bar">

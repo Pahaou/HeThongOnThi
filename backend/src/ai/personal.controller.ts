@@ -19,6 +19,7 @@ import {
   ReportQuestionDto,
   WeaknessMockDto,
 } from './dto/ai.dto';
+import { MockAnalysisService } from './mock-analysis.service';
 import { MockService } from './mock.service';
 import { AiExamLock } from './exam-lock.guard';
 import { PersonalService } from './personal.service';
@@ -33,6 +34,7 @@ export class PersonalController {
   constructor(
     private readonly personal: PersonalService,
     private readonly mocks: MockService,
+    private readonly analyses: MockAnalysisService,
   ) {}
 
   @Post('personal-sets')
@@ -84,6 +86,13 @@ export class PersonalController {
   @Post('mock/weakness')
   weaknessMock(@CurrentUser() user: JwtPayload, @Body() dto: WeaknessMockDto) {
     return this.mocks.fromWeakness(user, dto);
+  }
+
+  /** Nhận xét sau thi thử và kế hoạch ôn 7 ngày (FR-30) */
+  @Post('mock-analysis/:id')
+  @HttpCode(HttpStatus.OK)
+  analyze(@CurrentUser() user: JwtPayload, @Id() id: string) {
+    return this.analyses.analyze(user, id);
   }
 
   @Post('personal-questions/:id/propose')
