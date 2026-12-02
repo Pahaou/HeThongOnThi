@@ -468,6 +468,7 @@ export function QuestionBankPage() {
                     {DIFFICULTY_LABEL[question.difficulty]}
                   </span>
                   {question.status === 'DRAFT' && <span className="badge wrong">Chờ duyệt</span>}
+                  {question.proposedBy && <span className="badge">Học viên đề xuất: {question.proposedBy.fullName}</span>}
                   {question.source !== 'MANUAL' && (
                     <span className="badge">{SOURCE_LABEL[question.source]}</span>
                   )}

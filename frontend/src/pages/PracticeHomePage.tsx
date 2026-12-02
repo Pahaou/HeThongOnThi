@@ -99,6 +99,9 @@ export function PracticeHomePage() {
           <h1>Ôn tập và thi thử</h1>
         </div>
         <div className="row">
+          <Link className="button secondary" to={`/courses/${course.slug}/personal`}>
+            ✦ Bộ câu của tôi (AI)
+          </Link>
           <Link className="button secondary" to={`/courses/${course.slug}/stats`}>
             Năng lực của tôi
           </Link>

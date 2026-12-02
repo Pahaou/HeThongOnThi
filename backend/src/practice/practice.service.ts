@@ -45,6 +45,7 @@ const ATTEMPT_INCLUDE = {
           difficulty: true,
           content: true,
           explanation: true,
+          ownerId: true,
           topic: { select: { id: true, name: true } },
           options: { select: { id: true, content: true, isCorrect: true } },
         },
@@ -156,6 +157,38 @@ export class PracticeService {
       mode: PracticeMode.WEAKNESS,
       title: 'Ôn theo điểm yếu',
     });
+    return this.view(user, id);
+  }
+
+  /**
+   * Ôn bộ câu cá nhân (GĐ7): chỉ chủ sở hữu, chỉ câu PERSONAL của bộ đó.
+   * Không tính giờ, chấm từng câu như ôn tập theo chủ đề.
+   */
+  async startPersonal(user: JwtPayload, setId: string) {
+    const set = await this.prisma.questionSet.findFirst({
+      where: { id: setId, ownerId: user.sub },
+      include: {
+        questions: {
+          where: { ownerId: user.sub, status: QuestionStatus.PERSONAL },
+          select: { id: true },
+        },
+      },
+    });
+    if (!set) throw new NotFoundException('Không tìm thấy bộ câu');
+    await this.assertLearner(user, set.courseId);
+    if (set.questions.length === 0) {
+      throw new BadRequestException('Bộ câu không còn câu nào');
+    }
+    const id = await this.createAttempt(
+      user.sub,
+      set.courseId,
+      shuffle(set.questions.map((q) => q.id)),
+      {
+        mode: PracticeMode.PERSONAL,
+        title: `Bộ câu của tôi: ${set.title}`,
+        setId,
+      },
+    );
     return this.view(user, id);
   }
 
@@ -321,6 +354,7 @@ export class PracticeService {
       mode: PracticeMode;
       title: string;
       blueprintId?: string;
+      setId?: string;
       deadlineAt?: Date;
     },
   ): Promise<string> {
@@ -451,6 +485,8 @@ export class PracticeService {
           type: q.type,
           difficulty: q.difficulty,
           topic: q.topic,
+          // Câu cá nhân do AI tạo, chưa ai kiểm duyệt: giao diện gắn nhãn
+          personal: q.ownerId !== null,
           content: q.content,
           // Bỏ qua phương án đã bị xóa khỏi câu hỏi sau khi bắt đầu làm
           options: a.optionOrder

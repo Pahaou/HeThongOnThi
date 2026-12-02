@@ -57,6 +57,8 @@ export interface Question {
   sourceExcerpt: string | null
   /** Giải thích AI đề xuất cho câu còn thiếu, chờ giảng viên dùng hoặc bỏ */
   suggestedExplanation: string | null
+  /** Học viên đề xuất câu này từ bộ câu cá nhân */
+  proposedBy: { fullName: string } | null
   /** Cờ cảnh báo AI rà soát (chỉ là cảnh báo) */
   aiReview: { flags: ReviewFlag[]; note: string; model: string } | null
   topic: { id: string; name: string }

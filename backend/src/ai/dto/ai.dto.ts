@@ -95,6 +95,44 @@ export class FillGapDto {
   count!: number;
 }
 
+/** Học viên tự soạn bộ câu bằng AI từ bài học đã ghi danh hoặc tài liệu riêng */
+export class CreatePersonalSetDto {
+  @IsUUID()
+  courseId!: string;
+
+  @IsUUID()
+  topicId!: string;
+
+  @IsEnum(Difficulty)
+  difficulty!: Difficulty;
+
+  @IsInt()
+  @Min(1)
+  @Max(15)
+  count!: number;
+
+  @IsOptional()
+  @IsUUID()
+  lessonId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20_000)
+  text?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  title?: string;
+}
+
+export class ReportQuestionDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
 export class ChatTurnDto {
   @IsIn(['user', 'assistant'])
   role!: 'user' | 'assistant';

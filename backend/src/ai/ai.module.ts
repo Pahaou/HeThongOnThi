@@ -7,16 +7,19 @@ import { AiService } from './ai.service';
 import { AiUsageService } from './ai-usage.service';
 import { ExamLockGuard } from './exam-lock.guard';
 import { ExamSummaryService } from './exam-summary.service';
+import { PersonalController } from './personal.controller';
+import { PersonalService } from './personal.service';
 import { OllamaAiClient } from './ollama-client';
 
 @Module({
   imports: [PracticeModule],
-  controllers: [AiController],
+  controllers: [AiController, PersonalController],
   providers: [
     AiService,
     AiUsageService,
     ExamLockGuard,
     ExamSummaryService,
+    PersonalService,
     {
       provide: AI_CLIENT,
       inject: [ConfigService],

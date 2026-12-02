@@ -28,6 +28,7 @@ import { validateOptions } from './question-rules';
 const QUESTION_INCLUDE = {
   topic: { select: { id: true, name: true } },
   aiReview: { select: { flags: true, note: true, model: true } },
+  proposedBy: { select: { fullName: true } },
   lesson: { select: { id: true, title: true } },
   options: {
     orderBy: { position: 'asc' },
