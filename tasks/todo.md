@@ -338,6 +338,7 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T31: Đo AI trên Ollama
 **Mô tả:** Đo thời gian và token từng tính năng AI trên `qwen2.5:3b`, ghi vào `docs/hieu-nang.md`. Chỉ ghi số đo thật.
 **Cỡ:** S
+- [x] Đo 10 tính năng (mỗi tính năng 1 lần, 02/12), bảng trong `docs/hieu-nang.md`; sinh câu và rà soát có thêm số đo 3 lần ở T20/T21
 
 #### T10a (đã có ở giai đoạn C): thêm phần AI theo vai trò vào dàn ý báo cáo (Phần 7)
 
