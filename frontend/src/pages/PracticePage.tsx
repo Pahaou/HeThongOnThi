@@ -39,6 +39,7 @@ function QuestionCard({
       <div className="question-meta">
         <strong>Câu {index + 1}</strong>
         <span className="badge">{question.topic.name}</span>
+        {question.personal && <span className="badge warn">AI tạo – chưa kiểm duyệt</span>}
         <span className={`badge diff-${question.difficulty.toLowerCase()}`}>
           {DIFFICULTY_LABEL[question.difficulty]}
         </span>

@@ -55,6 +55,11 @@ const PracticeHomePage = lazy(() =>
     default: m.PracticeHomePage,
   })),
 )
+const PersonalSetsPage = lazy(() =>
+  import('./pages/PersonalSetsPage').then((m) => ({
+    default: m.PersonalSetsPage,
+  })),
+)
 const PracticePage = lazy(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })))
 const ExamTakePage = lazy(() => import('./pages/ExamTakePage').then((m) => ({ default: m.ExamTakePage })))
 const MyExamsPage = lazy(() => import('./pages/MyExamsPage').then((m) => ({ default: m.MyExamsPage })))
@@ -164,6 +169,14 @@ function App() {
                 element={
                   <RequireAuth>
                     <PracticeHomePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/courses/:slug/personal"
+                element={
+                  <RequireAuth>
+                    <PersonalSetsPage />
                   </RequireAuth>
                 }
               />

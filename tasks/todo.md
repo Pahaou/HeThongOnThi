@@ -297,11 +297,11 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T26: Bộ câu cá nhân (FR-28)
 **Mô tả:** Học viên sinh câu từ bài học đã ghi danh hoặc tài liệu riêng → `question_sets` + câu `PERSONAL`, nhãn "AI tạo – chưa kiểm duyệt". Ôn bộ câu bằng máy ôn tập sẵn có. Nút "Báo câu sai", "Đề xuất cho giảng viên".
 **Tiêu chí đạt:**
-- [ ] Giới hạn lượt `AI_LIMIT_PERSONAL_QUESTIONS`
+- [x] Giới hạn lượt `AI_LIMIT_PERSONAL_QUESTIONS`
 **Kiểm chứng (NFR-07):**
-- [ ] e2e (a) học viên A không đọc/ôn được câu của B (404)
-- [ ] e2e (b) câu cá nhân không có trong ngân hàng giảng viên, đề thi chính thức, thống kê năng lực
-- [ ] e2e đề xuất cho giảng viên tạo câu DRAFT mới, câu gốc không đổi
+- [x] e2e (a) học viên A không đọc/ôn được câu của B (404)
+- [x] e2e (b) câu cá nhân không có trong ngân hàng giảng viên, đề thi chính thức, thống kê năng lực (thêm: ôn tập chung theo chủ đề)
+- [x] e2e đề xuất cho giảng viên tạo câu DRAFT mới, câu gốc không đổi
 **Cỡ:** L
 
 #### T27: Đề thi thử bằng AI (FR-29)
