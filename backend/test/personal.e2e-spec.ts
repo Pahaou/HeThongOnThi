@@ -503,4 +503,100 @@ describe('Bộ câu cá nhân của học viên (e2e)', () => {
     expect(fake.count('MOCK_CONFIG')).toBe(calls);
     await http().post(`/api/practice/${res.id}/submit`).set(as(a)).expect(200);
   });
+
+  it('phân tích sau thi thử: kế hoạch 7 ngày chỉ trỏ tới bài học / đề có thật; có cache; AI lỗi vẫn có nhận xét', async () => {
+    const bank = await prisma.question.findFirstOrThrow({
+      where: { courseId, ownerId: null },
+    });
+    const published = await prisma.examBlueprint.create({
+      data: {
+        courseId,
+        title: 'Đề công bố',
+        durationSec: 600,
+        published: true,
+      },
+    });
+    const mockOf = (u: User, submitted: boolean) =>
+      prisma.practiceAttempt.create({
+        data: {
+          userId: u.id,
+          courseId,
+          mode: 'MOCK',
+          title: 'Thi thử',
+          totalCount: 1,
+          correctCount: 0,
+          score: 0,
+          deadlineAt: new Date(Date.now() - 60_000),
+          submittedAt: submitted ? new Date() : null,
+          answers: {
+            create: {
+              questionId: bank.id,
+              position: 0,
+              optionOrder: [],
+              isCorrect: false,
+            },
+          },
+        },
+      });
+    const analyze = (id: string, u: User) =>
+      http().post(`/api/ai/mock-analysis/${id}`).set(as(u));
+
+    const open = await mockOf(b, false);
+    await analyze(open.id, b).expect(409);
+    const done = await mockOf(b, true);
+    await analyze(done.id, a).expect(404);
+
+    fake.json.MOCK_ANALYSIS = {
+      comment: 'Bạn yếu phần HTTP.',
+      plan: [
+        { day: 1, task: 'Đọc lại bài', ref: 'L1' },
+        { day: 2, task: 'Làm đề', ref: 'd1' },
+        { day: 3, task: 'Bài không có', ref: 'L9' },
+        { day: 9, task: 'Ngày lạ', ref: '' },
+        { day: 4, task: 'Tự ôn câu sai', ref: '' },
+      ],
+    };
+    const res = (await analyze(done.id, b).expect(200)).body as {
+      stats: { topics: { name: string; correct: number; total: number }[] };
+      analysis: {
+        source: string;
+        dropped: number;
+        plan: {
+          day: number;
+          lesson?: { id: string };
+          blueprint?: { title: string };
+        }[];
+      };
+    };
+    expect(res.stats.topics).toEqual([{ name: 'HTTP', correct: 0, total: 1 }]);
+    expect(res.analysis.source).toBe('AI');
+    expect(res.analysis.dropped).toBe(2);
+    expect(res.analysis.plan).toEqual([
+      {
+        day: 1,
+        task: 'Đọc lại bài',
+        lesson: { id: lessonId, title: 'Bài HTTP' },
+      },
+      {
+        day: 2,
+        task: 'Làm đề',
+        blueprint: { id: published.id, title: 'Đề công bố' },
+      },
+      { day: 4, task: 'Tự ôn câu sai' },
+    ]);
+    expect(fake.last.MOCK_ANALYSIS?.prompt).toContain('L1: bài học "Bài HTTP"');
+
+    const calls = fake.count('MOCK_ANALYSIS');
+    await analyze(done.id, b).expect(200);
+    expect(fake.count('MOCK_ANALYSIS')).toBe(calls);
+
+    fake.failing = true;
+    const other = await mockOf(b, true);
+    const fb = (await analyze(other.id, b).expect(200)).body as {
+      analysis: { source: string; comment: string };
+    };
+    fake.failing = false;
+    expect(fb.analysis.source).toBe('FALLBACK');
+    expect(fb.analysis.comment).toContain('HTTP (0/1)');
+  });
 });
