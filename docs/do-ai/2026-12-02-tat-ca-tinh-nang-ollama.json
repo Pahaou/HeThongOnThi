@@ -1,0 +1,86 @@
+[
+  {
+    "name": "nạp model (không tính)",
+    "status": 200,
+    "ms": 4386,
+    "summary": "Chào bạn! Tôi là trợ lý AI của HTON, nền tảng học và ôn thi trực tuyến. Tôi có thể giúp gì cho bạn hôm nay?"
+  },
+  {
+    "name": "Sinh 5 câu từ bài học (GV)",
+    "status": 201,
+    "ms": 15410,
+    "summary": "{\"created\":4,\"skipped\":0,\"duplicates\":1}"
+  },
+  {
+    "name": "Rà soát câu chờ duyệt (GV)",
+    "status": 200,
+    "ms": 2578,
+    "summary": "{\"reviewed\":4,\"flagged\":4,\"rejected\":0}"
+  },
+  {
+    "name": "Viết giải thích còn thiếu (GV)",
+    "status": 200,
+    "ms": 5285,
+    "summary": "{\"suggested\":6,\"rejected\":0}"
+  },
+  {
+    "name": "Đề xuất ma trận đề (GV)",
+    "status": 200,
+    "ms": 3770,
+    "summary": "{\"title\":\"Ma trận đề thi thử cho chủ đề Nhập môn lập trình Web\",\"durationSec\":900,\"rationale\":\"Đề xuất này phủ rộng các chủ đề quan trọng trong dàn bài, đảm bảo tỉ lệ độ khó hợp lý. Mỗi cặp chủ đề + độ khó chỉ một dòng, giúp đề thi tổng hợp và dễ quản lý. Tổng số câu đề xuất là 10, phù hợp với thời "
+  },
+  {
+    "name": "(chuẩn bị) bắt đầu ôn tập",
+    "status": 201,
+    "ms": 26,
+    "summary": "{\"id\":\"952b54f6-2c4e-4bee-bc3e-8f7c8f30c7ac\",\"mode\":\"TOPIC\",\"title\":\"Ôn tập: tất cả chủ đề\",\"course\":{\"id\":\"2010e799-c146-4928-9028-afb59863d4bf\",\"slug\":\"nhap-mon-lap-trinh-web\",\"title\":\"Nhập môn lập trình Web\"},\"startedAt\":\"2026-12-02T06:16:25.331Z\",\"deadlineAt\":null,\"submittedAt\":null,\"serverNow\":"
+  },
+  {
+    "name": "(chuẩn bị) trả lời 1 câu",
+    "status": 200,
+    "ms": 12,
+    "summary": "{\"isCorrect\":true,\"correctOptionIds\":[\"a0f4eeee-6e55-4bbe-8762-0976b1375513\"],\"explanation\":\"\"}"
+  },
+  {
+    "name": "Giải thích đáp án (HV)",
+    "status": 200,
+    "ms": 2608,
+    "summary": "{\"source\":\"AI\",\"content\":\"Đáp án đúng là A. Phần tử cha gần nhất có thể cuộn (đúng).\\n\\n- Position: sticky làm cho một phần tử bám theo phần tử cha gần nhất có thể cuộn. Khi cuộn đến một điểm nhất định, phần tử sẽ bắt đầu hiển thị như nếu nó có position: fixed.\\n\\nĐáp án B, C, và D đều sai:\\n\\n- B s"
+  },
+  {
+    "name": "Gợi ý ôn theo điểm yếu (HV)",
+    "status": 200,
+    "ms": 2006,
+    "summary": "{\"weakTopics\":[],\"unresolvedWrong\":1,\"questionCount\":1,\"advice\":{\"source\":\"AI\",\"text\":\"Để bắt đầu ôn tập hiệu quả cho khóa học Nhập môn lập trình Web, bạn nên bắt đầu từ các khái niệm cơ bản về HTML và CSS. Hãy bắt đầu bằng việc học và thực hành các thẻ cơ bản của HTML như thẻ <html>, <head>, và <bo"
+  },
+  {
+    "name": "Bộ câu cá nhân 5 câu từ bài học (HV)",
+    "status": 201,
+    "ms": 13534,
+    "summary": "{\"id\":\"30d80394-cdf6-4f35-b383-672bede03fcf\",\"created\":5,\"skipped\":0}"
+  },
+  {
+    "name": "Chat một lượt kèm ngữ cảnh bài học (HV)",
+    "status": 200,
+    "ms": 1025,
+    "summary": "Bài học đã tổng hợp ý chính như sau:\n\n- Khi bạn gõ địa chỉ vào trình duyệt, trình duyệt gửi yêu cầu HTTP đến máy chủ.\n- Máy chủ trả về HTML, CSS và JavaScript.\n- HTML xác định cấu trúc nội dung.\n- CSS đảm nhận việc trình bày.\n- JavaScript cho phép tương tác với nội dung."
+  },
+  {
+    "name": "Đề thi thử từ yêu cầu bằng lời (HV)",
+    "status": 201,
+    "ms": 1383,
+    "summary": "{\"id\":\"20ef684e-3202-46ed-b898-a52ef0193125\",\"mode\":\"MOCK\",\"title\":\"Đề AI: Đề Thi Thể Hiến\",\"course\":{\"id\":\"2010e799-c146-4928-9028-afb59863d4bf\",\"slug\":\"nhap-mon-lap-trinh-web\",\"title\":\"Nhập môn lập trình Web\"},\"startedAt\":\"2026-12-02T06:16:45.901Z\",\"deadlineAt\":\"2026-12-02T06:26:45.896Z\",\"submitte"
+  },
+  {
+    "name": "(chuẩn bị) nộp đề thi thử",
+    "status": 200,
+    "ms": 24,
+    "summary": "{\"id\":\"20ef684e-3202-46ed-b898-a52ef0193125\",\"mode\":\"MOCK\",\"title\":\"Đề AI: Đề Thi Thể Hiến\",\"course\":{\"id\":\"2010e799-c146-4928-9028-afb59863d4bf\",\"slug\":\"nhap-mon-lap-trinh-web\",\"title\":\"Nhập môn lập trình Web\"},\"startedAt\":\"2026-12-02T06:16:45.901Z\",\"deadlineAt\":\"2026-12-02T06:26:45.896Z\",\"submitte"
+  },
+  {
+    "name": "Nhận xét + kế hoạch 7 ngày (HV)",
+    "status": 200,
+    "ms": 3667,
+    "summary": "{\"stats\":{\"score\":0,\"correct\":0,\"total\":6,\"topics\":[{\"name\":\"HTML\",\"correct\":0,\"total\":3},{\"name\":\"HTTP\",\"correct\":0,\"total\":2},{\"name\":\"CSS\",\"correct\":0,\"total\":1}]},\"courseSlug\":\"nhap-mon-lap-trinh-web\",\"analysis\":{\"source\":\"AI\",\"comment\":\"Kết quả cho thấy học viên cần cải thiện đáng kể trong các "
+  }
+]

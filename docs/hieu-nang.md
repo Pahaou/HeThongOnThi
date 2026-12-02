@@ -70,4 +70,20 @@
   - Câu sai được gắn cờ: 10/10 cả 3 lần; nhưng **đúng loại lỗi chỉ 3, 3, 4 trên 10**. Bắt đúng ổn định: phủ định kép rõ ("không phải là không đúng"), câu hỏi thiếu chủ ngữ ("Giao thức này tốt hơn không?"), đáp án cổng 80/443 bị đánh dấu ngược. Hai câu trùng ý (HTTPS cổng 443) chưa lần nào được gắn DUPLICATE.
   - Nhóm đối chứng: **cảnh báo nhầm 2, 2, 5 trên 5 câu đúng**. Nhiều ghi chú vô nghĩa ("Đáp án đúng là A, nhưng A được đánh dấu là A").
   - Kết luận: trên `qwen2.5:3b` tính năng rà soát gần như gắn cờ mọi câu, chưa giúp lọc câu. Giao diện ghi rõ điều này khi chạy AI trên máy. Cần đo lại với Claude (`claude-sonnet-5-5`) khi có API key.
+- **Đo mọi tính năng AI (T31, 02/12/2026)**, cùng máy và model, gọi qua API thật bằng tài khoản demo trên khóa "Nhập môn lập trình Web" của seed, mỗi tính năng **1 lần** sau một lượt chat để nạp model (lần nạp mất 4,4 giây). Token lấy từ bảng `ai_usages`; kết quả thô ở `docs/do-ai/2026-12-02-tat-ca-tinh-nang-ollama.json`.
+
+| Tính năng | Vai trò | Thời gian | Token vào / ra | Ghi chú chất lượng |
+|---|---|---|---|---|
+| Sinh 5 câu bù ô thiếu (tài liệu = nội dung bài học của khóa) | Giảng viên | 15,4 giây | 691 / 1.145 | 4 câu vào DRAFT, 1 câu bị loại vì trùng ngân hàng |
+| Rà soát 4 câu vừa sinh | Giảng viên | 2,6 giây | 640 / 175 | Gắn cờ cả 4 câu (giống kết quả T21: model nhỏ gắn cờ gần như mọi câu) |
+| Viết giải thích còn thiếu | Giảng viên | 5,3 giây | 448 / 389 | Đề xuất cho 6 câu, không bản nào bị loại |
+| Đề xuất ma trận đề (10 câu, 15 phút) | Giảng viên | 3,8 giây | 316 / 264 | Qua kiểm tra của server, tổng đúng 10 câu |
+| Giải thích đáp án | Học viên | 2,6 giây | 222 / 192 | |
+| Lời khuyên theo điểm yếu | Học viên | 2,0 giây | 96 / 150 | |
+| Bộ câu cá nhân 5 câu từ bài học | Học viên | 13,5 giây | 407 / 1.011 | 5/5 câu qua kiểm tra cấu trúc |
+| Chat một lượt kèm ngữ cảnh bài học | Học viên | 1,0 giây | 282 / 72 | Tóm tắt đúng ý bài |
+| Đề thi thử từ yêu cầu "5 câu, 10 phút, dễ" | Học viên | 1,4 giây | 261 / 94 | Đúng 10 phút và mức dễ nhưng ra **6 câu** thay vì 5; tên đề vô nghĩa ("Đề Thi Thể Hiến") |
+| Nhận xét + kế hoạch 7 ngày | Học viên | 3,7 giây | 304 / 262 | 7/7 mục trỏ đúng bài học/đề có thật, nhưng nội dung mục chỉ lặp tên bài; nhận xét tự mâu thuẫn ("CSS là điểm yếu duy nhất" khi cả 3 chủ đề đều 0 điểm) |
+
+  Đây là số đo một lần, chỉ để biết cỡ thời gian và token; thời gian thay đổi theo độ dài tài liệu và câu trả lời. Các phần server kiểm tra (cấu trúc, mã tài nguyên, ma trận) đều chặn được đầu ra sai, nhưng phần diễn giải bằng lời của model nhỏ còn sai ý. Muốn chất lượng cao hơn thì dùng Claude API.
 - Kết luận: dùng được để demo luồng AI thật không tốn phí. Câu AI sinh **phải** được giảng viên duyệt (app đã bắt buộc). Muốn chất lượng cao hơn thì dùng Claude API hoặc model lớn hơn trên máy có GPU nhiều VRAM hơn.
