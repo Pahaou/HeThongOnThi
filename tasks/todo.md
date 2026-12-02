@@ -131,7 +131,7 @@ Lệnh kiểm chứng dùng chung (trong `backend/`): `npm test`, `npm run test:
 ### T10a: Báo cáo: dàn ý, Mở đầu, Ch.1 Tổng quan, Ch.2 Công nghệ
 **Mô tả:** Chưa có mẫu của trường, nên viết Markdown trong `docs/bao-cao/` theo cấu trúc đồ án CNPM thông dụng; khi có mẫu thì chuyển sang .docx (skill `docx`). Ch.1: bài toán, mục tiêu, phạm vi (lấy từ `docs/dac-ta.md`). Ch.2: React, NestJS, PostgreSQL/Prisma, Redis/BullMQ, Socket.IO, Claude API, Docker/Caddy và lý do chọn (lấy từ ADR).
 **Tiêu chí đạt:**
-- [ ] `docs/bao-cao/00-dan-y.md` có dàn ý 5 chương được người dùng duyệt
+- [ ] `docs/bao-cao/00-dan-y.md` có dàn ý 5 chương được người dùng duyệt (đã viết 02/12, chờ duyệt)
 - [ ] Mở đầu, Ch.1, Ch.2 viết xong, mọi lựa chọn công nghệ có lý do
 **Kiểm chứng:**
 - [ ] Người dùng đọc duyệt
@@ -352,5 +352,5 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 **Cỡ:** M
 
 ### Checkpoint D
-- [ ] NFR-07..10 có e2e qua; mọi tính năng chạy được với cả Claude và Ollama, hoặc ghi rõ không hỗ trợ
+- [x] NFR-07..10 có e2e qua; mọi tính năng chạy được với cả Claude và Ollama, hoặc ghi rõ không hỗ trợ (Ollama chạy thật đủ 11 tính năng; Claude chỉ kiểm bằng SDK giả lập, chưa gọi thật vì chưa có key)
 - [ ] Người dùng duyệt dàn ý báo cáo (T10a)
