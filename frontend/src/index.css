@@ -1,10 +1,11 @@
 :root {
   --bg: #f6f7f9;
   --surface: #ffffff;
-  --text: #1c2430;
+  --text: #1f2430;
   --muted: #5f6873;
   --border: #dde1e6;
-  --primary: #2563eb;
+  /* Màu thương hiệu: cùng màu với trang đăng nhập (trắng trên #b8336b đạt 5,6:1) */
+  --primary: #b8336b;
   --primary-text: #ffffff;
   --error: #c62828;
   /* Màu trạng thái: nền nhạt + chữ đậm cho huy hiệu, màu đậm cho viền/chấm */
@@ -17,7 +18,7 @@
   --bad-bg: #ffd9d6;
   --bad-text: #9b1c1c;
   /* Nhận diện tính năng AI (không dùng tím: dễ thành "giao diện AI" chung chung) */
-  --ai: #0d9488;
+  --ai: #1c7079;
   /* Màu thương hiệu, dùng lại cho toàn app */
   --brand-primary: #b8336b;
   --brand-secondary: #1c7079;
@@ -26,7 +27,7 @@
   --field-border: #dcdfe6;
   --font-system: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-system);
   /* Chữ to dần theo bề rộng màn hình: 16px trên điện thoại, tối đa 19px trên màn lớn */
   font-size: clamp(16px, 0.85rem + 0.35vw, 19px);
   line-height: 1.5;
@@ -41,7 +42,7 @@
     --text: #e6e9ee;
     --muted: #9aa3ad;
     --border: #2e3640;
-    --primary: #4f8cff;
+    --primary: #e77aa6;
     /* Chữ trắng trên xanh/đỏ sáng chỉ đạt ~3:1; chữ tối đạt trên 5.8:1 (WCAG AA) */
     --primary-text: #0b1220;
     --error: #ff6b6b;
@@ -53,7 +54,6 @@
     --warn-text: #fde68a;
     --bad-bg: #401b1b;
     --bad-text: #fca5a5;
-    --ai: #2dd4bf;
   }
 }
 
@@ -1743,7 +1743,7 @@ label.choice {
   border-radius: 999px;
   background: var(--ai);
   color: #fff;
-  box-shadow: 0 6px 20px rgb(13 148 136 / 0.35);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ai) 35%, transparent);
 }
 
 .ai-fab:hover {
