@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng HTON
 
-HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026.
+HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`), nên nội dung AI viết trong ảnh có chỗ chưa chính xác.
 
 - [Học viên](#học-viên): học, ôn tập, thi thử, thi chính thức
 - [Giảng viên](#giảng-viên): soạn khóa học, ngân hàng câu hỏi, đề thi thử, kỳ thi
@@ -34,6 +34,31 @@ Trong khóa học, mở **Ôn tập và thi thử**:
 
 ![Năng lực của tôi](img/hv-nang-luc.png)
 
+### ✦ Trợ lý AI
+Nút **Hỏi trợ lý AI** ở góc phải mọi trang (trừ trang làm bài thi). Hỏi bất cứ điều gì về bài học, cách ôn thi, tìm tài liệu.
+- Đang xem một bài học hoặc kết quả ôn tập thì tích **Hỏi kèm bài học đang xem / các câu đã chấm của lượt này**: AI đọc nội dung đó để trả lời sát hơn.
+- **Lịch sử** mở lại các cuộc trò chuyện cũ; **Mới** bắt đầu cuộc mới.
+- Khi hệ thống dùng AI chạy trên máy, dòng dưới tiêu đề ghi "AI chạy trên máy, không tra cứu web".
+- Trong giờ thi chính thức hoặc khi đang làm đề thi thử tính giờ, trợ lý và mọi tính năng AI tạm khóa tới khi nộp bài.
+
+![Trợ lý AI hỏi kèm bài học](img/hv-tro-ly-ai.png)
+
+### ✦ Bộ câu của tôi (AI)
+Trang ôn tập → **✦ Bộ câu của tôi (AI)**. Chọn chủ đề, độ khó, số câu và tài liệu (một bài học trong khóa hoặc ghi chú bạn tự dán), bấm **Soạn bằng AI**.
+- Câu ghi nhãn **AI tạo – chưa kiểm duyệt**: chỉ bạn thấy, không tính vào điểm hay **Năng lực của tôi**.
+- **Ôn bộ này** để làm như ôn tập thường; **Báo câu sai** khi thấy câu sai; **Đề xuất cho giảng viên** để gửi một bản chép vào hàng chờ duyệt của giảng viên.
+
+![Bộ câu cá nhân](img/hv-bo-cau-ca-nhan.png)
+
+### ✦ Đề thi thử theo yêu cầu và kế hoạch ôn
+Trang ôn tập → **Đề thi thử theo yêu cầu (AI)**: gõ yêu cầu, ví dụ "30 câu, 45 phút, tập trung HTTP và CSS, khó vừa". AI chỉ dựng cấu hình đề; câu lấy từ ngân hàng của giảng viên và điểm do hệ thống chấm. Kho thiếu câu thì hệ thống báo thiếu chủ đề, độ khó nào. Có thể tích thêm câu từ bộ câu cá nhân (đề đó không tính vào điểm thi thử). Nút **Tạo đề theo điểm yếu của tôi** tạo đề 20 câu, 30 phút từ các chủ đề bạn làm yếu nhất, không cần AI.
+
+![Đề thi thử theo yêu cầu](img/hv-de-ai.png)
+
+Nộp đề thi thử xong, bấm **Phân tích bằng AI** để có nhận xét và kế hoạch ôn 7 ngày; mỗi ngày gắn liên kết tới bài học hoặc đề có trong khóa.
+
+![Nhận xét và kế hoạch 7 ngày](img/hv-nhan-xet-thi-thu.png)
+
 ### Thi chính thức
 1. Menu **Kỳ thi** liệt kê các kỳ thi bạn được xếp làm thí sinh. Trong khung giờ mở đề, bấm **Vào thi**. **Đồng hồ chạy ngay khi vào bài và chỉ được làm một lần.**
 2. Nên bấm **Vào toàn màn hình**. Rời trang, chuyển cửa sổ, copy/paste hay chuột phải đều được ghi lại cho giám thị.
@@ -65,16 +90,29 @@ Tạo khóa, sửa thông tin chung, thêm chương và bài học (bài đọc,
 Mỗi câu thuộc một chủ đề và có độ khó (Dễ, Trung bình, Khó). Có ba loại câu: Một đáp án, Nhiều đáp án, Đúng/Sai. Có ba cách thêm câu:
 - **+ Thêm câu hỏi:** soạn từng câu.
 - **Nhập từ Excel:** tải **file mẫu**, điền rồi bấm **Nhập câu hỏi**. Nếu có dòng sai thì không câu nào được nhập. Hệ thống liệt kê các dòng lỗi để bạn sửa rồi nhập lại.
-- **✦ Tạo bằng AI:** chọn chủ đề, độ khó, số câu và nguồn (bài học trong khóa, tệp .pdf/.txt/.md hoặc nội dung dán vào). Câu do AI tạo ở trạng thái **Chờ duyệt (AI)**. Bạn đọc lại, sửa nếu cần rồi bấm **Duyệt**. Câu chưa duyệt không vào đề. Khi hệ thống dùng AI chạy trên máy (Ollama), tệp PDF chưa đọc được: hãy chọn bài học hoặc dán nội dung. Với AI chạy trên máy, khoảng một nửa số câu cần sửa hoặc bỏ, nên đọc kỹ từng câu trước khi duyệt.
+- **✦ Tạo bằng AI:** chọn chủ đề, độ khó, loại câu, số câu và nguồn (bài học trong khóa, tệp .pdf/.txt/.md hoặc nội dung dán vào). AI dùng vài câu đã duyệt cùng chủ đề làm mẫu, tự bỏ câu trùng với ngân hàng, và kèm **đoạn căn cứ** trích từ tài liệu để bạn đối chiếu. Câu do AI tạo ở trạng thái **Chờ duyệt (AI)**. Bạn đọc lại, sửa nếu cần rồi bấm **Duyệt**. Câu chưa duyệt không vào đề. Khi hệ thống dùng AI chạy trên máy (Ollama), tệp PDF chưa đọc được: hãy chọn bài học hoặc dán nội dung. Với AI chạy trên máy, khoảng một nửa số câu cần sửa hoặc bỏ, nên đọc kỹ từng câu trước khi duyệt.
 
 ![Ngân hàng câu hỏi](img/gv-ngan-hang.png)
 ![Nhập từ Excel](img/gv-nhap-excel.png)
 ![Tạo câu hỏi bằng AI](img/gv-tao-ai.png)
 
+### ✦ Rà soát và duyệt hàng loạt
+- **✦ AI rà soát:** AI đọc tối đa 20 câu chờ duyệt hoặc câu nhập từ Excel và gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, câu mơ hồ, phủ định kép, trùng ý) kèm lý do. Đây chỉ là cảnh báo, bạn vẫn quyết định. Với AI chạy trên máy, cờ cảnh báo kém tin cậy (đo thực tế gắn cờ cả câu đúng).
+- Lọc theo **Cảnh báo AI**, tích ô ở các câu chờ duyệt (hoặc **Chọn tất cả trên trang**) rồi bấm **Duyệt N câu** hoặc **Loại**. Câu chưa hợp lệ được giữ lại và liệt kê để sửa trước.
+- **✦ AI viết giải thích:** AI đề xuất giải thích cho câu còn thiếu. Đề xuất hiện ngay dưới câu, bấm **Dùng** để chép vào giải thích hoặc **Bỏ**.
+- Câu học viên đề xuất từ bộ câu cá nhân có nhãn **Học viên đề xuất** và cũng chờ bạn duyệt.
+
+![Duyệt hàng loạt](img/gv-duyet-hang-loat.png)
+![Cảnh báo AI trên câu chờ duyệt](img/gv-canh-bao-ai.png)
+
 Nếu chưa bật AI (không có API key hoặc mất mạng), tạo câu hỏi bằng AI báo không dùng được và bạn soạn tay. Giải thích đáp án và gợi ý ôn cho học viên vẫn chạy bằng phương án dự phòng.
 
 ### Đề thi thử
 **Đề thi thử** → **+ Tạo đề**: đặt thời gian và ma trận (mỗi chủ đề, mỗi độ khó lấy bao nhiêu câu). Mỗi lượt thi thử bốc câu ngẫu nhiên theo ma trận.
+
+**✦ AI đề xuất ma trận:** nhập mục tiêu (ví dụ "ôn giữa kỳ, nặng phần HTML"), số câu, số phút. AI đọc dàn bài và số câu đang có để đề xuất; hệ thống kiểm tra đề xuất và hiện cột **Kho có**. Ô nào thiếu thì bấm **Sinh bù bằng AI** (AI soạn từ nội dung bài học của khóa, câu vào hàng chờ duyệt). Bấm **Dùng ma trận này** để điền sẵn vào form, sửa rồi lưu.
+
+![AI đề xuất ma trận đề](img/gv-ma-tran-ai.png)
 
 ### Kỳ thi chính thức
 **Kỳ thi** → **+ Tạo kỳ thi**: đặt tên, giờ mở đề, giờ đóng đề, thời gian làm, ma trận đề, có xáo trộn phương án hay không. Thêm thí sinh bằng email (cách nhau bởi dấu phẩy hoặc xuống dòng) rồi công bố kỳ thi.
@@ -82,6 +120,10 @@ Nếu chưa bật AI (không có API key hoặc mất mạng), tạo câu hỏi 
 - Khi đã có thí sinh vào thi, không đổi được thời gian làm và không xóa được kỳ thi.
 
 ![Chi tiết kỳ thi](img/gv-chi-tiet-ky-thi.png)
+
+**✦ Tóm tắt kết quả lớp:** khi kỳ thi đã đóng và mọi bài đã chấm, trang chi tiết kỳ thi có nút **Tóm tắt bằng AI**. Hệ thống tự tính phổ điểm, tỉ lệ đúng theo chủ đề và các câu nhiều người sai; AI chỉ diễn giải số liệu đó và gợi ý nội dung nên dạy lại (AI không nhận tên hay email thí sinh). AI lỗi thì vẫn có số liệu kèm nhận xét tự động.
+
+![Tóm tắt kết quả lớp](img/gv-tom-tat-ky-thi.png)
 
 ---
 

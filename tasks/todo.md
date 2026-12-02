@@ -332,7 +332,7 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T30: Warmup, seed, hướng dẫn và demo (Phần 6)
 **Mô tả:** `backend/scripts/ai-warmup.ts` nạp model Ollama và sinh sẵn cache giải thích cho đề mẫu. Seed thêm bộ câu cá nhân và đề thi thử AI mẫu. Cập nhật README (bảng AI theo vai trò, giới hạn lượt), `docs/huong-dan.md` (mỗi tính năng một mục, có ảnh), `docs/demo.md` (bước demo AI giảng viên và học viên).
 **Kiểm chứng:**
-- [ ] Chạy warmup rồi chạy kịch bản demo AI một lượt không phải chờ nạp model
+- [x] Chạy warmup rồi chạy kịch bản demo AI một lượt không phải chờ nạp model (02/12: warmup 8 câu trong 12 giây; sau đó chạy tự động A2, A3, A4, A6, A7 khi chụp ảnh hướng dẫn, các bước AI trả lời trong vài giây; A1, A5 đã đo ở T31. Người dùng còn cần chạy tay có bấm giờ)
 **Cỡ:** M
 
 #### T31: Đo AI trên Ollama

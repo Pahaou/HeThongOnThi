@@ -87,11 +87,30 @@ Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI l�
 - **Claude API** (mặc định, trả phí): đặt `ANTHROPIC_API_KEY`. Model theo tác vụ ([ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`) cho sinh câu hỏi và chat, `ANTHROPIC_MODEL_FAST` (mặc định `claude-haiku-5-5`) cho giải thích, gợi ý, tóm tắt. Mỗi lượt gọi ghi tên model vào `ai_usages.model`.
 - **AI chạy trên máy, miễn phí ([Ollama](https://ollama.com))**: cài Ollama, chạy `ollama pull qwen2.5:3b`, rồi đặt `AI_PROVIDER=ollama` (tùy chọn `OLLAMA_MODEL`, `OLLAMA_URL`; mặc định `qwen2.5:3b`, `http://localhost:11434`). Trong cụm production chạy bằng Docker, backend gọi Ollama trên máy chủ qua `http://host.docker.internal:11434` (đã cấu hình sẵn). Model nhỏ không đọc được PDF: chọn bài học hoặc dán nội dung. Chất lượng thực đo ở [hieu-nang.md](docs/hieu-nang.md#ai-chạy-trên-máy-ollama).
 
-| Tính năng | Ai dùng | Dự phòng khi AI không phản hồi |
-|---|---|---|
-| Sinh câu hỏi từ tài liệu (PDF/txt/md/bài học) → câu **chờ duyệt** | Giảng viên | Báo lỗi rõ ràng, soạn tay hoặc import Excel |
-| Giải thích đáp án dựa trên bài học liên quan (cache theo câu) | Học viên (câu đã làm) | Giải thích của giảng viên + trích đoạn bài học |
-| Gợi ý ôn theo điểm yếu (chọn câu bằng thuật toán, lời khuyên bằng AI) | Học viên | Lời khuyên soạn sẵn; việc chọn câu không phụ thuộc AI |
-| Trợ lý AI (nút nổi góc phải mọi trang): hỏi đáp nhiều lượt, chữ hiện dần; Claude tra tài liệu trên web có dẫn link, Ollama không tra web (giao diện ghi rõ) và chỉ nhớ các lượt gần nhất vừa ngữ cảnh 8K token | Mọi người đã đăng nhập; **khóa khi đang trong giờ thi** | Báo lỗi trong khung chat |
+Nguyên tắc chung ([dac-ta.md mục 7](docs/dac-ta.md), [ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): AI chỉ **đề xuất**, chấm điểm và chọn câu cho đề luôn do server làm; mọi tính năng AI của học viên **bị khóa (423)** khi đang thi chính thức hoặc thi thử tính giờ; đầu ra có cấu trúc được kiểm tra bằng schema, phần sai bị loại và báo số lượng.
 
-Giới hạn mỗi người trong 24 giờ: `AI_LIMIT_*` theo từng tính năng (bảng `AI_FEATURES` trong `backend/src/ai/ai-usage.service.ts`; vd. `AI_LIMIT_GENERATE` 20, `AI_LIMIT_EXPLAIN` 30, `AI_LIMIT_CHAT` 50), chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` (kèm số token) để theo dõi chi phí.
+**Giảng viên**
+
+| Tính năng | Lượt/24 giờ (biến) | Dự phòng khi AI không phản hồi |
+|---|---|---|
+| Sinh câu hỏi từ tài liệu (PDF/txt/md/bài học/đoạn dán): chọn loại câu, dùng câu đã duyệt làm mẫu, loại câu trùng, kèm đoạn căn cứ → câu **chờ duyệt** | 20 (`AI_LIMIT_GENERATE`) | Báo lỗi rõ ràng, soạn tay hoặc import Excel |
+| Rà soát câu chờ duyệt / câu import: gắn cờ nghi sai đáp án, nhiều đáp án đúng, mơ hồ, phủ định kép, trùng ý (chỉ cảnh báo) + duyệt/loại hàng loạt | 20 (`AI_LIMIT_REVIEW`) | Báo lỗi; câu vẫn duyệt được |
+| Viết giải thích cho câu còn thiếu (đề xuất, bấm Dùng/Bỏ) | 10 (`AI_LIMIT_FILL_EXPLANATIONS`) | Báo lỗi; tự viết |
+| Đề xuất ma trận đề thi thử, báo ô thiếu câu, sinh bù từ nội dung bài học | 10 (`AI_LIMIT_BLUEPRINT`) | Báo lỗi; tự lập ma trận |
+| Tóm tắt kết quả lớp sau kỳ thi (số liệu server tính, AI diễn giải) | 10 (`AI_LIMIT_EXAM_SUMMARY`) | Số liệu + nhận xét soạn sẵn |
+
+**Học viên**
+
+| Tính năng | Lượt/24 giờ (biến) | Dự phòng khi AI không phản hồi |
+|---|---|---|
+| Giải thích đáp án dựa trên bài học liên quan (cache theo câu) | 30 (`AI_LIMIT_EXPLAIN`) | Giải thích của giảng viên + trích đoạn bài học |
+| Gợi ý ôn theo điểm yếu (chọn câu bằng thuật toán, lời khuyên bằng AI) | 10 (`AI_LIMIT_ADVICE`) | Lời khuyên soạn sẵn |
+| Bộ câu cá nhân soạn bằng AI (chỉ mình thấy, "AI tạo – chưa kiểm duyệt", không tính năng lực), báo câu sai, đề xuất cho giảng viên | 10 (`AI_LIMIT_PERSONAL_QUESTIONS`) | Báo lỗi |
+| Đề thi thử từ yêu cầu bằng lời (AI chỉ cấu hình ma trận) và đề theo điểm yếu (không gọi AI) | 10 (`AI_LIMIT_MOCK`) | Báo lỗi; chọn đề có sẵn |
+| Nhận xét sau thi thử + kế hoạch 7 ngày gắn bài học/đề có thật | 10 (`AI_LIMIT_MOCK_ANALYSIS`) | Nhận xét soạn sẵn |
+
+**Mọi người đã đăng nhập:** trợ lý chat (nút nổi góc phải), lưu lịch sử, hỏi kèm bài học đang xem hoặc các câu đã chấm của lượt ôn; Claude tra web có dẫn link, Ollama không tra web (giao diện ghi rõ) và chỉ nhớ các lượt gần nhất vừa ngữ cảnh 8K token. 50 lượt (`AI_LIMIT_CHAT`).
+
+Chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` kèm model và số token để theo dõi chi phí. Thời gian và token đo thật trên Ollama: [hieu-nang.md](docs/hieu-nang.md#ai-chạy-trên-máy-ollama).
+
+**Trước buổi demo:** `cd backend && npx ts-node scripts/ai-warmup.ts` (cụm production: `node dist-seed/scripts/ai-warmup.js` trong container backend) nạp model và sinh sẵn cache giải thích cho đề thi thử mẫu.
