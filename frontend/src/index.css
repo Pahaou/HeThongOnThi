@@ -1988,3 +1988,8 @@ label.choice {
   border-radius: 6px;
   background: var(--ai);
 }
+
+.ai-chat-context {
+  padding: 8px 16px 0;
+  border-top: 1px solid var(--border);
+}

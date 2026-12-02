@@ -484,14 +484,13 @@ describe('AI features (e2e, AI giả)', () => {
   });
 
   it('trợ lý chat: gửi chữ dần, biết vai trò, khóa khi đang thi, AI lỗi 503, hết lượt 429', async () => {
-    const chat = (u: User, messages: unknown) =>
-      http().post('/api/ai/chat').set(as(u)).send({ messages });
-    const ask = [{ role: 'user', content: 'Thẻ a là gì?' }];
+    const chat = (u: User, message: unknown) =>
+      http().post('/api/ai/chat').set(as(u)).send({ message });
+    const ask = 'Thẻ a là gì?';
 
-    await http().post('/api/ai/chat').send({ messages: ask }).expect(401);
-    await chat(student, []).expect(400);
-    await chat(student, [{ role: 'system', content: 'x' }]).expect(400);
-    await chat(student, [{ role: 'assistant', content: 'x' }]).expect(400);
+    await http().post('/api/ai/chat').send({ message: ask }).expect(401);
+    await chat(student, '').expect(400);
+    await chat(student, { role: 'user' }).expect(400);
 
     const ok = await chat(instructor, ask).expect(200);
     expect(ok.headers['content-type']).toMatch(/text\/plain/);
@@ -539,5 +538,101 @@ describe('AI features (e2e, AI giả)', () => {
     });
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => r.model === 'fake')).toBe(true);
+  });
+
+  it('chat: lưu hội thoại, gửi lại lịch sử, chỉ chủ sở hữu đọc; ngữ cảnh bài học / lượt ôn do server lấy', async () => {
+    // Học viên riêng: các test trước đã dùng hết lượt và giới hạn 10 lần/phút
+    const learner = await createUser(Role.STUDENT);
+    await prisma.enrollment.create({ data: { userId: learner.id, courseId } });
+    await prisma.aiUsage.deleteMany({
+      where: { userId: instructor.id, feature: 'CHAT' },
+    });
+    const send = (u: User, body: object) =>
+      http().post('/api/ai/chat').set(as(u)).send(body);
+
+    const first = await send(learner, { message: 'Câu 1' }).expect(200);
+    const conversationId = first.headers['x-conversation-id'];
+    expect(conversationId).toBeDefined();
+    await send(learner, { conversationId, message: 'Câu 2' }).expect(200);
+    // Lượt 2 gửi lại lịch sử: câu hỏi 1, trả lời 1, câu hỏi 2
+    expect(fake.lastChat?.messages).toEqual([
+      { role: 'user', content: 'Câu 1' },
+      { role: 'assistant', content: 'Xin chào' },
+      { role: 'user', content: 'Câu 2' },
+    ]);
+
+    const list = await http().get('/api/ai/chats').set(as(learner)).expect(200);
+    // Cuộc trò chuyện vừa dùng đứng đầu danh sách
+    expect((list.body as { id: string; title: string }[])[0]).toMatchObject({
+      id: conversationId,
+      title: 'Câu 1',
+    });
+    const conv = await http()
+      .get(`/api/ai/chats/${conversationId}`)
+      .set(as(learner))
+      .expect(200);
+    expect((conv.body as { messages: unknown[] }).messages).toHaveLength(4);
+    // Người khác: không đọc, không gửi tiếp, không xóa được
+    await http()
+      .get(`/api/ai/chats/${conversationId}`)
+      .set(as(instructor))
+      .expect(404);
+    await send(instructor, { conversationId, message: 'x' }).expect(404);
+    await http()
+      .delete(`/api/ai/chats/${conversationId}`)
+      .set(as(instructor))
+      .expect(404);
+
+    // File này đặt AI_LIMIT_CHAT = 2 (để thử hết lượt): xóa nhật ký để có thêm lượt
+    await prisma.aiUsage.deleteMany({ where: { userId: learner.id } });
+    // Ngữ cảnh bài học: server lấy nội dung bài, bọc trong thẻ
+    await send(learner, {
+      message: 'Giải thích bài này',
+      context: { lessonId },
+    }).expect(200);
+    const last = fake.lastChat?.messages.at(-1)?.content ?? '';
+    expect(last).toContain('<bai_hoc_dang_xem tieu_de="Thẻ liên kết">');
+    expect(last).toContain('thuộc tính href');
+    expect(last).toMatch(/Giải thích bài này$/);
+    // Lượt ôn của người khác: 404
+    const attempt = await prisma.practiceAttempt.create({
+      data: {
+        userId: learner.id,
+        courseId,
+        mode: 'TOPIC',
+        title: 'Ôn',
+        totalCount: 1,
+        answers: {
+          create: {
+            questionId,
+            position: 0,
+            optionOrder: [],
+            isCorrect: false,
+            answeredAt: new Date(),
+          },
+        },
+      },
+    });
+    await send(instructor, {
+      message: 'x',
+      context: { practiceAttemptId: attempt.id },
+    }).expect(404);
+    // Lượt ôn của chính mình: chỉ câu đã chấm
+    await send(learner, {
+      message: 'Vì sao tôi sai?',
+      context: { practiceAttemptId: attempt.id },
+    }).expect(200);
+    expect(fake.lastChat?.messages.at(-1)?.content).toContain(
+      '<ket_qua_on_tap',
+    );
+
+    await http()
+      .delete(`/api/ai/chats/${conversationId}`)
+      .set(as(learner))
+      .expect(204);
+    await http()
+      .get(`/api/ai/chats/${conversationId}`)
+      .set(as(learner))
+      .expect(404);
   });
 });

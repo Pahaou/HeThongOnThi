@@ -9,8 +9,20 @@ interface Turn {
   content: string
 }
 
-// Server nhận tối đa 30 lượt gần nhất
-const MAX_TURNS = 30
+interface ConversationRef {
+  id: string
+  title: string
+  updatedAt: string
+}
+
+/** Trang đang mở có nội dung để hỏi kèm: bài học hoặc lượt ôn tập/thi thử */
+function pageContext(pathname: string): { context: object; label: string } | null {
+  const lesson = /^\/learn\/[^/]+\/([0-9a-f-]{36})/.exec(pathname)
+  if (lesson) return { context: { lessonId: lesson[1] }, label: 'bài học đang xem' }
+  const attempt = /^\/practice\/([0-9a-f-]{36})/.exec(pathname)
+  if (attempt) return { context: { practiceAttemptId: attempt[1] }, label: 'các câu đã chấm của lượt này' }
+  return null
+}
 
 const SUGGESTIONS = {
   learner: [
@@ -39,11 +51,18 @@ export function AiChatWidget() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   // null: chưa biết; false: AI chạy trên máy (Ollama), không tra web được
   const [webSearch, setWebSearch] = useState<boolean | null>(null)
+  // Hội thoại lưu ở server; null = cuộc trò chuyện mới
+  const [conversationId, setConversationId] = useState<string | null>(null)
+  const [history, setHistory] = useState<ConversationRef[] | null>(null)
+  const [withContext, setWithContext] = useState(true)
+  const page = pageContext(pathname)
 
   // Đổi tài khoản thì xóa hội thoại cũ
   useEffect(() => {
     abortRef.current?.abort()
     setMessages([])
+    setConversationId(null)
+    setHistory(null)
     setError(null)
   }, [user?.id])
 
@@ -68,26 +87,32 @@ export function AiChatWidget() {
   async function send(text: string) {
     const question = text.trim()
     if (!question || busy) return
-    const history: Turn[] = [...messages, { role: 'user', content: question }]
-    setMessages([...history, { role: 'assistant', content: '' }])
+    setMessages((m) => [...m, { role: 'user', content: question }, { role: 'assistant', content: '' }])
     setInput('')
     setError(null)
     setBusy(true)
     const ctrl = new AbortController()
     abortRef.current = ctrl
-    // Cắt lượt cũ, và lượt đầu gửi đi phải là câu hỏi của người dùng
-    let sent = history.slice(-MAX_TURNS)
-    while (sent[0]?.role === 'assistant') sent = sent.slice(1)
     try {
       await apiStream(
         '/ai/chat',
-        { method: 'POST', body: JSON.stringify({ messages: sent }), signal: ctrl.signal },
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            conversationId: conversationId ?? undefined,
+            message: question,
+            context: withContext && page ? page.context : undefined,
+          }),
+          signal: ctrl.signal,
+        },
         (chunk) =>
           setMessages((m) => {
             const last = m[m.length - 1]
             return [...m.slice(0, -1), { ...last, content: last.content + chunk }]
           }),
+        (res) => setConversationId(res.headers.get('X-Conversation-Id')),
       )
+      setHistory(null)
     } catch (err) {
       if (!ctrl.signal.aborted) setError((err as Error).message)
     } finally {
@@ -113,8 +138,40 @@ export function AiChatWidget() {
   function newChat() {
     abortRef.current?.abort()
     setMessages([])
+    setConversationId(null)
     setError(null)
     inputRef.current?.focus()
+  }
+
+  async function toggleHistory() {
+    if (history) return setHistory(null)
+    try {
+      setHistory(await api<ConversationRef[]>('/ai/chats'))
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
+  async function openConversation(id: string) {
+    try {
+      const c = await api<{ messages: { role: 'USER' | 'ASSISTANT'; content: string }[] }>(`/ai/chats/${id}`)
+      setMessages(c.messages.map((m) => ({ role: m.role === 'USER' ? 'user' : 'assistant', content: m.content })))
+      setConversationId(id)
+      setHistory(null)
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
+  async function deleteConversation(id: string) {
+    if (!confirm('Xóa cuộc trò chuyện này?')) return
+    try {
+      await api(`/ai/chats/${id}`, { method: 'DELETE' })
+      if (id === conversationId) newChat()
+      setHistory((h) => h?.filter((c) => c.id !== id) ?? null)
+    } catch (err) {
+      setError((err as Error).message)
+    }
   }
 
   const suggestions = user.role === 'STUDENT' ? SUGGESTIONS.learner : SUGGESTIONS.teacher
@@ -135,8 +192,11 @@ export function AiChatWidget() {
                 {webSearch === false ? 'AI chạy trên máy, không tra cứu web' : 'Tra tài liệu · hỏi bài · gợi ý ôn tập'}
               </span>
             </div>
+            <button type="button" className="link" onClick={() => void toggleHistory()} aria-expanded={!!history}>
+              Lịch sử
+            </button>
             <button type="button" className="link" onClick={newChat} disabled={!messages.length && !busy}>
-              Cuộc trò chuyện mới
+              Mới
             </button>
             <button type="button" className="ai-chat-close" aria-label="Đóng trợ lý AI" onClick={() => setOpen(false)}>
               ✕
@@ -144,7 +204,29 @@ export function AiChatWidget() {
           </header>
 
           <div className="ai-chat-list" ref={listRef} aria-busy={busy}>
-            {messages.length === 0 && (
+            {history && (
+              <div className="ai-chat-empty">
+                <strong>Cuộc trò chuyện đã lưu</strong>
+                {history.length === 0 && <p className="muted small">Chưa có cuộc trò chuyện nào.</p>}
+                {history.map((c) => (
+                  <div key={c.id} className="row tight">
+                    <button type="button" className="ai-chat-suggestion grow" onClick={() => void openConversation(c.id)}>
+                      {c.title}
+                      <span className="muted small"> · {new Date(c.updatedAt).toLocaleDateString('vi-VN')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="link danger small"
+                      aria-label={`Xóa cuộc trò chuyện ${c.title}`}
+                      onClick={() => void deleteConversation(c.id)}
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {!history && messages.length === 0 && (
               <div className="ai-chat-empty">
                 <p>
                   Chào {user.fullName}! Mình có thể {webSearch === false ? '' : 'tìm tài liệu trên web, '}giải thích kiến thức
@@ -187,6 +269,12 @@ export function AiChatWidget() {
             )}
           </div>
 
+          {page && (
+            <label className="choice small ai-chat-context">
+              <input type="checkbox" checked={withContext} onChange={(e) => setWithContext(e.target.checked)} />
+              Hỏi kèm {page.label}
+            </label>
+          )}
           <form className="ai-chat-form" onSubmit={onSubmit}>
             <textarea
               ref={inputRef}

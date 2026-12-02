@@ -6,7 +6,6 @@ import {
   ArrayMinSize,
   IsArray,
   IsEnum,
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -155,22 +154,31 @@ export class WeaknessMockDto {
   courseId!: string;
 }
 
-export class ChatTurnDto {
-  @IsIn(['user', 'assistant'])
-  role!: 'user' | 'assistant';
+/** Trang đang mở; server tự lấy nội dung sau khi kiểm tra quyền */
+export class ChatContextDto {
+  @IsOptional()
+  @IsUUID()
+  lessonId?: string;
 
-  @IsString()
-  @MaxLength(8000)
-  content!: string;
+  @IsOptional()
+  @IsUUID()
+  practiceAttemptId?: string;
 }
 
-/** Lịch sử chat do trình duyệt giữ, gửi lại mỗi lượt (server không lưu) */
+/** Một câu hỏi; lịch sử hội thoại lưu ở server */
 export class ChatDto {
-  @IsArray()
-  @ArrayMinSize(1)
-  // shortcut: chỉ giữ 30 lượt gần nhất; cần nhớ dài hơn thì lưu hội thoại vào DB
-  @ArrayMaxSize(30)
-  @ValidateNested({ each: true })
-  @Type(() => ChatTurnDto)
-  messages!: ChatTurnDto[];
+  /** Bỏ trống: bắt đầu cuộc trò chuyện mới */
+  @IsOptional()
+  @IsUUID()
+  conversationId?: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(8000)
+  message!: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ChatContextDto)
+  context?: ChatContextDto;
 }
