@@ -474,6 +474,181 @@ async function seedDemoExam(createdById: string, studentId: string) {
   console.log('Kỳ thi mẫu: mở 7 ngày, thí sinh hv@hton.local');
 }
 
+// ---------- GĐ7: dữ liệu mẫu cho các tính năng AI ----------
+
+const PERSONAL_SET_TITLE = 'Bộ câu mẫu (AI tạo)';
+const AI_MOCK_TITLE = 'Đề AI: 3 câu HTML và HTTP (mẫu)';
+const CLOSED_EXAM_TITLE = 'Kiểm tra 15 phút (đã đóng, mẫu)';
+
+/**
+ * Học viên mẫu: ghi danh khóa web, một bộ câu cá nhân do AI tạo, một lượt đề
+ * thi thử AI đã nộp (để demo nhận xét + kế hoạch 7 ngày), một kỳ thi đã đóng
+ * và đã chấm (để demo tóm tắt kết quả lớp). Chạy lại seed thì tạo lại.
+ */
+async function seedAiDemo(instructorId: string, studentId: string) {
+  const course = await prisma.course.findUnique({
+    where: { slug: 'nhap-mon-lap-trinh-web' },
+    include: {
+      topics: true,
+      questions: {
+        where: { status: 'ACTIVE', ownerId: null },
+        orderBy: { createdAt: 'asc' },
+        include: { options: { orderBy: { position: 'asc' } } },
+      },
+      chapters: { include: { lessons: { orderBy: { position: 'asc' } } } },
+    },
+  });
+  const http = course?.topics.find((t) => t.name === 'HTTP');
+  if (!course || !http || course.questions.length < 3) return;
+  await prisma.enrollment.upsert({
+    where: { userId_courseId: { userId: studentId, courseId: course.id } },
+    update: {},
+    create: { userId: studentId, courseId: course.id },
+  });
+
+  // Bộ câu cá nhân: chỉ học viên này thấy, nhãn "AI tạo – chưa kiểm duyệt"
+  await prisma.questionSet.deleteMany({
+    where: { ownerId: studentId, title: PERSONAL_SET_TITLE },
+  });
+  const lesson = course.chapters.flatMap((c) => c.lessons)[0];
+  const personal: [string, string[], number, string][] = [
+    ['HTTP là giao thức hoạt động theo mô hình nào?', ['Yêu cầu – phản hồi', 'Ngang hàng', 'Phát quảng bá'], 0, 'Trình duyệt gửi yêu cầu HTTP, máy chủ trả về phản hồi.'],
+    ['Máy chủ web trả về những gì để trình duyệt hiển thị trang?', ['HTML, CSS và JavaScript', 'Chỉ ảnh', 'Chỉ cơ sở dữ liệu'], 0, 'Máy chủ trả về HTML, CSS và JavaScript.'],
+    ['Trình duyệt dùng gì để tìm địa chỉ máy chủ từ tên miền?', ['DNS', 'FTP', 'SMTP'], 0, 'Tên miền được phân giải ra địa chỉ IP qua DNS.'],
+  ];
+  await prisma.questionSet.create({
+    data: {
+      ownerId: studentId,
+      courseId: course.id,
+      lessonId: lesson?.id,
+      title: PERSONAL_SET_TITLE,
+      questions: {
+        create: personal.map(([content, options, correct, excerpt]) => ({
+          courseId: course.id,
+          topicId: http.id,
+          lessonId: lesson?.id,
+          createdById: studentId,
+          ownerId: studentId,
+          status: 'PERSONAL',
+          source: 'AI',
+          type: SINGLE,
+          difficulty: EASY,
+          content,
+          sourceExcerpt: excerpt,
+          options: {
+            create: options.map((o, position) => ({
+              content: o,
+              isCorrect: position === correct,
+              position,
+            })),
+          },
+        })),
+      },
+    },
+  });
+
+  // Đề thi thử AI đã nộp: 3 câu ngân hàng, đúng 2
+  await prisma.practiceAttempt.deleteMany({
+    where: { userId: studentId, title: AI_MOCK_TITLE },
+  });
+  const picked = course.questions.slice(0, 3);
+  const correctIds = (q: (typeof picked)[number]) =>
+    q.options.filter((o) => o.isCorrect).map((o) => o.id);
+  const startedAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+  await prisma.practiceAttempt.create({
+    data: {
+      userId: studentId,
+      courseId: course.id,
+      mode: 'MOCK',
+      title: AI_MOCK_TITLE,
+      startedAt,
+      deadlineAt: new Date(startedAt.getTime() + 10 * 60 * 1000),
+      submittedAt: new Date(startedAt.getTime() + 6 * 60 * 1000),
+      totalCount: 3,
+      correctCount: 2,
+      score: 6.67,
+      spec: {
+        source: 'AI',
+        request: '3 câu HTML và HTTP, 10 phút, dễ',
+        includePersonal: false,
+        rules: [],
+      },
+      answers: {
+        create: picked.map((q, position) => {
+          const right = position < 2;
+          return {
+            questionId: q.id,
+            position,
+            optionOrder: q.options.map((o) => o.id),
+            selectedOptionIds: right
+              ? correctIds(q)
+              : [q.options.find((o) => !o.isCorrect)!.id],
+            isCorrect: right,
+            answeredAt: new Date(startedAt.getTime() + (position + 1) * 60 * 1000),
+          };
+        }),
+      },
+    },
+  });
+
+  // Kỳ thi đã đóng và đã chấm: học viên mẫu đúng 1/3
+  await prisma.exam.deleteMany({
+    where: { courseId: course.id, title: CLOSED_EXAM_TITLE },
+  });
+  const closedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  await prisma.exam.create({
+    data: {
+      courseId: course.id,
+      createdById: instructorId,
+      title: CLOSED_EXAM_TITLE,
+      opensAt: new Date(closedAt.getTime() - 60 * 60 * 1000),
+      closesAt: closedAt,
+      durationSec: 15 * 60,
+      status: 'PUBLISHED',
+      candidates: {
+        create: {
+          userId: studentId,
+          attempt: {
+            create: {
+              status: 'GRADED',
+              startedAt: new Date(closedAt.getTime() - 50 * 60 * 1000),
+              deadlineAt: new Date(closedAt.getTime() - 35 * 60 * 1000),
+              submittedAt: new Date(closedAt.getTime() - 40 * 60 * 1000),
+              gradedAt: new Date(closedAt.getTime() - 40 * 60 * 1000),
+              totalCount: 3,
+              correctCount: 1,
+              score: 3.33,
+              questions: {
+                create: picked.map((q, position) => ({
+                  position,
+                  questionId: q.id,
+                  snapshot: {
+                    type: q.type,
+                    content: q.content,
+                    options: q.options.map((o) => ({
+                      id: o.id,
+                      content: o.content,
+                      isCorrect: o.isCorrect,
+                    })),
+                  },
+                  selectedOptionIds:
+                    position === 0
+                      ? correctIds(q)
+                      : [q.options.find((o) => !o.isCorrect)!.id],
+                  isCorrect: position === 0,
+                })),
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  console.log(
+    'Dữ liệu AI mẫu: ghi danh hv, bộ câu cá nhân, đề thi thử AI đã nộp, kỳ thi đã đóng',
+  );
+}
+
 async function main() {
   const adminEmail = (
     process.env.ADMIN_EMAIL ?? 'admin@hton.local'
@@ -507,6 +682,7 @@ async function main() {
   );
   console.log('Học viên mẫu: hv@hton.local');
   await seedDemoExam(instructor.id, student.id);
+  await seedAiDemo(instructor.id, student.id);
 }
 
 main()

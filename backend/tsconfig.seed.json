@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "outDir": "./dist-seed", "rootDir": ".", "incremental": false },
-  "include": ["prisma/seed.ts"]
+  "include": ["prisma/seed.ts", "scripts/ai-warmup.ts"]
 }
