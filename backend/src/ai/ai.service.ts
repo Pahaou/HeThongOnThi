@@ -13,7 +13,6 @@ import {
   AiFeature,
   QuestionSource,
   QuestionType,
-  Role,
   QuestionStatus,
 } from '../generated/prisma/client';
 import { assertLearner } from '../practice/learner-access';
@@ -26,9 +25,7 @@ import { normalizeContent } from '../questions/normalize';
 import { validateOptions } from '../questions/question-rules';
 import {
   AI_CLIENT,
-  AI_DISABLED_MESSAGE,
   type AiClient,
-  type ChatTurn,
   AiInvalidOutputError,
   AiUnavailableError,
   type AiUsageInfo,
@@ -43,11 +40,6 @@ import {
 } from './dto/ai.dto';
 import { fallbackAdvice, pickWeaknessQuestions } from './weakness';
 
-const AUDIENCE: Record<Role, tasks.ChatAudience> = {
-  STUDENT: 'học viên',
-  INSTRUCTOR: 'giảng viên',
-  ADMIN: 'quản trị viên',
-};
 const MAX_SOURCE_CHARS = 60_000;
 const RECOMMEND_COUNT = 10;
 const REVIEW_BATCH = 20;
@@ -810,51 +802,6 @@ export class AiService {
       count: RECOMMEND_COUNT,
     });
     return { overview, unresolvedWrong, questionIds };
-  }
-
-  // ---------- 4. Trợ lý chat cho mọi người dùng ----------
-
-  /** Chat nhiều lượt, chữ gửi dần qua onText. Lỗi trước khi có chữ nào thì ném HttpException. */
-  async chat(
-    user: JwtPayload,
-    messages: ChatTurn[],
-    onText: (delta: string) => void,
-    signal: AbortSignal,
-  ) {
-    if (messages[messages.length - 1].role !== 'user') {
-      throw new BadRequestException('Tin nhắn cuối phải là câu hỏi');
-    }
-    if (!this.ai.available) {
-      throw new ServiceUnavailableException(AI_DISABLED_MESSAGE);
-    }
-    await this.usage.assertQuota(user.sub, AiFeature.CHAT);
-    try {
-      const { usage } = await this.ai.chat({
-        messages,
-        system: tasks.chatSystem(AUDIENCE[user.role], this.ai.webSearch),
-        onText,
-        signal,
-      });
-      await this.usage.log(
-        user.sub,
-        AiFeature.CHAT,
-        AiCallStatus.SUCCESS,
-        usage,
-      );
-    } catch (e) {
-      if (signal.aborted) return; // người dùng đóng khung chat giữa chừng
-      await this.usage.log(
-        user.sub,
-        AiFeature.CHAT,
-        AiCallStatus.FAILED,
-        undefined,
-        e,
-      );
-      if (e instanceof AiUnavailableError) {
-        throw new ServiceUnavailableException(e.message);
-      }
-      throw e;
-    }
   }
 
   /** Trạng thái AI cho giao diện (có cấu hình không, model nào) */

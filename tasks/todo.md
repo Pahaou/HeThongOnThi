@@ -315,9 +315,9 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 #### T28: Nâng cấp chat: ngữ cảnh trang và lưu lịch sử (FR-21)
 **Mô tả:** Ở trang bài học gửi kèm nội dung bài; ở trang kết quả ôn tập gửi kèm các câu đã làm (chỉ câu đã chấm). Lưu `chat_conversations`/`chat_messages`, có danh sách hội thoại cũ.
 **Tiêu chí đạt:**
-- [ ] Client chỉ gửi id; server tự lấy nội dung và kiểm tra quyền xem bài/lượt ôn
+- [x] Client chỉ gửi id; server tự lấy nội dung và kiểm tra quyền xem bài/lượt ôn (lượt ôn chỉ gửi câu đã chấm)
 **Kiểm chứng:**
-- [ ] e2e: không đọc được hội thoại người khác; ngữ cảnh lượt ôn của người khác bị từ chối
+- [x] e2e: không đọc được hội thoại người khác; ngữ cảnh lượt ôn của người khác bị từ chối
 **Cỡ:** M
 
 #### T29: Phân tích sau thi thử và kế hoạch 7 ngày (FR-30)

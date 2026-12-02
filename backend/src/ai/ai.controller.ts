@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpException,
@@ -30,6 +31,7 @@ import {
   ReviewQuestionsDto,
   SuggestBlueprintDto,
 } from './dto/ai.dto';
+import { ChatService } from './chat.service';
 import { AiExamLock } from './exam-lock.guard';
 import { ExamSummaryService } from './exam-summary.service';
 
@@ -45,6 +47,7 @@ export class AiController {
   constructor(
     private readonly ai: AiService,
     private readonly summaries: ExamSummaryService,
+    private readonly chats: ChatService,
   ) {}
 
   @Get('ai/status')
@@ -151,6 +154,22 @@ export class AiController {
     return this.ai.startRecommended(user, courseId);
   }
 
+  @Get('ai/chats')
+  listChats(@CurrentUser() user: JwtPayload) {
+    return this.chats.list(user);
+  }
+
+  @Get('ai/chats/:id')
+  getChat(@CurrentUser() user: JwtPayload, @Id() id: string) {
+    return this.chats.get(user, id);
+  }
+
+  @Delete('ai/chats/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeChat(@CurrentUser() user: JwtPayload, @Id() id: string) {
+    return this.chats.remove(user, id);
+  }
+
   /** Trả lời dạng text/plain gửi dần (streaming) để chữ hiện ngay khi AI viết */
   @Post('ai/chat')
   async chat(
@@ -171,9 +190,11 @@ export class AiController {
       res.flushHeaders();
     };
     try {
-      await this.ai.chat(
+      await this.chats.send(
         user,
-        dto.messages,
+        dto,
+        // Id cuộc trò chuyện đi theo header, gửi trước chữ đầu tiên
+        (id) => res.setHeader('X-Conversation-Id', id),
         (delta) => {
           start();
           res.write(delta);

@@ -7,6 +7,7 @@ import { AiService } from './ai.service';
 import { AiUsageService } from './ai-usage.service';
 import { ExamLockGuard } from './exam-lock.guard';
 import { ExamSummaryService } from './exam-summary.service';
+import { ChatService } from './chat.service';
 import { MockService } from './mock.service';
 import { PersonalController } from './personal.controller';
 import { PersonalService } from './personal.service';
@@ -22,6 +23,7 @@ import { OllamaAiClient } from './ollama-client';
     ExamSummaryService,
     PersonalService,
     MockService,
+    ChatService,
     {
       provide: AI_CLIENT,
       inject: [ConfigService],
