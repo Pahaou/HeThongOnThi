@@ -10,6 +10,7 @@ import {
   type TopicAnswerResult,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
+import { ArrowLeft } from 'lucide-react'
 
 /** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai và hiện giải thích. */
 function QuestionCard({
@@ -210,7 +211,7 @@ export function PracticePage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${attempt.course.slug}/practice`}>← Ôn tập và thi thử</Link>
+            <Link to={`/courses/${attempt.course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
           <h1>{attempt.title}</h1>
         </div>

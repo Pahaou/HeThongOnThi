@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import type { Attempt, PracticeOptions } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS, type Difficulty, type QuestionType } from '../lib/questions'
+import { ArrowLeft } from 'lucide-react'
 
 interface SetSummary {
   id: string
@@ -106,7 +107,7 @@ export function PersonalSetsPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${course.slug}/practice`}>← Ôn tập {course.title}</Link>
+            <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập {course.title}</Link>
           </p>
           <h1>✦ Bộ câu của tôi</h1>
           <p className="muted small">

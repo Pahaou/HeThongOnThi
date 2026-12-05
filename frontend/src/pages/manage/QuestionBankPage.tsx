@@ -16,6 +16,7 @@ import {
 import { AiGeneratePanel } from './AiGeneratePanel'
 import { ImportPanel } from './ImportPanel'
 import { QuestionForm } from './QuestionForm'
+import { ArrowLeft, TriangleAlert } from 'lucide-react'
 
 export function QuestionBankPage() {
   const { id: courseId = '' } = useParams()
@@ -265,7 +266,7 @@ export function QuestionBankPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/courses/${courseId}`}>← {course?.title ?? 'Khóa học'}</Link>
+            <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> {course?.title ?? 'Khóa học'}</Link>
           </p>
           <h1>Ngân hàng câu hỏi</h1>
         </div>
@@ -477,7 +478,7 @@ export function QuestionBankPage() {
                   <div className="review-flags" role="note">
                     {question.aiReview.flags.map((f) => (
                       <span key={f} className="badge warn">
-                        ⚠ {REVIEW_FLAG_LABEL[f]}
+                        <TriangleAlert size={14} /> {REVIEW_FLAG_LABEL[f]}
                       </span>
                     ))}
                     {question.aiReview.note && <span className="small">{question.aiReview.note}</span>}

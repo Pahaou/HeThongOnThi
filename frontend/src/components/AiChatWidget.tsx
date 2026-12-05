@@ -3,6 +3,7 @@ import Markdown from 'react-markdown'
 import { useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { api, apiStream } from '../lib/api'
+import { Sparkles, X } from 'lucide-react'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -199,7 +200,7 @@ export function AiChatWidget() {
               Mới
             </button>
             <button type="button" className="ai-chat-close" aria-label="Đóng trợ lý AI" onClick={() => setOpen(false)}>
-              ✕
+              <X size={18} />
             </button>
           </header>
 
@@ -307,9 +308,7 @@ export function AiChatWidget() {
         aria-label={open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI'}
         onClick={() => setOpen((v) => !v)}
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-          <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13zM5 15l.7 1.8 1.8.7-1.8.7L5 20l-.7-1.8-1.8-.7 1.8-.7L5 15z" />
-        </svg>
+        <Sparkles size={20} />
         <span>{open ? 'Đóng' : 'Hỏi trợ lý AI'}</span>
       </button>
     </>

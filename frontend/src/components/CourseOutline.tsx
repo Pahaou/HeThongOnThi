@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { formatDuration, type OutlineChapter } from '../lib/courses'
+import { CircleCheck, CirclePlay, FileText } from 'lucide-react'
 
 export function CourseOutline({
   slug,
@@ -30,7 +31,7 @@ export function CourseOutline({
                     className={l.id === activeLessonId ? 'active' : undefined}
                   >
                     <span className={done ? 'lesson-icon done' : 'lesson-icon'}>
-                      {done ? '✓' : l.type === 'VIDEO' ? '▶' : '📄'}
+                      {done ? <CircleCheck size={16} /> : l.type === 'VIDEO' ? <CirclePlay size={16} /> : <FileText size={16} />}
                     </span>
                     <span className="lesson-title">{l.title}</span>
                     {l.durationSec > 0 && (

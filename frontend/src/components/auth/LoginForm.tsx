@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { ApiError } from '../../lib/api'
+import { Eye, EyeOff } from 'lucide-react'
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const { login } = useAuth()
@@ -56,11 +57,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
             aria-pressed={showPassword}
             onClick={() => setShowPassword((v) => !v)}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
-              {showPassword && <path d="M3 3l18 18" strokeLinecap="round" />}
-            </svg>
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </span>
       </label>

@@ -6,6 +6,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { CatalogPage } from './pages/CatalogPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { Menu, X } from 'lucide-react'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
 // Trợ lý AI kéo theo react-markdown: tải riêng sau trang chính
@@ -116,7 +117,7 @@ function Header() {
         aria-label={open ? 'Đóng menu' : 'Mở menu'}
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? '✕' : '☰'}
+        {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav id="main-nav" className={open ? 'open' : undefined}>
         <NavLink to="/" end>

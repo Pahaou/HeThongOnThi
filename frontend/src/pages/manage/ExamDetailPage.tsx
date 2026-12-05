@@ -12,6 +12,7 @@ import {
 import { formatDateTime } from '../../lib/practice'
 import { DIFFICULTY_LABEL } from '../../lib/questions'
 import { ExamSummaryPanel } from './ExamSummaryPanel'
+import { ArrowLeft } from 'lucide-react'
 
 function attemptStatus(r: ExamResultRow): string {
   if (!r.attempt) return 'Chưa vào thi'
@@ -128,7 +129,7 @@ export function ExamDetailPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/courses/${exam.courseId}/exams`}>← Kỳ thi của khóa</Link>
+            <Link to={`/manage/courses/${exam.courseId}/exams`}><ArrowLeft size={16} /> Kỳ thi của khóa</Link>
           </p>
           <h1>{exam.title}</h1>
           <p className="muted small">

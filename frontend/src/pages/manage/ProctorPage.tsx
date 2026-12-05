@@ -4,6 +4,7 @@ import { io, type Socket } from 'socket.io-client'
 import { api, getAccessToken, refreshSession } from '../../lib/api'
 import type { ManageExam } from '../../lib/exams'
 import { formatClock } from '../../lib/practice'
+import { ArrowLeft } from 'lucide-react'
 
 type Verdict = 'VALID' | 'SUSPICIOUS' | 'VIOLATION'
 
@@ -151,7 +152,7 @@ export function ProctorPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/exams/${id}`}>← Chi tiết kỳ thi</Link>
+            <Link to={`/manage/exams/${id}`}><ArrowLeft size={16} /> Chi tiết kỳ thi</Link>
           </p>
           <h1>Giám thị: {exam?.title ?? '...'}</h1>
         </div>

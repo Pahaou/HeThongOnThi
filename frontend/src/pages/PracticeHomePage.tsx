@@ -10,6 +10,7 @@ import {
   type PracticeOptions,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/questions'
+import { ArrowLeft } from 'lucide-react'
 
 export function PracticeHomePage() {
   const { slug = '' } = useParams()
@@ -94,7 +95,7 @@ export function PracticeHomePage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${course.slug}`}>← {course.title}</Link>
+            <Link to={`/courses/${course.slug}`}><ArrowLeft size={16} /> {course.title}</Link>
           </p>
           <h1>Ôn tập và thi thử</h1>
         </div>

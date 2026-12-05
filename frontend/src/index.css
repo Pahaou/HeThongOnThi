@@ -585,6 +585,12 @@ button.icon {
   transition: width 0.3s;
 }
 
+/* Icon Lucide nằm cùng dòng chữ: hạ xuống cho thẳng hàng với chữ */
+.lucide {
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
 .lesson-icon {
   width: 1.4em;
   text-align: center;
