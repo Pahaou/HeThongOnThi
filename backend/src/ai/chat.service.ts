@@ -15,10 +15,10 @@ import {
 import { assertLearner } from '../practice/learner-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  AI_CLIENT,
   AI_DISABLED_MESSAGE,
   type AiClient,
   AiUnavailableError,
+  CHAT_AI_CLIENT,
   type ChatTurn,
 } from './ai-client';
 import * as tasks from './ai-tasks';
@@ -43,7 +43,7 @@ const MAX_CONTEXT_CHARS = 6000;
 export class ChatService {
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(AI_CLIENT) private readonly ai: AiClient,
+    @Inject(CHAT_AI_CLIENT) private readonly ai: AiClient,
     private readonly usage: AiUsageService,
   ) {}
 

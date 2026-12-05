@@ -4,6 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
 export const AI_CLIENT = Symbol('AI_CLIENT');
+/** Client riêng cho khung chat: Ollama khi CHAT_PROVIDER=ollama, còn lại dùng chung AI_CLIENT. */
+export const CHAT_AI_CLIENT = Symbol('CHAT_AI_CLIENT');
 // Model mặc định theo tác vụ (ADR-006); đổi bằng GEMINI_MODEL / GEMINI_MODEL_FAST
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
 export const DEFAULT_FAST_MODEL = 'gemini-3.5-flash-lite';

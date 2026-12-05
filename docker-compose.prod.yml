@@ -44,6 +44,13 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       GEMINI_MODEL_FAST: ${GEMINI_MODEL_FAST:-gemini-3.5-flash-lite}
+      # Chat chạy bằng Ollama trên máy chủ: CHAT_PROVIDER=ollama
+      CHAT_PROVIDER: ${CHAT_PROVIDER:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+    # Để container gọi được Ollama chạy trên máy chủ (Docker Desktop đã có sẵn, Linux cần dòng này)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - uploads:/app/uploads
     depends_on:
