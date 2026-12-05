@@ -38,7 +38,7 @@ Trong khóa học, mở **Ôn tập và thi thử**:
 Nút **Hỏi trợ lý AI** ở góc phải mọi trang (trừ trang làm bài thi). Hỏi bất cứ điều gì về bài học, cách ôn thi, tìm tài liệu.
 - Đang xem một bài học hoặc kết quả ôn tập thì tích **Hỏi kèm bài học đang xem / các câu đã chấm của lượt này**: AI đọc nội dung đó để trả lời sát hơn.
 - **Lịch sử** mở lại các cuộc trò chuyện cũ; **Mới** bắt đầu cuộc mới.
-- Khi hệ thống dùng AI chạy trên máy, dòng dưới tiêu đề ghi "AI chạy trên máy, không tra cứu web".
+- Khi tra web đang tắt (luôn như vậy với gói miễn phí của Gemini), dòng dưới tiêu đề ghi "Không tra cứu web".
 - Trong giờ thi chính thức hoặc khi đang làm đề thi thử tính giờ, trợ lý và mọi tính năng AI tạm khóa tới khi nộp bài.
 
 ![Trợ lý AI hỏi kèm bài học](img/hv-tro-ly-ai.png)
@@ -97,7 +97,7 @@ Mỗi câu thuộc một chủ đề và có độ khó (Dễ, Trung bình, Khó
 ![Tạo câu hỏi bằng AI](img/gv-tao-ai.png)
 
 ### ✦ Rà soát và duyệt hàng loạt
-- **✦ AI rà soát:** AI đọc tối đa 20 câu chờ duyệt hoặc câu nhập từ Excel và gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, câu mơ hồ, phủ định kép, trùng ý) kèm lý do. Đây chỉ là cảnh báo, bạn vẫn quyết định. Với AI chạy trên máy, cờ cảnh báo kém tin cậy (đo thực tế gắn cờ cả câu đúng).
+- **✦ AI rà soát:** AI đọc tối đa 20 câu chờ duyệt hoặc câu nhập từ Excel và gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, câu mơ hồ, phủ định kép, trùng ý) kèm lý do. Đây chỉ là cảnh báo, bạn vẫn quyết định. Số đo cũ trên Ollama (đã gỡ) cho thấy cờ cảnh báo kém tin cậy, gắn cờ cả câu đúng; chưa đo lại trên Gemini.
 - Lọc theo **Cảnh báo AI**, tích ô ở các câu chờ duyệt (hoặc **Chọn tất cả trên trang**) rồi bấm **Duyệt N câu** hoặc **Loại**. Câu chưa hợp lệ được giữ lại và liệt kê để sửa trước.
 - **✦ AI viết giải thích:** AI đề xuất giải thích cho câu còn thiếu. Đề xuất hiện ngay dưới câu, bấm **Dùng** để chép vào giải thích hoặc **Bỏ**.
 - Câu học viên đề xuất từ bộ câu cá nhân có nhãn **Học viên đề xuất** và cũng chờ bạn duyệt.

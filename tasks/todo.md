@@ -393,7 +393,7 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 
 ### Chuyển AI sang Gemini (ADR-007)
 
-#### T34: Chuyển AI sang Gemini API
+#### T40: Chuyển AI sang Gemini API
 **Mô tả:** Chỉ còn Gemini API qua REST bằng `fetch`: bỏ Claude (`@anthropic-ai/sdk`) và Ollama, thêm `GEMINI_API_KEY`, `GEMINI_MODEL` (mặc định `gemini-3.8-flash`), `GEMINI_MODEL_FAST` (mặc định `gemini-3.5-flash-lite`). Giữ interface `AiClient` và phương án dự phòng. Lý do ở [ADR-007](../docs/decisions/ADR-007-chuyen-sang-gemini.md).
 **Tiêu chí đạt:**
 - [x] `GeminiAiClient` cài đặt `AiClient`: JSON schema, chat SSE, đọc PDF; `webSearch = false`
