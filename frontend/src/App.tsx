@@ -101,7 +101,7 @@ function Main({ children }: { children: ReactNode }) {
 
 function Header() {
   const fullScreen = useFullScreenPage()
-  const { user, logout } = useAuth()
+  const { user, loading, logout } = useAuth()
   const canManage = user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN'
   // Màn hẹp: menu thu gọn sau nút ☰, chuyển trang thì tự đóng
   const [open, setOpen] = useState(false)
@@ -127,20 +127,25 @@ function Header() {
           Khóa học
         </NavLink>
         <NavLink to="/paths">Lộ trình</NavLink>
-        {!user && <NavLink to="/gioi-thieu">Giới thiệu</NavLink>}
-        {user && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
-        {user && <NavLink to="/exams">Kỳ thi</NavLink>}
-        {canManage && <NavLink to="/manage">Soạn khóa học</NavLink>}
-        {user?.role === 'ADMIN' && <NavLink to="/admin/users">Người dùng</NavLink>}
-        {user ? (
-          <>
-            <span className="muted">{user.fullName}</span>
-            <button className="link" onClick={() => void logout()}>
-              Đăng xuất
-            </button>
-          </>
-        ) : (
-          <NavLink to="/login">Đăng nhập</NavLink>
+        {/* Nhóm phụ thuộc đăng nhập: chỉ vẽ khi đã biết phiên, ở mép phải, để link cố định không bị đẩy đi */}
+        {!loading && (
+          <div className="nav-account">
+            {!user && <NavLink to="/gioi-thieu">Giới thiệu</NavLink>}
+            {user && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
+            {user && <NavLink to="/exams">Kỳ thi</NavLink>}
+            {canManage && <NavLink to="/manage">Soạn khóa học</NavLink>}
+            {user?.role === 'ADMIN' && <NavLink to="/admin/users">Người dùng</NavLink>}
+            {user ? (
+              <>
+                <span className="muted">{user.fullName}</span>
+                <button className="link" onClick={() => void logout()}>
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <NavLink to="/login">Đăng nhập</NavLink>
+            )}
+          </div>
         )}
       </nav>
     </header>

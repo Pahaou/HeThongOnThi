@@ -89,6 +89,20 @@ a {
   align-items: center;
 }
 
+/* Link cố định đứng sau logo; nhóm tài khoản ở mép phải (xem Header trong App.tsx) */
+@media (min-width: 761px) {
+  .topbar nav {
+    flex: 1;
+    margin-left: 32px;
+  }
+  .nav-account {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin-left: auto;
+  }
+}
+
 .brand {
   font-size: 1.4rem;
   font-weight: 700;
@@ -1312,9 +1326,16 @@ label.choice {
     display: flex;
   }
 
+  .nav-account {
+    display: contents;
+  }
+
   .topbar nav > a,
   .topbar nav > span,
-  .topbar nav > button {
+  .topbar nav > button,
+  .nav-account > a,
+  .nav-account > span,
+  .nav-account > button {
     padding: 12px 4px;
     border-top: 1px solid var(--border);
     text-align: left;
@@ -2387,4 +2408,10 @@ label.choice {
     width: 100%;
     text-align: center;
   }
+}
+
+/* main không có .container (trang tràn viền, đăng nhập): tự chứa margin của con, để
+   dòng "Đang tải..." của Suspense không kéo cả main xuống rồi nhảy lên khi trang tải xong */
+main:not(.container) {
+  display: flow-root;
 }
