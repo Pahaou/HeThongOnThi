@@ -15,6 +15,9 @@ export function ScoreRing({ score, max = 10 }: { score: number; max?: number }) 
     const num = numRef.current
     const ring = ringRef.current
     if (!num || !ring) return
+    // Cùng số chữ số thập phân với điểm cuối, để độ rộng con số không nhảy trong lúc đếm
+    const decimals = (String(score).split('.')[1] ?? '').length
+    ring.style.transition = '' // bỏ "none" còn sót nếu lần trước đã bấm bỏ qua
     const showFinal = () => {
       num.textContent = String(score)
       ring.style.transition = 'none'
@@ -29,7 +32,7 @@ export function ScoreRing({ score, max = 10 }: { score: number; max?: number }) 
     const start = performance.now()
     const tick = (now: number) => {
       const v = countUpValue(score, now - start)
-      num.textContent = String(v)
+      num.textContent = v.toFixed(decimals)
       if (v !== score) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)

@@ -534,11 +534,8 @@ export function ExamTakePage() {
 function SaveStatus({ text, className }: { text: string; className: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    el.style.opacity = '0'
-    void el.offsetWidth
-    el.style.opacity = '1'
+    // Fade 150 ms mỗi lần chữ đổi; Web Animations chạy lại được kể cả khi animation trước chưa xong
+    ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
   }, [text])
   return (
     <span ref={ref} className={`${className} fade-status`} aria-live="polite">

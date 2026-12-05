@@ -26,6 +26,11 @@ interface Props {
 export default function HeroScene({ active, mobile, reducedMotion, scroll, colors }: Props) {
   // 0: đủ hiệu ứng · 1: hạ dpr · 2: bỏ hạt · 3: kính đơn giản
   const [degrade, setDegrade] = useState(0)
+  // Vài khung đầu sau khi vẽ lại (cuộn về hero, quay lại tab) chậm giả: không tính là máy yếu
+  const activeSince = useRef(performance.now())
+  useEffect(() => {
+    if (active) activeSince.current = performance.now()
+  }, [active])
   const [lo, hi] = sceneDpr(mobile)
   const nav = navigator as Navigator & { deviceMemory?: number }
   const particles =
@@ -40,7 +45,11 @@ export default function HeroScene({ active, mobile, reducedMotion, scroll, color
       camera={{ fov: 35, position: [0, 1.1, 6.4] }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
     >
-      <PerformanceMonitor onDecline={() => setDegrade((d) => Math.min(d + 1, 3))} />
+      <PerformanceMonitor
+        onDecline={() => {
+          if (performance.now() - activeSince.current > 1000) setDegrade((d) => Math.min(d + 1, 3))
+        }}
+      />
       <directionalLight position={[-4, 5, 4]} intensity={1.6} />
       <pointLight position={[1.5, 0.5, -2.5]} intensity={18} distance={8} color={colors.ai} />
       <Environment resolution={64} frames={1} environmentIntensity={0.35}>

@@ -2,6 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { BookOpen, ClipboardCheck, Timer } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useAuth } from '../auth/auth-context'
 import { ExamPreview } from '../landing/ExamPreview'
 
 // three/R3F chỉ nằm trong chunk này, các trang khác không phải tải
@@ -56,6 +57,7 @@ function Poster() {
 }
 
 export function LandingPage() {
+  const { user } = useAuth()
   const reduced = !!useReducedMotion()
   const heroRef = useRef<HTMLElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
@@ -110,9 +112,11 @@ export function LandingPage() {
               <Link className="button" to="/">
                 Vào ôn thi
               </Link>
-              <Link className="button secondary" to="/login">
-                Đăng nhập
-              </Link>
+              {!user && (
+                <Link className="button secondary" to="/login">
+                  Đăng nhập
+                </Link>
+              )}
             </motion.div>
           </div>
           <motion.div className="landing-hero-visual" style={reduced ? undefined : { opacity: sceneOpacity }}>
@@ -144,9 +148,12 @@ export function LandingPage() {
               lựa chọn được lưu ngay, kể cả khi mất mạng.
             </p>
           </div>
-          <motion.div ref={previewRef} style={reduced ? undefined : { y: previewY, opacity: previewOpacity }}>
-            <ExamPreview />
-          </motion.div>
+          {/* Đo cuộn trên khung đứng yên; chỉ phần bên trong trượt, để phép đo không đuổi theo chính nó */}
+          <div ref={previewRef}>
+            <motion.div style={reduced ? undefined : { y: previewY, opacity: previewOpacity }}>
+              <ExamPreview />
+            </motion.div>
+          </div>
         </div>
       </section>
 

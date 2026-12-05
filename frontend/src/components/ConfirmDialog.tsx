@@ -30,6 +30,10 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, onCo
       onCancel={(e) => {
         e.preventDefault() // Esc: để React đóng qua state, không để trình duyệt tự đóng
         onCancel()
+      }}
+      // Trình duyệt tự đóng bằng đường khác (Esc lần hai không kèm cancel): giữ state khớp
+      onClose={() => {
+        if (open) onCancel()
       }}>
       <h2 id="confirm-dialog-title">{title}</h2>
       <p>{message}</p>

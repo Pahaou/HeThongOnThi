@@ -2451,3 +2451,10 @@ main:not(.container) {
   outline-color: var(--primary);
   outline-width: 3px;
 }
+
+/* Phòng thi: nút chỉ phản hồi nhấn (transform); đổi trạng thái bằng bàn phím (vd. M đánh dấu)
+   không kèm chuyển màu */
+.exam-bar button,
+.question-card button {
+  transition: transform 120ms var(--ease-out);
+}
