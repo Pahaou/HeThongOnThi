@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng HTON
 
-HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`), nên nội dung AI viết trong ảnh có chỗ chưa chính xác.
+HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay đã thay bằng Gemini, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác.
 
 - [Học viên](#học-viên): học, ôn tập, thi thử, thi chính thức
 - [Giảng viên](#giảng-viên): soạn khóa học, ngân hàng câu hỏi, đề thi thử, kỳ thi
@@ -90,7 +90,7 @@ Tạo khóa, sửa thông tin chung, thêm chương và bài học (bài đọc,
 Mỗi câu thuộc một chủ đề và có độ khó (Dễ, Trung bình, Khó). Có ba loại câu: Một đáp án, Nhiều đáp án, Đúng/Sai. Có ba cách thêm câu:
 - **+ Thêm câu hỏi:** soạn từng câu.
 - **Nhập từ Excel:** tải **file mẫu**, điền rồi bấm **Nhập câu hỏi**. Nếu có dòng sai thì không câu nào được nhập. Hệ thống liệt kê các dòng lỗi để bạn sửa rồi nhập lại.
-- **✦ Tạo bằng AI:** chọn chủ đề, độ khó, loại câu, số câu và nguồn (bài học trong khóa, tệp .pdf/.txt/.md hoặc nội dung dán vào). AI dùng vài câu đã duyệt cùng chủ đề làm mẫu, tự bỏ câu trùng với ngân hàng, và kèm **đoạn căn cứ** trích từ tài liệu để bạn đối chiếu. Câu do AI tạo ở trạng thái **Chờ duyệt (AI)**. Bạn đọc lại, sửa nếu cần rồi bấm **Duyệt**. Câu chưa duyệt không vào đề. Khi hệ thống dùng AI chạy trên máy (Ollama), tệp PDF chưa đọc được: hãy chọn bài học hoặc dán nội dung. Với AI chạy trên máy, khoảng một nửa số câu cần sửa hoặc bỏ, nên đọc kỹ từng câu trước khi duyệt.
+- **✦ Tạo bằng AI:** chọn chủ đề, độ khó, loại câu, số câu và nguồn (bài học trong khóa, tệp .pdf/.txt/.md hoặc nội dung dán vào). AI dùng vài câu đã duyệt cùng chủ đề làm mẫu, tự bỏ câu trùng với ngân hàng, và kèm **đoạn căn cứ** trích từ tài liệu để bạn đối chiếu. Câu do AI tạo ở trạng thái **Chờ duyệt (AI)**. Bạn đọc lại, sửa nếu cần rồi bấm **Duyệt**. Câu chưa duyệt không vào đề. Tệp PDF được gửi thẳng cho Gemini. Dù vậy mọi câu AI sinh đều có thể sai, nên đọc kỹ từng câu trước khi duyệt.
 
 ![Ngân hàng câu hỏi](img/gv-ngan-hang.png)
 ![Nhập từ Excel](img/gv-nhap-excel.png)

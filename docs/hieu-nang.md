@@ -46,6 +46,8 @@
 - e2e 79 trên Postgres và Redis thật, chạy trong CI ở mỗi PR.
 
 ## AI chạy trên máy (Ollama)
+_Đã gỡ Ollama ở [ADR-007](decisions/ADR-007-chuyen-sang-gemini.md); số liệu giữ làm lịch sử. Chưa đo lại trên Gemini._
+
 Đo ngày 27/11/2026 trên cụm production ở máy cá nhân: Intel i5-12500H, RAM 16 GB, RTX 3050 Laptop 4 GB VRAM, Ollama 0.40.18, model `qwen2.5:3b` (1,9 GB, chạy hết trên GPU). Gọi qua API thật của app bằng tài khoản demo.
 
 | Tính năng | Thời gian | Token trung bình (vào / ra) | Chất lượng |

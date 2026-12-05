@@ -177,11 +177,11 @@ Mọi câu có lời giải sẵn. **Kỳ thi = đúng bộ câu của một đ�
 | Việc | Cỡ |
 |---|---|
 | Bộ chuyển đổi + làm sạch từng nguồn, unit test | M |
-| AI phân loại câu vào chương/bài + ước lượng độ khó, báo cáo tỉ lệ (Ollama, theo lô) | M |
+| AI phân loại câu vào chương/bài + ước lượng độ khó, báo cáo tỉ lệ (Gemini, theo lô) | M |
 | Bài đọc từ Wikipedia API + nguồn CC BY-SA, `videos.json` mẫu rỗng | M |
 | Sinh blueprint "Ôn nhanh"/"Thi thử", kỳ thi mở và kỳ thi đã kết thúc có bài mẫu, lộ trình | S |
 | `seed-dataset.ts` idempotent + test chạy 2 lần + sinh đề 5 lần | M |
 | Chạy trọn luồng bằng hv, README mục "Dữ liệu" | S |
 | **Tổng** | **≈ 4,5–5 ngày** |
 
-Thời gian AI phân loại (ước tính từ số đo T31: lô 10–20 câu mất 3–15 giây trên Ollama): khoảng 300–500 câu/khóa → vài phút mỗi khóa. Hướng (b) lấy đủ 7 môn thì có khoảng 9.000 câu → khoảng 30–60 phút cho một lần build.
+Thời gian AI phân loại (ước tính từ số đo T31: lô 10–20 câu mất 3–15 giây trên Ollama, đã gỡ ở ADR-007; chưa đo lại trên Gemini): khoảng 300–500 câu/khóa → vài phút mỗi khóa. Hướng (b) lấy đủ 7 môn thì có khoảng 9.000 câu → khoảng 30–60 phút cho một lần build.

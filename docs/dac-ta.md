@@ -5,7 +5,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 ## 1. Phạm vi
 **Trong phạm vi:** học khóa học, ngân hàng câu hỏi, ôn tập và thi thử, thi chính thức có phục hồi sự cố, giám thị realtime, các tính năng AI theo vai trò (FR-18..FR-30) tuân theo nguyên tắc ở mục 7.
 
-**Lý do mở rộng phạm vi AI (12/2026):** bản đầu giới hạn đúng 3 tính năng AI để giữ an toàn tiến độ. Đến 01/12 các FR-01..FR-20 và NFR-01..06 đã xong, cụm production đã chạy thật (tag `v1.0`), và có AI chạy trên máy miễn phí (Ollama) nên demo không tốn phí. Đề tài là hệ thống học tập *tích hợp AI*, nên phần thời gian còn lại dùng để đưa AI vào luồng làm việc thật của cả giảng viên lẫn học viên. Mọi tính năng mới vẫn theo ADR-005 (luôn có dự phòng) và ADR-006 (phân quyền dữ liệu AI), nên không đụng tới phần lõi thi cử.
+**Lý do mở rộng phạm vi AI (12/2026):** bản đầu giới hạn đúng 3 tính năng AI để giữ an toàn tiến độ. Đến 01/12 các FR-01..FR-20 và NFR-01..06 đã xong, cụm production đã chạy thật (tag `v1.0`), và có AI miễn phí để demo (khi đó là Ollama chạy trên máy; từ ADR-007 là gói miễn phí của Gemini API). Đề tài là hệ thống học tập *tích hợp AI*, nên phần thời gian còn lại dùng để đưa AI vào luồng làm việc thật của cả giảng viên lẫn học viên. Mọi tính năng mới vẫn theo ADR-005 (luôn có dự phòng) và ADR-006 (phân quyền dữ liệu AI), nên không đụng tới phần lõi thi cử.
 
 **Tùy chọn (làm nếu còn thời gian):** giám sát qua camera.
 
@@ -42,7 +42,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | FR-18 | AI sinh câu hỏi từ tài liệu, giảng viên duyệt trước khi vào ngân hàng | Giảng viên | 4 |
 | FR-19 | AI giải thích đáp án dựa trên bài học liên quan | Học viên | 4 |
 | FR-20 | Gợi ý đề ôn theo chủ đề học viên hay sai | Học viên | 4 |
-| FR-21 | Trợ lý AI dạng chat cho mọi vai trò: nhiều lượt, chữ hiện dần, tra web (Claude), lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Tất cả (đã đăng nhập) | 7 |
+| FR-21 | Trợ lý AI dạng chat cho mọi vai trò: nhiều lượt, chữ hiện dần, lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Tất cả (đã đăng nhập) | 7 |
 | FR-22 | Nâng cấp FR-18: chọn nguồn (bài học, file, đoạn dán), loại câu, số lượng; dùng 2–3 câu cùng chủ đề trong ngân hàng làm mẫu; loại câu trùng; mỗi câu kèm giải thích và trích đoạn tài liệu làm căn cứ | Giảng viên | 7 |
 | FR-23 | AI rà soát câu DRAFT và câu import, gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, mơ hồ, phủ định kép, trùng ý); chỉ là cảnh báo | Giảng viên | 7 |
 | FR-24 | Duyệt câu hỏi hàng loạt: lọc theo cờ cảnh báo, sửa nhanh trong dòng, duyệt hoặc loại nhiều câu | Giảng viên | 7 |
@@ -67,7 +67,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | NFR-07 | Câu cá nhân của học viên chỉ chủ sở hữu thấy; không vào ngân hàng chung, kỳ thi chính thức, thống kê năng lực | Test e2e (học viên A/B, ngân hàng giảng viên, sinh đề thi) |
 | NFR-08 | Mọi API AI của học viên trả 423 khi đang trong giờ thi chính thức hoặc thi thử tính giờ | Test e2e |
 | NFR-09 | Đầu ra AI có cấu trúc được kiểm tra bằng schema; câu sai định dạng bị loại và báo số câu bị loại; cấu hình đề sai schema bị từ chối | Test e2e với AI giả trả dữ liệu hỏng |
-| NFR-10 | Tính năng AI chạy được với cả Claude API và Ollama; tính năng không làm được trên Ollama được ghi rõ trên giao diện | Test với hai client + chạy thật Ollama |
+| NFR-10 | Tính năng AI chạy qua Gemini API; chat không tra web và giao diện ghi rõ điều này | Test với `fetch` giả; chưa gọi Gemini thật trong CI |
 
 ## 5. Use case chính
 ```mermaid
@@ -102,4 +102,4 @@ Camera → FR-31, FR-32 (mở rộng) → FR-27, FR-30 → FR-25, FR-26 → FR-2
 5. Tài liệu người dùng tải lên là dữ liệu, không phải lệnh: bọc trong thẻ riêng, prompt dặn bỏ qua mọi chỉ dẫn bên trong.
 6. AI lỗi, hết giờ hoặc hết lượt: luôn có dự phòng hoặc thông báo rõ ràng, không trả 500 (ADR-005).
 7. Mỗi tính năng có giới hạn lượt riêng (`AI_LIMIT_*`), ghi `ai_usages` kèm tên model và số token.
-8. Chạy được với Claude API và Ollama; tính năng nào không làm được trên Ollama thì ghi rõ trên giao diện.
+8. Chạy qua Gemini API (ADR-007); chat không tra web và giao diện ghi rõ. Gói miễn phí không được gửi thông tin cá nhân, nên cần key trả phí khi có học viên thật.

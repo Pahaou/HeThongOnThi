@@ -1,5 +1,7 @@
 # ADR-005: Tính năng AI qua Claude API, luôn có phương án dự phòng
 
+> Đã được thay thế một phần bởi [ADR-007](ADR-007-chuyen-sang-gemini.md): nhà cung cấp nay là Gemini API (Claude và Ollama đã gỡ); nguyên tắc luôn có phương án dự phòng vẫn hiệu lực.
+
 ## Trạng thái
 Accepted
 

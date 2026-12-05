@@ -389,3 +389,18 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 ### Checkpoint D
 - [x] NFR-07..10 có e2e qua; mọi tính năng chạy được với cả Claude và Ollama, hoặc ghi rõ không hỗ trợ (Ollama chạy thật đủ 11 tính năng; Claude chỉ kiểm bằng SDK giả lập, chưa gọi thật vì chưa có key)
 - [ ] Người dùng duyệt dàn ý báo cáo (T10a)
+
+
+### Chuyển AI sang Gemini (ADR-007)
+
+#### T34: Chuyển AI sang Gemini API
+**Mô tả:** Chỉ còn Gemini API qua REST bằng `fetch`: bỏ Claude (`@anthropic-ai/sdk`) và Ollama, thêm `GEMINI_API_KEY`, `GEMINI_MODEL` (mặc định `gemini-3.8-flash`), `GEMINI_MODEL_FAST` (mặc định `gemini-3.5-flash-lite`). Giữ interface `AiClient` và phương án dự phòng. Lý do ở [ADR-007](../docs/decisions/ADR-007-chuyen-sang-gemini.md).
+**Tiêu chí đạt:**
+- [x] `GeminiAiClient` cài đặt `AiClient`: JSON schema, chat SSE, đọc PDF; `webSearch = false`
+- [x] Gỡ `@anthropic-ai/sdk`, `ollama-client.ts`, `AI_PROVIDER`, `ANTHROPIC_*`, `OLLAMA_*` khỏi code và cấu hình; `scripts/ai-warmup.ts` và `scripts/dataset/build.ts` dùng Gemini
+- [x] README, ADR-007, ghi chú thay thế ở ADR-005/006, các tài liệu liên quan cập nhật; cảnh báo điều khoản gói miễn phí
+- [x] Key đã kiểm ngày 05/12/2026: danh sách model HTTP 200, JSON schema và SSE chạy được trên `gemini-3.5-flash-lite` và `gemini-3.8-flash`
+- [ ] Đo chất lượng và thời gian các tính năng AI trên Gemini bằng bộ đo `backend/scripts/fixtures/` (chưa làm)
+**Kiểm chứng:**
+- [x] Test dùng `fetch` giả, CI không gọi Gemini thật
+**Cỡ:** M
