@@ -17,6 +17,7 @@ const CourseDetailPage = lazy(() =>
     default: m.CourseDetailPage,
   })),
 )
+const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })))
 const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })))
 const BlueprintsPage = lazy(() =>
   import('./pages/manage/BlueprintsPage').then((m) => ({
@@ -93,7 +94,9 @@ function useFullScreenPage() {
 }
 
 function Main({ children }: { children: ReactNode }) {
-  return <main className={useFullScreenPage() ? undefined : 'container'}>{children}</main>
+  // Trang giới thiệu giữ header nhưng các section tràn hết chiều ngang
+  const fullBleed = useLocation().pathname === '/gioi-thieu'
+  return <main className={useFullScreenPage() || fullBleed ? undefined : 'container'}>{children}</main>
 }
 
 function Header() {
@@ -124,6 +127,7 @@ function Header() {
           Khóa học
         </NavLink>
         <NavLink to="/paths">Lộ trình</NavLink>
+        {!user && <NavLink to="/gioi-thieu">Giới thiệu</NavLink>}
         {user && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
         {user && <NavLink to="/exams">Kỳ thi</NavLink>}
         {canManage && <NavLink to="/manage">Soạn khóa học</NavLink>}
@@ -154,6 +158,7 @@ function App() {
               <Route path="/" element={<CatalogPage />} />
               <Route path="/courses/:slug" element={<CourseDetailPage />} />
               <Route path="/paths" element={<PathsPage />} />
+              <Route path="/gioi-thieu" element={<LandingPage />} />
               <Route path="/paths/:slug" element={<PathDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />

@@ -2202,3 +2202,189 @@ label.choice {
     opacity: 0;
   }
 }
+
+/* ===== Trang giới thiệu (/gioi-thieu) ===== */
+.landing-wrap {
+  width: min(1200px, 100% - 32px);
+  margin-inline: auto;
+}
+.landing-hero {
+  min-height: calc(100svh - 64px);
+  display: grid;
+  align-items: center;
+  background: radial-gradient(120% 90% at 75% 40%, #1a2036 0%, #0d1120 70%);
+  color: #f3f4f8;
+  overflow: hidden;
+}
+.landing-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 24px;
+}
+.landing-hero h1 {
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+}
+.landing-lead {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: #c9cdd8;
+  max-width: 46ch;
+  margin: 0 0 28px;
+}
+.landing-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.landing-hero .button.secondary {
+  background: transparent;
+  color: #f3f4f8;
+  border-color: rgba(243, 244, 248, 0.45);
+}
+.landing-hero-visual {
+  height: min(72svh, 640px);
+  position: relative;
+}
+.landing-hero-visual canvas {
+  display: block;
+}
+.hero-poster {
+  width: 100%;
+  height: 100%;
+}
+.poster-sheet {
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: rgba(255, 255, 255, 0.55);
+}
+.poster-dot {
+  fill: rgba(255, 255, 255, 0.18);
+}
+.poster-dot.on {
+  fill: var(--primary);
+}
+.poster-ring {
+  fill: none;
+  stroke: rgba(217, 221, 229, 0.55);
+  stroke-width: 3;
+}
+
+.landing-section {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding-block: 64px;
+}
+.landing-section h2 {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  margin: 0 0 16px;
+}
+.landing-section p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 52ch;
+}
+.landing-split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 40px;
+  align-items: center;
+}
+
+/* Khung cửa sổ ứng dụng bao quanh phòng thi xem trước */
+.app-frame {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 24px 60px rgba(13, 17, 32, 0.12);
+  overflow: hidden;
+}
+.app-frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.app-frame-bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.app-frame-bar em {
+  margin-left: 10px;
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.app-frame-body {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.app-frame .question-card.current {
+  border-color: var(--primary);
+}
+.app-frame .q-nav a {
+  cursor: default;
+}
+
+.landing-steps {
+  list-style: none;
+  padding: 0;
+  margin: 32px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.landing-steps li {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 24px;
+}
+.landing-steps svg {
+  color: var(--primary);
+}
+.landing-steps h3 {
+  margin: 12px 0 8px;
+}
+.landing-steps p {
+  margin: 0;
+}
+.landing-close {
+  text-align: center;
+  min-height: auto;
+  padding-block: 96px 120px;
+}
+.landing-close h2 {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .landing-hero-grid,
+  .landing-split,
+  .landing-steps {
+    grid-template-columns: 1fr;
+  }
+  .landing-hero-visual {
+    height: 46svh;
+    order: -1;
+  }
+  .landing-section {
+    min-height: auto;
+  }
+}
+@media (max-width: 480px) {
+  .landing-actions .button {
+    width: 100%;
+    text-align: center;
+  }
+}
