@@ -25,7 +25,7 @@ export const AI_DISABLED_MESSAGE = 'Tính năng AI chưa được bật';
 export interface AiUsageInfo {
   inputTokens: number;
   outputTokens: number;
-  /** Model đã thật sự trả lời (có thể là model dự phòng phía server) */
+  /** Model đã cấu hình và được gọi (khớp ai.model/ai.fastModel để tra cache) */
   model: string;
 }
 
@@ -109,11 +109,9 @@ interface GeminiResponse {
 }
 
 class GeminiHttpError extends Error {
-  constructor(
-    readonly status: number,
-    detail: string,
-  ) {
-    super(`HTTP ${status}: ${detail.slice(0, 200)}`);
+  // Không giữ body phản hồi: có thể lặp lại nội dung prompt
+  constructor(readonly status: number) {
+    super(`HTTP ${status}`);
   }
 }
 
@@ -266,7 +264,7 @@ export class GeminiAiClient implements AiClient {
       try {
         const res = await fetch(`${API_URL}/${path}`, init);
         if (res.ok) return res;
-        error = new GeminiHttpError(res.status, await res.text());
+        error = new GeminiHttpError(res.status);
         if (res.status !== 429 && res.status < 500) throw error;
       } catch (e) {
         if (e === error || signal.aborted) throw e;
@@ -295,8 +293,10 @@ export class GeminiAiClient implements AiClient {
       if (e instanceof GeminiHttpError && e.status === 429) {
         throw new AiUnavailableError('AI đang quá tải, thử lại sau');
       }
-      // Không log key (nằm ở header) hay nội dung prompt
-      this.logger.warn(`Gemini API lỗi: ${String(e).slice(0, 300)}`);
+      // Chỉ log mã HTTP hoặc tên lỗi: thông điệp lỗi/body có thể lặp lại nội dung prompt hay câu trả lời
+      const what =
+        e instanceof GeminiHttpError ? e.message : (e as Error)?.name;
+      this.logger.warn(`Gemini API lỗi: ${what}`);
       throw new AiUnavailableError('AI tạm thời không phản hồi');
     }
   }
@@ -314,7 +314,8 @@ function usageOf(data: GeminiResponse, model: string): AiUsageInfo {
   return {
     inputTokens: u?.promptTokenCount ?? 0,
     outputTokens: (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0),
-    model: data.modelVersion ?? model,
+    // Tên model đã cấu hình (khoá so khớp cache/review), không dùng modelVersion do API trả về
+    model,
   };
 }
 

@@ -31,7 +31,7 @@ async function main() {
     tier: 'fast',
     system: 'Trả lời đúng một chữ.',
     prompt: 'Chào',
-    maxTokens: 200,
+    maxTokens: 1000,
     timeoutMs: 120_000,
   });
   console.log(`Gọi thử model ${ai.fastModel}: ${Date.now() - t0} ms`);

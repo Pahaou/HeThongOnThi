@@ -184,7 +184,7 @@ describe('GeminiAiClient: body gửi đi', () => {
 });
 
 describe('GeminiAiClient: đọc phản hồi', () => {
-  it('completeText ghép các part, bỏ khoảng trắng thừa; usage = prompt, candidates + thoughts, modelVersion', async () => {
+  it('completeText ghép các part, bỏ khoảng trắng thừa; usage = prompt, candidates + thoughts, model = model đã cấu hình dù modelVersion khác', async () => {
     fetchMock.mockResolvedValue(
       json({
         ...reply(''),
@@ -202,7 +202,7 @@ describe('GeminiAiClient: đọc phản hồi', () => {
       usage: {
         inputTokens: 10,
         outputTokens: 8,
-        model: 'gemini-3.8-flash-001',
+        model: DEFAULT_FAST_MODEL,
       },
     });
   });
@@ -330,6 +330,35 @@ describe('GeminiAiClient: ánh xạ lỗi', () => {
     expect(logged).toContain('503');
     expect(logged).not.toContain(KEY);
     expect(logged).not.toContain('Câu hỏi bí mật');
+    expect(logged).not.toContain('internal');
+  });
+
+  it('log warn chỉ có mã HTTP / tên lỗi, không có nội dung body hay thông điệp SyntaxError', async () => {
+    fetchMock.mockResolvedValue(
+      json({ error: { message: 'echo-noi-dung-prompt' } }, 400),
+    );
+    await expect(client().completeText(req())).rejects.toBeInstanceOf(
+      AiUnavailableError,
+    );
+    const logged400 = warn.mock.calls.flat().join(' ');
+    expect(logged400).toContain('400');
+    expect(logged400).not.toContain('echo-noi-dung-prompt');
+
+    warn.mockClear();
+    fetchMock.mockResolvedValue(
+      new Response('data: {noi-dung-hong-bi-mat\n\n'),
+    );
+    await expect(
+      client().chat({
+        messages: [{ role: 'user', content: 'Hỏi' }],
+        system: 's',
+        onText: () => undefined,
+        signal: new AbortController().signal,
+      }),
+    ).rejects.toBeInstanceOf(AiUnavailableError);
+    const loggedSyntax = warn.mock.calls.flat().join(' ');
+    expect(loggedSyntax).toContain('SyntaxError');
+    expect(loggedSyntax).not.toContain('noi-dung-hong-bi-mat');
   });
 
   it('HTTP 400: không thử lại, báo tạm thời không phản hồi', async () => {
@@ -490,7 +519,7 @@ describe('GeminiAiClient: chat stream SSE', () => {
     expect(out.usage).toEqual({
       inputTokens: 30,
       outputTokens: 16,
-      model: 'gemini-3.8-flash-002',
+      model: DEFAULT_MODEL,
     });
   });
 
@@ -518,7 +547,7 @@ describe('GeminiAiClient: chat stream SSE', () => {
     expect(out.usage).toEqual({
       inputTokens: 20,
       outputTokens: 14,
-      model: 'gemini-3.8-flash',
+      model: DEFAULT_MODEL,
     });
   });
 
