@@ -49,7 +49,7 @@ export function AiChatWidget() {
   const abortRef = useRef<AbortController | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  // null: chưa biết; false: AI chạy trên máy (Ollama), không tra web được
+  // null: chưa biết; false: không tra cứu web được
   const [webSearch, setWebSearch] = useState<boolean | null>(null)
   // Hội thoại lưu ở server; null = cuộc trò chuyện mới
   const [conversationId, setConversationId] = useState<string | null>(null)
@@ -189,7 +189,7 @@ export function AiChatWidget() {
             <div>
               <strong>Trợ lý AI</strong>
               <span className="muted">
-                {webSearch === false ? 'AI chạy trên máy, không tra cứu web' : 'Tra tài liệu · hỏi bài · gợi ý ôn tập'}
+                {webSearch === false ? 'Không tra cứu web' : 'Tra tài liệu · hỏi bài · gợi ý ôn tập'}
               </span>
             </div>
             <button type="button" className="link" onClick={() => void toggleHistory()} aria-expanded={!!history}>
