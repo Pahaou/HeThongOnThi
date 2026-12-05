@@ -4,6 +4,9 @@ import { clearLocal, loadLocal, markSynced, saveLocal, type LocalAnswer } from '
 import { api, ApiError } from '../lib/api'
 import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
+import { loadFlags, saveFlags } from '../lib/flags'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Flag } from 'lucide-react'
 import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
 import { LETTERS } from '../lib/questions'
@@ -240,7 +243,17 @@ export function ExamTakePage() {
   }, [deadline, submit])
 
   // Phím tắt: một handler duy nhất; thêm phím mới bằng một nhánh nữa trong onKey.
-  const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; sessionLost: boolean; submitting: boolean } | null>(null)
+  const [flags, setFlags] = useState(() => loadFlags(id))
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  function toggleFlag(qid: string) {
+    setFlags((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(qid)) next.add(qid)
+      saveFlags(id, next)
+      return next
+    })
+  }
+  const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; toggleFlag: (qid: string) => void; sessionLost: boolean; submitting: boolean; dialogOpen: boolean } | null>(null)
   keyCtx.current = null // chỉ được gán lại ở lần render có đề đang làm; tránh ngữ cảnh cũ sau khi nộp/đóng/đang tải
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -248,6 +261,7 @@ export function ExamTakePage() {
       if (
         !ctx ||
         !shouldHandleExamKey({
+          dialogOpen: ctx.dialogOpen,
           inProgress: true,
           submitting: ctx.submitting,
           submitted: submitted.current,
@@ -274,6 +288,11 @@ export function ExamTakePage() {
         return
       }
       const q = ctx.questions[cur]
+      if (q && e.key.toLowerCase() === 'f') {
+        e.preventDefault()
+        ctx.toggleFlag(q.questionId)
+        return
+      }
       const idx = q ? optionIndexForKey(e.key, q.options.length) : null
       if (q && idx !== null) {
         e.preventDefault()
@@ -364,12 +383,22 @@ export function ExamTakePage() {
     debounce.current = setTimeout(() => void flush(), DEBOUNCE_MS)
   }
 
-  if (inProgress) keyCtx.current = { questions: view.questions, choose, sessionLost, submitting }
+  if (inProgress) keyCtx.current = { questions: view.questions, choose, toggleFlag, sessionLost, submitting, dialogOpen: confirmOpen }
 
+  const flaggedCount = view.questions.filter((q) => flags.has(q.questionId)).length
+  const left = view.totalCount - answered
+  const confirmMsg =
+    (left > 0 ? `Còn ${left} câu chưa làm. ` : 'Bạn đã làm hết các câu. ') +
+    (flaggedCount > 0 ? `${flaggedCount} câu đang đánh dấu. ` : '') +
+    'Nộp rồi không sửa được.'
+  // Hộp thoại <dialog> không làm cửa sổ mất focus nên không cần guard.quietly như confirm() gốc.
   function confirmSubmit() {
-    const left = view!.totalCount - answered
-    const msg = left > 0 ? `Còn ${left} câu chưa làm. Vẫn nộp bài? Nộp rồi không sửa được.` : 'Nộp bài? Nộp rồi không sửa được.'
-    if (guard.quietly(() => confirm(msg))) void submit()
+    setConfirmOpen(true)
+  }
+  function doSubmit() {
+    setConfirmOpen(false)
+    if (submitting || sessionLost) return
+    void submit()
   }
 
   let saveText = ''
@@ -439,7 +468,8 @@ export function ExamTakePage() {
         </button>
       </div>
 
-      <p className="muted small exam-keys-hint">Phím A–H chọn đáp án · ←/→ chuyển câu</p>
+      <p className="muted small exam-keys-hint">Phím A–H chọn đáp án · ←/→ chuyển câu · F đánh dấu</p>
+      <ConfirmDialog open={confirmOpen} title="Nộp bài?" message={confirmMsg} confirmLabel="Nộp bài" onConfirm={doSubmit} onCancel={() => setConfirmOpen(false)} />
 
       <nav className="card q-nav" aria-label="Chọn câu">
         {view.questions.map((q, i) => (
@@ -447,7 +477,8 @@ export function ExamTakePage() {
             key={q.questionId}
             href={`#q-${i}`}
             onClick={() => document.getElementById(`q-${i}`)?.focus({ preventScroll: true })}
-            className={q.selectedOptionIds.length ? 'filled' : undefined}>
+            className={[q.selectedOptionIds.length ? 'filled' : '', flags.has(q.questionId) ? 'flagged' : ''].filter(Boolean).join(' ') || undefined}
+            aria-label={`Câu ${i + 1}${flags.has(q.questionId) ? ' (đã đánh dấu)' : ''}`}>
             {i + 1}
           </a>
         ))}
@@ -463,6 +494,9 @@ export function ExamTakePage() {
             <div className="question-meta">
               <strong>Câu {i + 1}</strong>
               {multi && <span className="badge">Chọn nhiều đáp án</span>}
+              <button type="button" className="secondary flag-btn" aria-pressed={flags.has(q.questionId)} onClick={() => toggleFlag(q.questionId)}>
+                <Flag size={14} aria-hidden /> Đánh dấu
+              </button>
             </div>
             <p className="question-content pre-line">{q.content}</p>
             <ul className="answer-list pick">

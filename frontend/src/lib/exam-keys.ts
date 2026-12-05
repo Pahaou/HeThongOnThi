@@ -36,6 +36,7 @@ export function currentByViewport(cardRects: { top: number; bottom: number }[], 
 }
 
 export function shouldHandleExamKey(s: {
+  dialogOpen: boolean // hộp thoại nộp bài đang mở: không đổi đáp án phía sau
   inProgress: boolean
   submitting: boolean
   submitted: boolean
@@ -44,5 +45,5 @@ export function shouldHandleExamKey(s: {
   modifier: boolean
   repeat: boolean
 }): boolean {
-  return s.inProgress && !s.submitting && !s.submitted && !s.sessionLost && !s.typing && !s.modifier && !s.repeat
+  return !s.dialogOpen && s.inProgress && !s.submitting && !s.submitted && !s.sessionLost && !s.typing && !s.modifier && !s.repeat
 }

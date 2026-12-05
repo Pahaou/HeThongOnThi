@@ -54,9 +54,9 @@ test('currentByViewport', () => {
 })
 
 test('shouldHandleExamKey', () => {
-  const ok = { inProgress: true, submitting: false, submitted: false, sessionLost: false, typing: false, modifier: false, repeat: false }
+  const ok = { dialogOpen: false, inProgress: true, submitting: false, submitted: false, sessionLost: false, typing: false, modifier: false, repeat: false }
   assert.equal(shouldHandleExamKey(ok), true)
-  for (const k of ['submitting', 'submitted', 'sessionLost', 'typing', 'modifier', 'repeat'] as const) {
+  for (const k of ['dialogOpen', 'submitting', 'submitted', 'sessionLost', 'typing', 'modifier', 'repeat'] as const) {
     assert.equal(shouldHandleExamKey({ ...ok, [k]: true }), false, k)
   }
   assert.equal(shouldHandleExamKey({ ...ok, inProgress: false }), false)
