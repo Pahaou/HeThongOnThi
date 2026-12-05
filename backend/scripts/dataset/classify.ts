@@ -68,8 +68,8 @@ export async function classifyCourse(
     : null;
   const items: Record<string, Classification> =
     cached?.key === key ? cached.items : {};
-  // Model nhỏ chạy Ollama không theo được lô lớn (trả lặp mẫu), nên dùng lô 5
-  const BATCH = process.env.AI_PROVIDER === 'ollama' ? 5 : 15;
+  // Số câu mỗi lần gọi AI
+  const BATCH = 15;
   let degenerate = 0;
   const todo = questions.filter((q) => !items[q.ref]);
   log(

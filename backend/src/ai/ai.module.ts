@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PracticeModule } from '../practice/practice.module';
-import { AI_CLIENT, AnthropicAiClient } from './ai-client';
+import {
+  AI_CLIENT,
+  type AiClient,
+  CHAT_AI_CLIENT,
+  GeminiAiClient,
+} from './ai-client';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { AiUsageService } from './ai-usage.service';
@@ -26,14 +31,15 @@ import { OllamaAiClient } from './ollama-client';
     MockService,
     ChatService,
     MockAnalysisService,
+    { provide: AI_CLIENT, useClass: GeminiAiClient },
     {
-      provide: AI_CLIENT,
-      inject: [ConfigService],
-      // AI_PROVIDER=ollama: AI chạy trên máy, miễn phí; mặc định Claude API
-      useFactory: (config: ConfigService) =>
-        config.get<string>('AI_PROVIDER') === 'ollama'
+      provide: CHAT_AI_CLIENT,
+      inject: [ConfigService, AI_CLIENT],
+      // CHAT_PROVIDER=ollama: chat chạy trên máy (miễn phí); các tính năng khác vẫn dùng Gemini
+      useFactory: (config: ConfigService, main: AiClient) =>
+        config.get<string>('CHAT_PROVIDER') === 'ollama'
           ? new OllamaAiClient(config)
-          : new AnthropicAiClient(config),
+          : main,
     },
   ],
   // Dùng lại ở các module AI khác (đếm lượt, khóa trong giờ thi, gọi AI)

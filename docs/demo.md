@@ -18,8 +18,8 @@ Chạy trên cụm production ở máy cá nhân ([trien-khai.md, mục 3b](trie
    docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/prisma/seed.js
    ```
 3. Kiểm tra `curl -k https://localhost/api/health` trả `{"status":"ok"}`.
-4. Nếu dùng AI chạy trên máy (`AI_PROVIDER=ollama`): kiểm tra Ollama đang chạy (biểu tượng ở khay hệ thống, hoặc `curl http://localhost:11434/api/version`). Lần nạp model đầu mất khoảng 40 giây.
-5. Nạp model và sinh sẵn cache giải thích cho đề thi thử mẫu (đo ngày 02/12: 8 câu trong 12 giây trên Ollama; chạy lại thì bỏ qua câu đã có):
+4. Kiểm tra `GEMINI_API_KEY` đã đặt trong `.env.prod` (không có key thì AI dùng phương án dự phòng) và máy có mạng. Gói miễn phí chỉ dùng với dữ liệu mẫu; hạn mức xem https://aistudio.google.com/rate-limit.
+5. Sinh sẵn cache giải thích cho đề thi thử mẫu (chạy lại thì bỏ qua câu đã có):
    ```bash
    docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/scripts/ai-warmup.js
    ```

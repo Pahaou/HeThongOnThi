@@ -82,10 +82,13 @@ Kết quả chạy ngày 02/12/2026 (bản sao trên Hugging Face `tridm/VMLU`):
 - VMLU không có độ khó: mọi câu là "Trung bình", loại "Một đáp án", phần giải thích ghi mã câu gốc để tra lại.
 
 ## Tính năng AI
-Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
+Các tính năng AI dùng **Gemini API** của Google ([ADR-007](docs/decisions/ADR-007-chuyen-sang-gemini.md)); riêng **khung chat** có thể chạy bằng **Ollama** trên máy (xem bên dưới). Không có key, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
 
-- **Claude API** (mặc định, trả phí): đặt `ANTHROPIC_API_KEY`. Model theo tác vụ ([ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`) cho sinh câu hỏi và chat, `ANTHROPIC_MODEL_FAST` (mặc định `claude-haiku-5-5`) cho giải thích, gợi ý, tóm tắt. Mỗi lượt gọi ghi tên model vào `ai_usages.model`.
-- **AI chạy trên máy, miễn phí ([Ollama](https://ollama.com))**: cài Ollama, chạy `ollama pull qwen2.5:3b`, rồi đặt `AI_PROVIDER=ollama` (tùy chọn `OLLAMA_MODEL`, `OLLAMA_URL`; mặc định `qwen2.5:3b`, `http://localhost:11434`). Trong cụm production chạy bằng Docker, backend gọi Ollama trên máy chủ qua `http://host.docker.internal:11434` (đã cấu hình sẵn). Model nhỏ không đọc được PDF: chọn bài học hoặc dán nội dung. Chất lượng thực đo ở [hieu-nang.md](docs/hieu-nang.md#ai-chạy-trên-máy-ollama).
+- **Lấy key:** tạo tại [Google AI Studio](https://aistudio.google.com/apikey), đặt `GEMINI_API_KEY` (bắt buộc để bật AI; không có thì AI tắt và mọi tính năng dùng dự phòng). Hạn mức lượt gọi của gói miễn phí xem tại https://aistudio.google.com/rate-limit.
+- **Model theo tác vụ** ([ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): `GEMINI_MODEL` (mặc định `gemini-3.8-flash`) cho sinh câu hỏi, rà soát, ma trận đề và chat; `GEMINI_MODEL_FAST` (mặc định `gemini-3.5-flash-lite`) cho giải thích, gợi ý, tóm tắt. Mỗi lượt gọi ghi tên model vào `ai_usages.model`.
+- **Đọc PDF** được hỗ trợ (gửi thẳng tệp cho Gemini). Chat trả lời chữ hiện dần (SSE) nhưng **không tra web** (tra web bằng Google Search không có ở gói miễn phí); chat chạy bằng Ollama cũng không tra web.
+- **Chat bằng Ollama (khuyến nghị khi có học viên thật):** gói miễn phí của Gemini cấm gửi thông tin cá nhân, mà khung chat chứa dữ liệu học viên, nên chat nên chạy trên máy. Cài [Ollama](https://ollama.com), chạy `ollama pull qwen2.5:3b`, đặt `CHAT_PROVIDER=ollama` (tùy chọn `OLLAMA_URL`, mặc định `http://localhost:11434`, trong Docker compose là `http://host.docker.internal:11434`; `OLLAMA_MODEL`, mặc định `qwen2.5:3b`). Để trống `CHAT_PROVIDER` thì chat cũng dùng Gemini. Mọi tính năng AI khác luôn dùng Gemini ([ADR-007](docs/decisions/ADR-007-chuyen-sang-gemini.md), mục cập nhật 05/12).
+- **Cảnh báo gói miễn phí:** theo điều khoản của Google, "Do not submit sensitive, confidential, or personal information to the Unpaid Services"; Google dùng nội dung để cải thiện sản phẩm và "human reviewers may read, annotate, and process your API input and output". Gói miễn phí chỉ để phát triển và demo với dữ liệu mẫu; khi có học viên thật cần key của gói trả phí (gói trả phí không dùng prompt/response để cải thiện sản phẩm).
 
 Nguyên tắc chung ([dac-ta.md mục 7](docs/dac-ta.md), [ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): AI chỉ **đề xuất**, chấm điểm và chọn câu cho đề luôn do server làm; mọi tính năng AI của học viên **bị khóa (423)** khi đang thi chính thức hoặc thi thử tính giờ; đầu ra có cấu trúc được kiểm tra bằng schema, phần sai bị loại và báo số lượng.
 
@@ -109,8 +112,8 @@ Nguyên tắc chung ([dac-ta.md mục 7](docs/dac-ta.md), [ADR-006](docs/decisio
 | Đề thi thử từ yêu cầu bằng lời (AI chỉ cấu hình ma trận) và đề theo điểm yếu (không gọi AI) | 10 (`AI_LIMIT_MOCK`) | Báo lỗi; chọn đề có sẵn |
 | Nhận xét sau thi thử + kế hoạch 7 ngày gắn bài học/đề có thật | 10 (`AI_LIMIT_MOCK_ANALYSIS`) | Nhận xét soạn sẵn |
 
-**Mọi người đã đăng nhập:** trợ lý chat (nút nổi góc phải), lưu lịch sử, hỏi kèm bài học đang xem hoặc các câu đã chấm của lượt ôn; Claude tra web có dẫn link, Ollama không tra web (giao diện ghi rõ) và chỉ nhớ các lượt gần nhất vừa ngữ cảnh 8K token. 50 lượt (`AI_LIMIT_CHAT`).
+**Mọi người đã đăng nhập:** trợ lý chat (nút nổi góc phải), lưu lịch sử, hỏi kèm bài học đang xem hoặc các câu đã chấm của lượt ôn; không tra web (giao diện ghi rõ). 50 lượt (`AI_LIMIT_CHAT`).
 
-Chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` kèm model và số token để theo dõi chi phí. Thời gian và token đo thật trên Ollama: [hieu-nang.md](docs/hieu-nang.md#ai-chạy-trên-máy-ollama).
+Chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` kèm model và số token để theo dõi chi phí. Số đo thời gian và token trước đây (trên Ollama, khi mọi tính năng còn chạy bằng Ollama) giữ làm lịch sử ở [hieu-nang.md](docs/hieu-nang.md); chưa đo lại trên Gemini.
 
-**Trước buổi demo:** `cd backend && npx ts-node scripts/ai-warmup.ts` (cụm production: `node dist-seed/scripts/ai-warmup.js` trong container backend) nạp model và sinh sẵn cache giải thích cho đề thi thử mẫu.
+**Trước buổi demo:** `cd backend && npx ts-node scripts/ai-warmup.ts` (cụm production: `node dist-seed/scripts/ai-warmup.js` trong container backend) kiểm tra key và sinh sẵn cache giải thích cho đề thi thử mẫu.

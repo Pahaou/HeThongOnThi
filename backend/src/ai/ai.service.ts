@@ -633,7 +633,7 @@ export class AiService {
       );
     }
 
-    // Chỉ dùng lại giải thích của đúng model đang chạy: đổi model (vd. AI trên máy sang Claude) thì giải thích lại
+    // Chỉ dùng lại giải thích của đúng model đang chạy: đổi model thì giải thích lại
     if (question.aiExplanation?.model === this.ai.fastModel) {
       return { source: 'AI', content: question.aiExplanation.content };
     }

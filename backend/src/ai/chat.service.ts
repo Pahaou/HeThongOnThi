@@ -15,10 +15,10 @@ import {
 import { assertLearner } from '../practice/learner-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  AI_CLIENT,
   AI_DISABLED_MESSAGE,
   type AiClient,
   AiUnavailableError,
+  CHAT_AI_CLIENT,
   type ChatTurn,
 } from './ai-client';
 import * as tasks from './ai-tasks';
@@ -30,7 +30,7 @@ const AUDIENCE: Record<Role, tasks.ChatAudience> = {
   INSTRUCTOR: 'giảng viên',
   ADMIN: 'quản trị viên',
 };
-// Số lượt cũ gửi lại cho AI; Ollama còn cắt tiếp cho vừa ngữ cảnh
+// Số lượt cũ gửi lại cho AI
 const HISTORY_TURNS = 30;
 const MAX_CONTEXT_CHARS = 6000;
 
@@ -43,7 +43,7 @@ const MAX_CONTEXT_CHARS = 6000;
 export class ChatService {
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(AI_CLIENT) private readonly ai: AiClient,
+    @Inject(CHAT_AI_CLIENT) private readonly ai: AiClient,
     private readonly usage: AiUsageService,
   ) {}
 

@@ -46,6 +46,8 @@
 - e2e 79 trên Postgres và Redis thật, chạy trong CI ở mỗi PR.
 
 ## AI chạy trên máy (Ollama)
+_Từ [ADR-007](decisions/ADR-007-chuyen-sang-gemini.md), các tính năng AI khác đã chuyển sang Gemini (chưa đo lại), còn khung chat vẫn chạy bằng Ollama khi `CHAT_PROVIDER=ollama` (cập nhật 05/12/2026). Số đo dưới đây vẫn áp dụng cho khung chat trong trường hợp đó; với các tính năng khác chỉ giữ làm lịch sử._
+
 Đo ngày 27/11/2026 trên cụm production ở máy cá nhân: Intel i5-12500H, RAM 16 GB, RTX 3050 Laptop 4 GB VRAM, Ollama 0.40.18, model `qwen2.5:3b` (1,9 GB, chạy hết trên GPU). Gọi qua API thật của app bằng tài khoản demo.
 
 | Tính năng | Thời gian | Token trung bình (vào / ra) | Chất lượng |

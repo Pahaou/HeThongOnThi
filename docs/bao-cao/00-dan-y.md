@@ -31,7 +31,7 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 | 2.3 Backend | NestJS: module, guard (JWT, vai trò, rate limit, khóa AI giờ thi), validation | kien-truc.md, ADR-004, ADR-006 |
 | 2.4 Cơ sở dữ liệu | PostgreSQL 16 + Prisma; jsonb cho đề đóng băng; ràng buộc CHECK cho câu cá nhân | ADR-001, erd.md |
 | 2.5 Hàng đợi và realtime | Redis 7 + BullMQ (chấm bài), Socket.IO (giám thị) | ADR-003 |
-| 2.6 Mô hình ngôn ngữ lớn | Claude API (Sonnet 5.5 cho tác vụ nặng, Haiku 5.5 cho tác vụ ngắn), Ollama `qwen2.5:3b` chạy trên máy; structured output; streaming; tra web | ADR-005, ADR-006 |
+| 2.6 Mô hình ngôn ngữ lớn | Gemini API (`gemini-3.8-flash` cho tác vụ nặng và chat, `gemini-3.5-flash-lite` cho tác vụ ngắn); structured output bằng JSON schema; streaming SSE; đọc PDF; không tra web; lý do bỏ Claude; Ollama bỏ cho mọi tính năng trừ khung chat (giữ vì dữ liệu cá nhân) | ADR-005, ADR-006, ADR-007 |
 | 2.7 Triển khai | Docker Compose, Caddy (HTTPS tự động), sao lưu | trien-khai.md |
 | 2.8 Kiểm thử | Jest (unit, e2e trên Postgres/Redis thật), k6, GitHub Actions | hieu-nang.md, CI |
 
@@ -60,8 +60,8 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 | 4.5 Hiệu năng | 300 thí sinh: 300/300 vào thi, 0% lỗi, p95 lưu 31 ms, nộp 64 ms, 1800/1800 câu, 300/300 bài chấm | hieu-nang.md |
 | 4.6 Kịch bản sự cố | Tắt server giữa kỳ thi (1288/1288 câu, 299/299 bài), rút mạng, hai thiết bị, nộp lặp, sửa đáp án giữa giờ | hieu-nang.md |
 | 4.7 Bảo mật | Rà soát và các lỗi đã sửa | bao-mat.md |
-| 4.8 Đánh giá AI | Trên Ollama `qwen2.5:3b`: sinh câu 1/7/5 trên 10 (trước nâng cấp 3/6/5), rà soát đúng loại lỗi 3–4/10 và báo nhầm 2–5/5, bảng thời gian/token 10 tính năng; nhận xét: phần server kiểm tra chặn được đầu ra sai, phần diễn giải của model nhỏ còn sai ý | hieu-nang.md, `docs/do-ai/` |
-| 4.9 Đánh giá AI với Claude | **[cần bổ sung]**: chưa đo vì chưa có API key; cần chạy lại cùng bộ đo (`scripts/fixtures/`) với `claude-sonnet-5-5` / `claude-haiku-5-5` | T6, hieu-nang.md |
+| 4.8 Đánh giá AI (số đo cũ, trước khi chuyển sang Gemini) | Trên Ollama `qwen2.5:3b`: sinh câu 1/7/5 trên 10 (trước nâng cấp 3/6/5), rà soát đúng loại lỗi 3–4/10 và báo nhầm 2–5/5, bảng thời gian/token 10 tính năng; nhận xét: phần server kiểm tra chặn được đầu ra sai, phần diễn giải của model nhỏ còn sai ý | hieu-nang.md, `docs/do-ai/` |
+| 4.9 Đánh giá AI với Gemini | **[cần bổ sung]**: đã xác nhận key hoạt động (danh sách model HTTP 200, JSON schema và SSE chạy được trên `gemini-3.5-flash-lite` / `gemini-3.8-flash`, 05/12/2026) nhưng chưa đo chất lượng; cần chạy lại cùng bộ đo (`scripts/fixtures/`) với Gemini | ADR-007, hieu-nang.md |
 | 4.10 Dữ liệu câu hỏi | Nạp VMLU (MIT): tập test không có đáp án, lấy được 98 câu CNTT, bỏ 15 câu LaTeX | README mục "Dữ liệu câu hỏi" |
 
 ## Chương 5. Triển khai và đánh giá (`06-chuong-5.md`, ~6 trang)
@@ -70,11 +70,11 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 | 5.1 Triển khai | Cụm production Docker + Caddy trên máy cá nhân; các bước, kiểm tra sau triển khai | trien-khai.md mục 2–3b |
 | 5.2 Sao lưu, rollback | Diễn tập rollback 24 giây, khôi phục 10 bảng khớp | trien-khai.md mục 5–6 |
 | 5.3 Đối chiếu yêu cầu | Bảng FR/NFR → đạt/chưa → bằng chứng (test, ảnh, số đo) | dac-ta.md, tasks/todo.md |
-| 5.4 Giới hạn đã biết | Rate limit trong bộ nhớ chỉ đúng với 1 instance; giới hạn đăng nhập qua Caddy chưa đo trên VPS (T5); camera đã cắt; AI chất lượng thấp trên model nhỏ, chưa đo Claude; rà soát AI chưa dùng được để lọc trên Ollama; chat trên Ollama quên lượt cũ ngoài ngữ cảnh 8K token | ADR-004, todo.md, hieu-nang.md |
+| 5.4 Giới hạn đã biết | Rate limit trong bộ nhớ chỉ đúng với 1 instance; giới hạn đăng nhập qua Caddy chưa đo trên VPS (T5); camera đã cắt; chưa đo chất lượng AI trên Gemini (số đo cũ là của Ollama); gói miễn phí không được gửi thông tin cá nhân, cần key trả phí khi có học viên thật; chat không tra web (chat chạy Ollama khi `CHAT_PROVIDER=ollama`) | ADR-004, ADR-007, todo.md, hieu-nang.md |
 
 ## Kết luận và hướng phát triển (`07-ket-luan.md`, ~2 trang)
 - Kết quả đạt được theo mục tiêu.
-- Hướng phát triển: VPS + đo T5; đo AI với Claude; rate limit qua Redis cho nhiều instance; sinh sẵn đề khi công bố kỳ thi (giảm p95 vào thi 2,4 s); hỏi đáp trong bài học có trích dẫn và flashcard (FR-31, FR-32 chưa làm).
+- Hướng phát triển: VPS + đo T5; đo AI với Gemini; rate limit qua Redis cho nhiều instance; sinh sẵn đề khi công bố kỳ thi (giảm p95 vào thi 2,4 s); hỏi đáp trong bài học có trích dẫn và flashcard (FR-31, FR-32 chưa làm).
 
 ## Phụ lục
 - A. Tài khoản demo và kịch bản demo ([demo.md](../demo.md)).

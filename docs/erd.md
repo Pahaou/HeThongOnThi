@@ -258,7 +258,7 @@ erDiagram
         uuid id PK
         uuid user_id FK
         enum feature "GENERATE_QUESTIONS | EXPLAIN | ADVICE | CHAT | REVIEW_QUESTIONS | FILL_EXPLANATIONS | SUGGEST_BLUEPRINT | EXAM_SUMMARY | PERSONAL_QUESTIONS | MOCK_CONFIG | MOCK_ANALYSIS"
-        string model "[GĐ7] model đã trả lời, vd. claude-sonnet-5-5, qwen2.5:3b"
+        string model "[GĐ7] model đã trả lời, vd. gemini-3.8-flash, gemini-3.5-flash-lite"
         enum status "SUCCESS | FALLBACK | FAILED"
         int input_tokens
         int output_tokens

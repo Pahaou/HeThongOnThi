@@ -1,7 +1,7 @@
 /**
- * Chạy trước buổi demo: nạp model AI vào bộ nhớ và sinh sẵn cache giải thích
+ * Chạy trước buổi demo: thử gọi AI và sinh sẵn cache giải thích
  * cho các câu của đề thi thử mẫu, để lúc demo không phải chờ AI.
- * Dùng đúng nhà cung cấp và model như backend (đọc .env: AI_PROVIDER, ...).
+ * Dùng đúng model như backend (đọc .env: GEMINI_API_KEY, GEMINI_MODEL_FAST).
  *
  *   npx ts-node scripts/ai-warmup.ts
  *   npx ts-node scripts/ai-warmup.ts nhap-mon-lap-trinh-web
@@ -9,9 +9,8 @@
 import 'dotenv/config';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { AnthropicAiClient, type AiClient } from '../src/ai/ai-client';
+import { GeminiAiClient } from '../src/ai/ai-client';
 import { explain } from '../src/ai/ai-tasks';
-import { OllamaAiClient } from '../src/ai/ollama-client';
 import { PrismaClient } from '../src/generated/prisma/client';
 
 const prisma = new PrismaClient({
@@ -23,11 +22,8 @@ const config = {
 
 async function main() {
   const slug = process.argv[2] ?? 'nhap-mon-lap-trinh-web';
-  const ai: AiClient =
-    process.env.AI_PROVIDER === 'ollama'
-      ? new OllamaAiClient(config)
-      : new AnthropicAiClient(config);
-  if (!ai.available) throw new Error('AI chưa được bật (thiếu ANTHROPIC_API_KEY?)');
+  const ai = new GeminiAiClient(config);
+  if (!ai.available) throw new Error('AI chưa được bật (thiếu GEMINI_API_KEY?)');
 
   let t0 = Date.now();
   await ai.completeText({
@@ -35,10 +31,10 @@ async function main() {
     tier: 'fast',
     system: 'Trả lời đúng một chữ.',
     prompt: 'Chào',
-    maxTokens: 10,
+    maxTokens: 1000,
     timeoutMs: 120_000,
   });
-  console.log(`Nạp model ${ai.fastModel}: ${Date.now() - t0} ms`);
+  console.log(`Gọi thử model ${ai.fastModel}: ${Date.now() - t0} ms`);
 
   // Câu đang dùng thuộc các ô của đề thi thử đã công bố trong khóa
   const course = await prisma.course.findUniqueOrThrow({

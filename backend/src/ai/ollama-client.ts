@@ -29,15 +29,15 @@ export const CHAT_BUDGET_CHARS = (NUM_CTX - CHAT_MAX_TOKENS - 512) * 2;
 
 /**
  * AI chạy trên máy (Ollama), miễn phí và không cần Internet. Dùng chung prompt
- * với Claude; sinh câu hỏi ép đúng cấu trúc bằng JSON schema (tham số `format`).
- * Bật bằng AI_PROVIDER=ollama, xem README.
+ * với Gemini; sinh câu hỏi ép đúng cấu trúc bằng JSON schema (tham số `format`).
+ * Hiện dùng cho khung chat: bật bằng CHAT_PROVIDER=ollama.
  */
 export class OllamaAiClient implements AiClient {
   private readonly logger = new Logger(OllamaAiClient.name);
   private readonly url: string;
   // Lỗi kết nối (Ollama chưa chạy, chưa tải model) xử lý lúc gọi và rơi về dự phòng
   readonly available = true;
-  // Chạy trên máy, không có công cụ tra web như Claude
+  // Chạy trên máy, không tra cứu web
   readonly webSearch = false;
   readonly model: string;
   // Máy demo chỉ nạp được một model (4 GB VRAM): dùng chung cho mọi tác vụ
@@ -47,9 +47,9 @@ export class OllamaAiClient implements AiClient {
 
   constructor(config: ConfigService) {
     this.url = (
-      config.get<string>('OLLAMA_URL') ?? 'http://localhost:11434'
+      config.get<string>('OLLAMA_URL') || 'http://localhost:11434'
     ).replace(/\/+$/, '');
-    this.model = config.get<string>('OLLAMA_MODEL') ?? 'qwen2.5:3b';
+    this.model = config.get<string>('OLLAMA_MODEL') || 'qwen2.5:3b';
   }
 
   async completeJson(req: AiRequest, schema: z.ZodType) {

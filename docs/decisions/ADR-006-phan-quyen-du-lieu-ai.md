@@ -1,5 +1,7 @@
 # ADR-006: Phân quyền dữ liệu AI cho giảng viên và học viên, cách chọn model
 
+> Đã được thay thế một phần bởi [ADR-007](ADR-007-chuyen-sang-gemini.md): nhà cung cấp và tên model nay là Gemini; phần phân quyền dữ liệu vẫn hiệu lực.
+
 ## Trạng thái
 Proposed (chờ duyệt cùng kế hoạch GĐ7)
 
