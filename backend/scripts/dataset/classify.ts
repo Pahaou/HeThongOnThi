@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import type { AiClient } from '../../src/ai/ai-client';
+import { AI_OVERLOADED_MESSAGE, type AiClient } from '../../src/ai/ai-client';
 import { askList } from '../../src/ai/ai-tasks';
 import type { CleanQuestion } from './clean';
 import { RAW } from './sources';
@@ -54,6 +54,8 @@ export async function classifyCourse(
   chapters: string[],
   questions: CleanQuestion[],
   log: (msg: string) => void = console.log,
+  /** Thời gian chờ (ms) trước khi thử lại lô bị Gemini báo vượt hạn mức theo phút */
+  quotaWaitMs = 60_000,
 ): Promise<{ map: Map<string, Classification>; degenerate: number }> {
   const dir = join(RAW, 'cache', 'classify');
   const file = join(dir, `${slug}.json`);
@@ -70,6 +72,7 @@ export async function classifyCourse(
     cached?.key === key ? cached.items : {};
   // Số câu mỗi lần gọi AI
   const BATCH = 15;
+  const MAX_WAITS = 5;
   let degenerate = 0;
   const todo = questions.filter((q) => !items[q.ref]);
   log(
@@ -84,18 +87,35 @@ export async function classifyCourse(
       'Trả mảng "items": mỗi câu một phần tử gồm index (số thứ tự câu), chapter (số chương, 0 nếu không rõ), difficulty, sure.',
     ].join('\n');
     try {
-      const { items: out } = await askList(
-        ai,
-        {
-          task: 'DATASET_CLASSIFY',
-          tier: 'fast',
-          system: SYSTEM,
-          prompt,
-          maxTokens: 3000,
-          timeoutMs: 120_000,
-        },
-        ItemSchema,
-      );
+      let out: z.infer<typeof ItemSchema>[];
+      for (let wait = 1; ; wait++) {
+        try {
+          ({ items: out } = await askList(
+            ai,
+            {
+              task: 'DATASET_CLASSIFY',
+              tier: 'fast',
+              system: SYSTEM,
+              prompt,
+              maxTokens: 3000,
+              timeoutMs: 120_000,
+            },
+            ItemSchema,
+          ));
+          break;
+        } catch (e) {
+          // Chỉ lỗi vượt hạn mức mới chờ và thử lại đúng lô này, tối đa MAX_WAITS lần
+          if (
+            (e as Error).message !== AI_OVERLOADED_MESSAGE ||
+            wait > MAX_WAITS
+          )
+            throw e;
+          log(
+            `  lô ${i / BATCH + 1}: Gemini báo vượt hạn mức, chờ ${quotaWaitMs / 1000} giây rồi thử lại (lần ${wait}/${MAX_WAITS})`,
+          );
+          await new Promise((r) => setTimeout(r, quotaWaitMs));
+        }
+      }
       if (isDegenerate(out)) {
         degenerate++;
         throw new Error('kết quả lặp mẫu, mọi câu cùng chương và độ khó');

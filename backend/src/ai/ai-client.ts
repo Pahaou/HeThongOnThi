@@ -13,6 +13,9 @@ export const DEFAULT_FAST_MODEL = 'gemini-3.5-flash-lite';
 /** AI không dùng được lúc này (chưa cấu hình, lỗi mạng, hết giờ, từ chối, sai định dạng). */
 export class AiUnavailableError extends Error {}
 
+/** Thông điệp khi Gemini trả 429 (vượt hạn mức) */
+export const AI_OVERLOADED_MESSAGE = 'AI đang quá tải, thử lại sau';
+
 /**
  * AI có trả lời nhưng không đúng cấu trúc yêu cầu (JSON hỏng, thiếu trường, sai giá trị).
  * Là một dạng AiUnavailableError nên mọi chỗ đang dùng dự phòng vẫn bắt được.
@@ -291,7 +294,7 @@ export class GeminiAiClient implements AiClient {
         throw new AiUnavailableError('AI phản hồi quá lâu');
       }
       if (e instanceof GeminiHttpError && e.status === 429) {
-        throw new AiUnavailableError('AI đang quá tải, thử lại sau');
+        throw new AiUnavailableError(AI_OVERLOADED_MESSAGE);
       }
       // Chỉ log mã HTTP hoặc tên lỗi: thông điệp lỗi/body có thể lặp lại nội dung prompt hay câu trả lời
       const what =
