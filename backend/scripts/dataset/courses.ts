@@ -64,9 +64,10 @@ export const COURSES: CoursePlan[] = [
     title: 'Lịch sử (ôn thi THPT)',
     description: 'Lịch sử Việt Nam và thế giới hiện đại theo chương trình lớp 11–12.',
     chapters: [
+      { title: 'Thế giới cận đại đến 1945', wiki: ['Cách mạng Tháng Mười', 'Chiến tranh thế giới thứ nhất'] },
       { title: 'Chiến tranh thế giới và trật tự thế giới mới', wiki: ['Chiến tranh thế giới thứ hai'] },
-      { title: 'Chiến tranh lạnh và quan hệ quốc tế', wiki: ['Chiến tranh Lạnh'] },
-      { title: 'Các nước và tổ chức quốc tế sau 1945', wiki: ['Liên Hợp Quốc', 'Hiệp hội các quốc gia Đông Nam Á'] },
+      { title: 'Quan hệ quốc tế và các nước sau 1945', wiki: ['Chiến tranh Lạnh', 'Liên Hợp Quốc'] },
+      { title: 'Việt Nam 1858–1918', wiki: ['Pháp xâm lược Việt Nam', 'Phong trào Cần Vương'] },
       { title: 'Việt Nam 1919–1945', wiki: ['Cách mạng Tháng Tám'] },
       { title: 'Kháng chiến chống Pháp 1945–1954', wiki: ['Chiến tranh Đông Dương'] },
       { title: 'Kháng chiến chống Mỹ 1954–1975', wiki: ['Chiến tranh Việt Nam'] },

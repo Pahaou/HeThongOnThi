@@ -117,7 +117,7 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
 
   // 2. AI phân loại chương và độ khó
   const chapterTitles = plan.chapters.map((c) => c.title);
-  const cls = await classifyCourse(ai, plan.slug, chapterTitles, clean);
+  const { map: cls, degenerate } = await classifyCourse(ai, plan.slug, chapterTitles, clean);
 
   // 3. Bài đọc Wikipedia (một bài mỗi chương) + video người dùng tự điền
   const videos = existsSync(VIDEOS)
@@ -210,7 +210,7 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
   report.push(
     `\n## ${plan.title} (\`${plan.slug}\`)`,
     `- Câu thô ${raw.length}, giữ **${questions.length}**, bỏ: ${Object.entries(dropped).map(([k, v]) => `${k} ${v}`).join(', ') || 'không'}`,
-    `- AI phân loại: ${byAi}/${clean.length} câu có kết quả; ${clean.length - general - questions.filter((q) => realExams.includes(q.topic)).length} câu vào chương, ${general} câu vào "${GENERAL_TOPIC}"; ${withLesson} câu gắn bài học`,
+    `- AI phân loại: ${byAi}/${clean.length} câu có kết quả (${degenerate} lô bị loại vì lặp mẫu); ${clean.length - general - questions.filter((q) => realExams.includes(q.topic)).length} câu vào chương, ${general} câu vào "${GENERAL_TOPIC}"; ${withLesson} câu gắn bài học`,
     `- Bài học: ${chapters.reduce((n, c) => n + c.lessons.length, 0)} (${chapters.length} chương); đề ôn: ${blueprints.map((b) => `${b.title} ${b.rules.reduce((n, r) => n + r.count, 0)} câu`).join(', ')}`,
     `- Kỳ thi: ${exams.length} (${realExams.length} đề thật: ${realExams.join('; ') || 'không'})`,
     '',
