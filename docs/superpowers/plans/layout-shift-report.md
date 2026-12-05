@@ -38,3 +38,10 @@
 | `/courses/lich-su-thpt/practice` | **0.2065** → 0 | 0.0746 → 0 |
 | `/courses/lich-su-thpt/stats` | 0 → 0 | 0.0025 → 0 |
 | `/courses/lich-su-thpt/wrong` | 0 → 0 | 0.0025 → 0 |
+
+## Soát cuối (Task 7)
+
+- Tương phản WCAG (tính từ token trong `index.css`): mọi cặp chữ/nền chính đạt AA ở cả sáng và tối (thấp nhất: `--muted` trên `--bg` sáng 5,27). `--ai` trên nền tối chỉ 2,81 nhưng không dùng làm màu chữ ở đâu (chỉ viền, nền nút AI có chữ trắng, tương phản 5,76).
+- Trình duyệt thật (Chrome, bản build): phòng thi nhận phím B (chọn đáp án câu 1), → (focus sang câu 2), F (đánh dấu); không lỗi JS ở sáng/tối × 1440/390. Ảnh: `docs/img/ui-motion/` (thư viện, kết quả ôn tập, phòng thi).
+- Sửa khi soát: số điểm giữa vòng bị `.score span` làm xám; viền đánh dấu ô câu chuyển ra ngoài ô (đủ tương phản cả khi ô đã tô); hover chỉ áp cho chuột ở `.outline a`, `.topic-item`, `.login-submit`, `.login-links a`, `.ai-fab`; bỏ bo của `.progress-fill` (không bẹp khi scaleX); ẩn dòng gợi ý phím tắt trên màn cảm ứng.
+- Chưa kiểm: Esc khi đang toàn màn hình (headless không mô phỏng được) — hướng dẫn đã ghi đừng dùng Esc để đóng hộp thoại; độ mượt cảnh 3D trên điện thoại thật.
