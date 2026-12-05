@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
 import type { ManagePathRow } from '../../lib/courses'
+import { ArrowRight } from 'lucide-react'
 
 export function ManagePathsPage() {
   const { user } = useAuth()
@@ -39,7 +40,7 @@ export function ManagePathsPage() {
     <section className="stack">
       <div className="page-head">
         <h1>Quản lý lộ trình</h1>
-        <Link to="/manage">Quản lý khóa học →</Link>
+        <Link to="/manage">Quản lý khóa học <ArrowRight size={16} /></Link>
       </div>
 
       <form className="card inline-form" onSubmit={onCreate}>

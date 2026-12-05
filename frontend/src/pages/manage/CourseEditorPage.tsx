@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
 import { LessonEditor, type LessonInput } from './LessonEditor'
+import { ArrowLeft, CirclePlay, FileText } from 'lucide-react'
 
 /** Đổi chỗ phần tử i với i+delta, trả về danh sách id theo thứ tự mới. */
 function moved<T extends { id: string }>(items: T[], i: number, delta: number): string[] {
@@ -150,7 +151,7 @@ export function CourseEditorPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to="/manage">← Quản lý khóa học</Link>
+            <Link to="/manage"><ArrowLeft size={16} /> Quản lý khóa học</Link>
           </p>
           <h1>{course.title}</h1>
         </div>
@@ -237,7 +238,7 @@ export function CourseEditorPage() {
                   ) : (
                     <div className="lesson-row">
                       <span>
-                        {l.type === 'VIDEO' ? '▶' : '📄'} {l.title}
+                        {l.type === 'VIDEO' ? <CirclePlay size={16} /> : <FileText size={16} />} {l.title}
                         {l.durationSec > 0 && (
                           <span className="muted small"> · {formatDuration(l.durationSec)}</span>
                         )}

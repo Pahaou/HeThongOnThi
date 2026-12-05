@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { CourseList, ManageCourseRow, ManagePath } from '../../lib/courses'
+import { ArrowLeft } from 'lucide-react'
 
 interface CourseOption {
   id: string
@@ -118,7 +119,7 @@ export function PathEditorPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to="/manage/paths">← Quản lý lộ trình</Link>
+            <Link to="/manage/paths"><ArrowLeft size={16} /> Quản lý lộ trình</Link>
           </p>
           <h1>{path.title}</h1>
         </div>

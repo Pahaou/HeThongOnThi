@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { BlueprintRule, ManageBlueprint } from '../../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty, type Topic } from '../../lib/questions'
+import { ArrowLeft, X } from 'lucide-react'
 
 /** Ma trận AI đề xuất, đã được server kiểm tra; giảng viên sửa rồi tự lưu */
 interface Suggestion {
@@ -241,7 +242,7 @@ function BlueprintForm({
               disabled={rules.length <= 1}
               onClick={() => setRules((list) => list.filter((_, j) => j !== i))}
             >
-              ✕
+              <X size={16} />
             </button>
           </div>
         ))}
@@ -321,7 +322,7 @@ export function BlueprintsPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/courses/${courseId}`}>← Khóa học</Link> ·{' '}
+            <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> Khóa học</Link> ·{' '}
             <Link to={`/manage/courses/${courseId}/questions`}>Ngân hàng câu hỏi</Link>
           </p>
           <h1>Đề thi thử</h1>
