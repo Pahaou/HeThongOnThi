@@ -2127,3 +2127,9 @@ label.choice {
   }
 }
 .flag-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+
+/* Hủy là mặc định khi mở hộp thoại: luôn thấy vòng focus */
+.confirm-dialog-actions .secondary:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

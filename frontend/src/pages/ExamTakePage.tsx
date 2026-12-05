@@ -4,7 +4,7 @@ import { clearLocal, loadLocal, markSynced, saveLocal, type LocalAnswer } from '
 import { api, ApiError } from '../lib/api'
 import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
-import { loadFlags, saveFlags } from '../lib/flags'
+import { clearFlags, loadFlags, saveFlags } from '../lib/flags'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Flag } from 'lucide-react'
 import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey } from '../lib/exam-keys'
@@ -50,6 +50,7 @@ export function ExamTakePage() {
   const flushing = useRef(false)
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null)
   const submitted = useRef(false)
+  const submitting_ = useRef(false)
 
   const serverNow = () => Date.now() + clockOffset.current
   const guard = useExamGuard(id, sessionId.current, view?.status === 'IN_PROGRESS' && !sessionLost, serverNow)
@@ -171,7 +172,8 @@ export function ExamTakePage() {
   }, [flush])
 
   const submit = useCallback(async () => {
-    if (submitted.current) return
+    if (submitted.current || submitting_.current) return // chặn nộp hai lần đồng bộ, không đợi render
+    submitting_.current = true
     setSubmitting(true)
     try {
       // Gửi hết câu còn chờ trước khi nộp; còn mất mạng thì đợi
@@ -184,6 +186,7 @@ export function ExamTakePage() {
         body: JSON.stringify({ sessionId: sessionId.current }),
       })
       setWaitingToSubmit(false)
+      clearFlags(id)
       await applyServer(v)
       window.scrollTo({ top: 0 })
     } catch (e) {
@@ -196,6 +199,7 @@ export function ExamTakePage() {
         setError(e.message)
       }
     } finally {
+      submitting_.current = false
       setSubmitting(false)
     }
   }, [id, flush, applyServer])
@@ -246,12 +250,10 @@ export function ExamTakePage() {
   const [flags, setFlags] = useState(() => loadFlags(id))
   const [confirmOpen, setConfirmOpen] = useState(false)
   function toggleFlag(qid: string) {
-    setFlags((prev) => {
-      const next = new Set(prev)
-      if (!next.delete(qid)) next.add(qid)
-      saveFlags(id, next)
-      return next
-    })
+    const next = new Set(flags)
+    if (!next.delete(qid)) next.add(qid)
+    setFlags(next)
+    saveFlags(id, next)
   }
   const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; toggleFlag: (qid: string) => void; sessionLost: boolean; submitting: boolean; dialogOpen: boolean } | null>(null)
   keyCtx.current = null // chỉ được gán lại ở lần render có đề đang làm; tránh ngữ cảnh cũ sau khi nộp/đóng/đang tải

@@ -33,6 +33,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, onCo
       }}>
       <h2 id="confirm-dialog-title">{title}</h2>
       <p>{message}</p>
+      <p className="muted small">Bấm «Hủy» để quay lại bài làm</p>
       <div className="confirm-dialog-actions">
         <button ref={cancelRef} type="button" className="secondary" onClick={onCancel}>
           Hủy

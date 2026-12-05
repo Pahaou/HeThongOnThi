@@ -17,3 +17,11 @@ export function saveFlags(examId: string, ids: Set<string>): void {
     /* không có storage: bỏ qua */
   }
 }
+
+export function clearFlags(examId: string): void {
+  try {
+    sessionStorage.removeItem(key(examId))
+  } catch {
+    /* không có storage: bỏ qua */
+  }
+}
