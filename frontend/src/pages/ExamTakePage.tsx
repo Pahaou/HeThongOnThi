@@ -4,6 +4,7 @@ import { clearLocal, loadLocal, markSynced, saveLocal, type LocalAnswer } from '
 import { api, ApiError } from '../lib/api'
 import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
+import { isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
 import { LETTERS } from '../lib/questions'
 
@@ -238,6 +239,33 @@ export function ExamTakePage() {
     return () => clearInterval(timer)
   }, [deadline, submit])
 
+  // Phím tắt: một handler duy nhất; thêm phím mới bằng một nhánh nữa trong onKey.
+  const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; sessionLost: boolean } | null>(null)
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const ctx = keyCtx.current
+      if (!ctx || ctx.sessionLost || e.ctrlKey || e.altKey || e.metaKey || isTypingTarget(document.activeElement)) return
+      const cards = document.querySelectorAll<HTMLElement>('article.question-card')
+      const cur = Math.max(0, [...cards].findIndex((c) => c.contains(document.activeElement)))
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const target = cards[nextQuestionIndex(cur, e.key, cards.length)]
+        if (!target) return
+        e.preventDefault()
+        target.focus({ preventScroll: true })
+        target.scrollIntoView({ block: 'start' })
+        return
+      }
+      const q = ctx.questions[cur]
+      const idx = q ? optionIndexForKey(e.key, q.options.length) : null
+      if (q && idx !== null) {
+        e.preventDefault()
+        ctx.choose(q, q.options[idx].id)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   if (error && !view) {
     return (
       <div className="card stack">
@@ -318,6 +346,8 @@ export function ExamTakePage() {
     debounce.current = setTimeout(() => void flush(), DEBOUNCE_MS)
   }
 
+  keyCtx.current = { questions: view.questions, choose, sessionLost }
+
   function confirmSubmit() {
     const left = view!.totalCount - answered
     const msg = left > 0 ? `Còn ${left} câu chưa làm. Vẫn nộp bài? Nộp rồi không sửa được.` : 'Nộp bài? Nộp rồi không sửa được.'
@@ -380,11 +410,9 @@ export function ExamTakePage() {
         <span>
           Đã làm {answered}/{view.totalCount}
         </span>
-        <span className={offline || sessionLost ? 'small error' : 'muted small'} aria-live="polite">
-          {saveText}
-        </span>
+        <SaveStatus text={saveText} className={offline || sessionLost ? 'small error' : 'muted small'} />
         {remaining !== null && (
-          <span className={remaining < 60 ? 'clock urgent' : 'clock'} aria-label="Thời gian còn lại">
+          <span className={isWarningTime(remaining) ? 'clock urgent' : 'clock'} aria-label="Thời gian còn lại">
             ⏱ {formatClock(remaining)}
           </span>
         )}
@@ -392,6 +420,8 @@ export function ExamTakePage() {
           Nộp bài
         </button>
       </div>
+
+      <p className="muted small exam-keys-hint">Phím A–H chọn đáp án · ←/→ chuyển câu</p>
 
       <nav className="card q-nav" aria-label="Chọn câu">
         {view.questions.map((q, i) => (
@@ -407,7 +437,7 @@ export function ExamTakePage() {
         const multi = q.type === 'MULTIPLE'
         const chosen = new Set(q.selectedOptionIds)
         return (
-          <article key={q.questionId} id={`q-${i}`} className="card question-card">
+          <article key={q.questionId} id={`q-${i}`} className="card question-card" tabIndex={-1}>
             <div className="question-meta">
               <strong>Câu {i + 1}</strong>
               {multi && <span className="badge">Chọn nhiều đáp án</span>}
@@ -434,5 +464,22 @@ export function ExamTakePage() {
         )
       })}
     </section>
+  )
+}
+
+// Fade 150 ms mỗi khi nội dung đổi; không remount để transition chạy được
+function SaveStatus({ text, className }: { text: string; className: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.opacity = '0'
+    void el.offsetWidth
+    el.style.opacity = '1'
+  }, [text])
+  return (
+    <span ref={ref} className={`${className} fade-status`} aria-live="polite">
+      {text}
+    </span>
   )
 }

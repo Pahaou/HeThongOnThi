@@ -959,7 +959,11 @@ label.choice {
 }
 
 .clock.urgent {
-  color: var(--error);
+  color: var(--warn-text);
+}
+
+.exam-keys-hint {
+  margin: 0;
 }
 
 .q-nav {
@@ -2034,4 +2038,16 @@ label.choice {
 /* Báo trạng thái bằng fade ngắn (Đã lưu, v.v.); giữ nguyên khi reduced-motion */
 .fade-status {
   transition: opacity 150ms var(--ease-out);
+}
+
+/* Phòng thi: nội dung dài (2.000 ký tự, đáp án 1 từ dài) không tràn khung; ô chọn không bị bóp méo */
+.question-card .question-content,
+.question-card label.choice > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.question-card .choice input,
+.question-card .option-letter {
+  flex-shrink: 0;
 }
