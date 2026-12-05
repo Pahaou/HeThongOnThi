@@ -1,0 +1,18 @@
+{
+ "path": {
+  "slug": "on-thi-tong-hop",
+  "title": "Ôn thi tổng hợp: CNTT và THPT",
+  "description": "Lộ trình gồm các khóa dựng từ bộ dữ liệu câu hỏi mở (VMLU, MMLU tiếng Việt, VNHSGE) và bài đọc Wikipedia."
+ },
+ "courses": [
+  "nhap-mon-khoa-hoc-may-tinh",
+  "he-thong-may-tinh-mang-bao-mat",
+  "lich-su-thpt",
+  "dia-ly-thpt",
+  "giao-duc-cong-dan-thpt",
+  "tieng-anh-thpt",
+  "sinh-hoc-thpt",
+  "vat-ly-thpt",
+  "hoa-hoc-thpt"
+ ]
+}

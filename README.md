@@ -64,7 +64,55 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - [Hiệu năng và kịch bản sự cố](docs/hieu-nang.md)
 - [Rà soát bảo mật](docs/bao-mat.md)
 
-## Dữ liệu câu hỏi
+## Dữ liệu
+### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`)
+Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, cùng tài khoản `gv@hton.local` (giảng viên sở hữu) và `hv@hton.local` (học viên được ghi danh). Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
+
+```bash
+cd backend
+npm run seed:dataset                      # chạy lại không nhân đôi (khóa theo slug, câu theo nội dung + phương án)
+npx ts-node scripts/dataset/check.ts      # mỗi đề ôn/kỳ thi sinh đề 5 lần, in số dòng các bảng
+```
+
+**Nguồn và giấy phép** (chỉ ba nguồn câu hỏi này):
+
+| Nguồn | Dùng cho | Giấy phép |
+|---|---|---|
+| [VMLU](https://github.com/ZaloAI-Jaist/VMLU) (Zalo AI, JAIST) | 2 khóa CNTT | MIT |
+| [MMLU tiếng Việt, VLSP 2023](https://huggingface.co/datasets/vlsp-2023-vllm/mmlu) | 2 khóa CNTT | chưa rõ (thẻ dataset không ghi); bản gốc `cais/mmlu` là MIT |
+| [VNHSGE](https://github.com/Xdao85/VNHSGE) | 7 khóa THPT | chưa rõ (repo không có LICENSE) |
+| Bài đọc: [vi.wikipedia.org](https://vi.wikipedia.org) | 58 bài đọc | CC BY-SA 4.0, ghi nguồn cuối mỗi bài |
+
+Vì giấy phép MMLU tiếng Việt và VNHSGE chưa rõ, bộ dữ liệu chỉ dùng cho học tập và nghiên cứu. Bài học chỉ lấy từ Wikipedia; chương không có bài phù hợp thì bỏ bài đọc (2 chương). Video không tự đoán: tự điền vào `backend/scripts/dataset/videos.json`. Lời giải chỉ lấy từ nguồn; câu nhắc chữ cái phương án ("Chọn B") được đổi thành nội dung đáp án hoặc để trống vì app xáo phương án.
+
+**Số liệu thật (build ngày 05/12/2026, seed hai lần vào DB trống ngày 06/12/2026):**
+
+| Khóa | Câu thô | Giữ | Bỏ nhiều nhất | Kỳ thi (đề thật) |
+|---|---:|---:|---|---:|
+| Nhập môn khoa học máy tính | 626 | 265 | không có đáp án 359 | 2 (0) |
+| Hệ thống máy tính, mạng và bảo mật | 713 | 171 | không có đáp án 539 | 2 (0) |
+| Lịch sử | 2000 | 1896 | trùng 88 | 9 (7) |
+| Địa lý | 2000 | 1127 | cần Atlat/biểu đồ 687 | 2 (0) |
+| Giáo dục công dân | 1997 | 1786 | trùng 189 | 7 (5) |
+| Tiếng Anh | 2500 | 2438 | không tách được phương án 33 | 10 (8) |
+| Sinh học | 1990 | 1381 | có LaTeX 284 | 2 (0) |
+| Vật lý | 2000 | 1230 | có LaTeX 579 | 2 (0) |
+| Hóa học | 1987 | 1350 | có LaTeX 528 | 2 (0) |
+
+Sau seed: `course=9 chapter=60 lesson=58 topic=88 question=11644 questionOption=46576 examBlueprint=18 exam=38 learningPath=1`; lần seed thứ hai tạo 0 câu mới, số dòng không đổi; mọi đề ôn và kỳ thi sinh đề thành công 5 lần (`check.ts`); `scripts/dataset/flow.ts` chạy trọn luồng học viên (học 1 bài → ôn → thi thử → thi chính thức → xem kết quả) đạt cả 6 bước. Mỗi khóa có đề ôn "Ôn nhanh" 15 câu/20 phút và "Thi thử" 40 câu/60 phút (mỗi ô chủ đề × độ khó lấy tối đa 50% số câu của ô), một kỳ thi đang mở và một kỳ thi đã kết thúc có bài làm mẫu đã chấm. Đề thật còn ≥ 90% số câu sau làm sạch thành kỳ thi riêng; đề thiếu câu ghi rõ số câu trong tên.
+
+**Phân loại chương và độ khó** bằng Gemini (gói miễn phí): `gemini-3.5-flash-lite` cho các khóa đầu, rồi `gemini-3.1-flash-lite` sau khi model trước hết hạn mức ngày. Câu AI không chắc hoặc bỏ sót vào chủ đề "Tổng hợp" (nhiều nhất: Tiếng Anh 68 câu không có kết quả, Hóa 149 câu vào "Tổng hợp"). Nguồn không có nhãn độ khó nên độ khó do AI ước lượng. Kết quả AI lưu cache, chạy lại chỉ gọi phần còn thiếu.
+
+**Làm mới dữ liệu** (cần mạng và `GEMINI_API_KEY`; dữ liệu tải về ở `backend/scripts/data/`, không commit):
+```bash
+cd backend
+npx ts-node scripts/dataset/download.ts   # tải VMLU, MMLU tiếng Việt, VNHSGE (bỏ qua file đã có)
+npx ts-node scripts/dataset/build.ts      # làm sạch, AI phân loại, bài đọc Wikipedia → prisma/dataset/*.json + BAO-CAO.md
+npm run seed:dataset
+```
+Gặp giới hạn lượt gọi theo phút, build tự chờ 60 giây rồi thử lại (tối đa 5 lần mỗi lô); hết hạn mức ngày thì đổi model nhẹ khác bằng `GEMINI_MODEL_FAST=<model> npx ts-node scripts/dataset/build.ts`.
+
+### Nạp VMLU qua Excel (cách cũ, thủ công)
 Ngoài câu giảng viên tự soạn, có thể nạp câu trắc nghiệm CNTT từ **VMLU** (Vietnamese Multitask Language Understanding) của Zalo AI và JAIST: [github.com/ZaloAI-Jaist/VMLU](https://github.com/ZaloAI-Jaist/VMLU), giấy phép MIT (Copyright (c) 2023 Zalo AI and JAIST). Dữ liệu tải về không commit vào repo.
 
 ```bash
