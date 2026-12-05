@@ -30,7 +30,7 @@ const AUDIENCE: Record<Role, tasks.ChatAudience> = {
   INSTRUCTOR: 'giảng viên',
   ADMIN: 'quản trị viên',
 };
-// Số lượt cũ gửi lại cho AI; Ollama còn cắt tiếp cho vừa ngữ cảnh
+// Số lượt cũ gửi lại cho AI
 const HISTORY_TURNS = 30;
 const MAX_CONTEXT_CHARS = 6000;
 

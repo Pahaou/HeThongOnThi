@@ -401,7 +401,7 @@ describe('AI features (e2e, AI giả)', () => {
     await explain().expect(200);
     expect(fake.count('EXPLAIN')).toBe(before + 1);
 
-    // Đổi sang model khác (vd. từ AI trên máy sang Claude): bản cũ không được dùng lại
+    // Đổi sang model khác: bản cũ không được dùng lại
     await prisma.aiExplanation.update({
       where: { questionId },
       data: { model: 'model-cu', content: 'Giải thích sai của model cũ' },

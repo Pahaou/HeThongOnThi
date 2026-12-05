@@ -5,14 +5,13 @@
  *
  *   npx ts-node scripts/dataset/build.ts               # mọi khóa
  *   npx ts-node scripts/dataset/build.ts lich-su-thpt  # một khóa
- * AI theo .env như backend (AI_PROVIDER=ollama hoặc ANTHROPIC_API_KEY).
+ * AI theo .env như backend (GEMINI_API_KEY).
  */
 import 'dotenv/config';
 import type { ConfigService } from '@nestjs/config';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AnthropicAiClient, type AiClient } from '../../src/ai/ai-client';
-import { OllamaAiClient } from '../../src/ai/ollama-client';
+import { GeminiAiClient, type AiClient } from '../../src/ai/ai-client';
 import { normalizeContent } from '../../src/questions/normalize';
 import { allocate, type Cell, type Rule } from './blueprint';
 import { classifyCourse, type Difficulty } from './classify';
@@ -74,9 +73,10 @@ interface VideoEntry {
 
 function client(): AiClient {
   const config = { get: (k: string) => process.env[k] } as unknown as ConfigService;
-  return process.env.AI_PROVIDER === 'ollama'
-    ? new OllamaAiClient(config)
-    : new AnthropicAiClient(config);
+  const ai = new GeminiAiClient(config);
+  // Không dừng: câu đã có trong cache vẫn dựng được, câu mới vào "Tổng hợp"
+  if (!ai.available) console.warn('AI chưa được bật (thiếu GEMINI_API_KEY?)');
+  return ai;
 }
 
 function cellsOf(questions: DatasetQuestion[], topics: string[]): Cell[] {

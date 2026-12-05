@@ -1,31 +1,12 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
 export const AI_CLIENT = Symbol('AI_CLIENT');
-// Model mặc định theo tác vụ (ADR-006); đổi bằng ANTHROPIC_MODEL / ANTHROPIC_MODEL_FAST
-export const DEFAULT_MODEL = 'claude-sonnet-5-5';
-export const DEFAULT_FAST_MODEL = 'claude-haiku-5-5';
-// Model nhận tham số `fallbacks` (chuyển model khác khi bị từ chối). Haiku không có:
-// gửi lên sẽ bị 400, nên Haiku bị từ chối thì quy về dự phòng như mọi lỗi AI khác.
-const SERVER_FALLBACK_MODELS = new Set([
-  'claude-sonnet-5-5',
-  'claude-opus-5-5',
-  'claude-opus-5',
-  'claude-fable-5-1',
-  'claude-fable-5-2',
-]);
-
-export function fallbackParams(model: string) {
-  return SERVER_FALLBACK_MODELS.has(model)
-    ? {
-        betas: ['server-side-fallback-2026-07-01'] as Anthropic.AnthropicBeta[],
-        fallbacks: 'default' as const,
-      }
-    : {};
-}
+// Model mặc định theo tác vụ (ADR-006); đổi bằng GEMINI_MODEL / GEMINI_MODEL_FAST
+export const DEFAULT_MODEL = 'gemini-3.8-flash';
+export const DEFAULT_FAST_MODEL = 'gemini-3.5-flash-lite';
 
 /** AI không dùng được lúc này (chưa cấu hình, lỗi mạng, hết giờ, từ chối, sai định dạng). */
 export class AiUnavailableError extends Error {}
@@ -56,7 +37,7 @@ export interface AiRequest {
   tier: AiTier;
   system: string;
   prompt: string;
-  /** Tài liệu PDF dạng base64 (chỉ Claude đọc được) */
+  /** Tài liệu PDF dạng base64 */
   pdfBase64?: string;
   maxTokens: number;
   timeoutMs: number;
@@ -82,7 +63,7 @@ export interface AiClient {
   readonly model: string;
   /** Model cho tác vụ ngắn: giải thích, lời khuyên, tóm tắt */
   readonly fastModel: string;
-  /** Chat có tra cứu web được không (Claude có, Ollama không) */
+  /** Chat có tra cứu web được không */
   readonly webSearch: boolean;
   /**
    * Trả JSON đã parse nhưng CHƯA kiểm tra: schema chỉ để ép model trả đúng
@@ -96,172 +77,253 @@ export interface AiClient {
   chat(input: ChatInput): Promise<{ usage: AiUsageInfo }>;
 }
 
-// Chat có tra web nên cho lâu hơn; chữ vẫn hiện dần trong lúc chờ
+// Chat trả lời dài nên cho lâu hơn; chữ vẫn hiện dần trong lúc chờ
 export const CHAT_TIMEOUT_MS = 180_000;
 
+const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+// finishReason nghĩa là nội dung bị chặn (an toàn, trích nguyên văn, dữ liệu cá nhân...)
+const BLOCKED = new Set([
+  'SAFETY',
+  'PROHIBITED_CONTENT',
+  'BLOCKLIST',
+  'SPII',
+  'RECITATION',
+]);
+// Chờ trước khi thử lại lỗi tạm thời (429/5xx/mạng)
+const RETRY_DELAY_MS = 500;
+
+interface GeminiResponse {
+  candidates?: {
+    content?: { parts?: { text?: string; thought?: boolean }[] };
+    finishReason?: string;
+  }[];
+  promptFeedback?: { blockReason?: string };
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+  };
+  modelVersion?: string;
+}
+
+class GeminiHttpError extends Error {
+  constructor(
+    readonly status: number,
+    detail: string,
+  ) {
+    super(`HTTP ${status}: ${detail.slice(0, 200)}`);
+  }
+}
+
+/** Gemini API qua REST (fetch sẵn có của Node), bật bằng GEMINI_API_KEY. */
 @Injectable()
-export class AnthropicAiClient implements AiClient {
-  private readonly logger = new Logger(AnthropicAiClient.name);
-  private readonly client: Anthropic | null;
+export class GeminiAiClient implements AiClient {
+  private readonly logger = new Logger(GeminiAiClient.name);
+  private readonly apiKey: string;
   readonly available: boolean;
-  readonly webSearch = true;
+  // Google Search grounding không có ở gói miễn phí
+  readonly webSearch = false;
   readonly model: string;
   readonly fastModel: string;
 
   constructor(config: ConfigService) {
-    const apiKey = config.get<string>('ANTHROPIC_API_KEY');
-    this.model = config.get<string>('ANTHROPIC_MODEL') || DEFAULT_MODEL;
+    this.apiKey = config.get<string>('GEMINI_API_KEY') ?? '';
+    this.model = config.get<string>('GEMINI_MODEL') || DEFAULT_MODEL;
     this.fastModel =
-      config.get<string>('ANTHROPIC_MODEL_FAST') || DEFAULT_FAST_MODEL;
-    this.available = !!apiKey;
-    // Thử lại 1 lần cho lỗi tạm thời (429/5xx/mạng); thời gian chờ đặt theo từng lời gọi
-    this.client = apiKey ? new Anthropic({ apiKey, maxRetries: 1 }) : null;
+      config.get<string>('GEMINI_MODEL_FAST') || DEFAULT_FAST_MODEL;
+    this.available = !!this.apiKey;
   }
 
   async completeJson(req: AiRequest, schema: z.ZodType) {
-    // Chỉ lấy JSON schema đã chuyển cho API; tự parse để một phần tử hỏng không làm hỏng cả bộ
-    const { type, schema: jsonSchema } = zodOutputFormat(schema);
-    const response = await this.send(req, {
-      effort: req.tier === 'main' ? 'medium' : 'low',
-      format: { type, schema: jsonSchema },
+    // Schema chỉ để ép model trả đúng dạng; tự parse để một phần tử hỏng không làm hỏng cả bộ
+    const jsonSchema: Record<string, unknown> = { ...z.toJSONSchema(schema) };
+    delete jsonSchema.$schema;
+    const { text, usage } = await this.complete(req, {
+      responseMimeType: 'application/json',
+      responseJsonSchema: jsonSchema,
     });
     try {
-      return {
-        json: JSON.parse(textOf(response)) as unknown,
-        usage: usageOf(response),
-      };
-    } catch (e) {
-      if (e instanceof AiUnavailableError) throw e;
+      return { json: JSON.parse(text) as unknown, usage };
+    } catch {
       throw new AiInvalidOutputError('AI không trả về JSON hợp lệ');
     }
   }
 
-  async completeText(req: AiRequest) {
-    const response = await this.send(req, { effort: 'low' });
-    return { text: textOf(response), usage: usageOf(response) };
+  completeText(req: AiRequest) {
+    return this.complete(req);
   }
 
   async chat(input: ChatInput) {
-    const client = this.requireClient();
-    const messages: Anthropic.Beta.BetaMessageParam[] = input.messages.map(
-      (m) => ({ role: m.role, content: m.content }),
-    );
     const usage: AiUsageInfo = {
       inputTokens: 0,
       outputTokens: 0,
       model: this.model,
     };
-    // Tra web lâu có thể trả pause_turn: gửi lại để AI viết tiếp, tối đa vài lần
-    for (let round = 0; round < 3; round++) {
-      const stream = client.beta.messages.stream(
-        {
-          model: this.model,
-          max_tokens: 16000,
-          ...fallbackParams(this.model),
-          output_config: { effort: 'low' },
-          system: input.system,
-          tools: [
-            { type: 'web_search_20260209', name: 'web_search', max_uses: 3 },
-          ],
-          messages,
-        },
-        { timeout: CHAT_TIMEOUT_MS, signal: input.signal },
-      );
-      stream.on('text', input.onText);
-      const final = await this.call(() => stream.finalMessage());
-      usage.inputTokens += final.usage.input_tokens;
-      usage.outputTokens += final.usage.output_tokens;
-      usage.model = final.model;
-      if (final.stop_reason === 'refusal') {
+    let wrote = false;
+    const handle = (line: string) => {
+      // SSE: chỉ dòng `data:` mang dữ liệu; dòng trống, `event:`, chú thích thì bỏ qua
+      if (!line.startsWith('data:')) return;
+      const data = JSON.parse(line.slice(5)) as GeminiResponse;
+      const candidate = data.candidates?.[0];
+      if (
+        data.promptFeedback?.blockReason ||
+        BLOCKED.has(candidate?.finishReason ?? '')
+      ) {
         throw new AiUnavailableError('AI từ chối trả lời câu này');
       }
-      if (final.stop_reason !== 'pause_turn') return { usage };
-      messages.push({ role: 'assistant', content: final.content });
-    }
+      const delta = partsText(data);
+      if (delta) {
+        wrote = true;
+        input.onText(delta);
+      }
+      // Sự kiện sau mang số token cộng dồn: lấy sự kiện cuối
+      if (data.usageMetadata) Object.assign(usage, usageOf(data, this.model));
+    };
+    await this.call(async () => {
+      const res = await this.post(
+        `${this.model}:streamGenerateContent?alt=sse`,
+        {
+          systemInstruction: { parts: [{ text: input.system }] },
+          contents: input.messages.map((m) => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }],
+          })),
+          generationConfig: {
+            maxOutputTokens: 16000,
+            thinkingConfig: { thinkingLevel: 'LOW' },
+          },
+        },
+        AbortSignal.any([input.signal, AbortSignal.timeout(CHAT_TIMEOUT_MS)]),
+      );
+      if (!res.body) throw new AiUnavailableError('AI không trả lời');
+      // Một dòng có thể bị chia ở hai lần đọc: giữ phần dở lại cho lần sau
+      let buffer = '';
+      const decoder = new TextDecoder();
+      for await (const chunk of res.body) {
+        buffer += decoder.decode(chunk, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+        lines.forEach((line) => handle(line.trim()));
+      }
+      handle((buffer + decoder.decode()).trim());
+    }, input.signal);
+    if (!wrote) throw new AiUnavailableError('AI không trả lời');
     return { usage };
   }
 
-  private send(req: AiRequest, outputConfig: Anthropic.Beta.BetaOutputConfig) {
-    const client = this.requireClient();
+  private complete(
+    req: AiRequest,
+    format: object = {},
+  ): Promise<{ text: string; usage: AiUsageInfo }> {
     const model = req.tier === 'main' ? this.model : this.fastModel;
-    const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+    const parts: object[] = [];
     if (req.pdfBase64) {
-      content.push({
-        type: 'document',
-        source: {
-          type: 'base64',
-          media_type: 'application/pdf',
-          data: req.pdfBase64,
-        },
+      parts.push({
+        inlineData: { mimeType: 'application/pdf', data: req.pdfBase64 },
       });
     }
-    content.push({ type: 'text', text: req.prompt });
-    return this.call(() =>
-      client.beta.messages.create(
+    parts.push({ text: req.prompt });
+    return this.call(async () => {
+      const res = await this.post(
+        `${model}:generateContent`,
         {
-          model,
-          max_tokens: req.maxTokens,
-          ...fallbackParams(model),
-          output_config: outputConfig,
-          system: req.system,
-          messages: [{ role: 'user', content }],
+          systemInstruction: { parts: [{ text: req.system }] },
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            maxOutputTokens: req.maxTokens,
+            thinkingConfig: {
+              thinkingLevel: req.tier === 'main' ? 'LOW' : 'MINIMAL',
+            },
+            ...format,
+          },
         },
-        { timeout: req.timeoutMs },
-      ),
-    );
+        AbortSignal.timeout(req.timeoutMs),
+      );
+      const data = (await res.json()) as GeminiResponse;
+      return { text: textOf(data), usage: usageOf(data, model) };
+    });
   }
 
-  private requireClient(): Anthropic {
-    if (!this.client) throw new AiUnavailableError(AI_DISABLED_MESSAGE);
-    return this.client;
+  /** Gửi một yêu cầu; thử lại 1 lần cho 429/5xx/lỗi mạng (không thử lại khi đã hủy/hết giờ). */
+  private async post(
+    path: string,
+    body: object,
+    signal: AbortSignal,
+  ): Promise<Response> {
+    const init: RequestInit = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': this.apiKey,
+      },
+      body: JSON.stringify(body),
+      signal,
+    };
+    for (let attempt = 0; ; attempt++) {
+      let error: unknown;
+      try {
+        const res = await fetch(`${API_URL}/${path}`, init);
+        if (res.ok) return res;
+        error = new GeminiHttpError(res.status, await res.text());
+        if (res.status !== 429 && res.status < 500) throw error;
+      } catch (e) {
+        if (e === error || signal.aborted) throw e;
+        error = e;
+      }
+      if (attempt > 0) throw error;
+      await sleep(RETRY_DELAY_MS);
+    }
   }
 
   /** Gom mọi lỗi API/mạng/hết giờ thành AiUnavailableError để phía nghiệp vụ dùng dự phòng. */
-  private async call<T>(fn: () => Promise<T>): Promise<T> {
+  private async call<T>(
+    fn: () => Promise<T>,
+    userSignal?: AbortSignal,
+  ): Promise<T> {
+    if (!this.available) throw new AiUnavailableError(AI_DISABLED_MESSAGE);
     try {
       return await fn();
     } catch (e) {
-      if (e instanceof Anthropic.RateLimitError) {
-        throw new AiUnavailableError('AI đang quá tải, thử lại sau');
-      }
-      if (e instanceof Anthropic.APIUserAbortError) throw e;
-      if (e instanceof Anthropic.APIConnectionTimeoutError) {
+      if (e instanceof AiUnavailableError) throw e;
+      // Người dùng đóng khung chat: để nguyên lỗi hủy cho phía gọi nhận ra
+      if (userSignal?.aborted) throw e;
+      if ((e as Error)?.name === 'TimeoutError') {
         throw new AiUnavailableError('AI phản hồi quá lâu');
       }
-      if (e instanceof Anthropic.APIError) {
-        this.logger.warn(`Claude API lỗi ${e.status}: ${e.message}`);
-        throw new AiUnavailableError('AI tạm thời không phản hồi');
+      if (e instanceof GeminiHttpError && e.status === 429) {
+        throw new AiUnavailableError('AI đang quá tải, thử lại sau');
       }
-      throw e;
+      // Không log key (nằm ở header) hay nội dung prompt
+      this.logger.warn(`Gemini API lỗi: ${String(e).slice(0, 300)}`);
+      throw new AiUnavailableError('AI tạm thời không phản hồi');
     }
   }
 }
 
-function usageOf(response: {
-  model: string;
-  usage: { input_tokens: number; output_tokens: number };
-}): AiUsageInfo {
+function partsText(data: GeminiResponse): string {
+  // Chỉ lấy text trả lời: bỏ phần suy nghĩ (thought) và thoughtSignature
+  return (data.candidates?.[0]?.content?.parts ?? [])
+    .map((p) => (p.thought ? '' : (p.text ?? '')))
+    .join('');
+}
+
+function usageOf(data: GeminiResponse, model: string): AiUsageInfo {
+  const u = data.usageMetadata;
   return {
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
-    model: response.model,
+    inputTokens: u?.promptTokenCount ?? 0,
+    outputTokens: (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0),
+    model: data.modelVersion ?? model,
   };
 }
 
-/** Ghép các khối text; bị từ chối, hết token hoặc rỗng thì coi như AI không dùng được. */
-function textOf(response: {
-  stop_reason: string | null;
-  content: { type: string }[];
-}): string {
-  if (response.stop_reason === 'refusal')
+/** Lấy text; bị chặn, hết token hoặc rỗng thì coi như AI không dùng được. */
+function textOf(data: GeminiResponse): string {
+  const reason = data.candidates?.[0]?.finishReason ?? '';
+  if (data.promptFeedback?.blockReason || BLOCKED.has(reason))
     throw new AiUnavailableError('AI từ chối trả lời');
-  if (response.stop_reason === 'max_tokens')
+  if (reason === 'MAX_TOKENS')
     throw new AiInvalidOutputError('AI trả lời quá dài, bị cắt giữa chừng');
-  const text = response.content
-    .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
-    .map((b) => b.text)
-    .join('\n')
-    .trim();
+  const text = partsText(data).trim();
   if (!text) throw new AiUnavailableError('AI không trả lời');
   return text;
 }
