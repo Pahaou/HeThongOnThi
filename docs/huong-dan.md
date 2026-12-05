@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng HTON
 
-HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay đã thay bằng Gemini, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác.
+HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay các tính năng ngoài chat đã thay bằng Gemini, chat có thể vẫn chạy bằng Ollama, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác.
 
 - [Học viên](#học-viên): học, ôn tập, thi thử, thi chính thức
 - [Giảng viên](#giảng-viên): soạn khóa học, ngân hàng câu hỏi, đề thi thử, kỳ thi
@@ -38,7 +38,7 @@ Trong khóa học, mở **Ôn tập và thi thử**:
 Nút **Hỏi trợ lý AI** ở góc phải mọi trang (trừ trang làm bài thi). Hỏi bất cứ điều gì về bài học, cách ôn thi, tìm tài liệu.
 - Đang xem một bài học hoặc kết quả ôn tập thì tích **Hỏi kèm bài học đang xem / các câu đã chấm của lượt này**: AI đọc nội dung đó để trả lời sát hơn.
 - **Lịch sử** mở lại các cuộc trò chuyện cũ; **Mới** bắt đầu cuộc mới.
-- Khi tra web đang tắt (luôn như vậy với gói miễn phí của Gemini), dòng dưới tiêu đề ghi "Không tra cứu web".
+- Khi tra web đang tắt (luôn như vậy, cả khi chat chạy bằng Gemini gói miễn phí lẫn bằng Ollama), dòng dưới tiêu đề ghi "Không tra cứu web".
 - Trong giờ thi chính thức hoặc khi đang làm đề thi thử tính giờ, trợ lý và mọi tính năng AI tạm khóa tới khi nộp bài.
 
 ![Trợ lý AI hỏi kèm bài học](img/hv-tro-ly-ai.png)

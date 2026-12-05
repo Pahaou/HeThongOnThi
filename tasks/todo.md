@@ -400,6 +400,7 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 - [x] Gỡ `@anthropic-ai/sdk`, `ollama-client.ts`, `AI_PROVIDER`, `ANTHROPIC_*`, `OLLAMA_*` khỏi code và cấu hình; `scripts/ai-warmup.ts` và `scripts/dataset/build.ts` dùng Gemini
 - [x] README, ADR-007, ghi chú thay thế ở ADR-005/006, các tài liệu liên quan cập nhật; cảnh báo điều khoản gói miễn phí
 - [x] Key đã kiểm ngày 05/12/2026: danh sách model HTTP 200, JSON schema và SSE chạy được trên `gemini-3.5-flash-lite` và `gemini-3.8-flash`
+- [x] Khung chat chạy bằng Ollama khi `CHAT_PROVIDER=ollama` (`CHAT_AI_CLIENT`, `OLLAMA_URL`, `OLLAMA_MODEL`), vì gói miễn phí Gemini cấm thông tin cá nhân (ADR-007, cập nhật 05/12); mọi tính năng khác dùng Gemini
 - [ ] Đo chất lượng và thời gian các tính năng AI trên Gemini bằng bộ đo `backend/scripts/fixtures/` (chưa làm)
 **Kiểm chứng:**
 - [x] Test dùng `fetch` giả, CI không gọi Gemini thật

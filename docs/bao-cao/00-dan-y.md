@@ -31,7 +31,7 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 | 2.3 Backend | NestJS: module, guard (JWT, vai trò, rate limit, khóa AI giờ thi), validation | kien-truc.md, ADR-004, ADR-006 |
 | 2.4 Cơ sở dữ liệu | PostgreSQL 16 + Prisma; jsonb cho đề đóng băng; ràng buộc CHECK cho câu cá nhân | ADR-001, erd.md |
 | 2.5 Hàng đợi và realtime | Redis 7 + BullMQ (chấm bài), Socket.IO (giám thị) | ADR-003 |
-| 2.6 Mô hình ngôn ngữ lớn | Gemini API (`gemini-3.8-flash` cho tác vụ nặng và chat, `gemini-3.5-flash-lite` cho tác vụ ngắn); structured output bằng JSON schema; streaming SSE; đọc PDF; không tra web; lý do bỏ Claude và Ollama | ADR-005, ADR-006, ADR-007 |
+| 2.6 Mô hình ngôn ngữ lớn | Gemini API (`gemini-3.8-flash` cho tác vụ nặng và chat, `gemini-3.5-flash-lite` cho tác vụ ngắn); structured output bằng JSON schema; streaming SSE; đọc PDF; không tra web; lý do bỏ Claude; Ollama bỏ cho mọi tính năng trừ khung chat (giữ vì dữ liệu cá nhân) | ADR-005, ADR-006, ADR-007 |
 | 2.7 Triển khai | Docker Compose, Caddy (HTTPS tự động), sao lưu | trien-khai.md |
 | 2.8 Kiểm thử | Jest (unit, e2e trên Postgres/Redis thật), k6, GitHub Actions | hieu-nang.md, CI |
 
@@ -70,7 +70,7 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 | 5.1 Triển khai | Cụm production Docker + Caddy trên máy cá nhân; các bước, kiểm tra sau triển khai | trien-khai.md mục 2–3b |
 | 5.2 Sao lưu, rollback | Diễn tập rollback 24 giây, khôi phục 10 bảng khớp | trien-khai.md mục 5–6 |
 | 5.3 Đối chiếu yêu cầu | Bảng FR/NFR → đạt/chưa → bằng chứng (test, ảnh, số đo) | dac-ta.md, tasks/todo.md |
-| 5.4 Giới hạn đã biết | Rate limit trong bộ nhớ chỉ đúng với 1 instance; giới hạn đăng nhập qua Caddy chưa đo trên VPS (T5); camera đã cắt; chưa đo chất lượng AI trên Gemini (số đo cũ là của Ollama); gói miễn phí không được gửi thông tin cá nhân, cần key trả phí khi có học viên thật; chat không tra web | ADR-004, ADR-007, todo.md, hieu-nang.md |
+| 5.4 Giới hạn đã biết | Rate limit trong bộ nhớ chỉ đúng với 1 instance; giới hạn đăng nhập qua Caddy chưa đo trên VPS (T5); camera đã cắt; chưa đo chất lượng AI trên Gemini (số đo cũ là của Ollama); gói miễn phí không được gửi thông tin cá nhân, cần key trả phí khi có học viên thật; chat không tra web (chat chạy Ollama khi `CHAT_PROVIDER=ollama`) | ADR-004, ADR-007, todo.md, hieu-nang.md |
 
 ## Kết luận và hướng phát triển (`07-ket-luan.md`, ~2 trang)
 - Kết quả đạt được theo mục tiêu.

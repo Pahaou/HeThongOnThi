@@ -184,4 +184,4 @@ Mọi câu có lời giải sẵn. **Kỳ thi = đúng bộ câu của một đ�
 | Chạy trọn luồng bằng hv, README mục "Dữ liệu" | S |
 | **Tổng** | **≈ 4,5–5 ngày** |
 
-Thời gian AI phân loại (ước tính từ số đo T31: lô 10–20 câu mất 3–15 giây trên Ollama, đã gỡ ở ADR-007; chưa đo lại trên Gemini): khoảng 300–500 câu/khóa → vài phút mỗi khóa. Hướng (b) lấy đủ 7 môn thì có khoảng 9.000 câu → khoảng 30–60 phút cho một lần build.
+Thời gian AI phân loại (ước tính từ số đo T31: lô 10–20 câu mất 3–15 giây trên Ollama, nay chỉ còn dùng cho chat theo ADR-007; chưa đo lại trên Gemini): khoảng 300–500 câu/khóa → vài phút mỗi khóa. Hướng (b) lấy đủ 7 môn thì có khoảng 9.000 câu → khoảng 30–60 phút cho một lần build.

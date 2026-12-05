@@ -67,7 +67,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | NFR-07 | Câu cá nhân của học viên chỉ chủ sở hữu thấy; không vào ngân hàng chung, kỳ thi chính thức, thống kê năng lực | Test e2e (học viên A/B, ngân hàng giảng viên, sinh đề thi) |
 | NFR-08 | Mọi API AI của học viên trả 423 khi đang trong giờ thi chính thức hoặc thi thử tính giờ | Test e2e |
 | NFR-09 | Đầu ra AI có cấu trúc được kiểm tra bằng schema; câu sai định dạng bị loại và báo số câu bị loại; cấu hình đề sai schema bị từ chối | Test e2e với AI giả trả dữ liệu hỏng |
-| NFR-10 | Tính năng AI chạy qua Gemini API; chat không tra web và giao diện ghi rõ điều này | Test với `fetch` giả; chưa gọi Gemini thật trong CI |
+| NFR-10 | Tính năng AI chạy qua Gemini API (khung chat có thể chạy bằng Ollama trên máy khi `CHAT_PROVIDER=ollama`); chat không tra web và giao diện ghi rõ điều này | Test với `fetch` giả; chưa gọi Gemini thật trong CI |
 
 ## 5. Use case chính
 ```mermaid
@@ -102,4 +102,4 @@ Camera → FR-31, FR-32 (mở rộng) → FR-27, FR-30 → FR-25, FR-26 → FR-2
 5. Tài liệu người dùng tải lên là dữ liệu, không phải lệnh: bọc trong thẻ riêng, prompt dặn bỏ qua mọi chỉ dẫn bên trong.
 6. AI lỗi, hết giờ hoặc hết lượt: luôn có dự phòng hoặc thông báo rõ ràng, không trả 500 (ADR-005).
 7. Mỗi tính năng có giới hạn lượt riêng (`AI_LIMIT_*`), ghi `ai_usages` kèm tên model và số token.
-8. Chạy qua Gemini API (ADR-007); chat không tra web và giao diện ghi rõ. Gói miễn phí không được gửi thông tin cá nhân, nên cần key trả phí khi có học viên thật.
+8. Chạy qua Gemini API (ADR-007); chat không tra web và giao diện ghi rõ. Gói miễn phí không được gửi thông tin cá nhân, nên khung chat (chứa dữ liệu học viên) chạy bằng Ollama trên máy khi `CHAT_PROVIDER=ollama`; các tính năng khác cần key trả phí khi có học viên thật.

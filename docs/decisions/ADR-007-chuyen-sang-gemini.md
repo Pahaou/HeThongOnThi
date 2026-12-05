@@ -26,3 +26,8 @@ Accepted. Thay thế một phần ADR-006 (cách chọn model, nhà cung cấp);
 - Hỗ trợ đọc PDF trở lại (Ollama không có).
 - Chất lượng đầu ra Gemini **chưa đo** bằng bộ đo trong `backend/scripts/fixtures/`; bước giảng viên duyệt câu AI vẫn bắt buộc. Cache giải thích gắn với model nên đổi model thì giải thích lại.
 - Test và CI không gọi Gemini thật (dùng `fetch` giả và `test/fake-ai.ts`).
+
+## Cập nhật 2026-12-05: chat giữ Ollama
+**Quyết định (người dùng):** khung chat học viên chạy bằng Ollama trên máy khi `CHAT_PROVIDER=ollama` (`ChatService` dùng `OllamaAiClient`, token `CHAT_AI_CLIENT`); mọi tính năng AI khác vẫn dùng Gemini (`AI_CLIENT`). Để trống `CHAT_PROVIDER` thì chat dùng Gemini như phần còn lại. Biến: `CHAT_PROVIDER`, `OLLAMA_URL` (mặc định `http://localhost:11434`), `OLLAMA_MODEL` (mặc định `qwen2.5:3b`).
+
+**Lý do:** gói miễn phí của Gemini cấm gửi thông tin cá nhân và cho người đọc xem nội dung, còn chat chứa dữ liệu học viên; chạy trên máy thì dữ liệu chat không rời hệ thống. Các phần khác của ADR này giữ nguyên: câu "Gỡ ... `ollama-client.ts`, `OLLAMA_*`" ở trên là quyết định lúc đầu và nay chỉ còn đúng với các tính năng ngoài chat.
