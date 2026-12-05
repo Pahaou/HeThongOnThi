@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey } from './exam-keys.ts'
+import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey } from './exam-keys.ts'
 
 test('optionIndexForKey: chữ và số trong phạm vi', () => {
   assert.equal(optionIndexForKey('b', 4), 1)
@@ -39,4 +39,25 @@ test('isTypingTarget', () => {
 test('isWarningTime: ngưỡng 5 phút', () => {
   assert.equal(isWarningTime(300), true)
   assert.equal(isWarningTime(301), false)
+})
+
+test('currentByViewport', () => {
+  assert.equal(currentByViewport([], 80), -1)
+  // thẻ đầu nằm hẳn trên thanh dính -> chọn thẻ kế
+  assert.equal(currentByViewport([{ top: -500, bottom: 60 }, { top: 60, bottom: 400 }], 80), 1)
+  // thẻ đầu hiện một phần dưới thanh -> chọn nó
+  assert.equal(currentByViewport([{ top: -300, bottom: 200 }, { top: 200, bottom: 600 }], 80), 0)
+  // mọi thẻ đều nằm dưới thanh
+  assert.equal(currentByViewport([{ top: 300, bottom: 700 }, { top: 700, bottom: 900 }], 80), 0)
+  // đã cuộn quá hết thẻ -> thẻ cuối
+  assert.equal(currentByViewport([{ top: -900, bottom: -500 }, { top: -500, bottom: 10 }], 80), 1)
+})
+
+test('shouldHandleExamKey', () => {
+  const ok = { inProgress: true, submitting: false, submitted: false, sessionLost: false, typing: false, modifier: false, repeat: false }
+  assert.equal(shouldHandleExamKey(ok), true)
+  for (const k of ['submitting', 'submitted', 'sessionLost', 'typing', 'modifier', 'repeat'] as const) {
+    assert.equal(shouldHandleExamKey({ ...ok, [k]: true }), false, k)
+  }
+  assert.equal(shouldHandleExamKey({ ...ok, inProgress: false }), false)
 })

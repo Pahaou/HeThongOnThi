@@ -4,7 +4,7 @@ import { clearLocal, loadLocal, markSynced, saveLocal, type LocalAnswer } from '
 import { api, ApiError } from '../lib/api'
 import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
-import { isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey } from '../lib/exam-keys'
+import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
 import { LETTERS } from '../lib/questions'
 
@@ -240,13 +240,31 @@ export function ExamTakePage() {
   }, [deadline, submit])
 
   // Phím tắt: một handler duy nhất; thêm phím mới bằng một nhánh nữa trong onKey.
-  const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; sessionLost: boolean } | null>(null)
+  const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; sessionLost: boolean; submitting: boolean } | null>(null)
+  keyCtx.current = null // chỉ được gán lại ở lần render có đề đang làm; tránh ngữ cảnh cũ sau khi nộp/đóng/đang tải
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const ctx = keyCtx.current
-      if (!ctx || ctx.sessionLost || e.ctrlKey || e.altKey || e.metaKey || isTypingTarget(document.activeElement)) return
-      const cards = document.querySelectorAll<HTMLElement>('article.question-card')
-      const cur = Math.max(0, [...cards].findIndex((c) => c.contains(document.activeElement)))
+      if (
+        !ctx ||
+        !shouldHandleExamKey({
+          inProgress: true,
+          submitting: ctx.submitting,
+          submitted: submitted.current,
+          sessionLost: ctx.sessionLost,
+          typing: isTypingTarget(document.activeElement),
+          modifier: e.ctrlKey || e.altKey || e.metaKey,
+          repeat: e.repeat,
+        })
+      )
+        return
+      const cards = [...document.querySelectorAll<HTMLElement>('article.question-card')]
+      let cur = cards.findIndex((c) => c.contains(document.activeElement))
+      if (cur === -1) {
+        const stickyBottom = document.querySelector('.exam-bar')?.getBoundingClientRect().bottom ?? 0
+        cur = currentByViewport(cards.map((c) => c.getBoundingClientRect()), stickyBottom)
+      }
+      if (cur === -1) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const target = cards[nextQuestionIndex(cur, e.key, cards.length)]
         if (!target) return
@@ -346,7 +364,7 @@ export function ExamTakePage() {
     debounce.current = setTimeout(() => void flush(), DEBOUNCE_MS)
   }
 
-  keyCtx.current = { questions: view.questions, choose, sessionLost }
+  if (inProgress) keyCtx.current = { questions: view.questions, choose, sessionLost, submitting }
 
   function confirmSubmit() {
     const left = view!.totalCount - answered
@@ -425,7 +443,11 @@ export function ExamTakePage() {
 
       <nav className="card q-nav" aria-label="Chọn câu">
         {view.questions.map((q, i) => (
-          <a key={q.questionId} href={`#q-${i}`} className={q.selectedOptionIds.length ? 'filled' : undefined}>
+          <a
+            key={q.questionId}
+            href={`#q-${i}`}
+            onClick={() => document.getElementById(`q-${i}`)?.focus({ preventScroll: true })}
+            className={q.selectedOptionIds.length ? 'filled' : undefined}>
             {i + 1}
           </a>
         ))}

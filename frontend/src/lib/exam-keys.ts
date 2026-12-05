@@ -27,3 +27,22 @@ export function isTypingTarget(el: Element | null): boolean {
 export function isWarningTime(remainingSec: number): boolean {
   return remainingSec <= 300
 }
+
+/** Câu đang xem = thẻ đầu tiên có mép dưới nằm dưới thanh dính; cuộn quá hết thì lấy thẻ cuối; không có thẻ -> -1. */
+export function currentByViewport(cardRects: { top: number; bottom: number }[], stickyBottom: number): number {
+  if (cardRects.length === 0) return -1
+  const i = cardRects.findIndex((r) => r.bottom > stickyBottom)
+  return i === -1 ? cardRects.length - 1 : i
+}
+
+export function shouldHandleExamKey(s: {
+  inProgress: boolean
+  submitting: boolean
+  submitted: boolean
+  sessionLost: boolean
+  typing: boolean
+  modifier: boolean
+  repeat: boolean
+}): boolean {
+  return s.inProgress && !s.submitting && !s.submitted && !s.sessionLost && !s.typing && !s.modifier && !s.repeat
+}

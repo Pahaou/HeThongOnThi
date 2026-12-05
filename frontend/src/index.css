@@ -2051,3 +2051,13 @@ label.choice {
 .question-card .option-letter {
   flex-shrink: 0;
 }
+
+/* Câu đang chọn bằng bàn phím: viền tĩnh, không animation */
+.question-card:focus {
+  outline: none;
+}
+
+.question-card:focus,
+.question-card:focus-within {
+  border-color: var(--primary);
+}
