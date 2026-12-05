@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
 import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
+import { ScoreRing } from '../components/ScoreRing'
 import { api, ApiError } from '../lib/api'
 import {
   formatClock,
@@ -207,7 +208,7 @@ export function PracticePage() {
   }
 
   return (
-    <section className="stack">
+    <section className={done ? 'stack result-reveal' : 'stack'}>
       <div className="page-head">
         <div>
           <p className="muted small">
@@ -219,10 +220,7 @@ export function PracticePage() {
 
       {done && (
         <div className="card result-box">
-          <div className="score">
-            {attempt.score ?? 0}
-            <span>/10</span>
-          </div>
+          <ScoreRing score={attempt.score ?? 0} />
           <div>
             <p>
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu

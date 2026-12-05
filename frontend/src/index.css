@@ -2133,3 +2133,72 @@ label.choice {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* Kết quả ôn tập/thi thử: vòng điểm tự vẽ, số đếm lên (ScoreRing.tsx) */
+.score-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  cursor: default;
+}
+.score-ring svg {
+  transform: rotate(-90deg);
+}
+.score-ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+.score-ring-track {
+  stroke: var(--border);
+}
+.score-ring-value {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 800ms var(--ease-out);
+}
+.score-ring-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  align-items: baseline;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Danh sách câu sau khi nộp: 10 câu đầu hiện lần lượt, bước không đều; câu sau hiện ngay */
+@keyframes result-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.result-reveal > article.question-card:nth-of-type(-n + 10) {
+  animation: result-rise 200ms var(--ease-out) both;
+}
+.result-reveal > article.question-card:nth-of-type(2) { animation-delay: 40ms; }
+.result-reveal > article.question-card:nth-of-type(3) { animation-delay: 70ms; }
+.result-reveal > article.question-card:nth-of-type(4) { animation-delay: 110ms; }
+.result-reveal > article.question-card:nth-of-type(5) { animation-delay: 140ms; }
+.result-reveal > article.question-card:nth-of-type(6) { animation-delay: 180ms; }
+.result-reveal > article.question-card:nth-of-type(7) { animation-delay: 210ms; }
+.result-reveal > article.question-card:nth-of-type(8) { animation-delay: 250ms; }
+.result-reveal > article.question-card:nth-of-type(9) { animation-delay: 280ms; }
+.result-reveal > article.question-card:nth-of-type(10) { animation-delay: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .score-ring-value {
+    transition: none;
+  }
+  .result-reveal > article.question-card:nth-of-type(-n + 10) {
+    animation: result-fade 150ms var(--ease-out) both;
+    animation-delay: 0ms;
+  }
+}
+@keyframes result-fade {
+  from {
+    opacity: 0;
+  }
+}
