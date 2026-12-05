@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { WeaknessCard } from '../components/WeaknessCard'
+import { subjectOf } from '../lib/subjects'
 import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import {
@@ -91,7 +92,7 @@ export function PracticeHomePage() {
   }
 
   return (
-    <section className="stack">
+    <section className="stack" style={{ '--c': subjectOf(course.slug).color } as React.CSSProperties}>
       <div className="page-head">
         <div>
           <p className="muted small">

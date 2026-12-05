@@ -2293,8 +2293,12 @@ label.choice {
   min-height: calc(100svh - 64px);
   display: grid;
   align-items: center;
-  background: radial-gradient(120% 90% at 75% 40%, #1a2036 0%, #0d1120 70%);
-  color: #f3f4f8;
+  /* Mặt bàn học: nền sáng như app, chấm lưới mờ như giấy kẻ ô */
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--graphite) 12%, transparent) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--text);
+  border-bottom: 2px solid var(--border);
   overflow: hidden;
 }
 .landing-hero-grid {
@@ -2304,15 +2308,15 @@ label.choice {
   gap: 24px;
 }
 .landing-hero h1 {
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
-  line-height: 1.08;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   margin: 0 0 20px;
 }
 .landing-lead {
   font-size: 1.15rem;
   line-height: 1.55;
-  color: #c9cdd8;
+  color: var(--muted);
   max-width: 46ch;
   margin: 0 0 28px;
 }
@@ -2321,11 +2325,7 @@ label.choice {
   gap: 12px;
   flex-wrap: wrap;
 }
-.landing-hero .button.secondary {
-  background: transparent;
-  color: #f3f4f8;
-  border-color: rgba(243, 244, 248, 0.45);
-}
+
 .landing-hero-visual {
   height: min(72svh, 640px);
   position: relative;
@@ -2338,19 +2338,27 @@ label.choice {
   height: 100%;
 }
 .poster-sheet {
-  fill: rgba(255, 255, 255, 0.08);
-  stroke: rgba(255, 255, 255, 0.55);
+  fill: #fffdf8;
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.poster-ink {
+  fill: #cc3339;
 }
 .poster-dot {
-  fill: rgba(255, 255, 255, 0.18);
+  fill: none;
+  stroke: #cc3339;
+  stroke-width: 2;
 }
 .poster-dot.on {
-  fill: var(--primary);
+  fill: #2b3040;
+  stroke: #2b3040;
 }
-.poster-ring {
-  fill: none;
-  stroke: rgba(217, 221, 229, 0.55);
-  stroke-width: 3;
+.poster-pencil {
+  fill: #f5b82e;
+}
+.poster-wood {
+  fill: #e8c595;
 }
 
 .landing-section {
@@ -2606,4 +2614,187 @@ main:not(.container) {
 /* Thanh tiến độ theo màu môn ở trang khóa học */
 .course-detail .progress-fill {
   background: var(--c, var(--primary));
+}
+
+/* ===== Phương án trả lời dạng ô tô (ôn tập, kết quả, phòng thi) ===== */
+.answer-list li {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.answer-list.pick li {
+  border-bottom-width: 4px;
+}
+/* Ô radio/checkbox gốc ẩn khỏi mắt nhìn nhưng vẫn nhận focus và phím */
+.answer-list .choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.answer-list label.choice {
+  position: relative;
+  gap: 14px;
+}
+.answer-list label.choice:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.answer-list .option-letter {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 0;
+  border: 2px solid color-mix(in srgb, var(--graphite) 45%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--graphite);
+  background: var(--surface);
+}
+/* Câu chọn nhiều đáp án: ô vuông bo góc để phân biệt với chọn một */
+.answer-list li:has(input[type='checkbox']) .option-letter {
+  border-radius: 9px;
+}
+/* Đã chọn: ô được tô kín như bút chì 2B */
+.answer-list li.chosen {
+  border-color: var(--graphite);
+  background: color-mix(in srgb, var(--graphite) 6%, var(--surface));
+}
+.answer-list li.chosen .option-letter {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: var(--surface);
+}
+.answer-list li.correct {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+}
+.answer-list li.correct .option-letter {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.answer-list li.wrong {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.answer-list li.wrong .option-letter {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+/* Vòng điểm theo màu môn */
+.score-ring-value {
+  stroke: var(--c, var(--primary));
+}
+.score-ring-num .score-ring-value-text {
+  color: var(--c, var(--primary));
+}
+
+/* ===== Phòng thi: yên tĩnh, cùng ngôn ngữ phiếu tô ===== */
+/* Bảng chọn câu là hàng ô tròn; câu đã làm thì ô được tô màu chì */
+.q-nav a {
+  border: 2px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.q-nav a.filled {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: var(--surface);
+}
+/* Nút đánh dấu gọn, không lấn nội dung câu */
+.flag-btn {
+  padding: 5px 12px 3px;
+  border-bottom-width: 3px;
+  font-size: 0.9rem;
+}
+.exam-bar {
+  border-top: 4px solid var(--graphite);
+}
+
+/* Nút ẩn/hiện mật khẩu: biểu tượng trơn, không dùng kiểu nút có gờ */
+.login-eye {
+  border: none;
+}
+
+/* Hình trang đăng nhập/đăng ký: phiếu trả lời, mỗi câu là một chặng học */
+.auth-sheet {
+  fill: #fffdf8;
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.auth-sheet-ink {
+  fill: var(--primary);
+}
+.auth-sheet-rule {
+  stroke: color-mix(in srgb, var(--primary) 40%, transparent);
+  stroke-width: 2;
+}
+.auth-path {
+  stroke: var(--border);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.auth-path.done {
+  stroke: #2b3040;
+}
+.auth-bubble {
+  fill: #fffdf8;
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+.auth-bubble.done {
+  fill: #2b3040;
+  stroke: #2b3040;
+}
+.auth-step {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  fill: #16213e;
+}
+.auth-hero h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+/* Trang ôn tập: chủ đề là chip bấm, chọn thì tô màu môn */
+.topic-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.topic-picks label.choice {
+  position: relative;
+  padding: 6px 14px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.topic-picks label.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.topic-picks label.choice:has(input:checked) {
+  background: var(--c, var(--primary));
+  border-color: var(--c, var(--primary));
+  color: #fff;
+}
+.topic-picks label.choice:has(input:checked) .muted {
+  color: rgba(255, 255, 255, 0.85);
+}
+.topic-picks label.choice:focus-within {
+  outline: 3px solid var(--c, var(--primary));
+  outline-offset: 2px;
 }

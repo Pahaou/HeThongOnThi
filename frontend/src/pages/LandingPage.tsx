@@ -36,22 +36,27 @@ function cssColor(name: string, fallback: string) {
 }
 
 /** Ảnh tĩnh của phiếu trả lời: hiện khi đang tải cảnh 3D hoặc máy không có WebGL. */
+/** Ảnh tĩnh của phiếu và bút chì: hiện khi đang tải cảnh 3D, máy không có WebGL hoặc cảnh lỗi. */
 function Poster() {
   return (
     <svg className="hero-poster" viewBox="0 0 400 400" aria-hidden="true">
-      <g transform="rotate(-15 210 200)">
-        <rect x="120" y="70" width="180" height="250" rx="10" className="poster-sheet" />
-        {Array.from({ length: 24 }, (_, i) => (
+      <g transform="rotate(-8 200 200)">
+        <rect x="110" y="50" width="190" height="280" rx="6" className="poster-sheet" />
+        <rect x="130" y="72" width="150" height="10" rx="3" className="poster-ink" />
+        {Array.from({ length: 28 }, (_, i) => (
           <circle
             key={i}
-            cx={150 + (i % 4) * 40}
-            cy={110 + Math.floor(i / 4) * 36}
-            r="11"
-            className={[1, 7, 8, 14, 17, 23].includes(i) ? 'poster-dot on' : 'poster-dot'}
+            cx={150 + (i % 4) * 36}
+            cy={110 + Math.floor(i / 4) * 31}
+            r="10"
+            className={[1, 7, 8, 14, 17, 23, 26].includes(i) ? 'poster-dot on' : 'poster-dot'}
           />
         ))}
       </g>
-      <circle cx="215" cy="190" r="165" className="poster-ring" />
+      <g transform="rotate(38 300 250)">
+        <rect x="290" y="110" width="22" height="190" rx="3" className="poster-pencil" />
+        <polygon points="290,300 312,300 301,326" className="poster-wood" />
+      </g>
     </svg>
   )
 }
@@ -65,7 +70,11 @@ export function LandingPage() {
   const [env] = useState(() => ({
     webgl: hasWebGL(),
     mobile: window.matchMedia('(max-width: 768px)').matches,
-    colors: { primary: cssColor('--primary', '#b8336b'), ai: cssColor('--ai', '#1c7079') },
+    colors: {
+      primary: cssColor('--primary', '#cc3339'),
+      graphite: '#2b3040', // phiếu luôn là giấy trắng: vết chì luôn đậm, kể cả chế độ tối
+      books: [cssColor('--subject-civics', '#2563eb'), cssColor('--subject-geography', '#047857'), cssColor('--subject-history', '#c2410c')] as [string, string, string],
+    },
   }))
 
   // Dừng vẽ khi hero khuất hoặc tab bị ẩn
