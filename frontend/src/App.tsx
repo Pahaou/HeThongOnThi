@@ -110,8 +110,8 @@ function Header() {
   if (fullScreen) return null
   return (
     <header className="topbar">
-      <Link to="/" className="brand">
-        HTON
+      <Link to="/" className="brand" aria-label="HTON, trang chủ">
+        HT<span className="brand-bubble" aria-hidden="true" />N
       </Link>
       <button
         className="menu-toggle"
