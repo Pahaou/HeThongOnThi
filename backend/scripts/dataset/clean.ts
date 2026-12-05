@@ -38,7 +38,8 @@ export type DropReason =
   | 'Cần Atlat hoặc biểu đồ'
   | 'Có LaTeX'
   | 'Không tách được phương án'
-  | 'Không qua luật phương án';
+  | 'Không qua luật phương án'
+  | 'Phương án nhắc chữ cái';
 
 export type CleanResult =
   | { ok: true; value: CleanQuestion }
@@ -51,6 +52,17 @@ const IMAGE_TEXT = /<img|!\[[^\]]*\]\(|\.(png|jpe?g|gif|svg|webp)\b|\\includegra
 // Câu phải nhìn Atlat hoặc biểu đồ in kèm mới làm được
 const NEEDS_FIGURE = /Atlat|Cho biểu đồ|Theo biểu đồ|Biểu đồ trên|biểu đồ sau/i;
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+// Phương án nhắc phương án khác bằng chữ cái ("Cả A và B", "A, C đúng"): sai khi đảo phương án
+const OPTION_LETTER_REF =
+  /(?<![\p{L}\p{N}])([A-F])\s*(?:,|và|hoặc|and|or|&)\s*(?!\1)[A-F](?![\p{L}\p{N}])|(?:[Cc]ả|[Tt]ất cả|[Bb]oth|[Aa]ll of)\s+[A-F](?![\p{L}\p{N}])/u;
+// Thân câu dùng chữ cái làm tên (anh B, công ty C...): khi đó chữ cái trong phương án là tên, không phải phương án
+const NAMED_LETTER = /(?<![\p{L}\p{N}])[B-F](?![\p{L}\p{N}])/u;
+// Dòng cuối lời giải chỉ chữ cái đáp án: "Chọn B", "CHỌN D.", "Chọn đáp án A", "Đáp án cần chọn là: C"
+const ANSWER_LINE =
+  /^\s*(?:chọn(?:\s+đáp\s+án)?|đáp\s+án(?:\s+cần\s+chọn\s+là)?)\s*:?\s*[A-F]\s*\.?\s*$/iu;
+// Lời giải còn nhắc phương án bằng chữ cái ("đáp án A", "phương án B", "A, B, C là...")
+const EXPLANATION_LETTER_REF =
+  /(?:[Đđ]áp án|ĐÁP ÁN|[Pp]hương án|PHƯƠNG ÁN|[Cc]họn|CHỌN|[Cc]âu|CÂU)\s*:?\s*[A-D](?![\p{L}\p{N}])|(?<![\p{L}\p{N}])([A-D])\s*(?:,|và|hoặc)\s*(?!\1)[A-D](?![\p{L}\p{N}])/u;
 
 const SUB: Record<string, string> = {
   '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
@@ -144,13 +156,19 @@ export function cleanQuestion(raw: RawQuestion): CleanResult {
   }
   if ([stem, ...choices].some((t) => LATEX.test(t))) return fail('Có LaTeX');
 
+  if (choices.some((c) => OPTION_LETTER_REF.test(c)) && !NAMED_LETTER.test(stem)) {
+    return fail('Phương án nhắc chữ cái');
+  }
+
   const correct = LETTERS.indexOf(letter);
   if (correct >= choices.length) return fail('Không có đáp án');
   const options = choices.map((content, i) => ({ content, isCorrect: i === correct }));
   if (!stem || validateOptions('SINGLE', options) !== null) {
     return fail('Không qua luật phương án');
   }
-  const explanation = raw.explanation ? stripNumber(toPlain(raw.explanation)).trim() : '';
+  const explanation = raw.explanation
+    ? explain(stripNumber(toPlain(raw.explanation)).trim(), choices[correct])
+    : '';
   return {
     ok: true,
     value: {
@@ -159,9 +177,21 @@ export function cleanQuestion(raw: RawQuestion): CleanResult {
       subject: raw.subject,
       content: stem,
       options,
-      // Lời giải còn công thức thì bỏ lời giải, giữ câu (tính năng AI giải thích sẽ lo)
-      explanation: LATEX.test(explanation) ? '' : explanation,
+      explanation,
       exam: raw.exam,
     },
   };
+}
+
+/**
+ * Lời giải chỉ lấy từ nguồn. Phương án bị đảo khi ôn/thi nên dòng cuối "Chọn B"
+ * đổi thành "Đáp án: <nội dung phương án đúng>"; còn nhắc chữ cái chỗ khác thì bỏ lời giải.
+ * Còn công thức cũng bỏ lời giải, giữ câu (tính năng AI giải thích sẽ lo).
+ */
+function explain(text: string, correct: string): string {
+  const lines = text.split('\n');
+  const answerLine = ANSWER_LINE.test(lines[lines.length - 1]) ? lines.pop() : undefined;
+  const body = lines.join('\n').trim();
+  if (LATEX.test(body) || EXPLANATION_LETTER_REF.test(body)) return '';
+  return answerLine === undefined ? body : [body, `Đáp án: ${correct}`].filter(Boolean).join('\n');
 }

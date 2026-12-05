@@ -40,7 +40,38 @@ describe('cleanQuestion', () => {
       'nông dân với địa chủ.',
     ]);
     expect(r.value.options.findIndex((o) => o.isCorrect)).toBe(1);
-    expect(r.value.explanation).toBe('Là mâu thuẫn dân tộc.\nChọn B');
+    expect(r.value.explanation).toBe(
+      'Là mâu thuẫn dân tộc.\nĐáp án: dân tộc Việt Nam với thực dân Pháp.',
+    );
+  });
+
+  it('lời giải: đổi dòng chọn chữ cái thành nội dung đáp án, còn nhắc chữ cái thì bỏ', () => {
+    const exp = (explanation: string) => {
+      const r = cleanQuestion({ ...vnhsge, explanation });
+      return r.ok ? r.value.explanation : null;
+    };
+    const right = 'Đáp án: dân tộc Việt Nam với thực dân Pháp.';
+    expect(exp('CHỌN D.')).toBe(right);
+    expect(exp('Vì mâu thuẫn dân tộc.\nChọn đáp án B')).toBe(`Vì mâu thuẫn dân tộc.\n${right}`);
+    expect(exp('Ý đúng.\nĐáp án cần chọn là: B')).toBe(`Ý đúng.\n${right}`);
+    expect(exp('Đáp án A, B, C là ý nghĩa khác.\nChọn B')).toBe('');
+    expect(exp('- Đáp án A loại vì sai thời gian.')).toBe('');
+    expect(exp('Phương án C không đúng.\nCHỌN B')).toBe('');
+    expect(exp('Mâu thuẫn dân tộc là chủ yếu.')).toBe('Mâu thuẫn dân tộc là chủ yếu.');
+  });
+
+  it('bỏ câu có phương án nhắc phương án khác bằng chữ cái', () => {
+    const base = { ...vnhsge, explanation: '' };
+    for (const d of ['Cả A và B.', 'A và C đúng.', 'Tất cả A, B, C.', 'Cả A & C']) {
+      expect(
+        cleanQuestion({ ...base, question: `Hỏi?\nA. x\nB. y\nC. z\nD. ${d}` }),
+      ).toMatchObject({ reason: 'Phương án nhắc chữ cái' });
+    }
+    // Chữ cái là tên người trong thân câu thì giữ
+    expect(
+      cleanQuestion({ ...base, question: 'Anh A và chị B vi phạm?\nA. A, B.\nB. A.\nC. B.\nD. Không ai.' })
+        .ok,
+    ).toBe(true);
   });
 
   it('phương án cách nhau bằng tab trên cùng dòng', () => {
