@@ -185,31 +185,38 @@ Kiểm kê và đề xuất khóa ở [docs/dataset/kiem-ke.md](../docs/dataset/
 **Tiêu chí đạt:** báo cáo số câu lấy/bỏ theo lý do và nguồn; mọi câu đầu ra qua `validateOptions`.
 **Kiểm chứng:** unit test chuyển một câu cho từng nguồn.
 **Cỡ:** M
+- [x] Đạt (05/12): BAO-CAO.md ghi số câu giữ/bỏ theo lý do cho 9 khóa; seed kiểm `validateOptions` (0 câu không qua luật); unit test làm sạch từng nguồn trong `scripts/dataset/clean.spec.ts`.
 
 #### T35: AI phân loại chương/bài và độ khó
 **Mô tả:** Ollama hoặc Claude, đầu ra JSON có schema; câu AI không chắc vào topic "Tổng hợp", không gắn bài; độ khó lấy nhãn nguồn nếu có, không thì AI ước lượng.
 **Tiêu chí đạt:** báo cáo tỉ lệ phân loại, phân bố topic × độ khó.
 **Kiểm chứng:** người dùng kiểm ngẫu nhiên 30 câu.
 **Cỡ:** M
+- [x] Báo cáo tỉ lệ phân loại và bảng chủ đề × độ khó trong BAO-CAO.md (Gemini; Tiếng Anh 2370/2438 câu có kết quả, 8 khóa còn lại 100%).
+- [ ] Người dùng kiểm ngẫu nhiên 30 câu: danh sách ở `docs/dataset/kiem-tra-30-cau.md`.
 
 #### T36: Bài đọc từ Wikipedia và video do người dùng điền
 **Mô tả:** bài READING lấy qua `vi.wikipedia.org/w/api.php` (extracts, explaintext), viết lại markdown, ghi nguồn + CC BY-SA 4.0; không có nguồn phù hợp thì bỏ bài. `scripts/dataset/videos.json` mẫu rỗng kèm hướng dẫn.
 **Tiêu chí đạt:** mỗi khóa 4–8 chương, mỗi chương một topic cùng tên; không bài nào do AI tự viết nội dung.
 **Cỡ:** M
+- [x] Đạt: 9 khóa, 60 chương (6–8 chương/khóa), mỗi chương một chủ đề cùng tên; 58 bài đọc Wikipedia (2 chương không có bài phù hợp, bỏ); `videos.json` mẫu rỗng.
 
 #### T37: Đề ôn, kỳ thi, lộ trình
 **Mô tả:** mỗi khóa blueprint "Ôn nhanh" (~15 câu/20 phút) và "Thi thử" (~40 câu/60 phút), mỗi ô ≤ 50% số câu của ô; một kỳ thi đang mở (thí sinh hv) và một kỳ thi đã kết thúc có bài mẫu đã chấm; gom các khóa thành một lộ trình.
 **Tiêu chí đạt:** mỗi blueprint và kỳ thi sinh đề thành công 5 lần liên tiếp.
 **Cỡ:** S
+- [x] Đạt (06/12): 18 đề ôn + 38 kỳ thi đều sinh đề 5 lần liên tiếp (`check.ts`); lộ trình `on-thi-tong-hop` gồm 9 khóa.
 
 #### T38: `seed-dataset.ts` và `npm run seed:dataset`
 **Mô tả:** đọc `prisma/dataset/*.json`, ghi DB, chạy offline; khóa theo slug khóa học và mã câu gốc; dùng `question-rules.ts`; `seed.ts` cũ chạy như cũ.
 **Kiểm chứng:** chạy 2 lần trên DB trống → số dòng không đổi ở lần 2.
 **Cỡ:** M
+- [x] Đạt (06/12): seed 2 lần vào DB trống — lần 2 tạo 0 câu mới, số dòng không đổi (question=11644, exam=38).
 
 #### T39: Chạy trọn luồng và README mục "Dữ liệu"
 **Kiểm chứng:** hv học 1 bài → ôn → thi thử → thi chính thức → xem kết quả; README ghi nguồn, giấy phép, số khóa/bài/câu/đề thực tế, lệnh làm mới.
 **Cỡ:** S
+- [x] Đạt (06/12): `scripts/dataset/flow.ts` đạt 6/6 bước trên dữ liệu đã seed; README mục "Dữ liệu" có nguồn, giấy phép, số liệu thật, lệnh làm mới.
 
 ## Giai đoạn D: Mở rộng AI theo vai trò (GĐ7, FR-21..FR-32)
 

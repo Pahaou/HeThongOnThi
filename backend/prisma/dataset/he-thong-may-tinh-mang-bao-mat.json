@@ -1,0 +1,5024 @@
+{
+ "slug": "he-thong-may-tinh-mang-bao-mat",
+ "title": "Hệ thống máy tính, mạng và bảo mật",
+ "description": "Kiến trúc máy tính, hệ điều hành, mạng máy tính và an toàn thông tin.",
+ "chapters": [
+  {
+   "title": "Kiến trúc máy tính",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Kiến trúc máy tính",
+     "content": "Trong kỹ thuật máy tính, kiến trúc máy tính (tiếng Anh: computer architecture) là thiết kế khái niệm và cấu trúc hoạt động căn bản của một hệ thống máy tính. Nó là một bản thiết kế (blueprint) mô tả có tính chất chức năng về các yêu cầu (đặc biệt là tốc độ và các kết nối tương hỗ) và những sự thi hành thiết kế cho những bộ phận khác nhau của một máy tính - tập trung chủ yếu vào việc CPU hoạt động nội tại như thế nào và truy cập các địa chỉ trong bộ nhớ bằng cách nào.\nNó cũng có thể được định nghĩa như là khoa học và nghệ thuật lựa chọn và kết nối các thành phần phần cứng để tạo thành các máy tính đáp ứng được các mục đích về tính năng, hiệu suất và giá cả.\nKiến trúc máy tính bao gồm ít nhất ba phạm trù con chính:\n\nKiến trúc tập lệnh (Instruction set architecture, ISA), là hình ảnh trừu tượng của một hệ thống tính toán được nhìn từ góc độ của một lập trình viên sử dụng ngôn ngữ máy (hay hợp ngữ), bao gồm tập lệnh, cách đánh địa chỉ bộ nhớ (memory address modes), các thanh ghi, và các định dạng địa chỉ và dữ liệu.\nVi kiến trúc (Microarchitecture), còn gọi là Tổ chức máy tính (Computer organization) là một mô tả bậc thấp, cụ thể hơn về hệ thống. Mô tả này nói về các bộ phận cấu thành của hệ thống được kết nối với nhau như thế nào và chúng hoạt động tương hỗ như thể nào để thực hiện kiến trúc tập lệnh. Ví dụ, kích thước bộ đệm cache của một máy tính là một đặc điểm về tổ chức máy tính mà thường không liên quan đến kiến trúc tập lệnh.\nThiết kế hệ thống (System Design) bao gồm tất cả các thành phần phần cứng khác bên trong một hệ thống tính toán chẳng hạn:\ncác đường kết nối hệ thống như bus (máy tính) và switch\ncác bộ điều khiển bộ nhớ (memory controller) và các cây phả hệ bộ nhớ\ncác cơ chế CPU off-load như Direct memory access (truy nhập bộ nhớ trực tiếp)\ncác vấn đề như đa xử lý (multi-processing).\n\n---\n*Nguồn: [Kiến trúc máy tính](https://vi.wikipedia.org/wiki/Ki%E1%BA%BFn_tr%C3%BAc_m%C3%A1y_t%C3%ADnh), Wikipedia tiếng Việt, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Nội dung được rút gọn, không chỉnh sửa ý.*"
+    }
+   ]
+  },
+  {
+   "title": "Hệ điều hành",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Hệ điều hành",
+     "content": "Hệ điều hành (tiếng Anh: Operating System - OS) là một phần mềm chạy trên máy tính và các thiết bị di động, dùng để điều hành, quản lý các thiết bị phần cứng và các tài nguyên phần mềm trên máy tính và các thiết bị di động.\nHệ điều hành đóng vai trò trung gian trong việc giao tiếp giữa người sử dụng và phần cứng, cung cấp một môi trường cho phép người sử dụng phát triển và thực hiện các ứng dụng của họ một cách dễ dàng.\n\n== Tổng quan ==\nCác máy tính ban đầu không có hệ điều hành, mà người điều hành sẽ tải và chạy chương trình một cách thủ công. Khi chương trình được thiết kế để tải và chạy chương trình khác, nó đã thay thế công việc của con người.\nThuật ngữ \"hệ điều hành\" được dùng gần đây chỉ tới một phần mềm cần thiết để người dùng quản lý hệ thống và chạy các phần mềm ứng dụng khác trên hệ thống. Nó không chỉ có nghĩa là \"phần lõi\" tương tác trực tiếp với phần cứng mà còn cả các thư viện cần thiết để các chương trình quản lý và điều chỉnh hệ thống.\nKhông có sự phân biệt rõ ràng giữa phần mềm ứng dụng và hệ điều hành. Tuy nhiên, đôi khi vấn đề này cũng được tranh cãi. Thí dụ trường hợp Bộ Tư pháp Mỹ và Microsoft tranh cãi Internet Explorer có phải là một phần của Windows không.\nCấp thấp nhất của hệ điều hành là phần lõi (còn gọi là nhân), lớp phần mềm đầu tiên được tải vào hệ thống khi khởi động. Các phần mềm được tải tiếp theo phụ thuộc vào nó sẽ cung cấp các dịch vụ cốt lõi cho hệ thống. Những dịch vụ phổ biến là truy xuất đĩa, quản lý bộ nhớ, định thời, và truy xuất tới thiết bị phần cứng. Có nhiều tranh cãi về những thành phần nào tạo nên phần lõi, như hệ thống tập tin có được đưa vào phần lõi không.\n\n== Hệ điều hành phổ biến ==\nMS-DOS và Microsoft Windows\nAndroid\niOS\nHarmony OS\nMac OS X\nWindows Phone\nLinux\nChrome OS\nLinux Mint\nFedora\nUbuntu\nSymbian OS\nUNIX\nFreeBSD\nSolaris\nRed Star OS\n\n---\n*Nguồn: [Hệ điều hành](https://vi.wikipedia.org/wiki/H%E1%BB%87_%C4%91i%E1%BB%81u_h%C3%A0nh), Wikipedia tiếng Việt, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Nội dung được rút gọn, không chỉnh sửa ý.*"
+    }
+   ]
+  },
+  {
+   "title": "Mạng máy tính",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Mạng máy tính",
+     "content": "Mạng máy tính (tiếng Anh: computer network) là mạng viễn thông kỹ thuật số cho phép các nút mạng chia sẻ tài nguyên. Trong các mạng máy tính, các thiết bị máy tính trao đổi dữ liệu với nhau bằng các kết nối (liên kết dữ liệu) giữa các nút. Các liên kết dữ liệu này được thiết lập qua cáp mạng như dây hoặc cáp quang hoặc phương tiện không dây như Wi-Fi.\nCác thiết bị máy tính mạng làm nhiệm vụ khởi động, định tuyến và chấm dứt dữ liệu được gọi là các nút mạng. Các nút thường được xác định bởi địa chỉ mạng và có thể bao gồm máy chủ mạng như máy tính cá nhân, điện thoại và máy chủ, cũng như phần cứng mạng như bộ định tuyến và chuyển mạch. Hai thiết bị như vậy có thể được cho là được kết nối với nhau khi một thiết bị có thể trao đổi thông tin với thiết bị kia, cho dù chúng có kết nối trực tiếp với nhau hay không. Trong hầu hết các trường hợp, các giao thức truyền thông dành riêng cho ứng dụng được xếp lớp (nghĩa là mang theo trọng tải) so với các giao thức truyền thông chung khác. Bộ sưu tập công nghệ thông tin ghê gớm này đòi hỏi phải có những người quản lý mạng lành nghề để giữ cho tất cả hệ thống mạng hoạt động tốt.\nMạng máy tính hỗ trợ một số lượng lớn các ứng dụng và dịch vụ như truy cập vào World Wide Web, video kỹ thuật số, âm thanh kỹ thuật số, sử dụng chung các máy chủ lưu trữ và ứng dụng, máy in và máy fax, và sử dụng email và ứng dụng nhắn tin tức thời cũng như nhiều ứng dụng khác. Mạng máy tính khác nhau về cách thức truyền tin được sử dụng để mang tín hiệu, giao thức truyền thông để tổ chức lưu lượng mạng, kích thước của mạng, cấu trúc liên kết, cơ chế điều khiển lưu lượng và ý định tổ chức mạng. Mạng máy tính nổi tiếng nhất là Internet.\n\n== Lịch sử của máy tính ==\nMáy tính của thập niên 1940 là các thiết bị cơ-điện tử lớn và rất dễ hỏng. Sự phát minh ra transistor bán dẫn vào năm 1947 tạo ra cơ hội để làm ra chiếc máy tính nhỏ và đáng tin cậy hơn.\nNăm 1950, các máy tính lớn mainframe chạy bởi các chương trình ghi trên thẻ đục lỗ (punched card) bắt đầu được dùng trong các học viện lớn. Điều này tuy tạo nhiều thuận lợi với máy tính có khả năng được lập trình nhưng cũng có rất nhiều khó khăn trong việc tạo ra các chương trình dựa trên thẻ đục lỗ này.\nVào cuối thập niên 1950, người ta phát minh ra mạch tích hợp (IC) chứa nhiều transistor trên một mẫu bán dẫn nhỏ, tạo ra một bước nhảy vọt trong việc chế tạo các máy tính mạnh hơn, nhanh hơn và nhỏ hơn. Đến nay, IC có thể chứa hàng triệu transistor trên nhiều mạch.\nVào cuối thập niên 1960, đầu thập niên 1970, các máy tính nhỏ được gọi là minicomputer bắt đầu xuất hiện.\nNăm 1977, công ty máy tính Apple Computer giới thiệu máy vi tính còn được gọi là máy tính cá nhân (personal computer - PC).\nNăm 1981, IBM đưa ra máy tính cá nhân đầu tiên. Sự thu nhỏ ngày càng tinh vi hơn của các IC đưa đến việc sử dụng rộng rãi máy tính cá nhân tại nhà và trong kinh doanh.\nVào giữa thập niên 1980, người sử dụng dùng các máy tính độc lập bắt đầu chia sẻ các tập tin bằng cách dùng modem kết nối với các máy tính khác. Cách thức này được gọi là điểm nối điểm, hay truyền theo kiểu quay số. Khái niệm này được mở rộng bằng cách dùng các máy tính là trung tâm truyền tin trong một kết nối quay số. Các máy tính này được gọi là sàn thông báo (bulletin board). Các người dùng kết nối đến sàn thông báo này, để lại đó hay lấy đi các thông điệp, cũng như gửi lên hay tải về các tập tin. Hạn chế của hệ thống là có rất ít hướng truyền tin, và chỉ với những ai biết về sàn thông báo đó. Ngoài ra, các máy tính tại sàn thông báo cần một modem cho mỗi kết nối, khi số lượng kết nối tăng lên, hệ thống không thề đáp ứng được nhu cầu.\nQua các thập niên 1950, 1970, 1980 và 1990, Bộ Quốc phòng Hoa Kỳ đã phát triển các mạng diện rộng WAN có độ tin cậy cao, nhằm phục vụ các mục đích quân sự và khoa học. Công nghệ này khác truyền tin điểm nối điểm. Nó cho phép nhiều máy tính kết nối lại với nhau bằng các đường dẫn khác nhau. Bản thân mạng sẽ xác định dữ liệu di chuyển từ máy tính này đến máy tính khác như thế nào. Thay vì chỉ có thể thông tin với một máy tính tại một thời điểm, nó có thể thông tin với nhiều máy tính cùng lúc bằng cùng một kết nối. Sau này, WAN của Bộ Quốc phòng Hoa Kỳ đã trở thành Internet.\n\n## Mô hình tính toán mạng\n\n=== Mô hình tính toán tập trung (Centralized computing) ===\nToàn bộ các tiến trình xử lý diễn ra tại máy tính trung tâm. Các máy trạm cuối (Terminals) được nối mạng với máy tính trung tâm và chỉ hoạt động như những thiết bị nhập xuất dữ liệu cho phép người dùng xem trên màn hình và nhập liệu qua bàn phím. Các máy trạm đầu cuối không lưu trữ và xử lý dữ liệu. Mô hình tính toán mạng trên có thể triển khai trên hệ thống phần cứng hoặc phần mềm được cài đặt trên máy chủ (Server).\nƯu điểm: Dữ liệu bảo mật an toàn, dễ sao lưu, dễ diệt virus và chi phí cài đặt thấp.\nKhuyết điểm: Khó đáp ứng được các yêu cầu của nhiều ứng dụng khác nhau, tốc độ truy xuất chậm.\n\n---\n*Nguồn: [Mạng máy tính](https://vi.wikipedia.org/wiki/M%E1%BA%A1ng_m%C3%A1y_t%C3%ADnh), Wikipedia tiếng Việt, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Nội dung được rút gọn, không chỉnh sửa ý.*"
+    }
+   ]
+  },
+  {
+   "title": "Giao thức Internet",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "TCP/IP",
+     "content": "Bộ giao thức TCP/IP, (tiếng Anh:  TCP/IP protocol suite) hay còn gọi là bộ giao thức Internet (tiếng Anh: Internet protocol suite hoặc IP suite) là một mô hình khái niệm (conceptual model) và một tập hợp các giao thức truyền thông dùng trong mạng Internet và các hệ thống mạng máy tính tương tự. Tên gọi TCP/IP đến từ hai giao thức nền tảng của bộ giao thức là TCP (Transmission Control Protocol) và IP (Internet Protocol). TCP và IP cũng là hai giao thức đầu tiên được định nghĩa.\nNhư nhiều bộ giao thức khác, bộ giao thức TCP/IP có thể được coi là một tập hợp các tầng, mỗi tầng giải quyết một tập các vấn đề có liên quan đến việc truyền dữ liệu, và cung cấp cho các giao thức tầng cấp trên một dịch vụ được định nghĩa rõ ràng dựa trên việc sử dụng các dịch vụ của các tầng thấp hơn. Về mặt logic, các tầng trên gần với người dùng hơn và làm việc với dữ liệu trừu tượng hơn, chúng dựa vào các giao thức tầng cấp dưới để biến đổi dữ liệu thành các dạng mà cuối cùng có thể được truyền đi một cách vật lý.\nMô hình OSI miêu tả một tập cố định gồm 7 tầng mà một số nhà sản xuất lựa chọn và nó có thể được so sánh tương đối với bộ giao thức TCP/IP. Sự so sánh này có thể gây nhầm lẫn hoặc mang lại sự hiểu biết sâu hơn về bộ giao thức TCP/IP.\n\n---\n*Nguồn: [TCP/IP](https://vi.wikipedia.org/wiki/TCP%2FIP), Wikipedia tiếng Việt, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Nội dung được rút gọn, không chỉnh sửa ý.*"
+    }
+   ]
+  },
+  {
+   "title": "Bảo mật máy tính",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "An toàn thông tin",
+     "content": "An toàn thông tin là hành động ngăn cản, phòng ngừa sự sử dụng, truy cập, tiết lộ, chia sẻ, phát tán, ghi lại hoặc phá hủy thông tin chưa có sự cho phép. Ngày nay vấn đề an toàn thông tin được xem là một trong những quan tâm hàng đầu của xã hội, có ảnh hưởng rất nhiều đến hầu hết các ngành khoa học tự nhiên, kỹ thuật, khoa học xã hội và kinh tế.\n\n== Định nghĩa ==\nĐịnh nghĩa của an toàn thông tin được nêu ra từ nhiều nguồn khác nhau, chúng ta có thể hiểu theo nhiều cách sau: \"Là sự bảo toàn của việc bảo mật, toàn vẹn và tính sẵn có của thông tin: Chú ý: Những đặc tính khác như: xác thực, sự tự chịu trách nhiệm với thông tin, không thể chối cãi và độ tin cậy cũng có thể liên quan tới định nghĩa\" (ISO/IEC 27000:2009).\n\n== Tiêu chuẩn ==\nTrên trường quốc tế Tiêu chuẩn Anh BS 7799 \"Hướng dẫn về quản lý an toàn thông tin\", được công bố lần đầu tiên vào năm 1995, đã được chấp nhận. Xuất phát từ phần 1 của Tiêu chuẩn Anh BS 77999 là tiêu chuẩn ISO/IEC 17799:2000 mà hiện nay tồn tại dưới phiên bản được sửa đổi ISO/IEC 17799:2005.\nNội dung ISO/IEC 17799:2005 bao gồm 134 biện pháp cho an toàn thông tin và được chia thành 12 nhóm:\n\nChính sách an toàn thông tin (Information security policy): chỉ thị và hướng dẫn về an toàn thông tin\nTổ chức an toàn thông tin (Organization of information security): tổ chức biện pháp an toàn và quy trình quản lý.\nQuản lý tài sản (Asset management): trách nhiệm và phân loại giá trị thông tin\nAn toàn tài nguyên con người (Human resource security): bảo đảm an toàn\nAn toàn vật lý và môi trường (Physical and environmental security)\nQuản lý vận hành và trao đổi thông tin (Communications and operations management)\nKiểm soát truy cập (Access control)\nThu nhận, phát triển và bảo quản các hệ thống thông tin (Information systems acquisition, development and maintenance)\nQuản lý sự cố mất an toàn thông tin (Information security incident management)\nQuản lý duy trì khả năng tồn tại của doanh nghiệp (Business continuity management)\nTuân thủ các quy định pháp luật (Compliance)\nQuản lý rủi ro (Risk Management)\nTiêu chuẩn ISO/IEC 27001:2005 phát triển từ phần 2 của BS 7799. Tiêu chuẩn này quy định các yêu cầu đối với một hệ thống quản lý an toàn thông tin và tương tự như ISO 9001 là một tiêu chuẩn về quản lý có thể được cấp giấy chứng nhận.\n\n== Đọc thêm ==\nBảo vệ dữ liệu cá nhân\nAn toàn dữ liệu\nDanh sách các trường đại học trọng điểm đào tạo nhân lực an toàn thông tin ở Việt Nam\n\n---\n*Nguồn: [An toàn thông tin](https://vi.wikipedia.org/wiki/An_to%C3%A0n_th%C3%B4ng_tin), Wikipedia tiếng Việt, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Nội dung được rút gọn, không chỉnh sửa ý.*"
+    }
+   ]
+  },
+  {
+   "title": "Mật mã học",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Mật mã học",
+     "content": "Mật mã học là một lĩnh vực liên quan đến các kỹ thuật ngôn ngữ và toán học để đảm bảo an toàn thông tin, cụ thể là trong thông tin liên lạc. Trong lịch sử, mật mã học gắn liền với quá trình mã hóa; điều này có nghĩa là nó gắn với các cách thức để chuyển đổi thông tin từ dạng này sang dạng khác nhưng ở đây là từ dạng thông tin có thể nhận thức được thành dạng không nhận thức được, làm cho thông tin trở thành dạng không thể đọc được nếu như không có các kiến thức bí mật. Quá trình mã hóa được sử dụng chủ yếu để đảm bảo tính bí mật của các thông tin quan trọng, chẳng hạn trong công tác tình báo, quân sự hay ngoại giao cũng như các bí mật về kinh tế, thương mại. Trong những năm gần đây, lĩnh vực hoạt động của mật mã hóa đã được mở rộng: mật mã hóa hiện đại cung cấp cơ chế cho nhiều hoạt động hơn là chỉ duy nhất việc giữ bí mật và có một loạt các ứng dụng như: chứng thực khóa công khai, chữ ký số, bầu cử điện tử hay tiền điện tử. Ngoài ra, những người không có nhu cầu thiết yếu đặc biệt về tính bí mật cũng sử dụng các công nghệ mật mã hóa, thông thường được thiết kế và tạo lập sẵn trong các cơ sở hạ tầng của công nghệ tính toán và liên lạc viễn thông.\nMật mã học là một lĩnh vực liên ngành, được tạo ra từ một số lĩnh vực khác. Các dạng cổ nhất của mật mã hóa chủ yếu liên quan với các kiểu mẫu trong ngôn ngữ. Gần đây thì tầm quan trọng đã thay đổi và mật mã hóa sử dụng và gắn liền nhiều hơn với toán học, cụ thể là toán học rời rạc, bao gồm các vấn đề liên quan đến lý thuyết số, lý thuyết thông tin, độ phức tạp tính toán, thống kê và tổ hợp. Mật mã hóa cũng được coi là một nhánh của công nghệ, nhưng nó được coi là không bình thường vì nó liên quan đến các sự chống đối ngầm (xem công nghệ mật mã hóa và công nghệ an ninh). Mật mã hóa là công cụ được sử dụng trong an ninh máy tính và mạng.\nLĩnh vực có liên quan với nó là steganography — là lĩnh vực nghiên cứu về việc che giấu sự tồn tại của thông điệp mà không nhất thiết phải che giấu nội dung của thông điệp đó (ví dụ: ảnh điểm, hay mực không màu).\n\n== Thuật ngữ ==\nViệc nghiên cứu tìm các phương thức để phá vỡ việc sử dụng mật mã được gọi là phân tích mật mã, hay phá mã. Mật mã hóa và phân tích mật mã đôi khi được nhóm lại cùng nhau dưới tên gọi chung mật mã học, nó bao gồm toàn bộ các chủ đề liên quan đến mật mã. Trong thực tế, thuật ngữ mật mã hóa thông thường được sử dụng để nói đến ngành này một cách tổng thể.\nTrong một số ngôn ngữ như tiếng Anh nó là cryptography, có nguồn gốc từ tiếng Hy Lạp kryptós tức là \"ẩn\", và gráphein, \"viết ra\"\nViệc sử dụng từ 'cryptography' lần đầu tiên có lẽ diễn ra trong bài diễn thuyết của Sir Thomas Browne năm 1658 có tên gọi The Garden of Cyrus: \"the strange Cryptography of Gaffarel in his Starrie Booke of Heaven\".\nMật mã hóa là quá trình chuyển đổi các thông tin thông thường (văn bản thường hay văn bản rõ hay văn bản trơn) thành dạng không đọc trực tiếp được, là văn bản mã hóa. Giải mật mã hay giải mã là quá trình ngược lại, phục hồi lại văn bản thường từ văn bản mã. Mật mã là thuật toán để mật mã hóa và giải mật mã. Hoạt động chính xác của mật mã thông thường được kiểm soát bởi các khóa — một đoạn thông tin bí mật nào đó cho phép tùy biến cách thức tạo ra văn bản mã. Hệ thống mã hóa bao gồm: mã hóa,mật hóa,văn bản hóa,.... Các giao thức mật mã chỉ rõ các chi tiết về việc mật mã (và các nền tảng mật mã hóa khác) được sử dụng như thế nào để thu được các nhiệm vụ cụ thể. Một bộ các giao thức, thuật toán, cách thức quản lý khóa và các hành động quy định trước bởi người sử dụng cùng phối hợp chặt chẽ tạo thành hệ thống mật mã.\nTrong cách nói thông thường, \"mã\" bí mật thông thường được sử dụng đồng nghĩa với \"mật mã\". Trong mật mã học, thuật ngữ này có ý nghĩa kỹ thuật đặc biệt: Các mã là các phương pháp lịch sử tham gia vào việc thay thế các đơn vị văn bản lớn hơn, thông thường là các từ hay câu văn (ví dụ, \"qua tao\" thay thế cho \"tan cong luc rang dong\"). Ngược lại, mật mã hóa cổ điển thông thường thay thế hoặc sắp xếp lại các chữ cái riêng biệt (hoặc một nhóm nhỏ các chữ cái) — ví dụ, \"tan cong luc rang dong\" trở thành \"ubo dpoh mvd sboh epoh\" bằng cách thay thế.\nNhư vậy trong một hệ thống mật mã khái quát sẽ có các thành phần sau:\n\n---\n*Nguồn: [Mật mã học](https://vi.wikipedia.org/wiki/M%E1%BA%ADt_m%C3%A3_h%E1%BB%8Dc), Wikipedia tiếng Việt, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi). Nội dung được rút gọn, không chỉnh sửa ý.*"
+    }
+   ]
+  }
+ ],
+ "topics": [
+  "Kiến trúc máy tính",
+  "Hệ điều hành",
+  "Mạng máy tính",
+  "Giao thức Internet",
+  "Bảo mật máy tính",
+  "Mật mã học"
+ ],
+ "questions": [
+  {
+   "ref": "mmlu:computer_security/dev/3",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Khai thác lỗ hổng Heartbleed cho phép",
+   "options": [
+    {
+     "content": "ghi đè các khóa mật mã trong bộ nhớ",
+     "isCorrect": false
+    },
+    {
+     "content": "một loại tiêm mã",
+     "isCorrect": false
+    },
+    {
+     "content": "đọc ngoài khỏi giới hạn của bộ đệm",
+     "isCorrect": true
+    },
+    {
+     "content": "tấn công chuỗi định dạng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/dev/1",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "_____________ có thể thay đổi dữ liệu trên hệ thống của bạn - do đó hệ thống của bạn không chạy đúng hoặc bạn không thể truy cập vào các dữ liệu cụ thể. Hoặc nó có thể đòi tiền chuộc để cho phép bạn truy cập.",
+   "options": [
+    {
+     "content": "IM - Trojan",
+     "isCorrect": false
+    },
+    {
+     "content": "Backdoor Trojan",
+     "isCorrect": false
+    },
+    {
+     "content": "Trojan-Downloader",
+     "isCorrect": false
+    },
+    {
+     "content": "Ransom Trojan",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/dev/0",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "SHA-1 có bản tóm lược thông điệp độ dài",
+   "options": [
+    {
+     "content": "160 bit",
+     "isCorrect": true
+    },
+    {
+     "content": "512 bit",
+     "isCorrect": false
+    },
+    {
+     "content": "628 bit",
+     "isCorrect": false
+    },
+    {
+     "content": "820 bit",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/dev/2",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Khái niệm hacking đạo đức là gì?",
+   "options": [
+    {
+     "content": "\"Hack\" đạo đức sao cho chúng giải thích hành vi ích kỷ không đúng ý đồ.",
+     "isCorrect": false
+    },
+    {
+     "content": "Thâm nhập vào các hệ thống (ví dụ trong kiểm thử xâm nhập) để phát hiện lỗ hổng để giải quyết, thay vì khai thác chúng.",
+     "isCorrect": true
+    },
+    {
+     "content": "Tấn công vào các hệ thống của những người có đạo đức mà bạn không đồng tình.",
+     "isCorrect": false
+    },
+    {
+     "content": "Thuật ngữ lóng cho việc phát triển phần mềm nhanh, ví dụ như trong các cuộc thi Hackathon.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/dev/4",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "____________ là bất cứ điều gì mà công cụ tìm kiếm của bạn không thể tìm thấy được.",
+   "options": [
+    {
+     "content": "Mạng lưới ma ám",
+     "isCorrect": false
+    },
+    {
+     "content": "World Wide Web",
+     "isCorrect": false
+    },
+    {
+     "content": "Web bề mặt",
+     "isCorrect": false
+    },
+    {
+     "content": "Deep Web",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/9",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Phần hiện thực mở rộng OpenSSL được mô tả trong tài liệu “Remote Timing Attacks are Practical” (của Brumley và Boneh) sử dụng các tối ưu hiệu suất sau: Chinese Remainder (CR), Montgomery Representation (MR), Karatsuba Multiplication (KM), và Repeated squaring and Sliding windows (RS). Nếu bạn vô hiệu hóa tất cả các tối ưu được liệt kê, lựa chọn nào dưới đây sẽ loại bỏ kênh tấn công thời gian như được miêu tả trong tài liệu?\n1. CR, MR, KM, và RS.\n2. RS",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/2",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Tại sao các phần mềm chống virus không thể phát hiện ra Heartbleed?",
+   "options": [
+    {
+     "content": "Đây là một câu hỏi trống rỗng: Heartbleed chỉ đọc ngoài vùng đệm, do đó không thể khai thác được",
+     "isCorrect": false
+    },
+    {
+     "content": "Các phần mềm chống virus thường tìm kiếm virus và các mã độc khác",
+     "isCorrect": false
+    },
+    {
+     "content": "Heartbleed tấn công trực tiếp vào chính phần mềm chống virus",
+     "isCorrect": false
+    },
+    {
+     "content": "Các phần mềm chống virus thường tìm kiếm virus và các mã độc khác, tuy nhiên Heartbleed khai thác để lấy các bí mật mà không cần tiêm mã nào",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/8",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Tuyên bố 1| U2F là yếu tố thứ hai mạnh hơn so với gửi mã SMS cho điện thoại thông minh của người dùng. Tuyên bố 2| Kẻ tấn công biết mật khẩu của người dùng có thể dễ dàng đoán được key U2F để truy cập vào tài khoản của người dùng.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/5",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Giả sử một kết nối TLS đã được thiết lập thành công giữa một khách hàng và một máy chủ. Việc thiết lập phiên đã bao gồm kiểm tra chứng chỉ của máy chủ và thực hiện trao đổi DiffieHelmann, nhưng khách hàng không cung cấp chứng chỉ khách hàng. Hơn nữa, giả sử rằng khách hàng và máy chủ đều trung thực, không rò rỉ các khóa của họ, và mật mã học là tốt. TLS bảo vệ người dùng khỏi cuộc tấn công nào sau đây?\n1. Một kẻ tấn công ăn cắp khóa bí mật của máy chủ và đọc văn bản thuần khiết của các kết nối được lưu trữ trong quá khứ.\n2. Một kẻ tấn công đột nhập vào một cơ quan chứng nhận và tạo chứng chỉ giả cho máy chủ.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/1",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Giả sử một người dùng có một chiếc iPhone (đang chạy iOS) và tải xuống một ứng dụng gọi là Innocent từ cửa hàng Apple App Store và cài đặt nó. Người dùng mở khóa điện thoại và chạy Innocent. Innocent khai thác một lỗi trong nhân iOS cho phép Innocent chuyển hướng thực thi bên trong nhân đến mã Innocent kiểm soát. Bây giờ Innocent có thể thực hiện bất kỳ lệnh nào mà nó thích bên trong nhân iOS. Innocent không thể khai thác bất kỳ lỗi nào trong kho bảo mật của điện thoại. Liệu Innocent có thể đọc thông tin cá nhân của người dùng được lưu trữ trong flash điện thoại (ví dụ: Danh bạ và tin nhắn), hoặc các biện pháp bảo mật được miêu tả trong báo cáo sẽ giữ cho dữ liệu riêng tư? Nếu Innocent chỉ có thể xem dữ liệu được mã hóa, thì điện thoại đã giữ cho dữ liệu riêng tư. Khoanh tròn các tính năng bảo mật của điện thoại (nếu có) mà sẽ ngăn Innocent đọc thông tin từ flash trên điện thoại.",
+   "options": [
+    {
+     "content": "Chuỗi khởi động an toàn",
+     "isCorrect": false
+    },
+    {
+     "content": "Phê duyệt phần mềm hệ thống",
+     "isCorrect": false
+    },
+    {
+     "content": "Khóa tạm thời của vùng nhớ an toàn",
+     "isCorrect": false
+    },
+    {
+     "content": "Không có lựa chọn nào trên",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/6",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "HARD",
+   "content": "Có thể xây dựng PRP an toàn từ PRG an toàn không?",
+   "options": [
+    {
+     "content": "Không, điều đó không thể được thực hiện",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, chỉ cần kết nối GGM PRF vào định lý Luby-Rackoff",
+     "isCorrect": true
+    },
+    {
+     "content": "Phụ thuộc vào PRG cơ bản",
+     "isCorrect": false
+    },
+    {
+     "content": "Văn bản tùy chọn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/7",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Một hàm băm đảm bảo tính toàn vẹn của một tin nhắn. Nó đảm bảo rằng tin nhắn chưa bị",
+   "options": [
+    {
+     "content": "Thay thế",
+     "isCorrect": false
+    },
+    {
+     "content": "Tổng quan",
+     "isCorrect": false
+    },
+    {
+     "content": "Thay đổi",
+     "isCorrect": true
+    },
+    {
+     "content": "Vi phạm",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/0",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Khái niệm penetration testing là gì?",
+   "options": [
+    {
+     "content": "Một thủ tục để kiểm tra các thư viện hoặc các thành phần chương trình khác để tìm lỗ hổng",
+     "isCorrect": false
+    },
+    {
+     "content": "Kiểm thử toàn hệ thống để phát hiện các lỗ hổng bảo mật và lỗi",
+     "isCorrect": true
+    },
+    {
+     "content": "Một dạng kiểm thử đơn vị tập trung vào bảo mật được áp dụng sớm trong quá trình phát triển",
+     "isCorrect": false
+    },
+    {
+     "content": "Tất cả các mục trên",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/10",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "___________ là quá trình phân tích lưu lượng không dây có thể hữu ích cho các điều tra pháp y hoặc trong khi khắc phục bất kỳ vấn đề không dây nào.",
+   "options": [
+    {
+     "content": "Thu thập lưu lượng không dây",
+     "isCorrect": true
+    },
+    {
+     "content": "Thu thập lưu lượng WiFi",
+     "isCorrect": false
+    },
+    {
+     "content": "Kiểm tra lưu lượng không dây",
+     "isCorrect": false
+    },
+    {
+     "content": "Thu thập dữ liệu truyền không dây",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/4",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Mục đích chính của xác thực là gì?",
+   "options": [
+    {
+     "content": "Hạn chế các thao tác/dữ liệu mà người dùng có thể truy cập",
+     "isCorrect": false
+    },
+    {
+     "content": "Xác định xem người dùng có phải là kẻ tấn công hay không",
+     "isCorrect": false
+    },
+    {
+     "content": "Cảnh báo người dùng nếu họ cư xử không đúng qui định",
+     "isCorrect": false
+    },
+    {
+     "content": "Xác định người dùng là ai",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/val/3",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "HARD",
+   "content": "Giả sử chúng ta định nghĩa h(H, m) = E(m, H)h(H,m)=E(m,H). Sau đó, h(·,·)h(⋅,⋅) kết quả không phải là kháng va chạm: để xây dựng một va chạm (H,m)(H,m) và (H’,m’)(H’,m’) chọn ngẫu nhiên (H,m,m’)(H,m,m’) và xây dựng H’H’ như sau:",
+   "options": [
+    {
+     "content": "H’=D(m’, E(m,H))",
+     "isCorrect": true
+    },
+    {
+     "content": "H’=E(m’,D(m,H))",
+     "isCorrect": false
+    },
+    {
+     "content": "H’=E(m’,E(m,H))",
+     "isCorrect": false
+    },
+    {
+     "content": "H’=D(m’,D(m,H))",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/21",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Trong bài báo về các cuộc tấn công kênh phụ của Brumley và Boneh, tại sao việc làm mờ (blinding) làm ngăn chặn cuộc tấn công thời gian (timing attack) hoạt động?",
+   "options": [
+    {
+     "content": "Blinding ngăn chặn máy chủ sử dụng tối ưu hóa CRT, điều này là rất quan trọng trong cuộc tấn công thời gian.",
+     "isCorrect": false
+    },
+    {
+     "content": "Blinding thay đổi các giá trị nguyên tố p và q được sử dụng, do đó kẻ tấn công không thể biết được các giá trị p và q thực sự của máy chủ.",
+     "isCorrect": false
+    },
+    {
+     "content": "Blinding làm cho mã được giải mã ngẫu nhiên hóa, do đó che giấu sự tương quan giữa đầu vào của kẻ tấn công và sự khác biệt về thời gian.",
+     "isCorrect": true
+    },
+    {
+     "content": "Blinding thêm một khoảng thời gian ngẫu nhiên vào quá trình giải mã do phép nhân và chia với giá trị ngẫu nhiên blinding r, từ đó che giấu sự khác biệt về thời gian được sử dụng trong cuộc tấn công.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/31",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Trong số chúng, cái nào có bảo mật không dây mạnh nhất?",
+   "options": [
+    {
+     "content": "WEP",
+     "isCorrect": false
+    },
+    {
+     "content": "WPA",
+     "isCorrect": false
+    },
+    {
+     "content": "WPA2",
+     "isCorrect": false
+    },
+    {
+     "content": "WPA3",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/65",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Tuyên bố 1| Một dongle USB U2F ngăn chặn phần mềm độc hại trên máy tính của người dùng lấy cắp yếu tố thứ hai của người dùng để xác thực như người dùng đó ngay cả khi máy tính của người dùng đã tắt. Tuyên bố 2| Một máy chủ sử dụng U2F có thể xác định một cách đáng tin cậy rằng người dùng đang cố gắng đăng nhập đúng sự thật là đằng sau máy tính gửi yêu cầu đăng nhập.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/43",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Trong các lựa chọn sau, cái nào dễ bị tấn công injection nhất?",
+   "options": [
+    {
+     "content": "Các ID phiên",
+     "isCorrect": false
+    },
+    {
+     "content": "Các khóa Registry",
+     "isCorrect": false
+    },
+    {
+     "content": "Các liên lạc mạng",
+     "isCorrect": false
+    },
+    {
+     "content": "Các truy vấn SQL dựa trên đầu vào của người dùng",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/49",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Nếu các __________ không được thực hiện đầy đủ, Buffer-overflow có thể vẫn còn là lỗi trong các ứng dụng.",
+   "options": [
+    {
+     "content": "thủ thuật ranh giới",
+     "isCorrect": false
+    },
+    {
+     "content": "kiểm tra bộ nhớ",
+     "isCorrect": false
+    },
+    {
+     "content": "kiểm tra ranh giới",
+     "isCorrect": true
+    },
+    {
+     "content": "kiểm tra bộ đệm",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/61",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Thông thường, digest được tạo bởi hàm băm được gọi là",
+   "options": [
+    {
+     "content": "Mã phát hiện sự thay đổi (MDC)",
+     "isCorrect": true
+    },
+    {
+     "content": "Kết nối xác thực sửa đổi",
+     "isCorrect": false
+    },
+    {
+     "content": "Điều khiển xác thực tin nhắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Mã xác thực tin nhắn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/48",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "MEDIUM",
+   "content": "Có gì về proxy web?",
+   "options": [
+    {
+     "content": "Một phần mềm chặn và có thể sửa đổi yêu cầu (và phản hồi) giữa trình duyệt web và máy chủ web",
+     "isCorrect": true
+    },
+    {
+     "content": "Một đại lý ra quyết định thay mặt cho khách hàng khi tương tác với các ứng dụng web",
+     "isCorrect": false
+    },
+    {
+     "content": "Một phần mềm làm cho ứng dụng web trông giống như một ứng dụng độc lập, giúp cho việc kiểm thử dễ dàng hơn",
+     "isCorrect": false
+    },
+    {
+     "content": "Một trình giả lập web, dùng khi không kết nối được mạng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/80",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Một __________ là một phân đoạn tuần tự của vị trí bộ nhớ được cấp cho chứa một số dữ liệu, chẳng hạn như một chuỗi kí tự hoặc một mảng các số nguyên.",
+   "options": [
+    {
+     "content": "ngăn xếp",
+     "isCorrect": false
+    },
+    {
+     "content": "hàng đợi",
+     "isCorrect": false
+    },
+    {
+     "content": "lưu trữ ngoài",
+     "isCorrect": false
+    },
+    {
+     "content": "bộ đệm",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/0",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Loại công cụ kiểm thử nào sau đây có khả năng khám phá mọi đường đi trải qua mỗi dòng mã trong chương trình sau?",
+   "options": [
+    {
+     "content": "Thế hệ",
+     "isCorrect": false
+    },
+    {
+     "content": "Hộp đen",
+     "isCorrect": false
+    },
+    {
+     "content": "Hộp trắng",
+     "isCorrect": true
+    },
+    {
+     "content": "Dựa trên đột biến",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/94",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "HARD",
+   "content": "Giả sử Unix không cung cấp cách truyền thông số mô tả tập tin giữa các tiến trình, nhưng vẫn cho phép kế thừa các thông số mô tả tập tin từ tiến trình cha, khi sử dụng fork và exec. Những khía cạnh của thiết kế OKWS sẽ bị gián đoạn nếu không có chuyển thông số mô tả tập tin?\n1. Dịch vụ sẽ không thể gửi các tin nhắn đến oklogd.\n2. Dịch vụ sẽ không thể thiết lập kết nối TCP đến một trình proxy cơ sở dữ liệu.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": true
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/72",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Khác nhau giữa rò rỉ trực tiếp và kênh bên là gì?",
+   "options": [
+    {
+     "content": "Một rò rỉ trực tiếp tạo ra một từ chối dịch vụ bằng cách không giải phóng bộ nhớ, trong khi một kênh giải phóng bộ nhớ như một tác dụng phụ",
+     "isCorrect": false
+    },
+    {
+     "content": "Một sự rò rỉ trực tiếp là một sự cố ý, chứ không phải do không cố ý",
+     "isCorrect": false
+    },
+    {
+     "content": "Một sự rò rỉ trực tiếp đến từ cơ chế tương tác dự kiến của hệ thống phần mềm, trong khi sự rò rỉ kênh bên đến từ các đo lường của các tính năng hệ thống khác, chẳng hạn như thời gian, sử dụng năng lượng hay không gian sử dụng",
+     "isCorrect": true
+    },
+    {
+     "content": "Không có sự khác biệt",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/83",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "___________________ xuất hiện cách đây vài năm trên các điểm truy cập không dây như một cách mới để thêm hoặc kết nối thiết bị mới.",
+   "options": [
+    {
+     "content": "WPA2",
+     "isCorrect": false
+    },
+    {
+     "content": "WPA",
+     "isCorrect": false
+    },
+    {
+     "content": "WPS",
+     "isCorrect": true
+    },
+    {
+     "content": "WEP",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/12",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "HARD",
+   "content": "Giả sử Alice và Bob đã gửi các tin nhắn văn bản bảo mật cho nhau vào tháng trước thông qua một hệ thống nhắn tin được mã hóa. Alice và Bob lo lắng rằng một kẻ thù có thể xâm nhập vào một trong hai máy tính của họ hôm nay, trong khi họ đang làm kỳ thi cuối kỳ 6.858 và sau đó sẽ có thể giải mã các tin nhắn đó. Thuộc tính bảo mật nào sau đây có thể giải quyết mối lo của Alice và Bob?",
+   "options": [
+    {
+     "content": "Xác thực.",
+     "isCorrect": false
+    },
+    {
+     "content": "Khước từ.",
+     "isCorrect": false
+    },
+    {
+     "content": "Luôn giữ được tính bảo mật về phía trước",
+     "isCorrect": true
+    },
+    {
+     "content": "Luôn giữ được tính bảo mật về phía sau.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/52",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Một ___________ là một chương trình đánh cắp tên đăng nhập và mật khẩu cho ứng dụng nhắn tin.",
+   "options": [
+    {
+     "content": "IM - Trojan",
+     "isCorrect": true
+    },
+    {
+     "content": "Trojan cổng hậu",
+     "isCorrect": false
+    },
+    {
+     "content": "Trojan tải xuống",
+     "isCorrect": false
+    },
+    {
+     "content": "Trojan chuộc tiền",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/38",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Hãy khai báo I = (S, V)I=(S,V) là một MAC. Giả sử S(k, m)S(k, m) luôn có độ dài là 5 bit. Liệu MAC này có thể bảo mật không?",
+   "options": [
+    {
+     "content": "Không, kẻ tấn công có thể đoán được thẻ cho các tin nhắn",
+     "isCorrect": true
+    },
+    {
+     "content": "Tùy thuộc vào chi tiết của MAC",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, kẻ tấn công không thể tạo ra một thẻ hợp lệ cho bất kỳ tin nhắn nào",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, PRG là bất đối xứng giả",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/91",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Một _________________ có thể là một phần ẩn của một chương trình, một chương trình nhiễm virus riêng biệt, một Trojan giả vờ là một tệp thực thi hoặc mã trong phần cứng firmware của bất kỳ hệ thống nào.",
+   "options": [
+    {
+     "content": "phần mật mã hóa",
+     "isCorrect": false
+    },
+    {
+     "content": "vi-rút",
+     "isCorrect": false
+    },
+    {
+     "content": "cửa sau",
+     "isCorrect": true
+    },
+    {
+     "content": "bộ ghi phím",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/27",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Để xác minh chữ ký số, chúng ta cần",
+   "options": [
+    {
+     "content": "Khóa riêng của Người gửi",
+     "isCorrect": false
+    },
+    {
+     "content": "Khóa công khai của Người gửi",
+     "isCorrect": true
+    },
+    {
+     "content": "Khóa riêng của Người nhận",
+     "isCorrect": false
+    },
+    {
+     "content": "Khóa công khai của Người nhận",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/78",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "_______________ là một công cụ phổ biến được sử dụng để phân tích mạng trong mạng đa giao thức đa dạng.",
+   "options": [
+    {
+     "content": "Snort",
+     "isCorrect": false
+    },
+    {
+     "content": "SuperScan",
+     "isCorrect": false
+    },
+    {
+     "content": "Burp Suit",
+     "isCorrect": false
+    },
+    {
+     "content": "EtterPeak",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/56",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Không được phép cho phép người gửi từ chối việc gửi một tin nhắn đã được gửi đi được gọi là",
+   "options": [
+    {
+     "content": "Không phủ nhận tin nhắn",
+     "isCorrect": true
+    },
+    {
+     "content": "Toàn vẹn tin nhắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Bảo mật tin nhắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Gửi tin nhắn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/6",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "HARD",
+   "content": "Xem xét bài báo Native Client: A Sandbox for Portable, Untrusted x86 Native Code của Yee et al. Ben Bitdiddle lưu ý rằng NaCl sử dụng phân đoạn Intel x86 để đảm bảo rằng mô-đun bị đóng khuôn không đọc hoặc ghi vào bộ nhớ bên ngoài khu vực dữ liệu của chính nó và không thực hiện lệnh x86 bên ngoài mã nguồn của chính nó. Ben nghĩ rằng chỉ với các hạn chế này, việc thực hiện mô-đun bị đóng khuôn phải là an toàn; tức là, ông nghĩ rằng không cần phải xác thực. Ben đang sai. Khoanh tròn vào các loại lệnh máy x86 mà trình xác thực luôn cấm trong mã nguồn bị đóng khuôn. Vui lòng bỏ qua mã lò xo và nhảy mùa xuân.",
+   "options": [
+    {
+     "content": "tất cả các chỉ thị sửa đổi trạng thái đoạn",
+     "isCorrect": true
+    },
+    {
+     "content": "tất cả các tải hoặc lưu trữ vào địa chỉ không phải là 0 mod 32",
+     "isCorrect": false
+    },
+    {
+     "content": "tất cả các tải hoặc lưu trữ gián tiếp (thông qua địa chỉ trong thanh ghi hoặc biến)",
+     "isCorrect": false
+    },
+    {
+     "content": "tất cả các nhảy gián tiếp (thông qua địa chỉ trong thanh ghi hoặc biến)",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/26",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Khi trình giải STP vượt quá thời gian cho truy vấn ràng buộc của một đường dẫn cụ thể, EXE sẽ làm gì?",
+   "options": [
+    {
+     "content": "Giả định rằng truy vấn được thoả mãn và tiếp tục thực thi đường dẫn.",
+     "isCorrect": false
+    },
+    {
+     "content": "Giả định rằng truy vấn không được thoả mãn và dừng thực thi đường dẫn.",
+     "isCorrect": true
+    },
+    {
+     "content": "Khởi động lại STP và thử lại truy vấn, tối đa một số lần thử.",
+     "isCorrect": false
+    },
+    {
+     "content": "Xóa một tập con của các ràng buộc và thử lại truy vấn.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/17",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "Nmap là gì?",
+   "options": [
+    {
+     "content": "Đó là một công cụ quét mạng hoạt động bằng cách tiêm gói tin vào một loạt các địa chỉ và suy đoán các máy chủ và dịch vụ có thể có ở những địa chỉ đó, dựa trên các phản hồi",
+     "isCorrect": true
+    },
+    {
+     "content": "Đó là một công cụ kiểm tra lỗi mạng do dò kiểm tra",
+     "isCorrect": false
+    },
+    {
+     "content": "Đó là bản đồ của Internet",
+     "isCorrect": false
+    },
+    {
+     "content": "Đó là một bộ công cụ để tấn công bằng kịch bản: thăm dò, xây dựng, mã hóa, tiêm chủng, đợi phản hồi",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/75",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Nmap quét nào không mở hoàn toàn kết nối TCP?",
+   "options": [
+    {
+     "content": "Quét SYN ẩn",
+     "isCorrect": true
+    },
+    {
+     "content": "Kết nối TCP",
+     "isCorrect": false
+    },
+    {
+     "content": "Quét cây Noel XMAS",
+     "isCorrect": false
+    },
+    {
+     "content": "Quét ACK",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/24",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "__________ là một thị trường Dark Web lớn chuyên bán các loại ma túy và chất kích thích bất hợp pháp cũng như bạn có thể tìm thấy một loạt các hàng hóa khác để bán.",
+   "options": [
+    {
+     "content": "Silk Road",
+     "isCorrect": true
+    },
+    {
+     "content": "Cotton Road",
+     "isCorrect": false
+    },
+    {
+     "content": "Dark Road",
+     "isCorrect": false
+    },
+    {
+     "content": "Drug Road",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/32",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "HARD",
+   "content": "Giả sử Unix không cung cấp cách để truyền tham chiếu tập tin giữa các tiến trình, nhưng vẫn cho phép kế thừa tham chiếu tập tin từ parent khi fork và exec. Những khía cạnh của thiết kế OKWS sẽ bị ảnh hưởng khi thiếu truyền tham chiếu tập tin?\n1. Dịch vụ sẽ không thể nhận được kết nối TCP đến trình duyệt web của khách hàng.\n2. Không thể chạy okd dưới tài khoản user non-root.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/69",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Bạn được cung cấp một tin nhắn (m) và mã hóa OTP của nó (c). Bạn có thể tính toán được khóa OTP từ m và c không?",
+   "options": [
+    {
+     "content": "Không, tôi không thể tính toán được khóa.",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, khóa là k = m xor c.",
+     "isCorrect": true
+    },
+    {
+     "content": "Tôi chỉ có thể tính toán được một nửa bit của khóa.",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, khóa là k = m xor m.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/22",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Điều hành Open SSL miêu tả trong “Remote Timing Attacks are Practical” (tác giả: Brumley và Boneh) sử dụng các tối ưu hiệu năng sau đây: Chinese Remainder (CR), Montgomery Representation (MR), Karatsuba Multiplication (KM), và Repeated squaring and Sliding windows (RS). Lựa chọn nào sau đây sẽ đóng kênh tấn công thời gian được miêu tả trong bài nếu bạn tắt các tối ưu hiệu suất được liệt kê?\n1. RS và KM\n2. RS và MR",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/99",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Ba tính chất an ninh kinh điển sau đây; tính chất nào không phải là một trong số đó?",
+   "options": [
+    {
+     "content": "Tính mật",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính khả dụng",
+     "isCorrect": true
+    },
+    {
+     "content": "Tính đúng đắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính toàn vẹn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/33",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Thất bại phiên làm cho tấn công brute-force vào thông tin xác thực truy cập trở nên dễ dàng. Loại tấn công này được thực hiện ở tầng nào của mô hình OSI?",
+   "options": [
+    {
+     "content": "Tầng vật lý",
+     "isCorrect": false
+    },
+    {
+     "content": "Tầng liên kết dữ liệu",
+     "isCorrect": false
+    },
+    {
+     "content": "Tầng phiên",
+     "isCorrect": true
+    },
+    {
+     "content": "Tầng trình bày",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/59",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Một công cụ đặc biệt là cần thiết để truy cập vào mạng lưới, đó là trình duyệt _______________. Nó giúp cho người dùng internet ẩn danh truy cập vào mạng lưới Tor và sử dụng các dịch vụ Tor khác nhau.",
+   "options": [
+    {
+     "content": "Trình duyệt Opera",
+     "isCorrect": false
+    },
+    {
+     "content": "Trình duyệt Firefox",
+     "isCorrect": false
+    },
+    {
+     "content": "Trình duyệt Chrome",
+     "isCorrect": false
+    },
+    {
+     "content": "Trình duyệt Tor",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/57",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Một proxy rewall sàng lọc ở",
+   "options": [
+    {
+     "content": "Tầng vật lý",
+     "isCorrect": false
+    },
+    {
+     "content": "Tầng ứng dụng",
+     "isCorrect": true
+    },
+    {
+     "content": "Tầng liên kết dữ liệu",
+     "isCorrect": false
+    },
+    {
+     "content": "Tầng mạng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/60",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Làm thế nào buffer overflow trên stack hỗ trợ chạy mã được chèn bởi tấn công viên?",
+   "options": [
+    {
+     "content": "Bằng cách ghi đè địa chỉ trả về để trỏ đến vị trí của mã đó",
+     "isCorrect": true
+    },
+    {
+     "content": "Bằng cách ghi trực tiếp vào thanh ghi điểm đến lệnh địa chỉ của mã",
+     "isCorrect": false
+    },
+    {
+     "content": "Bằng cách ghi trực tiếp vào %eax địa chỉ của mã",
+     "isCorrect": false
+    },
+    {
+     "content": "Bằng cách thay đổi tên của chương trình đang chạy được lưu trên stack",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/25",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "__________________ được phân loại là một đoạn không rõ ràng của Deep Web đã được giấu kín và không thể truy cập thông qua các trình duyệt web tiêu chuẩn.",
+   "options": [
+    {
+     "content": "Mạng đen",
+     "isCorrect": false
+    },
+    {
+     "content": "World Wide Web",
+     "isCorrect": false
+    },
+    {
+     "content": "Mạng tối",
+     "isCorrect": true
+    },
+    {
+     "content": "Mạng bề mặt",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/96",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Bốn Nguyên tắc An ninh Chính về tin nhắn liên quan đến",
+   "options": [
+    {
+     "content": "Tính Bảo mật, Tính Chính trực, Tính Không thể chối bỏ và Tính Xác thực",
+     "isCorrect": true
+    },
+    {
+     "content": "Tính bảo mật, Điều khiển truy cập, Tính Chính trực, Tính Không thể chối bỏ",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính Xác thực, Tính Ủy quyền, Khả dụng, Tính Chính trực",
+     "isCorrect": false
+    },
+    {
+     "content": "Khả dụng, Tính Ủy quyền, Tính Bảo mật, Tính Chính trực",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/58",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "MEDIUM",
+   "content": "Encapsulating Security Payload (ESP) thuộc giao thức Bảo mật Internet nào?",
+   "options": [
+    {
+     "content": "Giao thức Lớp Ổ Số an toàn",
+     "isCorrect": false
+    },
+    {
+     "content": "Giao thức IP an toàn",
+     "isCorrect": true
+    },
+    {
+     "content": "Giao thức Http an toàn",
+     "isCorrect": false
+    },
+    {
+     "content": "Giao thức Bảo mật Lớp Vận chuyển",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/74",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Câu hỏi: Nop sled là gì?",
+   "options": [
+    {
+     "content": "Đó là phiên bản ẩn danh của xe trượt tuyết quét",
+     "isCorrect": false
+    },
+    {
+     "content": "Đó là một chuỗi các lệnh nop trước khi chèn shellcode, hữu ích khi địa chỉ trả về không biết",
+     "isCorrect": true
+    },
+    {
+     "content": "Đó là một phương pháp loại bỏ các byte giá trị 0 trong shellcode",
+     "isCorrect": false
+    },
+    {
+     "content": "Đó là tên khác của chỉ thị nhánh tại cuối chuỗi lệnh nop",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/19",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Ý nghĩa của thuật ngữ \"be stealthy\" trong một cuộc kiểm thử xâm nhập là gì?",
+   "options": [
+    {
+     "content": "Thực hiện các kiểm thử từ một vị trí ẩn danh",
+     "isCorrect": false
+    },
+    {
+     "content": "Sử dụng mã hóa trong các kiểm thử để làm nguồn tấn công không thể xác định được",
+     "isCorrect": false
+    },
+    {
+     "content": "Thực hiện kiểm thử xâm nhập mà không cho tổ chức mục tiêu biết",
+     "isCorrect": false
+    },
+    {
+     "content": "Cẩn trọng để tránh các hoạt động trong một kiểm thử xâm nhập có thể thu hút sự chú ý của các nhà điều hành hoặc dịch vụ IDS",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/3",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Trong tính bảo mật của thông điệp, thông điệp được truyền phải chỉ được hiểu đúng bởi người nhận dự định",
+   "options": [
+    {
+     "content": "Người nhận",
+     "isCorrect": true
+    },
+    {
+     "content": "Người gửi",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ phận điều khiển",
+     "isCorrect": false
+    },
+    {
+     "content": "Người dịch",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/54",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Điều gì sau đây là đúng về fuzzing dựa trên đột biến?",
+   "options": [
+    {
+     "content": "Nó tạo ra mỗi đầu vào khác nhau bằng cách sửa đổi một đầu vào trước đó",
+     "isCorrect": true
+    },
+    {
+     "content": "Nó hoạt động bằng cách tạo ra các đột biến nhỏ trên chương trình mục tiêu để gây lỗi",
+     "isCorrect": false
+    },
+    {
+     "content": "Mỗi đầu vào là đột biến theo một ngữ pháp cụ thể",
+     "isCorrect": false
+    },
+    {
+     "content": "Nó chỉ hợp lý với fuzzing dựa trên tập tin, không phải fuzzing dựa trên mạng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/93",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Trong số các vấn đề lớp trình chiếu sau, vấn đề nào không phải là ví dụ?",
+   "options": [
+    {
+     "content": "Xử lý không tốt đầu vào không mong đợi có thể dẫn đến việc thực thi các hướng dẫn tùy ý",
+     "isCorrect": false
+    },
+    {
+     "content": "Sử dụng đầu vào cung cấp không đúng hoặc không được định hướng tốt",
+     "isCorrect": false
+    },
+    {
+     "content": "Những lỗ hổng mã hóa trong hệ thống có thể bị khai thác để ngăn chặn quyền riêng tư",
+     "isCorrect": false
+    },
+    {
+     "content": "Cơ chế xác thực yếu hoặc không tồn tại",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/89",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Mục đích của xác thực là gì trong số các mục sau?",
+   "options": [
+    {
+     "content": "Giới hạn các thao tác/dữ liệu mà người dùng có thể truy cập",
+     "isCorrect": true
+    },
+    {
+     "content": "Xác định xem người dùng có phải là kẻ tấn công không",
+     "isCorrect": false
+    },
+    {
+     "content": "Gắn cờ người dùng nếu họ vi phạm",
+     "isCorrect": false
+    },
+    {
+     "content": "Xác định người dùng là ai",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/84",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Các trạng thái cổng được xác định bởi Nmap là gì?",
+   "options": [
+    {
+     "content": "Hoạt động, không hoạt động, chờ",
+     "isCorrect": false
+    },
+    {
+     "content": "Mở, nửa mở, đóng",
+     "isCorrect": false
+    },
+    {
+     "content": "Mở, lọc, không lọc",
+     "isCorrect": true
+    },
+    {
+     "content": "Hoạt động, đóng, chưa sử dụng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/86",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "HARD",
+   "content": "Tại sao trình biên dịch không biết địa chỉ tuyệt đối của một biến cục bộ?",
+   "options": [
+    {
+     "content": "Chương trình không được phép tham chiếu đến bộ nhớ bằng địa chỉ tuyệt đối",
+     "isCorrect": false
+    },
+    {
+     "content": "Kích thước của địa chỉ phụ thuộc vào kiến trúc mà chương trình sẽ chạy trên",
+     "isCorrect": false
+    },
+    {
+     "content": "Là một biến được điều chỉnh theo ngăn xếp, nó có thể có địa chỉ khác nhau tùy thuộc vào lúc nào hàm chứa nó được gọi",
+     "isCorrect": true
+    },
+    {
+     "content": "Nhà viết trình biên dịch không giỏi những việc đó",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/81",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "WPA sử dụng hình thức mã hóa nào?",
+   "options": [
+    {
+     "content": "Khóa chia sẻ",
+     "isCorrect": false
+    },
+    {
+     "content": "LEAP",
+     "isCorrect": false
+    },
+    {
+     "content": "TKIP",
+     "isCorrect": true
+    },
+    {
+     "content": "AES",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/37",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Một tường lửa bộ lọc gói dữ liệu sẽ lọc ở",
+   "options": [
+    {
+     "content": "Lớp ứng dụng hoặc lớp vận chuyển",
+     "isCorrect": false
+    },
+    {
+     "content": "Lớp liên kết dữ liệu",
+     "isCorrect": false
+    },
+    {
+     "content": "Lớp vật lý",
+     "isCorrect": false
+    },
+    {
+     "content": "Lớp mạng hoặc lớp vận chuyển",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/53",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Độ dài khóa phụ tại mỗi vòng của DES là__________",
+   "options": [
+    {
+     "content": "32",
+     "isCorrect": false
+    },
+    {
+     "content": "56",
+     "isCorrect": true
+    },
+    {
+     "content": "48",
+     "isCorrect": false
+    },
+    {
+     "content": "64",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/2",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "KDC server của MIT sử dụng Kerberos có thời hạn tối đa của vé là 24 giờ (đối với phần lớn các người dùng chính). Điều gì đảm bảo rằng một vé Kerberos đã hết hạn không thể được sử dụng nữa?",
+   "options": [
+    {
+     "content": "Máy chủ Kerberos (KDC) từ chối thiết lập kết nối giữa khách hàng và máy chủ cho các vé đã hết hạn.",
+     "isCorrect": false
+    },
+    {
+     "content": "Khi khách hàng kết nối với một máy chủ, máy chủ thiết lập một bộ đếm thời gian 24 giờ để chấm dứt kết nối, đảm bảo rằng khách hàng không thể kết nối qua thời gian tối đa của vé.",
+     "isCorrect": false
+    },
+    {
+     "content": "Khi khách hàng kết nối với một máy chủ, máy chủ so sánh thời gian hết hạn của vé với đồng hồ hiện tại của máy chủ và từ chối xác thực người dùng nếu thời gian hết hạn của vé đã qua.",
+     "isCorrect": true
+    },
+    {
+     "content": "Khi khách hàng kết nối với một máy chủ, máy chủ gửi một truy vấn đến KDC để kiểm tra xem vé có còn hợp lệ với đồng hồ của KDC hay không, và từ chối xác thực người dùng nếu KDC báo cáo rằng vé đã hết hạn.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/15",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "_______________ là nút trung tâm của các hoạt động không dây 802.11.",
+   "options": [
+    {
+     "content": "WPA",
+     "isCorrect": false
+    },
+    {
+     "content": "Điểm truy cập",
+     "isCorrect": true
+    },
+    {
+     "content": "WAP",
+     "isCorrect": false
+    },
+    {
+     "content": "Cổng truy cập",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/67",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Những lợi ích nào của kiểm thử xâm nhập như sau?",
+   "options": [
+    {
+     "content": "Kết quả thường có thể tái sản xuất",
+     "isCorrect": true
+    },
+    {
+     "content": "Có chứng cứ đầy đủ về bảo mật: một bài kiểm tra sạch sẽ có nghĩa là hệ thống an toàn",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính tổng hợp của các thuộc tính bảo mật có nghĩa là các thành phần được kiểm tra là an toàn ngay cả khi các thành phần khác thay đổi",
+     "isCorrect": false
+    },
+    {
+     "content": "Làm cho mạng nơ-ron đối thủ hội tụ nhanh hơn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/97",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Cuộc tấn công tràn bộ đệm đầu tiên là gì?",
+   "options": [
+    {
+     "content": "Love Bug",
+     "isCorrect": false
+    },
+    {
+     "content": "SQL Slammer",
+     "isCorrect": false
+    },
+    {
+     "content": "Morris Worm",
+     "isCorrect": true
+    },
+    {
+     "content": "Code Red",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/47",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Trong các chế độ hoạt động mã hóa khối sau đây, chế độ nào không phải là chế độ hoạt động của mật mã khối?",
+   "options": [
+    {
+     "content": "ECB",
+     "isCorrect": false
+    },
+    {
+     "content": "CFB",
+     "isCorrect": false
+    },
+    {
+     "content": "CBF",
+     "isCorrect": true
+    },
+    {
+     "content": "CBC",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/90",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "EASY",
+   "content": "Thông điệp phải được mã hóa tại trang web của người gửi và giải mã tại",
+   "options": [
+    {
+     "content": "Trang web người gửi",
+     "isCorrect": false
+    },
+    {
+     "content": "Trang web",
+     "isCorrect": false
+    },
+    {
+     "content": "Trang web của người nhận",
+     "isCorrect": true
+    },
+    {
+     "content": "Hội nghị trực tuyến",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/8",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Tại sao các ứng dụng được phát triển bằng các ngôn ngữ như C, C++ dễ bị lỗi Buffer-overflow?",
+   "options": [
+    {
+     "content": "Không kiểm tra ranh giới chuỗi trong các hàm được xác định trước",
+     "isCorrect": true
+    },
+    {
+     "content": "Không kiểm tra lưu trữ trong bộ nhớ ngoài",
+     "isCorrect": false
+    },
+    {
+     "content": "Không kiểm tra khả năng xử lý",
+     "isCorrect": false
+    },
+    {
+     "content": "Không kiểm tra cơ sở dữ liệu",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/20",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Trong các yếu điểm của lớp vận chuyển sau đây, yếu điểm nào không thuộc về lớp vận chuyển?",
+   "options": [
+    {
+     "content": "Xử lý sai các biến không xác định hoặc định nghĩa kém chất lượng",
+     "isCorrect": false
+    },
+    {
+     "content": "Yếu điểm cho phép xác định thông tin máy chủ và các thuật ngữ khác",
+     "isCorrect": false
+    },
+    {
+     "content": "Quá tải cơ chế lớp vận chuyển",
+     "isCorrect": false
+    },
+    {
+     "content": "Truy cập mạng trái phép",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/46",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Một ___________ là một phương pháp mà cơ chế an ninh máy tính được bỏ qua để truy cập máy tính hoặc thông tin của nó mà không để lại dấu vết.",
+   "options": [
+    {
+     "content": "cửa chính",
+     "isCorrect": false
+    },
+    {
+     "content": "cửa sau",
+     "isCorrect": true
+    },
+    {
+     "content": "clickjacking",
+     "isCorrect": false
+    },
+    {
+     "content": "ghi phím",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/68",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "1. Framework __________ đã làm cho việc khai thác lỗ hổng trở nên dễ dàng như điểm và chuột.",
+   "options": [
+    {
+     "content": ".Net",
+     "isCorrect": false
+    },
+    {
+     "content": "Metasploit",
+     "isCorrect": true
+    },
+    {
+     "content": "Zeus",
+     "isCorrect": false
+    },
+    {
+     "content": "Ettercap",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/66",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "____________________ là sự dự đoán về việc truy cập trái phép hoặc phá vỡ máy tính hoặc dữ liệu thông qua các mạng không dây.",
+   "options": [
+    {
+     "content": "Truy cập không dây",
+     "isCorrect": false
+    },
+    {
+     "content": "Bảo mật không dây",
+     "isCorrect": true
+    },
+    {
+     "content": "Bảo mật có dây",
+     "isCorrect": false
+    },
+    {
+     "content": "Ứng dụng thiết bị có dây",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/63",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Các hệ điều hành cũ như _______ và các hệ điều hành dựa trên NT thường gặp phải lỗ hổng tấn công đầy đủ bộ đệm (buffer-overflow).",
+   "options": [
+    {
+     "content": "Windows 7",
+     "isCorrect": false
+    },
+    {
+     "content": "Chrome",
+     "isCorrect": false
+    },
+    {
+     "content": "IOS12",
+     "isCorrect": false
+    },
+    {
+     "content": "UNIX",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/73",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Sử dụng khóa đối xứng phiên giữa hai bên",
+   "options": [
+    {
+     "content": "Chỉ một lần",
+     "isCorrect": true
+    },
+    {
+     "content": "Hai lần",
+     "isCorrect": false
+    },
+    {
+     "content": "Nhiều lần",
+     "isCorrect": false
+    },
+    {
+     "content": "Phụ thuộc vào điều kiện",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/71",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Khi dữ liệu phải đến được người nhận chính xác như cách chúng được gửi, điều đó được gọi là",
+   "options": [
+    {
+     "content": "Bảo mật tin nhắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính toàn vẹn tin nhắn",
+     "isCorrect": true
+    },
+    {
+     "content": "Phản xạ tin nhắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Gửi tin nhắn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/4",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Trong các tùy chọn sau, cái nào là Trojan từ xa?",
+   "options": [
+    {
+     "content": "Troya",
+     "isCorrect": true
+    },
+    {
+     "content": "DaCryptic",
+     "isCorrect": false
+    },
+    {
+     "content": "BankerA",
+     "isCorrect": false
+    },
+    {
+     "content": "Game-Troj",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/70",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "HARD",
+   "content": "Việc triển khai openSSL trong “Remote Timing Attacks are Practical” (tác giả Brumley và Boneh) sử dụng những tối ưu hiệu suất sau: Chinese Remainder (CR), Montgomery Representation (MR), Karatsuba Multiplication (KM), and Repeated squaring and Sliding windows (RS). Nếu bạn tắt những tối ưu đã liệt kê trong danh sách, điều nào dưới đây sẽ ngăn chặn cuộc tấn công theo kênh thời gian như mô tả trong bài báo này?\n1. CR and MR\n2. CR",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/64",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Điều gì là tấn công phát lại (replay attack)?",
+   "options": [
+    {
+     "content": "Khi kẻ tấn công trả lời lại một tin nhắn được gửi đến nó bởi hệ thống",
+     "isCorrect": false
+    },
+    {
+     "content": "Một cuộc tấn công liên tục lặp lại, thăm dò để tìm điểm yếu",
+     "isCorrect": false
+    },
+    {
+     "content": "Một cuộc tấn công sử dụng các thông điệp của hệ thống và do đó không thể bị phòng thủ",
+     "isCorrect": false
+    },
+    {
+     "content": "Kẻ tấn công gửi lại một thông điệp đã bắt được, và trang web chấp nhận và phản hồi theo ý của kẻ tấn công",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/42",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Xác thực thông điệp là một dịch vụ vượt trội hơn",
+   "options": [
+    {
+     "content": "Bảo mật Nội dung thông điệp",
+     "isCorrect": false
+    },
+    {
+     "content": "Chính xác thông điệp",
+     "isCorrect": true
+    },
+    {
+     "content": "Tràn đổ thông điệp",
+     "isCorrect": false
+    },
+    {
+     "content": "Gửi thông điệp",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/7",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "____________ cũng là một phần của darknet được sử dụng để chuyển tập tin một cách ẩn danh.",
+   "options": [
+    {
+     "content": "Freenet",
+     "isCorrect": true
+    },
+    {
+     "content": "ARPANET",
+     "isCorrect": false
+    },
+    {
+     "content": "Stuxnet",
+     "isCorrect": false
+    },
+    {
+     "content": "Internet",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/79",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "___________________ tương tự như điểm truy cập (Access Point - AP) từ 802.11, và các nhà khai thác di động sử dụng nó để cung cấp phạm vi sóng.",
+   "options": [
+    {
+     "content": "Trạm Tín Hiệu Cơ Bản",
+     "isCorrect": false
+    },
+    {
+     "content": "Trạm Phát Sóng Cơ Bản",
+     "isCorrect": false
+    },
+    {
+     "content": "Trạm Truyền Nhận Cơ Bản",
+     "isCorrect": true
+    },
+    {
+     "content": "Trạm Truyền Nhận",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/85",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Trong các tiêu chuẩn mã hóa bảo mật sau, tiêu chuẩn nào yếu nhất?",
+   "options": [
+    {
+     "content": "WEP",
+     "isCorrect": true
+    },
+    {
+     "content": "WPA",
+     "isCorrect": false
+    },
+    {
+     "content": "WPA2",
+     "isCorrect": false
+    },
+    {
+     "content": "WPA3",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/36",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Một chữ ký số cần có",
+   "options": [
+    {
+     "content": "Hệ thống khóa riêng tư",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ thống khóa chung",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ thống khóa công khai",
+     "isCorrect": true
+    },
+    {
+     "content": "Tất cả các hệ thống trên",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/44",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Giả sử rằng đã thành công thiết lập một kết nối TLS giữa một khách hàng và một máy chủ. Thiết lập phiên bao gồm kiểm tra chứng chỉ của máy chủ và thực hiện trao đổi DiffieHelmann, nhưng khách hàng không cung cấp chứng chỉ của một khách hàng. Hơn nữa, giả sử rằng khách hàng và máy chủ là trung thực, rằng khách hàng và máy chủ không rò rỉ khóa của họ và mật mã hóa tốt. TLS bảo vệ chống lại cuộc tấn công nào sau đây?\n1. Một kẻ tấn công thay thế các byte được gửi bởi một khách hàng với các byte do kẻ tấn công chọn.\n2. Một kẻ tấn công đọc các byte văn bản thuần túy được gửi bởi một khách hàng.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/10",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Tràn số nguyên xảy ra khi",
+   "options": [
+    {
+     "content": "kết quả của biểu thức số nguyên \"quấn lại\"; thay vì tạo ra một số rất lớn, một số rất nhỏ (hoặc âm) được tạo ra",
+     "isCorrect": false
+    },
+    {
+     "content": "một số nguyên được sử dụng như là một con trỏ",
+     "isCorrect": false
+    },
+    {
+     "content": "một số nguyên được sử dụng để truy cập một bộ đệm vượt quá giới hạn của bộ đệm",
+     "isCorrect": false
+    },
+    {
+     "content": "không còn chỗ để chứa số nguyên trong chương trình",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/11",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "HARD",
+   "content": "Hãy giả sử HH là một chức năng băm Merkle-Damgard là H:X^≤ L → TH:X^≤L  →T. Xây dựng một MAC từ HH như sau:\\ \\ S(k,m) = H(k \\| m)  S(k,m)=H(k∥m). MAC này không an toàn vì:",
+   "options": [
+    {
+     "content": "Bất cứ ai cũng có thể tính được H(w \\| k \\| m \\| PB)H(w∥k∥m∥PB) cho bất kỳ giá trị w nào, với H(k \\| m)H(k∥m) đã cho",
+     "isCorrect": false
+    },
+    {
+     "content": "Bất cứ ai cũng có thể tính được H(k \\| m \\| w)H(k∥m∥w) cho bất kỳ giá trị w nào, với H(k \\| m)H(k∥m) đã cho",
+     "isCorrect": false
+    },
+    {
+     "content": "Bất cứ ai cũng có thể tính được H(k \\| m \\| PB \\| w)H(k∥m∥PB∥w) cho bất kỳ giá trị w nào, với H(k \\| m)H(k∥m) đã cho",
+     "isCorrect": true
+    },
+    {
+     "content": "Bất cứ ai cũng có thể tính được H( k \\| m )H(k∥m) cho bất kỳ giá trị m nào",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/14",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Trong những lựa chọn sau, cái nào không phải là lỗ hổng bảo mật?",
+   "options": [
+    {
+     "content": "Nghe trộm",
+     "isCorrect": false
+    },
+    {
+     "content": "Tấn công XSS (Cross-site scripting)",
+     "isCorrect": false
+    },
+    {
+     "content": "Xác thực",
+     "isCorrect": true
+    },
+    {
+     "content": "Tấn công SQL Injection",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/18",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Làm thế nào để ngăn chặn tấn công SQL injection?",
+   "options": [
+    {
+     "content": "Escape các truy vấn",
+     "isCorrect": true
+    },
+    {
+     "content": "Ngắt các yêu cầu",
+     "isCorrect": false
+    },
+    {
+     "content": "Hợp nhất các bảng",
+     "isCorrect": false
+    },
+    {
+     "content": "Tất cả các phương án trên",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/34",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Phương thức xác thực nào sau đây là đúng?",
+   "options": [
+    {
+     "content": "Câu hỏi bảo mật",
+     "isCorrect": false
+    },
+    {
+     "content": "Nhận dạng sinh trắc học",
+     "isCorrect": false
+    },
+    {
+     "content": "Mã SMS",
+     "isCorrect": false
+    },
+    {
+     "content": "Tất cả các phương án trên",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/39",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Cái nào sau đây liên quan đến phát hiện xâm nhập mạng và phân tích lưu lượng thời gian thực?",
+   "options": [
+    {
+     "content": "John the Ripper",
+     "isCorrect": false
+    },
+    {
+     "content": "L0phtCrack",
+     "isCorrect": false
+    },
+    {
+     "content": "Snort",
+     "isCorrect": true
+    },
+    {
+     "content": "Nessus",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/92",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Làm thế nào để phát hiện giả mạo địa chỉ IP?",
+   "options": [
+    {
+     "content": "Cài đặt và cấu hình một hệ thống phát hiện xâm nhập (IDS) có thể đọc được phần tiêu đề IP",
+     "isCorrect": false
+    },
+    {
+     "content": "So sánh giá trị TTL của địa chỉ thực tế và bị giả mạo",
+     "isCorrect": true
+    },
+    {
+     "content": "Triển khai một tường lửa cho mạng",
+     "isCorrect": false
+    },
+    {
+     "content": "Xác định tất cả các phiên TCP được khởi tạo nhưng không hoàn tất thành công",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/23",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Mã hóa khóa công khai có ưu điểm hơn Mật mã đối xứng vì",
+   "options": [
+    {
+     "content": "Tốc độ",
+     "isCorrect": false
+    },
+    {
+     "content": "Dung lượng",
+     "isCorrect": false
+    },
+    {
+     "content": "Trao đổi khóa",
+     "isCorrect": true
+    },
+    {
+     "content": "Chiều dài khóa",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/88",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Một khối mã luồng có thể có tính bảo mật tuyệt đối không?",
+   "options": [
+    {
+     "content": "Có, nếu PRG thực sự “an toàn”",
+     "isCorrect": false
+    },
+    {
+     "content": "Không, không có bất kỳ khối mã nào có tính bảo mật tuyệt đối",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, mọi khối mã đều có tính bảo mật tuyệt đối",
+     "isCorrect": false
+    },
+    {
+     "content": "Không, do độ dài khóa ngắn hơn độ dài thông điệp",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/28",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Giả sử bạn muốn sử dụng fuzzing trên một chương trình để tìm lỗi bộ nhớ, câu nào sau đây là đúng?",
+   "options": [
+    {
+     "content": "Bạn không nên sử dụng công cụ fuzz dựa trên ngữ pháp vì nó tuân thủ ngữ pháp nên sẽ không tìm thấy lỗi bộ nhớ",
+     "isCorrect": false
+    },
+    {
+     "content": "Biên dịch chương trình với trình phát hiện lỗi địa chỉ (ASAN) sẽ làm cho việc tái tạo lỗi khó hơn",
+     "isCorrect": false
+    },
+    {
+     "content": "Biên dịch chương trình với trình phát hiện lỗi địa chỉ (ASAN) sẽ làm cho nguồn gốc của lỗi bộ nhớ dễ tìm hơn",
+     "isCorrect": true
+    },
+    {
+     "content": "Fuzzing không tìm thấy lỗi bộ nhớ, nó tìm thấy các trường hợp chương trình dừng hoặc gặp sự cố",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/82",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Giả sử một hộp tìm kiếm của một ứng dụng chỉ có thể chứa tối đa 200 từ và bạn đã chèn nhiều hơn thế vào và nhấn nút tìm kiếm; hệ thống sẽ bị đóng. Thông thường điều này là do hạn chế của __________",
+   "options": [
+    {
+     "content": "bộ đệm",
+     "isCorrect": true
+    },
+    {
+     "content": "bộ nhớ ngoài",
+     "isCorrect": false
+    },
+    {
+     "content": "sức mạnh xử lý",
+     "isCorrect": false
+    },
+    {
+     "content": "bộ nhớ địa phương",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/51",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Mã hóa và giải mã cung cấp tính bảo mật hoặc tính kín, nhưng không",
+   "options": [
+    {
+     "content": "Xác thực",
+     "isCorrect": false
+    },
+    {
+     "content": "Toàn vẹn",
+     "isCorrect": true
+    },
+    {
+     "content": "Sự riêng tư",
+     "isCorrect": false
+    },
+    {
+     "content": "Tất cả các phương án trên",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/1",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "HARD",
+   "content": "Giả sử rằng kết nối TLS đã được thiết lập thành công giữa máy khách và máy chủ. Việc thiết lập phiên đã bao gồm kiểm tra chứng chỉ máy chủ và thực hiện một trao đổi DiffieHelmann, nhưng máy khách không cung cấp chứng chỉ máy khách. Hơn nữa, giả sử rằng máy khách và máy chủ là trung thực, máy khách và máy chủ không rò rỉ khóa của họ và mã hóa là tốt. TLS bảo vệ chống lại cuộc tấn công nào sau đây?\n1. Kẻ tấn công tái phát các byte mà máy khách gửi trước đó.\n2. Kẻ tấn công ngụy trang thành máy chủ.",
+   "options": [
+    {
+     "content": "Đúng, Đúng",
+     "isCorrect": true
+    },
+    {
+     "content": "Sai, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Đúng, Sai",
+     "isCorrect": false
+    },
+    {
+     "content": "Sai, Đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/77",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Trong một cuộc tấn công _____________, dữ liệu phụ chứa một số hướng dẫn cụ thể trong bộ nhớ để thực hiện một số hành động được tiêm vào bởi tin tặc hoặc kiểm thử xâm nhập để xâm nhập hệ thống.",
+   "options": [
+    {
+     "content": "Phishing",
+     "isCorrect": false
+    },
+    {
+     "content": "MiTM",
+     "isCorrect": false
+    },
+    {
+     "content": "Tràn bộ đệm",
+     "isCorrect": true
+    },
+    {
+     "content": "Clickjacking",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/9",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "MEDIUM",
+   "content": "Tấn công trung gian có thể đe dọa tính bảo mật của phương pháp Diffie Hellman nếu hai bên không được xác thực",
+   "options": [
+    {
+     "content": "Đã tham gia",
+     "isCorrect": false
+    },
+    {
+     "content": "Đã xác thực",
+     "isCorrect": true
+    },
+    {
+     "content": "Đã gửi",
+     "isCorrect": false
+    },
+    {
+     "content": "Đã chia sẻ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/29",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "HARD",
+   "content": "Dựa trên bài báo “SoK: SSL và HTTPS: Đánh giá lại những thách thức trước đó và đánh giá các cải thiện mô hình chứng thực giấy phép”, câu nào sau đây là sai?",
+   "options": [
+    {
+     "content": "Chứng chỉ DV hợp lệ mang lại sự tin tưởng hơn cho người dùng rằng họ đang kết nối đến bên nhận đích thực hơn so với chứng chỉ EV hợp lệ.",
+     "isCorrect": true
+    },
+    {
+     "content": "OCSP stapling cho phép máy chủ chứng minh với trình duyệt rằng chứng chỉ của nó chưa bị thu hồi.",
+     "isCorrect": false
+    },
+    {
+     "content": "DANE làm cho khó khăn hơn cho một kẻ thù khi thực hiện cuộc tấn công SSL stripping.",
+     "isCorrect": false
+    },
+    {
+     "content": "Server key-pinning làm cho khó khăn hơn đối với kẻ thù trong việc thuyết phục một CA cấp chứng chỉ cho một trang web và thực hiện cuộc tấn công MITM trên trang web đó.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/50",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Các ứng dụng được phát triển bởi các ngôn ngữ lập trình như ____ và ______ thường mắc phải lỗi tràn bộ đệm.",
+   "options": [
+    {
+     "content": "C, Ruby",
+     "isCorrect": false
+    },
+    {
+     "content": "Python, Ruby",
+     "isCorrect": false
+    },
+    {
+     "content": "C, C++",
+     "isCorrect": true
+    },
+    {
+     "content": "Tcl, C#",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/35",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Thường thì vượt quá phạm vi bộ đệm xảy ra khi nào?",
+   "options": [
+    {
+     "content": "khi ghi vào một con trỏ đã được giải phóng",
+     "isCorrect": false
+    },
+    {
+     "content": "khi sao chép một bộ đệm từ ngăn xếp sang phân vùng tĩnh",
+     "isCorrect": false
+    },
+    {
+     "content": "khi sử dụng một con trỏ để truy cập vào bộ nhớ không được cấp phát cho nó",
+     "isCorrect": true
+    },
+    {
+     "content": "khi chương trình nhận thấy rằng bộ đệm đã đầy, và vì vậy bắt đầu từ chối các yêu cầu",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/40",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "Tính bảo mật hoặc tính riêng tư của thông điệp có nghĩa là người gửi và người nhận mong đợi",
+   "options": [
+    {
+     "content": "Tính toàn vẹn",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính bảo mật",
+     "isCorrect": true
+    },
+    {
+     "content": "Xác thực",
+     "isCorrect": false
+    },
+    {
+     "content": "Không thể từ chối",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/30",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Công cụ nào có thể được sử dụng để thực hiện liệt kê SNMP?",
+   "options": [
+    {
+     "content": "DNSlookup",
+     "isCorrect": false
+    },
+    {
+     "content": "Whois",
+     "isCorrect": false
+    },
+    {
+     "content": "Nslookup",
+     "isCorrect": false
+    },
+    {
+     "content": "Trình duyệt mạng IP",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/55",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "Các loại kiểm tra quét là gì?",
+   "options": [
+    {
+     "content": "Cổng, mạng, và dịch vụ",
+     "isCorrect": false
+    },
+    {
+     "content": "Mạng, lỗ hổng, và cổng",
+     "isCorrect": true
+    },
+    {
+     "content": "Passive, active, và interactive",
+     "isCorrect": false
+    },
+    {
+     "content": "Máy chủ, khách hàng, và mạng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/95",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "Tại sao lại sử dụng ping sweep?",
+   "options": [
+    {
+     "content": "Nhằm xác định hệ thống đang hoạt động",
+     "isCorrect": true
+    },
+    {
+     "content": "Nhằm tìm kiếm hệ thống đang hoạt động",
+     "isCorrect": false
+    },
+    {
+     "content": "Nhằm xác định các cổng mở",
+     "isCorrect": false
+    },
+    {
+     "content": "Nhằm tìm kiếm tường lửa",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/41",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Khi một người dùng không dây xác thực vào bất kỳ AP nào, cả hai đều đi qua quá trình xác thực bốn bước được gọi là _____________",
+   "options": [
+    {
+     "content": "AP-handshaking",
+     "isCorrect": false
+    },
+    {
+     "content": "4-way handshake",
+     "isCorrect": true
+    },
+    {
+     "content": "4-way connection",
+     "isCorrect": false
+    },
+    {
+     "content": "wireless handshaking",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/5",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "MEDIUM",
+   "content": "______________ là lỗi lập trình phổ biến trong ứng dụng mà các nhà phát triển có thể khai thác để xâm nhập hoặc làm hỏng hệ thống của bạn.",
+   "options": [
+    {
+     "content": "Rò rỉ bộ nhớ",
+     "isCorrect": false
+    },
+    {
+     "content": "Tràn bộ đệm",
+     "isCorrect": true
+    },
+    {
+     "content": "Ít công suất xử lý",
+     "isCorrect": false
+    },
+    {
+     "content": "Lập trình không hiệu quả",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/16",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "EASY",
+   "content": "Trong MD-5 độ dài của thông điệp băm là",
+   "options": [
+    {
+     "content": "160",
+     "isCorrect": false
+    },
+    {
+     "content": "128",
+     "isCorrect": true
+    },
+    {
+     "content": "64",
+     "isCorrect": false
+    },
+    {
+     "content": "54",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/87",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Stack là bộ nhớ để lưu trữ",
+   "options": [
+    {
+     "content": "Các biến địa phương",
+     "isCorrect": true
+    },
+    {
+     "content": "Mã chương trình",
+     "isCorrect": false
+    },
+    {
+     "content": "Thư viện liên kết động",
+     "isCorrect": false
+    },
+    {
+     "content": "Các biến toàn cục",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/45",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Trong các công cụ sau, cái nào là công cụ Sniffing lưu lượng mạng không dây?",
+   "options": [
+    {
+     "content": "Maltego",
+     "isCorrect": false
+    },
+    {
+     "content": "BurpSuit",
+     "isCorrect": false
+    },
+    {
+     "content": "Nessus",
+     "isCorrect": false
+    },
+    {
+     "content": "Wireshark",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:computer_security/test/98",
+   "topic": "Bảo mật máy tính",
+   "lesson": "An toàn thông tin",
+   "difficulty": "EASY",
+   "content": "______________ có thể làm bạn mất tiền bằng cách gửi tin nhắn văn bản từ số điện thoại di động của bạn.",
+   "options": [
+    {
+     "content": "IM – Trojan",
+     "isCorrect": false
+    },
+    {
+     "content": "Backdoor Trojan",
+     "isCorrect": false
+    },
+    {
+     "content": "SMS Trojan",
+     "isCorrect": true
+    },
+    {
+     "content": "Ransom Trojan",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "vmlu:20-0001",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Phát biểu nào dưới đây KHÔNG ĐÚNG về Hệ điều hành?",
+   "options": [
+    {
+     "content": "Hệ điều hành quản lý các phần cứng máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành trực tiếp điều khiển hoạt động cho từng thiết bị phần cứng",
+     "isCorrect": true
+    },
+    {
+     "content": "Hệ điều hành hỗ trợ phần mềm giao tiếp phần cứng trên máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành hỗ trợ người dùng điều hành máy tính",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0002",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Điều gì là ĐÚNG khi một máy tính không có Hệ điều hành",
+   "options": [
+    {
+     "content": "Các ứng dụng vẫn chạy bình thường trên máy tính đó",
+     "isCorrect": false
+    },
+    {
+     "content": "CPU vẫn tiếp nhận và thực thi các lệnh từ người dùng",
+     "isCorrect": false
+    },
+    {
+     "content": "Các ứng dụng và lệnh người dùng không thể thực thi trên máy tính",
+     "isCorrect": true
+    },
+    {
+     "content": "Người dùng vẫn cài đặt phần mềm vào máy tính như bình thường",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0003",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Trong phân lớp hệ thống máy tính, Hệ điều hành thuộc vị trí nào",
+   "options": [
+    {
+     "content": "Hệ điều hành thuộc lớp cuối cùng, kế trên là lớp phần cứng",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành thuộc lớp trên cùng, kế dưới là lớp ứng dụng",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành nằm giữa lớp phần cứng và lớp ứng dụng",
+     "isCorrect": true
+    },
+    {
+     "content": "Hệ điều hành nằm giữa lớp phần cứng và lớp người dùng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0004",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Dưới góc độ cơ bản, Hệ điều hành được định nghĩa là:",
+   "options": [
+    {
+     "content": "Là một phần mềm chạy trên máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Là một chương trình quản lý phần cứng máy tính",
+     "isCorrect": true
+    },
+    {
+     "content": "Là một chương trình bảo vệ phần cứng máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Là một phần mềm quản lý các phần mềm khác",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0005",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Trong các thành phần của hệ thống máy tính, thành phần nào trực tiếp quản lý các tài nguyên phần cứng:",
+   "options": [
+    {
+     "content": "Người dùng",
+     "isCorrect": false
+    },
+    {
+     "content": "Các phần mềm",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành",
+     "isCorrect": true
+    },
+    {
+     "content": "Dữ liệu",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0006",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Chức năng của Hệ điều hành là gì?",
+   "options": [
+    {
+     "content": "Cấp phát tài nguyên phần cứng cho các ứng dung",
+     "isCorrect": false
+    },
+    {
+     "content": "Điều khiển, định thời thực thi các chương trình",
+     "isCorrect": false
+    },
+    {
+     "content": "Hỗ trợ người dùng giao tiếp với máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Tất cả các tính năng trên",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0001",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Tầng nào trong mô hình OSI có chức năng dùng để tạo ra những gói tin ?",
+   "options": [
+    {
+     "content": "Data Link",
+     "isCorrect": false
+    },
+    {
+     "content": "Transport",
+     "isCorrect": false
+    },
+    {
+     "content": "Physical",
+     "isCorrect": false
+    },
+    {
+     "content": "Network",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0002",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Khi dữ liệu được đóng gói, thứ tự nào là đúng?",
+   "options": [
+    {
+     "content": "Segment, data, frame, packet, bit",
+     "isCorrect": false
+    },
+    {
+     "content": "Data, segment, packet, frame, bit",
+     "isCorrect": true
+    },
+    {
+     "content": "Segment, packet, data, frame, bit",
+     "isCorrect": false
+    },
+    {
+     "content": "Data, segment, frame, packet, bit",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0003",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "PDU( Protocol Data Unit) tại tầng Network của mô hình OSI được gọi là gì ?",
+   "options": [
+    {
+     "content": "Transport",
+     "isCorrect": false
+    },
+    {
+     "content": "Segment",
+     "isCorrect": false
+    },
+    {
+     "content": "Packet",
+     "isCorrect": true
+    },
+    {
+     "content": "Frame",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0004",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Sự phân đoạn dòng dữ liệu xảy ra tại tầng nào của mô hình OSI ?",
+   "options": [
+    {
+     "content": "Transport",
+     "isCorrect": true
+    },
+    {
+     "content": "Network",
+     "isCorrect": false
+    },
+    {
+     "content": "Physical",
+     "isCorrect": false
+    },
+    {
+     "content": "Data link",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0005",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "Tầng nào trong mô hình OSI có chức năng chuyển đổi dữ liệu ?",
+   "options": [
+    {
+     "content": "Application",
+     "isCorrect": false
+    },
+    {
+     "content": "Presentation",
+     "isCorrect": true
+    },
+    {
+     "content": "Transport",
+     "isCorrect": false
+    },
+    {
+     "content": "Network",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0001",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Máy tính điện tử là gì?",
+   "options": [
+    {
+     "content": "Thiết bị lưu trữ thông tin",
+     "isCorrect": false
+    },
+    {
+     "content": "Thiết bị số hóa và biến đổi thông tin",
+     "isCorrect": false
+    },
+    {
+     "content": "Thiết bị lưu trữ và xử lý thông tin",
+     "isCorrect": true
+    },
+    {
+     "content": "Thiết bị tạo và biến đổi thông tin",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0002",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Máy tính đầu tiên ENIAC sử dụng linh kiện nào trong số các linh kiện sau?",
+   "options": [
+    {
+     "content": "Transistor lưỡng cực",
+     "isCorrect": false
+    },
+    {
+     "content": "Transistor trường",
+     "isCorrect": false
+    },
+    {
+     "content": "Đèn điện tử",
+     "isCorrect": true
+    },
+    {
+     "content": "IC bán dẫn",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0003",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Trong các phát biểu sau, phát biểu nào đúng?",
+   "options": [
+    {
+     "content": "Phần cứng của máy tính bao gồm các đối tượng vật lý như: bản mạch chính, bộ nhớ RAM, ROM, đĩa cứng, màn hình",
+     "isCorrect": true
+    },
+    {
+     "content": "Phần cứng của máy tính bao gồm các đối tượng như: bản mạch chính, bộ nhớ RAM, bộ nhớ ROM, đĩa cứng, màn hình và chương trình được cài đặt trong ROM",
+     "isCorrect": false
+    },
+    {
+     "content": "Phần cứng của máy tính là chương trình được cài đặt trong bộ nhớ ROM",
+     "isCorrect": false
+    },
+    {
+     "content": "Phần cứng của máy tính chính là bộ xử lý trung tâm",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0004",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Các thành phần cơ bản của một máy tính gồm:",
+   "options": [
+    {
+     "content": "Bộ nhớ trong, CPU và khối phối ghép vào ra",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ trong, CPU và thiết bị ngoại vi",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ trong, CPU, khối phối ghép vào ra và thiết bị ngoại vi",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ trong, CPU, bộ nhớ ngoài, bộ phối ghép vào ra và thiết bị ngoại vi",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0005",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Phần dẻo (Firmware) trong máy tính là gì?",
+   "options": [
+    {
+     "content": "Phần mềm được đặt vào bên trong các mạch điện tử trong quá trình sản xuất",
+     "isCorrect": true
+    },
+    {
+     "content": "Hệ điều hành",
+     "isCorrect": false
+    },
+    {
+     "content": "Các Driver cho các thiết bị phần cứng và các mạch hỗ trợ phối ghép vào ra cho máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Phần mềm hệ thống",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0006",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Một ví dụ về phần dẻo (Firmware) trong máy tính là:",
+   "options": [
+    {
+     "content": "Hệ điều hành MS DOS",
+     "isCorrect": false
+    },
+    {
+     "content": "Chương trình điều khiển trong ROM BIOS",
+     "isCorrect": true
+    },
+    {
+     "content": "Chương trình Driver cho Card màn hình của máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Phần mềm ứng dụng của người dùng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0007",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Kernel của Hệ điều hành là gì?",
+   "options": [
+    {
+     "content": "Là lớp nhân quản lý, điều phối các chương trình, phần cứng",
+     "isCorrect": true
+    },
+    {
+     "content": "Là các chương trình điều khiển thiết bị phần cứng",
+     "isCorrect": false
+    },
+    {
+     "content": "Là các ứng dụng",
+     "isCorrect": false
+    },
+    {
+     "content": "Là trình biên dịch",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0008",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Shell của Hệ điều hành là gì?",
+   "options": [
+    {
+     "content": "Là lớp nhân quản lý, điều phối các chương trình, phần cứng",
+     "isCorrect": false
+    },
+    {
+     "content": "Là các chương trình điều khiển thiết bị phần cứng",
+     "isCorrect": false
+    },
+    {
+     "content": "Là lớp chương trình hỗ trợ giao tiếp của người dùng với Kernel",
+     "isCorrect": true
+    },
+    {
+     "content": "Là trình biên dịch",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0009",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Trong hệ thống máy tính, người dùng phát lệnh cho Hệ điều hành thực thi thông qua lớp nào?",
+   "options": [
+    {
+     "content": "Lớp Shell",
+     "isCorrect": true
+    },
+    {
+     "content": "Lớp Driver",
+     "isCorrect": false
+    },
+    {
+     "content": "Lớp Kernel",
+     "isCorrect": false
+    },
+    {
+     "content": "Lớp Hardware",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0010",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Vai trò của trình biên dịch (Compilers) bên trong một Hệ điều hành là gì?",
+   "options": [
+    {
+     "content": "Biên dịch các lệnh của Driver để điều khiển phần cứng,",
+     "isCorrect": false
+    },
+    {
+     "content": "Biên dịch các lệnh của Applications để CPU thực thi,",
+     "isCorrect": true
+    },
+    {
+     "content": "Biên dịch các lệnh của Kernel để quản lý ứng dụng",
+     "isCorrect": false
+    },
+    {
+     "content": "Biên dịch các lệnh của Users để điều khiển phần cứng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0013",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Để đáp ứng vai trò của Hệ điều hành, kiến trúc cơ bản của Hệ điều hành gồm các thành phần:",
+   "options": [
+    {
+     "content": "Nhân, vỏ, giao diện người dùng",
+     "isCorrect": true
+    },
+    {
+     "content": "Bộ khởi động, nhân, bộ lập trình vỏ",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ cấp tài nguyên, chương trình kiểm soát, nhân (kernel)",
+     "isCorrect": false
+    },
+    {
+     "content": "Nhân, vỏ, hệ thống vector ngắt, bộ định thời",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0014",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Terminal trong Hệ điều hành Linux là dạng gì?",
+   "options": [
+    {
+     "content": "Là lớp Shell đặt trong Kernel",
+     "isCorrect": false
+    },
+    {
+     "content": "Là lớp Kernel dưới dạng ứng dụng",
+     "isCorrect": false
+    },
+    {
+     "content": "Là lớp Kernel đặt trong Shell",
+     "isCorrect": false
+    },
+    {
+     "content": "Là lớp Shell dưới dạng một ứng dụng",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0015",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "EASY",
+   "content": "Hệ điều hành Windows 10 cung cấp giao diện người dùng (User interface) theo dạng nào?",
+   "options": [
+    {
+     "content": "Command line interface (CLI)",
+     "isCorrect": false
+    },
+    {
+     "content": "Graphic User Interface (GUI)",
+     "isCorrect": false
+    },
+    {
+     "content": "Cả 2 dạng GUI và CLI",
+     "isCorrect": true
+    },
+    {
+     "content": "Window User Interface (WUI)",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0016",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Lịch sử phát triển của Hệ điều hành bùng nổ trong theo thời đại công nghệ điện tử nào?",
+   "options": [
+    {
+     "content": "Công nghệ điện tử dùng đèn chân không (vacuum)",
+     "isCorrect": false
+    },
+    {
+     "content": "Công nghệ điện tử dùng bán dẫn (transistors)",
+     "isCorrect": false
+    },
+    {
+     "content": "Công nghệ điện tử dùng mạch tích hợp (Integrated Circuits – IC)",
+     "isCorrect": false
+    },
+    {
+     "content": "Công nghệ điện tử dùng VLSI (Very large-scale integration)",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0017",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Hệ điều hành thực hiện các tác vụ lần lượt theo những chỉ thị đã được xác định trướC. Tên gọi của Hệ điều hành đó là:",
+   "options": [
+    {
+     "content": "Hệ điều hành xử lý theo lô đơn giản",
+     "isCorrect": true
+    },
+    {
+     "content": "Hệ điều hành xử lý đa chương",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành chia sẻ thời gian",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành xử lý thời gian thực",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0018",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Đâu là ưu điểm chính của Hệ thống xử lý đa chương (multiprogramming system)?",
+   "options": [
+    {
+     "content": "Chương trình khi nạp vào bộ nhớ sẽ được xử lý hoàn thành ngay lập tức",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ thống chạy được nhiều chương trình cùng lúc",
+     "isCorrect": true
+    },
+    {
+     "content": "Không cần thiết lập định thời công việc (job scheduling) và qu3n lý bộ nhớ",
+     "isCorrect": false
+    },
+    {
+     "content": "Tối ưu sử dụng bộ nhớ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0019",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Mục dích chính của Hệ thống xử lý đa chương (multiprogramming system) là gì?",
+   "options": [
+    {
+     "content": "Thực hiện đồng thời nhiều chương trình",
+     "isCorrect": false
+    },
+    {
+     "content": "Tận dụng thời gian nhàn rỗi của CPU",
+     "isCorrect": true
+    },
+    {
+     "content": "Chia sẻ thời gian giữa các chương trình",
+     "isCorrect": false
+    },
+    {
+     "content": "Tận dụng RAM, ROM khi đọc ghi",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0020",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "HARD",
+   "content": "Điều kiện nào sau đây KHÔNG CẦN cho hoạt động đa chương của hệ điều hành?",
+   "options": [
+    {
+     "content": "Định thời CPU (CPU scheduling)",
+     "isCorrect": false
+    },
+    {
+     "content": "Quản lý bộ nhớ (memory management)",
+     "isCorrect": false
+    },
+    {
+     "content": "Cấp phát tài nguyên (đĩa, máy in…)",
+     "isCorrect": false
+    },
+    {
+     "content": "Ứng dụng được lập trình đa nhiệm",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0021",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Phát biểu nào sau đây KHÔNG ĐÚNG với hệ thống chia sẻ thời gian (time-sharing)?",
+   "options": [
+    {
+     "content": "Time-sharing là một hệ thống đa nhiệm (multi-tasking)",
+     "isCorrect": false
+    },
+    {
+     "content": "Time-sharing yêu cầu thời gian chuyển đổi giữa các tác vụ rất ngắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Time-sharing yêu cầu phải định thời CPU",
+     "isCorrect": false
+    },
+    {
+     "content": "Time-sharing yêu cầu hoàn thành xong nhiệm vụ 1 mới chia sẻ cho nhiệm vụ 2",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:20-0022",
+   "topic": "Hệ điều hành",
+   "lesson": "Hệ điều hành",
+   "difficulty": "MEDIUM",
+   "content": "Hệ điều hành nào sau đây đòi hỏi phải thực hiện đầy đủ các tác vụ: Quản lý tiến trình, Định thời CPU, Quản lý bộ nhớ, Quản lý cấp phát tài nguyên, Quản lý file?",
+   "options": [
+    {
+     "content": "Hệ điều hành xử lý đơn chương",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành xử lý theo lô đơn giản",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành xử lý đa chương",
+     "isCorrect": false
+    },
+    {
+     "content": "Hệ điều hành xử lý chia sẻ thời gian (Time-sharing)",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0006",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Lớp nào trong mô hình OSI thực hiện việc chọn đường và chuyển tiếp thông tin; thực hiện kiểm soát luồng dữ liệu và cắt/hợp dữ liệu?",
+   "options": [
+    {
+     "content": "Session",
+     "isCorrect": false
+    },
+    {
+     "content": "Network",
+     "isCorrect": true
+    },
+    {
+     "content": "Transport",
+     "isCorrect": false
+    },
+    {
+     "content": "Data link",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0007",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "Phương thức trao đổi thông tin nào mà trong đó cả hai bên đều có thể đồng thời gửi dữ liệu đi ?",
+   "options": [
+    {
+     "content": "Full – duplex",
+     "isCorrect": true
+    },
+    {
+     "content": "Simplex",
+     "isCorrect": false
+    },
+    {
+     "content": "Half – duplex",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu a và c đều đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0008",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Lý do nào sau đây ảnh hưởng đến việc nghẽn mạch đối với mạng LAN?",
+   "options": [
+    {
+     "content": "Quá nhiều người sử dụng",
+     "isCorrect": false
+    },
+    {
+     "content": "Không đủ băng thông",
+     "isCorrect": false
+    },
+    {
+     "content": "Cơn bão truyền đại chúng (broadcast storm)",
+     "isCorrect": false
+    },
+    {
+     "content": "Cả 3 câu đều đúng",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0009",
+   "topic": "Mạng máy tính",
+   "lesson": "Mạng máy tính",
+   "difficulty": "EASY",
+   "content": "Để triển khai một mạng vừa, mà loại mạng này không bị ảnh hưởng bởi tính chịu nhiễu EMI, loại cáp nào ta nên sử dụng ?",
+   "options": [
+    {
+     "content": "Cáp xoắn",
+     "isCorrect": false
+    },
+    {
+     "content": "Cáp đồng trục mảnh",
+     "isCorrect": false
+    },
+    {
+     "content": "Cáp quang",
+     "isCorrect": true
+    },
+    {
+     "content": "Cáp đồng trục dày",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0010",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Số thập phân nào là đúng nhất cho số nhị phân 10011101 ?",
+   "options": [
+    {
+     "content": "159",
+     "isCorrect": false
+    },
+    {
+     "content": "157",
+     "isCorrect": true
+    },
+    {
+     "content": "185",
+     "isCorrect": false
+    },
+    {
+     "content": "167",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0011",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "MEDIUM",
+   "content": "Giao thức nào được sử dụng để tìm ra địa chỉ phần cứng của một thiết bị nội bộ ?",
+   "options": [
+    {
+     "content": "ICMP",
+     "isCorrect": false
+    },
+    {
+     "content": "ARP",
+     "isCorrect": true
+    },
+    {
+     "content": "IP",
+     "isCorrect": false
+    },
+    {
+     "content": "RARP",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0012",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "EASY",
+   "content": "Lớp nào sau đây chỉ được sử dụng trong mô hình TCP/IP ?",
+   "options": [
+    {
+     "content": "Application",
+     "isCorrect": false
+    },
+    {
+     "content": "Network",
+     "isCorrect": false
+    },
+    {
+     "content": "Transport",
+     "isCorrect": false
+    },
+    {
+     "content": "Internet",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0013",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "EASY",
+   "content": "Dịch vụ nào sau đây sử dụng giao thức TCP?",
+   "options": [
+    {
+     "content": "HTTP",
+     "isCorrect": true
+    },
+    {
+     "content": "TFTP",
+     "isCorrect": false
+    },
+    {
+     "content": "SNMP",
+     "isCorrect": false
+    },
+    {
+     "content": "Cả ba câu a, b, c đều đúng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0014",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "MEDIUM",
+   "content": "Giao thức TCP/IP nào được sử dụng tại tầng Application của mô hình OSI?",
+   "options": [
+    {
+     "content": "Telnet",
+     "isCorrect": false
+    },
+    {
+     "content": "FTP",
+     "isCorrect": false
+    },
+    {
+     "content": "TFTP",
+     "isCorrect": false
+    },
+    {
+     "content": "Cả ba câu a, b, c đều đúng",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0015",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "EASY",
+   "content": "Mô hình TCP/ IP còn có tên gọi là gì ?",
+   "options": [
+    {
+     "content": "ISO",
+     "isCorrect": false
+    },
+    {
+     "content": "DoD",
+     "isCorrect": true
+    },
+    {
+     "content": "DOF",
+     "isCorrect": false
+    },
+    {
+     "content": "Cả 3 câu đều sai",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0016",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "EASY",
+   "content": "Tầng nào trong mô hình TCP/IP tương ứng với tầng Transport trong mô hình OSI?",
+   "options": [
+    {
+     "content": "Application",
+     "isCorrect": false
+    },
+    {
+     "content": "Network access",
+     "isCorrect": false
+    },
+    {
+     "content": "Host-to-Host",
+     "isCorrect": true
+    },
+    {
+     "content": "Internet",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0017",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "MEDIUM",
+   "content": "Dịch vụ nào sau đây sử dụng cả hai giao thức TCP và UDP ?",
+   "options": [
+    {
+     "content": "Telnet",
+     "isCorrect": false
+    },
+    {
+     "content": "FTP",
+     "isCorrect": false
+    },
+    {
+     "content": "SMTP",
+     "isCorrect": false
+    },
+    {
+     "content": "DNS",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:13-0018",
+   "topic": "Giao thức Internet",
+   "lesson": "TCP/IP",
+   "difficulty": "MEDIUM",
+   "content": "Giao thức nào là giao thức dùng cho việc truy nhập tập tin từ xa của Apple ?",
+   "options": [
+    {
+     "content": "ATP",
+     "isCorrect": false
+    },
+    {
+     "content": "AFP",
+     "isCorrect": true
+    },
+    {
+     "content": "APC",
+     "isCorrect": false
+    },
+    {
+     "content": "APPC",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0007",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Việc trao đổi dữ liệu giữa thiết bị ngoại vi và máy tính được thực hiện qua:",
+   "options": [
+    {
+     "content": "Một thanh ghi điều khiển",
+     "isCorrect": false
+    },
+    {
+     "content": "Một cổng",
+     "isCorrect": true
+    },
+    {
+     "content": "Thanh ghi AX",
+     "isCorrect": false
+    },
+    {
+     "content": "Thanh ghi cờ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0008",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Phần mềm của máy tính là:",
+   "options": [
+    {
+     "content": "Các bộ điều phối thiết bị giúp cho việc ghép nối và ra được thực hiện một cách linh hoạt",
+     "isCorrect": false
+    },
+    {
+     "content": "Cơ cấu trao đổi dữ liệu giữa các thiết bị phần cứng trong máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Chương trình được cài đặt trong bộ nhớ ROM",
+     "isCorrect": true
+    },
+    {
+     "content": "Bộ vi xử lý và các vi mạch hỗ trợ cho nó",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0009",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Trong các bộ phận sau, bộ phận nào không thuộc bộ xử lý trung tâm:",
+   "options": [
+    {
+     "content": "Đơn vị phối ghép vào ra",
+     "isCorrect": true
+    },
+    {
+     "content": "Khối số học và logic",
+     "isCorrect": false
+    },
+    {
+     "content": "Tập các thanh ghi đa năng",
+     "isCorrect": false
+    },
+    {
+     "content": "Khối điều khiển",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0010",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Trong các bộ phận sau, bộ phận nào không thuộc bộ xử lý trung tâm:",
+   "options": [
+    {
+     "content": "Bộ nhớ trong",
+     "isCorrect": true
+    },
+    {
+     "content": "Khối số học và logic",
+     "isCorrect": false
+    },
+    {
+     "content": "Tập các thanh ghi đa năng",
+     "isCorrect": false
+    },
+    {
+     "content": "Khối điều khiển để thi hành lệnh một cách tuần tự và tác động lên các mạch chức năng nhằm thi hành lệnh",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0011",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Trong các bộ phận sau, bộ phận nào thuộc bộ xử lý trung tâm:",
+   "options": [
+    {
+     "content": "Bộ nhớ trong",
+     "isCorrect": false
+    },
+    {
+     "content": "Đơn vị phối ghép vào ra",
+     "isCorrect": false
+    },
+    {
+     "content": "Tập các thanh ghi đa năng",
+     "isCorrect": true
+    },
+    {
+     "content": "Khối điều khiển Bus hệ thống",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0012",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Tại sao bộ nhớ trong của máy tính được gọi là bộ nhớ truy cập ngẫu nhiên?",
+   "options": [
+    {
+     "content": "Giá trị các ô nhớ là ngẫu nhiên",
+     "isCorrect": false
+    },
+    {
+     "content": "Thời gian truy cập vào một ô nhớ bất kỳ là như nhau",
+     "isCorrect": true
+    },
+    {
+     "content": "Bộ nhớ gồm các module có thứ tự sắp xếp ngẫu nhiên",
+     "isCorrect": false
+    },
+    {
+     "content": "Thời gian truy cập vào một ô nhớ bất kỳ là ngẫu nhiên",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0013",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Tốc độ đồng hồ hệ thống được đo bằng đơn vị gì?",
+   "options": [
+    {
+     "content": "Bit/s",
+     "isCorrect": false
+    },
+    {
+     "content": "Baud",
+     "isCorrect": false
+    },
+    {
+     "content": "Byte",
+     "isCorrect": false
+    },
+    {
+     "content": "Hz",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0014",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Người ta đánh giá sự phát triển của máy tính điện tử số qua các giai đoạn dựa vào tiêu chí nào trong các tiêu chí sau đây?",
+   "options": [
+    {
+     "content": "Tốc độ tính toán của máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Mức độ tích hợp của các vi mạch điện tử trong máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Chức năng của máy tính",
+     "isCorrect": false
+    },
+    {
+     "content": "Cả 3 tiêu chí trên",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0015",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Chọn một phương án đúng trong các phương án sau:",
+   "options": [
+    {
+     "content": "Máy Turing gồm một băng ghi (tape) và một bộ xử lý trung tâm",
+     "isCorrect": false
+    },
+    {
+     "content": "Máy Turing gồm một bộ điều khiển trạng thái hữu hạn, một băng ghi, và một đầu đọc ghi",
+     "isCorrect": true
+    },
+    {
+     "content": "Máy Turing gồm một bộ xử lý trung tâm và một cơ cấu lưu trữ gồm các IC nhớ",
+     "isCorrect": false
+    },
+    {
+     "content": "Máy Turing gồm một đầu đọc ghi, một bộ xử lý trung tâm, và một băng ghi",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0016",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Một trong các nội dung của nguyên lý Von Newmann là:",
+   "options": [
+    {
+     "content": "Máy tính có thể hoạt động theo một chương trình đã được lưu trữ",
+     "isCorrect": true
+    },
+    {
+     "content": "Máy tính có thể điều khiển mọi hoạt động bằng một chương trình duy nhất",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ máy tính không thể địa chỉ hóa được",
+     "isCorrect": false
+    },
+    {
+     "content": "Mỗi câu lệnh phải có một vùng nhớ chứa địa chỉ lệnh tiếp theo",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0017",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Trong các phát biểu sau, phát biểu nào không thuộc nội dung của nguyên lý Von Newmann?",
+   "options": [
+    {
+     "content": "Máy tính có thể hoạt động theo một chương trình đã được lưu trữ",
+     "isCorrect": false
+    },
+    {
+     "content": "Máy tính sử dụng một bộ đếm chương trình để chỉ ra vị trí câu lệnh kế tiếp",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ của máy tính được địa chỉ hóa",
+     "isCorrect": false
+    },
+    {
+     "content": "Mỗi câu lệnh phải có một vùng nhớ chứa địa chỉ lệnh tiếp theo",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0018",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Trong các phát biểu sau, phát biểu nào thuộc nội dung của nguyên lý Von Newmann?",
+   "options": [
+    {
+     "content": "Máy tính sử dụng một bộ đếm chương trình để chỉ ra vị trí câu lệnh kế tiếp",
+     "isCorrect": true
+    },
+    {
+     "content": "Máy tính có thể điều khiển mọi hoạt động bằng một chương trình duy nhất",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ máy tính không thể địa chỉ hóa được",
+     "isCorrect": false
+    },
+    {
+     "content": "Mỗi câu lệnh phải có một vùng nhớ chứa địa chỉ lệnh tiếp theo",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0019",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "EASY",
+   "content": "Phát biểu sau đây thuộc nội dung của nguyên lý Von Newmann?",
+   "options": [
+    {
+     "content": "Các chương trình chỉ được nạp khi thực hiện",
+     "isCorrect": false
+    },
+    {
+     "content": "Máy tính có thể điều khiển mọi hoạt động bằng một chương trình duy nhất",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ máy tính không thể địa chỉ hóa được",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộ nhớ của máy tính được địa chỉ hóa",
+     "isCorrect": true
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  },
+  {
+   "ref": "vmlu:12-0020",
+   "topic": "Kiến trúc máy tính",
+   "lesson": "Kiến trúc máy tính",
+   "difficulty": "MEDIUM",
+   "content": "Theo nguyên lý Von Newmann, để thay đổi thứ tự các lệnh được thực hiện, ta chỉ cần:",
+   "options": [
+    {
+     "content": "Thay đổi nội dung thanh ghi con trỏ lệnh bằng địa chỉ lệnh cần thực hiện tiếp",
+     "isCorrect": true
+    },
+    {
+     "content": "Thay đổi nội dung trong vùng nhớ chứa địa chỉ chương trình đang thực hiện",
+     "isCorrect": false
+    },
+    {
+     "content": "Thay đổi nội dung thanh ghi mảng mã lệnh",
+     "isCorrect": false
+    },
+    {
+     "content": "Thay đổi nội dung thanh ghi mảng dữ liệu",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "VMLU"
+  }
+ ],
+ "blueprints": [
+  {
+   "title": "Ôn nhanh: Hệ thống máy tính, mạng và bảo mật",
+   "durationSec": 1200,
+   "rules": [
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "EASY",
+     "count": 3
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "MEDIUM",
+     "count": 2
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "MEDIUM",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "title": "Thi thử: Hệ thống máy tính, mạng và bảo mật",
+   "durationSec": 3600,
+   "rules": [
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "EASY",
+     "count": 3
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "MEDIUM",
+     "count": 2
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "MEDIUM",
+     "count": 3
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "MEDIUM",
+     "count": 4
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "EASY",
+     "count": 8
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "MEDIUM",
+     "count": 6
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "HARD",
+     "count": 2
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "HARD",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "exams": [
+  {
+   "title": "Kỳ thi chính thức: Hệ thống máy tính, mạng và bảo mật",
+   "durationSec": 3600,
+   "kind": "OPEN",
+   "rules": [
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "EASY",
+     "count": 3
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "MEDIUM",
+     "count": 2
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "MEDIUM",
+     "count": 3
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "MEDIUM",
+     "count": 4
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "EASY",
+     "count": 8
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "MEDIUM",
+     "count": 6
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "HARD",
+     "count": 2
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "HARD",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "title": "Kỳ thi đã kết thúc (mẫu): Hệ thống máy tính, mạng và bảo mật",
+   "durationSec": 3600,
+   "kind": "CLOSED",
+   "rules": [
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "EASY",
+     "count": 3
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "MEDIUM",
+     "count": 2
+    },
+    {
+     "topic": "Kiến trúc máy tính",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "MEDIUM",
+     "count": 3
+    },
+    {
+     "topic": "Hệ điều hành",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Mạng máy tính",
+     "difficulty": "MEDIUM",
+     "count": 4
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Giao thức Internet",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "EASY",
+     "count": 8
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "MEDIUM",
+     "count": 6
+    },
+    {
+     "topic": "Bảo mật máy tính",
+     "difficulty": "HARD",
+     "count": 2
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "EASY",
+     "count": 2
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Mật mã học",
+     "difficulty": "HARD",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}
