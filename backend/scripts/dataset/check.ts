@@ -13,6 +13,7 @@ import { PrismaClient } from '../../src/generated/prisma/client';
 import { buildPaper } from '../../src/practice/grading';
 import { loadPools, poolKey } from '../../src/practice/question-pool';
 import type { PrismaService } from '../../src/prisma/prisma.service';
+import { GENERAL_TOPIC } from './build';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
@@ -28,10 +29,24 @@ async function main() {
       where: { slug },
       include: {
         blueprints: { where: { published: true }, include: { rules: true } },
-        exams: { include: { rules: true } },
+        exams: { include: { rules: { include: { topic: true } } } },
+        chapters: { select: { title: true } },
       },
     });
     const pools = await loadPools(prisma as unknown as PrismaService, course.id);
+    // Kỳ thi đề thật: chủ đề riêng của đề, luật phải lấy hết đúng số câu đang có
+    const practice = new Set([...course.chapters.map((c) => c.title), GENERAL_TOPIC]);
+    for (const e of course.exams) {
+      for (const r of e.rules.filter((x) => !practice.has(x.topic.name))) {
+        const size = pools.get(poolKey(r.topicId, r.difficulty))?.length ?? 0;
+        if (size !== r.count) {
+          failed++;
+          console.log(
+            `ĐỀ THẬT LỆCH: ${slug} / ${e.title} / ${r.topic.name} ${r.difficulty}: kho ${size}, luật ${r.count}`,
+          );
+        }
+      }
+    }
     const papers = [
       ...course.blueprints.map((b) => ({ name: b.title, rules: b.rules })),
       ...course.exams.map((e) => ({ name: e.title, rules: e.rules })),

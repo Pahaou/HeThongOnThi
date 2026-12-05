@@ -63,7 +63,10 @@ async function main() {
 
   await step('2. Học 1 bài và đánh dấu hoàn thành', async () => {
     course = await call('GET', `/courses/${slug}`);
-    const lesson = course.chapters[0].lessons[0];
+    // Chương đầu có thể không có bài (không tìm được bài Wikipedia)
+    const lesson = course.chapters.find((c: any) => c.lessons.length > 0)
+      ?.lessons[0];
+    if (!lesson) throw new Error('Khóa không có bài học nào');
     const r = await call('PUT', `/lessons/${lesson.id}/progress`, {
       completed: true,
     });

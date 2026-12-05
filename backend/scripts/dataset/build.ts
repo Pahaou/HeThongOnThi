@@ -23,7 +23,8 @@ import { wikiLesson } from './wiki';
 export const OUT = join(__dirname, '..', '..', 'prisma', 'dataset');
 const VIDEOS = join(__dirname, 'videos.json');
 export const GENERAL_TOPIC = 'Tổng hợp';
-// Đề thật chỉ thành kỳ thi khi còn đủ ≥ 90% số câu sau làm sạch (đúng bộ câu của đề)
+// Đề thật thành kỳ thi khi còn ≥ 90% số câu sau làm sạch (không nhất thiết đủ đề:
+// thiếu câu thì tên kỳ thi ghi rõ "(giữ/gốc câu)")
 const EXAM_MIN_RATIO = 0.9;
 const DIFFICULTIES: Difficulty[] = ['EASY', 'MEDIUM', 'HARD'];
 
@@ -177,18 +178,24 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
     { title: `Thi thử: ${plan.title}`, durationSec: 60 * 60, rules: allocate(cells, 40) },
   ];
   const mockRules = blueprints[1].rules;
+  const subject = plan.title.split(' (')[0];
   const exams: DatasetExam[] = [
     { title: `Kỳ thi chính thức: ${plan.title}`, durationSec: 60 * 60, kind: 'OPEN', rules: mockRules },
     { title: `Kỳ thi đã kết thúc (mẫu): ${plan.title}`, durationSec: 60 * 60, kind: 'CLOSED', rules: mockRules },
-    ...realExams.map((exam) => ({
-      title: exam,
-      durationSec: (plan.slug === 'tieng-anh-thpt' ? 60 : 50) * 60,
-      kind: 'OPEN' as const,
-      // Lấy hết câu của đề (mọi độ khó) = đúng bộ câu của đề thật
-      rules: cellsOf(questions, [exam])
-        .filter((c) => c.available > 0)
-        .map((c) => ({ topic: c.topic, difficulty: c.difficulty, count: c.available })),
-    })),
+    ...realExams.map((exam) => {
+      const kept = keptPerExam.get(exam)!;
+      const total = rawPerExam.get(exam)!;
+      return {
+        // Chủ đề giữ tên đề gốc (luật trỏ tới chủ đề đó); tên kỳ thi thêm môn và số câu còn giữ
+        title: `${subject} – ${exam}${kept < total ? ` (${kept}/${total} câu)` : ''}`,
+        durationSec: (plan.slug === 'tieng-anh-thpt' ? 60 : 50) * 60,
+        kind: 'OPEN' as const,
+        // Lấy hết câu còn giữ của đề (mọi độ khó)
+        rules: cellsOf(questions, [exam])
+          .filter((c) => c.available > 0)
+          .map((c) => ({ topic: c.topic, difficulty: c.difficulty, count: c.available })),
+      };
+    }),
   ];
 
   const course: DatasetCourse = {
@@ -234,7 +241,12 @@ async function main() {
   for (const plan of plans) await buildCourse(plan, ai, report);
   writeFileSync(
     join(OUT, 'index.json'),
-    JSON.stringify({ path: PATH, courses: COURSES.map((c) => c.slug) }, null, 1),
+    // Chỉ các khóa đã có file (build một khóa thì khóa khác có thể chưa dựng)
+    JSON.stringify(
+      { path: PATH, courses: COURSES.map((c) => c.slug).filter((s) => existsSync(join(OUT, `${s}.json`))) },
+      null,
+      1,
+    ),
   );
   const reportFile = join(OUT, only ? `BAO-CAO-${only}.md` : 'BAO-CAO.md');
   writeFileSync(
