@@ -51,7 +51,7 @@ export function ExamPreview() {
               </li>
             ))}
           </ul>
-          <p className="muted small">Phím A–H chọn đáp án · ←/→ chuyển câu · F đánh dấu</p>
+          <p className="muted small">Phím A–H chọn đáp án · ←/→ chuyển câu · M đánh dấu</p>
         </article>
       </div>
     </div>

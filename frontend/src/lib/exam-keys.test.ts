@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey } from './exam-keys.ts'
+import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey, pickCurrent, isFlagKey } from './exam-keys.ts'
 
 test('optionIndexForKey: chữ và số trong phạm vi', () => {
   assert.equal(optionIndexForKey('b', 4), 1)
@@ -60,4 +60,27 @@ test('shouldHandleExamKey', () => {
     assert.equal(shouldHandleExamKey({ ...ok, [k]: true }), false, k)
   }
   assert.equal(shouldHandleExamKey({ ...ok, inProgress: false }), false)
+})
+
+test('pickCurrent: câu đang focus chỉ là câu hiện tại khi còn trên màn hình', () => {
+  const rects = [
+    { top: -900, bottom: -300 }, // câu 1: đã cuộn qua
+    { top: 120, bottom: 600 }, // câu 2: đang xem
+    { top: 620, bottom: 1100 },
+  ]
+  // focus nằm ở câu 1 đã khuất -> lấy câu đang xem, không phải câu 1
+  assert.equal(pickCurrent(0, rects, 90, 900), 1)
+  // focus ở câu đang hiện -> giữ câu đó
+  assert.equal(pickCurrent(2, rects, 90, 900), 2)
+  // không có focus -> theo khung nhìn
+  assert.equal(pickCurrent(-1, rects, 90, 900), 1)
+  // không có câu
+  assert.equal(pickCurrent(-1, [], 90, 900), -1)
+})
+
+test('isFlagKey: M đánh dấu; F để chọn phương án F', () => {
+  assert.equal(isFlagKey('m'), true)
+  assert.equal(isFlagKey('M'), true)
+  assert.equal(isFlagKey('f'), false)
+  assert.equal(optionIndexForKey('f', 8), 5)
 })

@@ -1,6 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { BookOpen, ClipboardCheck, Timer } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ExamPreview } from '../landing/ExamPreview'
 
@@ -11,9 +11,22 @@ const SPRING = { type: 'spring', duration: 0.5, bounce: 0.2 } as const
 
 function hasWebGL() {
   try {
-    return !!document.createElement('canvas').getContext('webgl2')
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext() // trả context ngay, mỗi trang có giới hạn số context
+    return !!gl
   } catch {
     return false
+  }
+}
+
+/** Tải chunk 3D lỗi (mất mạng, bản cũ sau khi deploy) hoặc tạo context lỗi: hiện ảnh tĩnh thay vì làm sập trang. */
+class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
   }
 }
 
@@ -104,15 +117,17 @@ export function LandingPage() {
           </div>
           <motion.div className="landing-hero-visual" style={reduced ? undefined : { opacity: sceneOpacity }}>
             {env.webgl ? (
-              <Suspense fallback={<Poster />}>
-                <HeroScene
-                  active={active}
-                  mobile={env.mobile}
-                  reducedMotion={reduced}
-                  scroll={heroOut}
-                  colors={env.colors}
-                />
-              </Suspense>
+              <SceneBoundary fallback={<Poster />}>
+                <Suspense fallback={<Poster />}>
+                  <HeroScene
+                    active={active}
+                    mobile={env.mobile}
+                    reducedMotion={reduced}
+                    scroll={heroOut}
+                    colors={env.colors}
+                  />
+                </Suspense>
+              </SceneBoundary>
             ) : (
               <Poster />
             )}

@@ -2328,7 +2328,8 @@ label.choice {
   line-height: 1.15;
   margin: 0 0 16px;
 }
-.landing-section p {
+.landing-split > div > p,
+.landing-steps p {
   font-size: 1.05rem;
   line-height: 1.6;
   color: var(--muted);
@@ -2438,4 +2439,15 @@ label.choice {
    dòng "Đang tải..." của Suspense không kéo cả main xuống rồi nhảy lên khi trang tải xong */
 main:not(.container) {
   display: flow-root;
+}
+
+/* Còn dưới 1 phút: đổi sang màu lỗi, vẫn không nhấp nháy */
+.clock.urgent.final {
+  color: var(--error);
+}
+
+/* Ô câu đã đánh dấu vẫn thấy rõ viền focus khi dùng bàn phím */
+.q-nav a.flagged:focus-visible {
+  outline-color: var(--primary);
+  outline-width: 3px;
 }

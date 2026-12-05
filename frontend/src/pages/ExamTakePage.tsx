@@ -7,7 +7,7 @@ import { useExamGuard } from '../lib/exam-guard'
 import { clearFlags, loadFlags, saveFlags } from '../lib/flags'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Flag } from 'lucide-react'
-import { currentByViewport, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, shouldHandleExamKey } from '../lib/exam-keys'
+import { isFlagKey, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, pickCurrent, shouldHandleExamKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
 import { LETTERS } from '../lib/questions'
 
@@ -187,6 +187,7 @@ export function ExamTakePage() {
       })
       setWaitingToSubmit(false)
       clearFlags(id)
+      setConfirmOpen(false) // hết giờ tự nộp khi hộp thoại đang mở: đóng nó để thấy kết quả
       await applyServer(v)
       window.scrollTo({ top: 0 })
     } catch (e) {
@@ -275,13 +276,17 @@ export function ExamTakePage() {
       )
         return
       const cards = [...document.querySelectorAll<HTMLElement>('article.question-card')]
-      let cur = cards.findIndex((c) => c.contains(document.activeElement))
-      if (cur === -1) {
-        const stickyBottom = document.querySelector('.exam-bar')?.getBoundingClientRect().bottom ?? 0
-        cur = currentByViewport(cards.map((c) => c.getBoundingClientRect()), stickyBottom)
-      }
+      const stickyBottom = document.querySelector('.exam-bar')?.getBoundingClientRect().bottom ?? 0
+      const cur = pickCurrent(
+        cards.findIndex((c) => c.contains(document.activeElement)),
+        cards.map((c) => c.getBoundingClientRect()),
+        stickyBottom,
+        window.innerHeight,
+      )
       if (cur === -1) return
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // Đang đứng trên ô chọn: để trình duyệt tự xử lý mũi tên (chuyển giữa các phương án)
+      const onChoice = document.activeElement instanceof HTMLInputElement && /^(radio|checkbox)$/.test(document.activeElement.type)
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !onChoice) {
         const target = cards[nextQuestionIndex(cur, e.key, cards.length)]
         if (!target) return
         e.preventDefault()
@@ -290,7 +295,7 @@ export function ExamTakePage() {
         return
       }
       const q = ctx.questions[cur]
-      if (q && e.key.toLowerCase() === 'f') {
+      if (q && isFlagKey(e.key)) {
         e.preventDefault()
         ctx.toggleFlag(q.questionId)
         return
@@ -461,7 +466,7 @@ export function ExamTakePage() {
         </span>
         <SaveStatus text={saveText} className={offline || sessionLost ? 'small error' : 'muted small'} />
         {remaining !== null && (
-          <span className={isWarningTime(remaining) ? 'clock urgent' : 'clock'} aria-label="Thời gian còn lại">
+          <span className={remaining < 60 ? 'clock urgent final' : isWarningTime(remaining) ? 'clock urgent' : 'clock'} aria-label="Thời gian còn lại">
             ⏱ {formatClock(remaining)}
           </span>
         )}
@@ -470,8 +475,8 @@ export function ExamTakePage() {
         </button>
       </div>
 
-      <p className="muted small exam-keys-hint">Phím A–H chọn đáp án · ←/→ chuyển câu · F đánh dấu</p>
-      <ConfirmDialog open={confirmOpen} title="Nộp bài?" message={confirmMsg} confirmLabel="Nộp bài" onConfirm={doSubmit} onCancel={() => setConfirmOpen(false)} />
+      <p className="muted small exam-keys-hint">Phím A–H chọn đáp án · ←/→ chuyển câu · M đánh dấu</p>
+      {inProgress && <ConfirmDialog open={confirmOpen} title="Nộp bài?" message={confirmMsg} confirmLabel="Nộp bài" onConfirm={doSubmit} onCancel={() => setConfirmOpen(false)} />}
 
       <nav className="card q-nav" aria-label="Chọn câu">
         {view.questions.map((q, i) => (

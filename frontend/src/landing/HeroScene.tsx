@@ -80,7 +80,7 @@ function Rig({ scroll, parallax, children }: { scroll: MotionValue<number>; para
     const k = 1 - Math.exp(-dt * 6) // đuổi theo mục tiêu, không giật khi khung hình dài
     g.rotation.y += (pointer.current.x * PARALLAX - g.rotation.y) * k
     g.rotation.x += (pointer.current.y * PARALLAX * 0.6 - g.rotation.x) * k
-    camera.position.z = 6.4 + scroll.get() * 1.6
+    camera.position.z = 6.4 + (parallax ? scroll.get() * 1.6 : 0) // reduced motion: không lùi theo cuộn
     camera.lookAt(0.9, 0, 0)
   })
 

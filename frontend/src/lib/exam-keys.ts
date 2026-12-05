@@ -47,3 +47,23 @@ export function shouldHandleExamKey(s: {
 }): boolean {
   return !s.dialogOpen && s.inProgress && !s.submitting && !s.submitted && !s.sessionLost && !s.typing && !s.modifier && !s.repeat
 }
+
+/**
+ * Câu hiện tại: câu đang chứa focus nếu nó còn nằm trên màn hình (dưới thanh dính, trên mép dưới),
+ * nếu không thì theo khung nhìn. Tránh đổi đáp án câu đã cuộn qua chỉ vì focus còn sót ở đó.
+ */
+export function pickCurrent(
+  focusedIndex: number,
+  cardRects: { top: number; bottom: number }[],
+  stickyBottom: number,
+  viewportHeight: number,
+): number {
+  const r = cardRects[focusedIndex]
+  if (r && r.bottom > stickyBottom && r.top < viewportHeight) return focusedIndex
+  return currentByViewport(cardRects, stickyBottom)
+}
+
+/** Phím đánh dấu câu: M (F dành cho phương án F khi câu có từ 6 phương án). */
+export function isFlagKey(key: string): boolean {
+  return key.toLowerCase() === 'm'
+}
