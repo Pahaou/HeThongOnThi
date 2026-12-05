@@ -1,8 +1,10 @@
 /**
  * Nạp bộ dữ liệu chuẩn hóa (prisma/dataset/*.json, dựng bằng scripts/dataset/build.ts)
  * vào DB. Chạy offline, chạy lại không nhân đôi: khóa học theo slug, câu hỏi theo
- * nội dung đã chuẩn hóa trong khóa, chương/bài/chủ đề/đề ôn theo tên. Kỳ thi
- * của bộ dữ liệu được tạo lại mỗi lần chạy (giờ mở/đóng theo thời điểm chạy).
+ * nội dung + phương án đã chuẩn hóa trong khóa (đã có thì cập nhật chủ đề/độ khó/bài/
+ * lời giải), chương/bài/chủ đề/đề ôn theo tên; chương, chủ đề không còn trong bộ dữ liệu
+ * thì xóa khi an toàn. Kỳ thi đang mở chưa ai làm thì làm mới giờ mở/đóng và luật,
+ * đã có bài làm thì giữ nguyên; kỳ thi mẫu đã kết thúc tạo lại mỗi lần chạy.
  *
  *   npm run seed:dataset
  */
@@ -22,7 +24,7 @@ import {
 } from '../src/generated/prisma/client';
 import { normalizeContent } from '../src/questions/normalize';
 import { validateOptions } from '../src/questions/question-rules';
-import type { DatasetCourse, DatasetExam } from '../scripts/dataset/build';
+import type { DatasetCourse, DatasetExam, DatasetQuestion } from '../scripts/dataset/build';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
@@ -30,6 +32,12 @@ const prisma = new PrismaClient({
 // cwd = backend/ khi chạy local, /app trong container: cả hai đều có prisma/dataset
 const DIR = join(process.cwd(), 'prisma', 'dataset');
 const HOUR = 60 * 60 * 1000;
+
+// Cùng khóa nhận dạng câu với bước bỏ trùng của build.ts
+const questionKey = (content: string, options: { content: string }[]) =>
+  normalizeContent(`${content}|${options.map((o) => o.content).sort().join('|')}`);
+
+type ExamRuleInput = { topicId: string; difficulty: Difficulty; count: number };
 
 async function user(email: string, password: string, fullName: string, role: Role) {
   return prisma.user.upsert({
@@ -52,30 +60,35 @@ async function seedCourse(data: DatasetCourse, instructorId: string, studentId: 
     },
   });
 
-  // Chương và bài học (theo tên)
-  const lessonIds = new Map<string, string>();
+  // Chương và bài học (theo tên), thứ tự theo bộ dữ liệu
+  const lessonIds = new Map<string, string>(); // `${chương}|${bài}`
+  const lessonByTitle = new Map<string, string>(); // bài đầu tiên mang tên đó
   for (const [i, ch] of data.chapters.entries()) {
-    const chapter =
-      (await prisma.chapter.findFirst({ where: { courseId: course.id, title: ch.title } })) ??
-      (await prisma.chapter.create({ data: { courseId: course.id, title: ch.title, position: i } }));
+    const found = await prisma.chapter.findFirst({ where: { courseId: course.id, title: ch.title } });
+    const chapter = found
+      ? await prisma.chapter.update({ where: { id: found.id }, data: { position: i } })
+      : await prisma.chapter.create({ data: { courseId: course.id, title: ch.title, position: i } });
     for (const [j, l] of ch.lessons.entries()) {
       const fields = {
         type: l.type === 'VIDEO' ? LessonType.VIDEO : LessonType.READING,
         content: l.content,
         videoUrl: l.videoUrl ?? null,
         durationSec: l.durationSec ?? 0,
+        position: j,
       };
       const existing = await prisma.lesson.findFirst({
         where: { chapterId: chapter.id, title: l.title },
       });
       const lesson = existing
         ? await prisma.lesson.update({ where: { id: existing.id }, data: fields })
-        : await prisma.lesson.create({
-            data: { chapterId: chapter.id, title: l.title, position: j, ...fields },
-          });
-      lessonIds.set(l.title, lesson.id);
+        : await prisma.lesson.create({ data: { chapterId: chapter.id, title: l.title, ...fields } });
+      lessonIds.set(`${ch.title}|${l.title}`, lesson.id);
+      if (!lessonByTitle.has(l.title)) lessonByTitle.set(l.title, lesson.id);
     }
   }
+  // Câu chỉ ghi tên bài: tìm trong chương cùng tên chủ đề của câu, không có thì bài đầu tiên cùng tên
+  const lessonOf = (q: DatasetQuestion) =>
+    q.lesson ? (lessonIds.get(`${q.topic}|${q.lesson}`) ?? lessonByTitle.get(q.lesson) ?? null) : null;
 
   // Chủ đề
   const topicIds = new Map<string, string>();
@@ -87,38 +100,74 @@ async function seedCourse(data: DatasetCourse, instructorId: string, studentId: 
     });
     topicIds.set(name, t.id);
   }
+  const topicId = (name: string) => {
+    const id = topicIds.get(name);
+    if (!id) throw new Error(`${data.slug}: chủ đề "${name}" không có trong danh sách topics`);
+    return id;
+  };
+  const rulesOf = (rules: DatasetExam['rules']): ExamRuleInput[] =>
+    rules.map((r) => ({
+      topicId: topicId(r.topic),
+      difficulty: r.difficulty,
+      count: r.count,
+    }));
 
-  // Câu hỏi: bỏ qua câu đã có (cùng nội dung chuẩn hóa) trong ngân hàng khóa này
-  const existing = new Set(
+  // Câu hỏi: câu đã có (cùng nội dung + phương án chuẩn hóa) thì cập nhật phân loại, chưa có thì tạo
+  const existing = new Map(
     (
       await prisma.question.findMany({
         where: { courseId: course.id, ownerId: null },
-        select: { content: true },
+        select: {
+          id: true,
+          content: true,
+          topicId: true,
+          difficulty: true,
+          lessonId: true,
+          explanation: true,
+          options: { select: { content: true } },
+        },
       })
-    ).map((q) => normalizeContent(q.content)),
+    ).map((q) => [questionKey(q.content, q.options), q]),
   );
   let created = 0;
   let invalid = 0;
-  const pending = data.questions.filter((q) => !existing.has(normalizeContent(q.content)));
+  const pending: { q: DatasetQuestion; fields: ReturnType<typeof classify> }[] = [];
+  const updates: ReturnType<typeof prisma.question.update>[] = [];
+  function classify(q: DatasetQuestion) {
+    return {
+      topicId: topicId(q.topic),
+      difficulty: q.difficulty,
+      lessonId: lessonOf(q),
+      explanation: q.explanation,
+    };
+  }
+  for (const q of data.questions) {
+    const fields = classify(q);
+    const old = existing.get(questionKey(q.content, q.options));
+    if (!old) pending.push({ q, fields });
+    else if ((Object.keys(fields) as (keyof typeof fields)[]).some((k) => old[k] !== fields[k])) {
+      updates.push(prisma.question.update({ where: { id: old.id }, data: fields }));
+    }
+  }
+  for (let i = 0; i < updates.length; i += 200) {
+    await prisma.$transaction(updates.slice(i, i + 200));
+  }
   for (let i = 0; i < pending.length; i += 200) {
-    const batch = pending.slice(i, i + 200).filter((q) => {
+    const batch = pending.slice(i, i + 200).filter(({ q }) => {
       // Dùng đúng luật phương án của ngân hàng câu hỏi
       const ok = validateOptions(QuestionType.SINGLE, q.options) === null;
       if (!ok) invalid++;
       return ok;
     });
     await prisma.$transaction(
-      batch.map((q) =>
+      batch.map(({ q, fields }) =>
         prisma.question.create({
           data: {
             courseId: course.id,
-            topicId: topicIds.get(q.topic)!,
-            lessonId: q.lesson ? (lessonIds.get(q.lesson) ?? null) : null,
+            ...fields,
             createdById: instructorId,
             type: QuestionType.SINGLE,
-            difficulty: q.difficulty as Difficulty,
             content: q.content,
-            explanation: q.explanation,
             source: QuestionSource.IMPORT,
             status: QuestionStatus.ACTIVE,
             options: {
@@ -137,11 +186,7 @@ async function seedCourse(data: DatasetCourse, instructorId: string, studentId: 
 
   // Đề ôn (theo tên): đổi luật thì thay luật
   for (const b of data.blueprints) {
-    const rules = b.rules.map((r) => ({
-      topicId: topicIds.get(r.topic)!,
-      difficulty: r.difficulty as Difficulty,
-      count: r.count,
-    }));
+    const rules = rulesOf(b.rules);
     const bp = await prisma.examBlueprint.findFirst({ where: { courseId: course.id, title: b.title } });
     if (bp) {
       await prisma.$transaction([
@@ -164,11 +209,60 @@ async function seedCourse(data: DatasetCourse, instructorId: string, studentId: 
     }
   }
 
-  // Kỳ thi: tạo lại mỗi lần chạy để giờ mở/đóng luôn mới
+  // Kỳ thi: mẫu đã kết thúc thì tạo lại; đang mở thì không xóa (giữ thí sinh, bài làm, nhật ký giám thị)
   for (const e of data.exams) {
-    await prisma.exam.deleteMany({ where: { courseId: course.id, title: e.title } });
-    await createExam(course.id, instructorId, studentId, e, topicIds);
+    const rules = rulesOf(e.rules);
+    if (e.kind === 'CLOSED') {
+      await prisma.exam.deleteMany({ where: { courseId: course.id, title: e.title } });
+      await createExam(course.id, instructorId, studentId, e, rules);
+      continue;
+    }
+    const found = await prisma.exam.findFirst({
+      where: { courseId: course.id, title: e.title },
+      include: { candidates: { select: { attempt: { select: { id: true } } } } },
+    });
+    if (!found) {
+      await createExam(course.id, instructorId, studentId, e, rules);
+    } else if (found.candidates.some((c) => c.attempt)) {
+      console.log(`${data.slug}: kỳ thi "${e.title}" giữ nguyên (đã có bài làm)`);
+    } else {
+      await prisma.$transaction([
+        prisma.examRule.deleteMany({ where: { examId: found.id } }),
+        prisma.exam.update({
+          where: { id: found.id },
+          data: { ...examWindow(e), status: 'PUBLISHED', rules: { create: rules } },
+        }),
+        prisma.examCandidate.upsert({
+          where: { examId_userId: { examId: found.id, userId: studentId } },
+          update: {},
+          create: { examId: found.id, userId: studentId },
+        }),
+      ]);
+    }
   }
+
+  // Chương không còn trong bộ dữ liệu: xóa (bài học xóa theo, câu hỏi chỉ mất liên kết bài);
+  // chương có bài đã có tiến độ học hoặc tệp đính kèm thì giữ
+  const staleChapters = await prisma.chapter.findMany({
+    where: { courseId: course.id, title: { notIn: data.chapters.map((c) => c.title) } },
+    include: { lessons: { select: { _count: { select: { progress: true, attachments: true } } } } },
+  });
+  for (const ch of staleChapters) {
+    if (ch.lessons.some((l) => l._count.progress || l._count.attachments)) {
+      console.log(`${data.slug}: giữ chương cũ "${ch.title}" (đã có tiến độ học hoặc tệp đính kèm)`);
+    } else {
+      await prisma.chapter.delete({ where: { id: ch.id } });
+    }
+  }
+  // Chủ đề không còn trong bộ dữ liệu: chỉ xóa khi không còn câu hỏi và không kỳ thi nào dùng
+  await prisma.topic.deleteMany({
+    where: {
+      courseId: course.id,
+      name: { notIn: data.topics },
+      questions: { none: {} },
+      examRules: { none: {} },
+    },
+  });
 
   await prisma.enrollment.upsert({
     where: { userId_courseId: { userId: studentId, courseId: course.id } },
@@ -176,9 +270,19 @@ async function seedCourse(data: DatasetCourse, instructorId: string, studentId: 
     create: { userId: studentId, courseId: course.id },
   });
   console.log(
-    `${data.slug}: ${created} câu mới (${data.questions.length - pending.length} đã có` +
+    `${data.slug}: ${created} câu mới, ${updates.length} câu cập nhật (${data.questions.length - pending.length} đã có` +
       `${invalid ? `, ${invalid} không qua luật` : ''}), ${data.blueprints.length} đề ôn, ${data.exams.length} kỳ thi`,
   );
+}
+
+function examWindow(e: DatasetExam) {
+  const now = Date.now();
+  const closed = e.kind === 'CLOSED';
+  return {
+    opensAt: new Date(now - (closed ? 26 : 1) * HOUR),
+    closesAt: new Date(now + (closed ? -24 : 30 * 24) * HOUR),
+    durationSec: e.durationSec,
+  };
 }
 
 async function createExam(
@@ -186,30 +290,22 @@ async function createExam(
   createdById: string,
   studentId: string,
   e: DatasetExam,
-  topicIds: Map<string, string>,
+  rules: ExamRuleInput[],
 ) {
   const now = Date.now();
-  const closed = e.kind === 'CLOSED';
-  const rules = e.rules.map((r) => ({
-    topicId: topicIds.get(r.topic)!,
-    difficulty: r.difficulty as Difficulty,
-    count: r.count,
-  }));
   const exam = await prisma.exam.create({
     data: {
       courseId,
       createdById,
       title: e.title,
-      opensAt: new Date(now - (closed ? 26 : 1) * HOUR),
-      closesAt: new Date(now + (closed ? -24 : 30 * 24) * HOUR),
-      durationSec: e.durationSec,
+      ...examWindow(e),
       status: 'PUBLISHED',
       rules: { create: rules },
       candidates: { create: { userId: studentId } },
     },
     include: { candidates: true },
   });
-  if (!closed) return;
+  if (e.kind !== 'CLOSED') return;
 
   // Kỳ thi đã kết thúc: bài làm mẫu đã chấm của học viên mẫu (đúng khoảng 60%)
   const picked = (
