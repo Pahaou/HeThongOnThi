@@ -25,6 +25,10 @@
   --brand-ink: #1f2430;
   --brand-blush: #fbf4f7;
   --field-border: #dcdfe6;
+  /* Chuyển động dùng chung (UI chỉ dùng ease-out hoặc ease-in-out) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --press-scale: 0.97;
   --font-system: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   font-family: var(--font-system);
@@ -144,6 +148,12 @@ button {
   background: var(--primary);
   color: var(--primary-text);
   cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 150ms, color 150ms;
+}
+
+button:active:not(:disabled),
+.button:active {
+  transform: scale(var(--press-scale));
 }
 
 button:disabled {
@@ -237,6 +247,7 @@ textarea {
   color: var(--primary-text);
   font-weight: 600;
   text-decoration: none;
+  transition: transform 120ms var(--ease-out), background-color 150ms, color 150ms;
 }
 
 button.secondary,
@@ -341,12 +352,14 @@ button.icon {
   overflow: hidden;
   color: var(--text);
   text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
-.course-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .course-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+  }
 }
 
 .thumb {
@@ -582,7 +595,10 @@ button.icon {
   height: 100%;
   border-radius: 999px;
   background: var(--primary);
-  transition: width 0.3s;
+  width: 100%;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 300ms var(--ease-out);
 }
 
 /* Icon Lucide nằm cùng dòng chữ: hạ xuống cho thẳng hàng với chữ */
@@ -632,12 +648,14 @@ button.icon {
   color: var(--text);
   text-decoration: none;
   border-left: 4px solid var(--primary);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
-.path-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .path-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+  }
 }
 
 .path-card h2 {
@@ -1175,7 +1193,7 @@ label.choice {
   font-size: 0.85rem;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.1s;
+  transition: opacity 100ms var(--ease-out);
 }
 
 .bar-track .viz-tooltip {
@@ -1727,7 +1745,11 @@ label.choice {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-spinner { animation: none; }
+  .login-spinner { animation-duration: 2.4s; }
+  .progress-fill { transition: none; }
+  button, .button { transition: background-color 150ms, color 150ms; }
+  button:active:not(:disabled), .button:active { transform: none; }
+  .course-card, .path-card { transition: box-shadow 150ms; }
 }
 
 .login-links-center {
@@ -1940,6 +1962,7 @@ label.choice {
 @media (prefers-reduced-motion: reduce) {
   .ai-typing i {
     animation: none;
+    opacity: 0.6;
   }
 }
 
@@ -2006,4 +2029,9 @@ label.choice {
   padding-left: 20px;
   display: grid;
   gap: 6px;
+}
+
+/* Báo trạng thái bằng fade ngắn (Đã lưu, v.v.); giữ nguyên khi reduced-motion */
+.fade-status {
+  transition: opacity 150ms var(--ease-out);
 }
