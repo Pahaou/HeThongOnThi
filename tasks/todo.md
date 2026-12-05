@@ -176,6 +176,41 @@ Lệnh kiểm chứng dùng chung (trong `backend/`): `npm test`, `npm run test:
 - [ ] Đủ báo cáo, slide, video; cụm demo dựng lại được từ đầu trên máy cá nhân
 - [ ] Chạy thử demo trọn vẹn đúng giờ
 
+## Giai đoạn E: Dataset đầy đủ cho học – ôn – thi (chờ chọn hướng (a) CNTT / (b) THPT)
+
+Kiểm kê và đề xuất khóa ở [docs/dataset/kiem-ke.md](../docs/dataset/kiem-ke.md). Ưu tiên cao nhất trong phần còn lại.
+
+#### T34: Bộ chuyển đổi và làm sạch từng nguồn
+**Mô tả:** `scripts/dataset/build.ts` đọc `scripts/data/raw/`, bỏ câu thiếu đáp án / trùng / cần ảnh / có LaTeX (không có bản thay thế), bỏ tiền tố "A. ", ghi `prisma/dataset/<slug>.json`.
+**Tiêu chí đạt:** báo cáo số câu lấy/bỏ theo lý do và nguồn; mọi câu đầu ra qua `validateOptions`.
+**Kiểm chứng:** unit test chuyển một câu cho từng nguồn.
+**Cỡ:** M
+
+#### T35: AI phân loại chương/bài và độ khó
+**Mô tả:** Ollama hoặc Claude, đầu ra JSON có schema; câu AI không chắc vào topic "Tổng hợp", không gắn bài; độ khó lấy nhãn nguồn nếu có, không thì AI ước lượng.
+**Tiêu chí đạt:** báo cáo tỉ lệ phân loại, phân bố topic × độ khó.
+**Kiểm chứng:** người dùng kiểm ngẫu nhiên 30 câu.
+**Cỡ:** M
+
+#### T36: Bài đọc từ Wikipedia và video do người dùng điền
+**Mô tả:** bài READING lấy qua `vi.wikipedia.org/w/api.php` (extracts, explaintext), viết lại markdown, ghi nguồn + CC BY-SA 4.0; không có nguồn phù hợp thì bỏ bài. `scripts/dataset/videos.json` mẫu rỗng kèm hướng dẫn.
+**Tiêu chí đạt:** mỗi khóa 4–8 chương, mỗi chương một topic cùng tên; không bài nào do AI tự viết nội dung.
+**Cỡ:** M
+
+#### T37: Đề ôn, kỳ thi, lộ trình
+**Mô tả:** mỗi khóa blueprint "Ôn nhanh" (~15 câu/20 phút) và "Thi thử" (~40 câu/60 phút), mỗi ô ≤ 50% số câu của ô; một kỳ thi đang mở (thí sinh hv) và một kỳ thi đã kết thúc có bài mẫu đã chấm; gom các khóa thành một lộ trình.
+**Tiêu chí đạt:** mỗi blueprint và kỳ thi sinh đề thành công 5 lần liên tiếp.
+**Cỡ:** S
+
+#### T38: `seed-dataset.ts` và `npm run seed:dataset`
+**Mô tả:** đọc `prisma/dataset/*.json`, ghi DB, chạy offline; khóa theo slug khóa học và mã câu gốc; dùng `question-rules.ts`; `seed.ts` cũ chạy như cũ.
+**Kiểm chứng:** chạy 2 lần trên DB trống → số dòng không đổi ở lần 2.
+**Cỡ:** M
+
+#### T39: Chạy trọn luồng và README mục "Dữ liệu"
+**Kiểm chứng:** hv học 1 bài → ôn → thi thử → thi chính thức → xem kết quả; README ghi nguồn, giấy phép, số khóa/bài/câu/đề thực tế, lệnh làm mới.
+**Cỡ:** S
+
 ## Giai đoạn D: Mở rộng AI theo vai trò (GĐ7, FR-21..FR-32)
 
 Nguyên tắc ở [dac-ta.md mục 7](../docs/dac-ta.md), phân quyền dữ liệu ở [ADR-006](../docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md). Mỗi việc một nhánh, một PR, không tự merge. Sau mỗi việc chạy đủ: `npm test`, `npm run test:e2e`, `npm run lint`, `npx tsc --noEmit -p tsconfig.json` (backend), `npm run build` (frontend).
