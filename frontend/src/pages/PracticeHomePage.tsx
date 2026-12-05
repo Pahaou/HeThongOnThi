@@ -113,8 +113,6 @@ export function PracticeHomePage() {
       </div>
       {error && <p className="error">{error}</p>}
 
-      <WeaknessCard courseId={course.id} />
-
       <div className="practice-grid">
         <form className="card stack" onSubmit={onStartTopic}>
           <div>
@@ -192,6 +190,9 @@ export function PracticeHomePage() {
           ))}
         </div>
       </div>
+
+      {/* Dưới lưới ôn tập: thẻ cao lên khi gợi ý AI về, không đẩy form chọn chủ đề đang bấm */}
+      <WeaknessCard courseId={course.id} />
 
       <form
         className="card stack"

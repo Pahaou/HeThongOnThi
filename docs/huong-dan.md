@@ -62,8 +62,8 @@ Nộp đề thi thử xong, bấm **Phân tích bằng AI** để có nhận xé
 ### Thi chính thức
 1. Menu **Kỳ thi** liệt kê các kỳ thi bạn được xếp làm thí sinh. Trong khung giờ mở đề, bấm **Vào thi**. **Đồng hồ chạy ngay khi vào bài và chỉ được làm một lần.**
 2. Nên bấm **Vào toàn màn hình**. Rời trang, chuyển cửa sổ, copy/paste hay chuột phải đều được ghi lại cho giám thị.
-3. Bấm số câu ở thanh trên để chuyển câu. Đáp án được lưu tự động.
-4. Làm xong bấm **Nộp bài**. Hết giờ mà chưa nộp thì hệ thống tự nộp. Điểm hiện khi kỳ thi đóng.
+3. Bấm số câu ở thanh trên để chuyển câu. Đáp án được lưu tự động. Có thể làm hoàn toàn bằng bàn phím: phím **A–H** (hoặc **1–8**) chọn đáp án của câu đang xem, **←/→** chuyển câu, **M** đánh dấu câu cần xem lại (ô câu có viền vàng). Phím tắt không hoạt động khi đang gõ trong khung chat. Đồng hồ đổi màu khi còn 5 phút.
+4. Làm xong bấm **Nộp bài**. Hộp thoại nhắc số câu chưa làm và số câu đã đánh dấu; bấm **Hủy** để quay lại bài làm. Ở chế độ toàn màn hình, phím Esc làm trình duyệt thoát toàn màn hình (bị ghi lại cho giám thị), nên đừng dùng Esc để đóng hộp thoại. Hết giờ mà chưa nộp thì hệ thống tự nộp. Điểm hiện khi kỳ thi đóng.
 
 ![Làm bài thi](img/hv-thi.png)
 
