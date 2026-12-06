@@ -813,6 +813,8 @@ button.icon {
   color: var(--text);
   font-weight: 400;
   text-align: left;
+  border-bottom: none;
+  padding-block: 8px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -911,6 +913,13 @@ button.icon {
   display: inline-block;
   min-width: 1.4em;
   font-weight: 700;
+}
+
+/* Ngân hàng câu hỏi: ô chữ cái nằm cùng dòng với nội dung phương án */
+.answer-list > li > .option-letter {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-right: 10px;
 }
 
 .question-form {
