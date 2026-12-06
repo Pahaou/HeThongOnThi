@@ -1,0 +1,349 @@
+{
+  "note": "Lần 1 chạy lúc hạn mức ngày của gemini-3.5-flash-lite đã hết (đặt lại 08:00 UTC); lần 2 sau khi đặt lại. Token lấy từ bảng ai_usages.",
+  "runs": [
+    {
+      "startedAt": "2026-12-06T07:58:58.784Z",
+      "courseId": "77eef7ea-1028-4e05-8f3b-17f37ecb2c7f",
+      "results": [
+        {
+          "name": "lượt chat đầu (không tính)",
+          "status": 200,
+          "ms": 4532,
+          "summary": "Chào bạn! Mình là Trợ lý AI của HTON. \n\nHôm nay bạn cần hỗ trợ gì về việc học tập, giải thích kiến thức hay ôn thi môn nào không? Cứ chia sẻ nhé, mình luôn sẵn sàng đồng hành cùng bạn!"
+        },
+        {
+          "name": "Sinh 5 câu từ bài học (GV)",
+          "status": 201,
+          "ms": 12806,
+          "summary": "{\"created\":5,\"skipped\":0,\"duplicates\":0}"
+        },
+        {
+          "name": "Rà soát câu chờ duyệt (GV)",
+          "status": 200,
+          "ms": 6946,
+          "summary": "{\"reviewed\":5,\"flagged\":0,\"rejected\":0}"
+        },
+        {
+          "name": "Viết giải thích còn thiếu (GV)",
+          "status": 503,
+          "ms": 774,
+          "summary": "{\"message\":\"AI đang quá tải, thử lại sau. Bạn vẫn có thể tự viết giải thích hoặc thử lại sau.\",\"error\":\"Service Unavailable\",\"statusCode\":503}"
+        },
+        {
+          "name": "Đề xuất ma trận đề (GV)",
+          "status": 200,
+          "ms": 3997,
+          "summary": "{\"title\":\"Đề thi thử tổng hợp Hệ thống máy tính, mạng và bảo mật\",\"durationSec\":900,\"rationale\":\"Đề thi gồm 10 câu trong 15 phút, bao quát trọn vẹn 6 mảng kiến thức trọng tâm của khóa học. Tỉ lệ độ khó được thiết kế cân đối theo chuẩn khảo thí với 2 câu Dễ (20%), 6 câu Trung bình (60%) và 2 câu Khó "
+        },
+        {
+          "name": "(chuẩn bị) bắt đầu ôn tập",
+          "status": 201,
+          "ms": 27,
+          "summary": "{\"id\":\"a4033d9d-65ab-4484-97ca-af445de78527\",\"mode\":\"TOPIC\",\"title\":\"Ôn tập: tất cả chủ đề\",\"course\":{\"id\":\"77eef7ea-1028-4e05-8f3b-17f37ecb2c7f\",\"slug\":\"he-thong-may-tinh-mang-bao-mat\",\"title\":\"Hệ thống máy tính, mạng và bảo mật\"},\"startedAt\":\"2026-12-06T07:59:28.113Z\",\"deadlineAt\":null,\"submittedA"
+        },
+        {
+          "name": "(chuẩn bị) trả lời 1 câu",
+          "status": 200,
+          "ms": 10,
+          "summary": "{\"isCorrect\":false,\"correctOptionIds\":[\"71b0e6e7-5be1-4ea1-9cf0-9b95d4e6b770\"],\"explanation\":\"\"}"
+        },
+        {
+          "name": "Giải thích đáp án (HV)",
+          "status": 200,
+          "ms": 805,
+          "summary": "{\"source\":\"FALLBACK\",\"note\":\"AI đang quá tải, thử lại sau\",\"content\":\"Câu hỏi chưa có giải thích của giảng viên.\\n\\nXem lại bài \\\"An toàn thông tin\\\": An toàn thông tin là hành động ngăn cản, phòng ngừa sự sử dụng, truy cập, tiết lộ, chia sẻ, phát tán, ghi lại hoặc phá hủy thông tin chưa có sự cho p"
+        },
+        {
+          "name": "Gợi ý ôn theo điểm yếu (HV)",
+          "status": 200,
+          "ms": 767,
+          "summary": "{\"weakTopics\":[],\"unresolvedWrong\":1,\"questionCount\":1,\"advice\":{\"source\":\"FALLBACK\",\"text\":\"Bạn còn 1 câu từng làm sai chưa làm đúng lại; bài ôn dưới đây ưu tiên những câu này. Sau khi ôn, xem lại giải thích của các câu sai để tránh lặp lại lỗi.\"}}"
+        },
+        {
+          "name": "Bộ câu cá nhân 5 câu từ bài học (HV)",
+          "status": 201,
+          "ms": 13101,
+          "summary": "{\"id\":\"5827acbc-4359-4ebc-9f60-3b2561cddd19\",\"created\":5,\"skipped\":0}"
+        },
+        {
+          "name": "Chat một lượt kèm ngữ cảnh bài học (HV)",
+          "status": 200,
+          "ms": 5480,
+          "summary": "Dưới đây là tóm tắt các ý chính của bài học **Kiến trúc máy tính**:\n\n---\n\n### 1. Định nghĩa\n* **Kiến trúc máy tính (Computer Architecture):** Là bản thiết kế khái niệm và cấu trúc hoạt động căn bản của hệ thống máy tính.\n* **Trọng tâm:** Tập trung vào cách CPU vận hành nội tại và cách CPU truy cập c"
+        },
+        {
+          "name": "Đề thi thử từ yêu cầu bằng lời (HV)",
+          "status": 503,
+          "ms": 760,
+          "summary": "{\"message\":\"AI đang quá tải, thử lại sau. Bạn vẫn có thể chọn đề thi thử có sẵn.\",\"error\":\"Service Unavailable\",\"statusCode\":503}"
+        }
+      ],
+      "usage": [
+        {
+          "at": "2026-12-06T07:59:03Z",
+          "feature": "CHAT",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 231,
+          "outputTokens": 54
+        },
+        {
+          "at": "2026-12-06T07:59:16Z",
+          "feature": "GENERATE_QUESTIONS",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 5481,
+          "outputTokens": 1366
+        },
+        {
+          "at": "2026-12-06T07:59:23Z",
+          "feature": "REVIEW_QUESTIONS",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 2417,
+          "outputTokens": 97
+        },
+        {
+          "at": "2026-12-06T07:59:24Z",
+          "feature": "FILL_EXPLANATIONS",
+          "model": "gemini-3.5-flash-lite",
+          "status": "FAILED",
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "error": "AI đang quá tải, thử lại sau"
+        },
+        {
+          "at": "2026-12-06T07:59:28Z",
+          "feature": "SUGGEST_BLUEPRINT",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 422,
+          "outputTokens": 365
+        },
+        {
+          "at": "2026-12-06T07:59:28Z",
+          "feature": "EXPLAIN",
+          "model": "gemini-3.5-flash-lite",
+          "status": "FALLBACK",
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "error": "AI đang quá tải, thử lại sau"
+        },
+        {
+          "at": "2026-12-06T07:59:29Z",
+          "feature": "ADVICE",
+          "model": "gemini-3.5-flash-lite",
+          "status": "FALLBACK",
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "error": "AI đang quá tải, thử lại sau"
+        },
+        {
+          "at": "2026-12-06T07:59:42Z",
+          "feature": "PERSONAL_QUESTIONS",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 905,
+          "outputTokens": 1380
+        },
+        {
+          "at": "2026-12-06T07:59:48Z",
+          "feature": "CHAT",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 837,
+          "outputTokens": 381
+        },
+        {
+          "at": "2026-12-06T07:59:49Z",
+          "feature": "MOCK_CONFIG",
+          "model": "gemini-3.5-flash-lite",
+          "status": "FAILED",
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "error": "AI đang quá tải, thử lại sau"
+        }
+      ]
+    },
+    {
+      "startedAt": "2026-12-06T08:00:07.331Z",
+      "courseId": "77eef7ea-1028-4e05-8f3b-17f37ecb2c7f",
+      "results": [
+        {
+          "name": "lượt chat đầu (không tính)",
+          "status": 200,
+          "ms": 5533,
+          "summary": "Chào bạn! Mình là Trợ lý AI của HTON. \n\nHôm nay bạn cần hỗ trợ ôn tập kiến thức, giải đáp bài tập hay cần gợi ý phương pháp học môn nào không? Hãy chia sẻ với mình nhé!"
+        },
+        {
+          "name": "Sinh 5 câu từ bài học (GV)",
+          "status": 201,
+          "ms": 31721,
+          "summary": "{\"created\":5,\"skipped\":0,\"duplicates\":0}"
+        },
+        {
+          "name": "Rà soát câu chờ duyệt (GV)",
+          "status": 200,
+          "ms": 6824,
+          "summary": "{\"reviewed\":10,\"flagged\":2,\"rejected\":0}"
+        },
+        {
+          "name": "Viết giải thích còn thiếu (GV)",
+          "status": 200,
+          "ms": 2300,
+          "summary": "{\"suggested\":10,\"rejected\":0}"
+        },
+        {
+          "name": "Đề xuất ma trận đề (GV)",
+          "status": 200,
+          "ms": 9734,
+          "summary": "{\"title\":\"Đề thi thử tổng hợp: Hệ thống máy tính, mạng và bảo mật\",\"durationSec\":900,\"rationale\":\"Đề thi gồm 10 câu bao quát toàn bộ 6 nhóm chủ đề trọng tâm trong chương trình đào tạo. Cơ cấu độ khó được phân bổ theo tỉ lệ 3 Dễ (30%), 6 Trung bình (60%) và 1 Khó (10%), đảm bảo đánh giá toàn diện kiế"
+        },
+        {
+          "name": "(chuẩn bị) bắt đầu ôn tập",
+          "status": 201,
+          "ms": 20,
+          "summary": "{\"id\":\"47589496-2506-4031-8660-40a46d641caa\",\"mode\":\"TOPIC\",\"title\":\"Ôn tập: tất cả chủ đề\",\"course\":{\"id\":\"77eef7ea-1028-4e05-8f3b-17f37ecb2c7f\",\"slug\":\"he-thong-may-tinh-mang-bao-mat\",\"title\":\"Hệ thống máy tính, mạng và bảo mật\"},\"startedAt\":\"2026-12-06T08:01:03.667Z\",\"deadlineAt\":null,\"submittedA"
+        },
+        {
+          "name": "(chuẩn bị) trả lời 1 câu",
+          "status": 200,
+          "ms": 10,
+          "summary": "{\"isCorrect\":true,\"correctOptionIds\":[\"7dc24396-015c-4eb5-8f36-db45c9abd75f\"],\"explanation\":\"\"}"
+        },
+        {
+          "name": "Giải thích đáp án (HV)",
+          "status": 200,
+          "ms": 1052,
+          "summary": "{\"source\":\"AI\",\"content\":\"Bài học chưa nói tới ý này. Theo kiến thức chung:\\n\\n- **Đáp án A (Full – duplex):** Đúng, vì phương thức song công hoàn toàn (Full-duplex) cho phép cả hai thiết bị truyền và nhận dữ liệu đồng thời cùng một lúc.\\n- **Đáp án B (Simplex):** Sai, vì phương thức đơn công (Simpl"
+        },
+        {
+          "name": "Gợi ý ôn theo điểm yếu (HV)",
+          "status": 200,
+          "ms": 1191,
+          "summary": "{\"weakTopics\":[],\"unresolvedWrong\":1,\"questionCount\":1,\"advice\":{\"source\":\"AI\",\"text\":\"Chào em! Với môn **Hệ thống máy tính, mạng và bảo mật**, việc em chỉ còn lại 1 câu sai chưa làm lại là một tín hiệu tuyệt vời, chứng tỏ em đã nắm rất vững kiến thức nền tảng. \\n\\nEm hãy ưu tiên ôn lại ngay chủ đề "
+        },
+        {
+          "name": "Bộ câu cá nhân 5 câu từ bài học (HV)",
+          "status": 201,
+          "ms": 16765,
+          "summary": "{\"id\":\"235186d1-f743-495d-868b-d7b33715f9bf\",\"created\":5,\"skipped\":0}"
+        },
+        {
+          "name": "Chat một lượt kèm ngữ cảnh bài học (HV)",
+          "status": 200,
+          "ms": 16016,
+          "summary": "Dưới đây là tóm tắt các ý chính của bài học **Kiến trúc máy tính**:\n\n---\n\n### 1. Khái niệm cơ bản\n* **Kiến trúc máy tính (Computer Architecture):** Là bản thiết kế chức năng và cấu trúc hoạt động căn bản của hệ thống máy tính.\n* **Trọng tâm nghiên cứu:** Tập trung vào cách CPU vận hành nội tại và cá"
+        },
+        {
+          "name": "Đề thi thử từ yêu cầu bằng lời (HV)",
+          "status": 201,
+          "ms": 986,
+          "summary": "{\"id\":\"a65057fa-f31a-4f10-b1c1-1ad4edb3c53d\",\"mode\":\"MOCK\",\"title\":\"Đề AI: Đề thi thử Bảo mật và Hệ thống\",\"course\":{\"id\":\"77eef7ea-1028-4e05-8f3b-17f37ecb2c7f\",\"slug\":\"he-thong-may-tinh-mang-bao-mat\",\"title\":\"Hệ thống máy tính, mạng và bảo mật\"},\"startedAt\":\"2026-12-06T08:01:39.680Z\",\"deadlineAt\":\""
+        },
+        {
+          "name": "(chuẩn bị) nộp đề thi thử",
+          "status": 200,
+          "ms": 28,
+          "summary": "{\"id\":\"a65057fa-f31a-4f10-b1c1-1ad4edb3c53d\",\"mode\":\"MOCK\",\"title\":\"Đề AI: Đề thi thử Bảo mật và Hệ thống\",\"course\":{\"id\":\"77eef7ea-1028-4e05-8f3b-17f37ecb2c7f\",\"slug\":\"he-thong-may-tinh-mang-bao-mat\",\"title\":\"Hệ thống máy tính, mạng và bảo mật\"},\"startedAt\":\"2026-12-06T08:01:39.680Z\",\"deadlineAt\":\""
+        },
+        {
+          "name": "Nhận xét + kế hoạch 7 ngày (HV)",
+          "status": 200,
+          "ms": 1480,
+          "summary": "{\"stats\":{\"score\":0,\"correct\":0,\"total\":5,\"topics\":[{\"name\":\"Bảo mật máy tính\",\"correct\":0,\"total\":5}]},\"courseSlug\":\"he-thong-may-tinh-mang-bao-mat\",\"analysis\":{\"source\":\"AI\",\"comment\":\"Kết quả thi thử cho thấy bạn chưa đạt điểm nào trong chủ đề Bảo mật máy tính (0/5 câu đúng). Bạn cần nắm lại các "
+        }
+      ],
+      "usage": [
+        {
+          "at": "2026-12-06T08:00:13Z",
+          "feature": "CHAT",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 231,
+          "outputTokens": 49
+        },
+        {
+          "at": "2026-12-06T08:00:44Z",
+          "feature": "GENERATE_QUESTIONS",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 5481,
+          "outputTokens": 1388
+        },
+        {
+          "at": "2026-12-06T08:00:51Z",
+          "feature": "REVIEW_QUESTIONS",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 2893,
+          "outputTokens": 321
+        },
+        {
+          "at": "2026-12-06T08:00:53Z",
+          "feature": "FILL_EXPLANATIONS",
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCESS",
+          "inputTokens": 5028,
+          "outputTokens": 601
+        },
+        {
+          "at": "2026-12-06T08:01:03Z",
+          "feature": "SUGGEST_BLUEPRINT",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 422,
+          "outputTokens": 367
+        },
+        {
+          "at": "2026-12-06T08:01:04Z",
+          "feature": "EXPLAIN",
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCESS",
+          "inputTokens": 1595,
+          "outputTokens": 150
+        },
+        {
+          "at": "2026-12-06T08:01:05Z",
+          "feature": "ADVICE",
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCESS",
+          "inputTokens": 88,
+          "outputTokens": 204
+        },
+        {
+          "at": "2026-12-06T08:01:22Z",
+          "feature": "PERSONAL_QUESTIONS",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 905,
+          "outputTokens": 1348
+        },
+        {
+          "at": "2026-12-06T08:01:38Z",
+          "feature": "CHAT",
+          "model": "gemini-3.8-flash",
+          "status": "SUCCESS",
+          "inputTokens": 837,
+          "outputTokens": 384
+        },
+        {
+          "at": "2026-12-06T08:01:39Z",
+          "feature": "MOCK_CONFIG",
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCESS",
+          "inputTokens": 329,
+          "outputTokens": 72
+        },
+        {
+          "at": "2026-12-06T08:01:41Z",
+          "feature": "MOCK_ANALYSIS",
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCESS",
+          "inputTokens": 333,
+          "outputTokens": 360
+        }
+      ]
+    }
+  ]
+}
