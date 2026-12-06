@@ -149,14 +149,6 @@ a {
   font-size: 1.75rem;
 }
 
-.auth-form {
-  max-width: 480px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
 label {
   display: flex;
   flex-direction: column;
@@ -1572,15 +1564,6 @@ label.choice {
   max-width: 520px;
 }
 
-.auth-eyebrow {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--brand-secondary);
-}
-
 .auth-hero h2 {
   margin: 0 0 12px;
   font-size: 28px;
@@ -1589,42 +1572,11 @@ label.choice {
   color: var(--brand-ink);
 }
 
-.auth-hero h2 em {
-  font-style: normal;
-  color: var(--brand-primary);
-}
-
 .auth-hero-desc {
   margin: 0;
   font-size: 14px;
   color: #6b7280;
 }
-
-.auth-hero-points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 20px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid #ead9e1;
-  list-style: none;
-  font-size: 13px;
-  color: #4b5563;
-}
-
-.auth-hero-points li::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  border-radius: 2px;
-  background: var(--dot);
-}
-
-.dot-primary { --dot: var(--brand-primary); }
-.dot-secondary { --dot: var(--brand-secondary); }
-.dot-muted { --dot: #9ca3af; }
 
 .auth-panel {
   --panel-bg: #ffffff;
