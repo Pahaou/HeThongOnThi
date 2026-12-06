@@ -25,6 +25,7 @@
   --subject-cs: #4f46e5;
   --subject-network: #0f766e;
   --error: #c62828;
+  --error-shade: #8e1c1c;
   /* Màu trạng thái: nền nhạt + chữ đậm cho huy hiệu, màu đậm cho viền/chấm */
   --ok: #2e9d4a;
   --ok-bg: #d7f5dd;
@@ -69,6 +70,7 @@
     /* Chữ trắng trên xanh/đỏ sáng chỉ đạt ~3:1; chữ tối đạt trên 5.8:1 (WCAG AA) */
     --primary-text: #0b1220;
     --error: #ff6b6b;
+    --error-shade: #c94848;
     --ok: #4ade80;
     --ok-bg: #173622;
     --ok-text: #86efac;
@@ -301,9 +303,12 @@ button.secondary,
   border-bottom-width: 4px;
 }
 
-button.danger {
-  background: var(--error);
-  border-bottom-color: #8e1c1c;
+/* Nút xóa viền đỏ trên nền trắng: không lẫn với nút lưu đỏ đặc đứng cạnh */
+button.danger:not(.link) {
+  background: var(--surface);
+  color: var(--error);
+  border: 2px solid var(--error);
+  border-bottom: 4px solid var(--error-shade);
 }
 
 button.link.danger {
@@ -891,13 +896,6 @@ button.icon {
 
 .answer-list li {
   padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.answer-list li.correct {
-  border-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 10%, transparent);
 }
 
 .option-letter {
@@ -1058,16 +1056,6 @@ label.choice {
 .answer-list.pick label.choice {
   padding: 10px 12px;
   cursor: pointer;
-}
-
-.answer-list li.chosen {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
-}
-
-.answer-list li.wrong {
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 10%, transparent);
 }
 
 .explanation {
@@ -1566,8 +1554,9 @@ label.choice {
 
 .auth-hero h2 {
   margin: 0 0 12px;
+  font-family: var(--font-display);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1.25;
   color: var(--brand-ink);
 }
@@ -2719,10 +2708,6 @@ main:not(.container) {
   font-size: 17px;
   font-weight: 800;
   fill: #16213e;
-}
-.auth-hero h2 {
-  font-family: var(--font-display);
-  font-weight: 900;
 }
 
 /* Trang ôn tập: chủ đề là chip bấm, chọn thì tô màu môn */
