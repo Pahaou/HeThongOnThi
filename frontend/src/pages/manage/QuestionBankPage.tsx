@@ -485,7 +485,7 @@ export function QuestionBankPage() {
                   </div>
                 )}
                 <p className="question-content pre-line">{question.content}</p>
-                <ul className="answer-list">
+                <ul className="answer-list bank-answers">
                   {question.options.map((o, i) => (
                     <li key={o.id} className={o.isCorrect ? 'correct' : undefined}>
                       <span className="option-letter">{LETTERS[i]}</span> {o.content}

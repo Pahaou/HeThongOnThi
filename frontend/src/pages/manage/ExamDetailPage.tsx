@@ -321,29 +321,31 @@ export function ExamDetailPage() {
                         '—'
                       )}
                     </td>
-                    <td className="row tight">
-                      {r.attempt && (
-                        <button className="link" onClick={() => void openLog(r.id)}>
-                          {logFor?.id === r.id ? 'Ẩn nhật ký' : 'Nhật ký'}
-                        </button>
-                      )}
-                      {r.attempt?.status === 'IN_PROGRESS' && (
-                        <button className="link" onClick={() => extend(r)}>
-                          Gia hạn
-                        </button>
-                      )}
-                      {!r.attempt && (
-                        <button
-                          className="link danger"
-                          onClick={() => {
-                            if (confirm(`Bỏ ${r.user.email} khỏi kỳ thi?`)) {
-                              void run(() => api(`/manage/exams/${id}/candidates/${r.id}`, { method: 'DELETE' }))
-                            }
-                          }}
-                        >
-                          Bỏ
-                        </button>
-                      )}
+                    <td>
+                      <div className="row tight">
+                        {r.attempt && (
+                          <button className="link" onClick={() => void openLog(r.id)}>
+                            {logFor?.id === r.id ? 'Ẩn nhật ký' : 'Nhật ký'}
+                          </button>
+                        )}
+                        {r.attempt?.status === 'IN_PROGRESS' && (
+                          <button className="link" onClick={() => extend(r)}>
+                            Gia hạn
+                          </button>
+                        )}
+                        {!r.attempt && (
+                          <button
+                            className="link danger"
+                            onClick={() => {
+                              if (confirm(`Bỏ ${r.user.email} khỏi kỳ thi?`)) {
+                                void run(() => api(`/manage/exams/${id}/candidates/${r.id}`, { method: 'DELETE' }))
+                              }
+                            }}
+                          >
+                            Bỏ
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

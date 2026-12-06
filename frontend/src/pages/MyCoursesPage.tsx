@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CourseCover } from '../components/CourseCover'
 import { Link } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
@@ -40,7 +41,7 @@ export function MyCoursesPage() {
             return (
               <div key={c.id} className="course-card">
                 <Link to={`/courses/${c.slug}`} className="thumb">
-                  {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <span>{c.title[0]}</span>}
+                  {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
                 </Link>
                 <div className="course-card-body stack">
                   <div>

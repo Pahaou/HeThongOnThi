@@ -1,13 +1,31 @@
 :root {
-  --bg: #f6f7f9;
+  /* Hệ thiết kế "phiếu tô": giấy sáng, mực xanh đen, đỏ phiếu thi, chì 2B */
+  --bg: #f6f8fc;
   --surface: #ffffff;
-  --text: #1f2430;
-  --muted: #5f6873;
-  --border: #dde1e6;
-  /* Màu thương hiệu: cùng màu với trang đăng nhập (trắng trên #b8336b đạt 5,6:1) */
-  --primary: #b8336b;
+  --text: #16213e;
+  --muted: #5b6478;
+  --border: #dfe4ee;
+  /* Đỏ phiếu trả lời trắc nghiệm: trắng trên #cc3339 đạt 5,1:1 */
+  --primary: #cc3339;
+  --primary-shade: #9e2329;
   --primary-text: #ffffff;
+  --graphite: #2b3040;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-display: 'Nunito', var(--font-system);
+  --font-body: 'Be Vietnam Pro', var(--font-system);
+  /* Màu môn học (chữ trắng trên mỗi màu đạt AA) */
+  --subject-history: #c2410c;
+  --subject-geography: #047857;
+  --subject-civics: #2563eb;
+  --subject-english: #db2777;
+  --subject-biology: #4d7c0f;
+  --subject-physics: #7c3aed;
+  --subject-chemistry: #0e7490;
+  --subject-cs: #4f46e5;
+  --subject-network: #0f766e;
   --error: #c62828;
+  --error-shade: #8e1c1c;
   /* Màu trạng thái: nền nhạt + chữ đậm cho huy hiệu, màu đậm cho viền/chấm */
   --ok: #2e9d4a;
   --ok-bg: #d7f5dd;
@@ -20,10 +38,10 @@
   /* Nhận diện tính năng AI (không dùng tím: dễ thành "giao diện AI" chung chung) */
   --ai: #1c7079;
   /* Màu thương hiệu, dùng lại cho toàn app */
-  --brand-primary: #b8336b;
+  --brand-primary: #cc3339;
   --brand-secondary: #1c7079;
-  --brand-ink: #1f2430;
-  --brand-blush: #fbf4f7;
+  --brand-ink: #16213e;
+  --brand-blush: #fdf1f1;
   --field-border: #dcdfe6;
   /* Chuyển động dùng chung (UI chỉ dùng ease-out hoặc ease-in-out) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -31,7 +49,7 @@
   --press-scale: 0.97;
   --font-system: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  font-family: var(--font-system);
+  font-family: var(--font-body);
   /* Chữ to dần theo bề rộng màn hình: 16px trên điện thoại, tối đa 19px trên màn lớn */
   font-size: clamp(16px, 0.85rem + 0.35vw, 19px);
   line-height: 1.5;
@@ -41,15 +59,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12161c;
-    --surface: #1b2129;
-    --text: #e6e9ee;
-    --muted: #9aa3ad;
-    --border: #2e3640;
-    --primary: #e77aa6;
+    --bg: #0f1424;
+    --surface: #182036;
+    --text: #e8ecf6;
+    --muted: #a3acc2;
+    --border: #2b3552;
+    --primary: #ff7a7f;
+    --primary-shade: #c94f55;
+    --graphite: #e8ecf6;
     /* Chữ trắng trên xanh/đỏ sáng chỉ đạt ~3:1; chữ tối đạt trên 5.8:1 (WCAG AA) */
     --primary-text: #0b1220;
     --error: #ff6b6b;
+    --error-shade: #c94848;
     --ok: #4ade80;
     --ok-bg: #173622;
     --ok-text: #86efac;
@@ -104,8 +125,10 @@ a {
 }
 
 .brand {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
   text-decoration: none;
   color: var(--text);
 }
@@ -118,22 +141,14 @@ a {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
   padding: clamp(24px, 3vw, 40px);
 }
 
 .card h1 {
   margin-top: 0;
   font-size: 1.75rem;
-}
-
-.auth-form {
-  max-width: 480px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
 }
 
 label {
@@ -147,27 +162,30 @@ input,
 select {
   font: inherit;
   padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
 }
 
 button {
   font: inherit;
-  font-weight: 600;
-  padding: 12px 18px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  padding: 11px 20px 9px;
   border: none;
-  border-radius: 8px;
+  border-bottom: 4px solid var(--primary-shade);
+  border-radius: var(--radius-sm);
   background: var(--primary);
   color: var(--primary-text);
   cursor: pointer;
-  transition: transform 120ms var(--ease-out), background-color 150ms, color 150ms;
+  transition: transform 100ms var(--ease-out);
 }
 
-button:active:not(:disabled),
+/* Nhấn: lún xuống đúng bằng gờ đáy, như bấm phím thật */
+button:active:not(:disabled):not(.link),
 .button:active {
-  transform: scale(var(--press-scale));
+  transform: translateY(3px);
 }
 
 button:disabled {
@@ -178,7 +196,10 @@ button:disabled {
 button.link {
   background: none;
   padding: 0;
+  border: none;
   color: var(--primary);
+  font-family: inherit;
+  font-weight: 600;
 }
 
 .muted {
@@ -209,6 +230,14 @@ td {
 h2 {
   font-size: 1.25rem;
   margin: 0 0 12px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.01em;
 }
 
 .small {
@@ -246,8 +275,8 @@ textarea {
   font: inherit;
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   resize: vertical;
@@ -255,24 +284,31 @@ textarea {
 
 .button {
   display: inline-block;
-  padding: 12px 18px;
-  border-radius: 8px;
+  padding: 11px 20px 9px;
+  border-radius: var(--radius-sm);
+  border-bottom: 4px solid var(--primary-shade);
   background: var(--primary);
   color: var(--primary-text);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 800;
   text-decoration: none;
-  transition: transform 120ms var(--ease-out), background-color 150ms, color 150ms;
+  transition: transform 100ms var(--ease-out);
 }
 
 button.secondary,
 .button.secondary {
-  background: transparent;
-  color: var(--primary);
-  border: 1px solid var(--primary);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
 }
 
-button.danger {
-  background: var(--error);
+/* Nút xóa viền đỏ trên nền trắng: không lẫn với nút lưu đỏ đặc đứng cạnh */
+button.danger:not(.link) {
+  background: var(--surface);
+  color: var(--error);
+  border: 2px solid var(--error);
+  border-bottom: 4px solid var(--error-shade);
 }
 
 button.link.danger {
@@ -361,8 +397,9 @@ button.icon {
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius);
   overflow: hidden;
   color: var(--text);
   text-decoration: none;
@@ -379,11 +416,7 @@ button.icon {
 .thumb {
   aspect-ratio: 16 / 9;
   display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--primary) 82%, var(--text));
-  color: #fff;
-  font-size: 3rem;
-  font-weight: 700;
+  background: var(--bg);
 }
 
 .thumb img {
@@ -777,6 +810,7 @@ button.icon {
   color: var(--text);
   font-weight: 400;
   text-align: left;
+  border-bottom: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -862,19 +896,19 @@ button.icon {
 
 .answer-list li {
   padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.answer-list li.correct {
-  border-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 10%, transparent);
 }
 
 .option-letter {
   display: inline-block;
   min-width: 1.4em;
   font-weight: 700;
+}
+
+/* Ngân hàng câu hỏi: ô chữ cái nằm cùng dòng với nội dung phương án */
+.bank-answers > li > .option-letter {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-right: 10px;
 }
 
 .question-form {
@@ -1022,16 +1056,6 @@ label.choice {
 .answer-list.pick label.choice {
   padding: 10px 12px;
   cursor: pointer;
-}
-
-.answer-list li.chosen {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
-}
-
-.answer-list li.wrong {
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 10%, transparent);
 }
 
 .explanation {
@@ -1528,26 +1552,13 @@ label.choice {
   max-width: 520px;
 }
 
-.auth-eyebrow {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--brand-secondary);
-}
-
 .auth-hero h2 {
   margin: 0 0 12px;
+  font-family: var(--font-display);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1.25;
   color: var(--brand-ink);
-}
-
-.auth-hero h2 em {
-  font-style: normal;
-  color: var(--brand-primary);
 }
 
 .auth-hero-desc {
@@ -1555,32 +1566,6 @@ label.choice {
   font-size: 14px;
   color: #6b7280;
 }
-
-.auth-hero-points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 20px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid #ead9e1;
-  list-style: none;
-  font-size: 13px;
-  color: #4b5563;
-}
-
-.auth-hero-points li::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  border-radius: 2px;
-  background: var(--dot);
-}
-
-.dot-primary { --dot: var(--brand-primary); }
-.dot-secondary { --dot: var(--brand-secondary); }
-.dot-muted { --dot: #9ca3af; }
 
 .auth-panel {
   --panel-bg: #ffffff;
@@ -2257,8 +2242,12 @@ label.choice {
   min-height: calc(100svh - 64px);
   display: grid;
   align-items: center;
-  background: radial-gradient(120% 90% at 75% 40%, #1a2036 0%, #0d1120 70%);
-  color: #f3f4f8;
+  /* Mặt bàn học: nền sáng như app, chấm lưới mờ như giấy kẻ ô */
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--graphite) 12%, transparent) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--text);
+  border-bottom: 2px solid var(--border);
   overflow: hidden;
 }
 .landing-hero-grid {
@@ -2268,15 +2257,15 @@ label.choice {
   gap: 24px;
 }
 .landing-hero h1 {
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
-  line-height: 1.08;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   margin: 0 0 20px;
 }
 .landing-lead {
   font-size: 1.15rem;
   line-height: 1.55;
-  color: #c9cdd8;
+  color: var(--muted);
   max-width: 46ch;
   margin: 0 0 28px;
 }
@@ -2285,11 +2274,7 @@ label.choice {
   gap: 12px;
   flex-wrap: wrap;
 }
-.landing-hero .button.secondary {
-  background: transparent;
-  color: #f3f4f8;
-  border-color: rgba(243, 244, 248, 0.45);
-}
+
 .landing-hero-visual {
   height: min(72svh, 640px);
   position: relative;
@@ -2302,19 +2287,27 @@ label.choice {
   height: 100%;
 }
 .poster-sheet {
-  fill: rgba(255, 255, 255, 0.08);
-  stroke: rgba(255, 255, 255, 0.55);
+  fill: #fffdf8;
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.poster-ink {
+  fill: #cc3339;
 }
 .poster-dot {
-  fill: rgba(255, 255, 255, 0.18);
+  fill: none;
+  stroke: #cc3339;
+  stroke-width: 2;
 }
 .poster-dot.on {
-  fill: var(--primary);
+  fill: #2b3040;
+  stroke: #2b3040;
 }
-.poster-ring {
-  fill: none;
-  stroke: rgba(217, 221, 229, 0.55);
-  stroke-width: 3;
+.poster-pencil {
+  fill: #f5b82e;
+}
+.poster-wood {
+  fill: #e8c595;
 }
 
 .landing-section {
@@ -2457,4 +2450,296 @@ main:not(.container) {
 .exam-bar button,
 .question-card button {
   transition: transform 120ms var(--ease-out);
+}
+
+
+/* Ảnh bìa khóa học (CourseCover.tsx): màu môn, lưới ô tô như phiếu trắc nghiệm, biểu tượng môn */
+.course-cover {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8%;
+  padding: 0 10% 0 8%;
+  background: var(--c);
+  color: #fff;
+  overflow: hidden;
+}
+.course-cover-sheet {
+  height: 78%;
+  max-height: 120px;
+}
+.course-cover-sheet circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2;
+}
+.course-cover-sheet circle.on {
+  fill: #fff;
+  stroke: #fff;
+}
+.course-cover-icon {
+  width: clamp(44px, 22cqw, 84px);
+  height: clamp(44px, 22cqw, 84px);
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.18));
+}
+
+/* Logo: chữ O là một ô tô kín bằng bút chì đỏ phiếu */
+.brand-bubble {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0.06em;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: inset 0 -0.12em 0 var(--primary-shade);
+  vertical-align: -0.04em;
+}
+
+/* Trang khóa học: băng ảnh bìa tràn mép trên của thẻ */
+.course-hero {
+  overflow: hidden;
+  padding-top: 0;
+}
+.course-hero > .course-cover {
+  margin: 0 calc(-1 * clamp(24px, 3vw, 40px));
+  height: clamp(120px, 18vw, 180px);
+}
+
+/* Lộ trình chương: các ô tròn nối bằng vạch dọc, chương học xong thì ô được tô kín */
+.outline > li {
+  position: relative;
+  padding-left: 52px;
+}
+.outline > li + li {
+  margin-top: 4px;
+}
+.outline > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 44px;
+  bottom: -8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.outline-chapter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.chapter-bubble {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--c, var(--primary));
+  background: var(--surface);
+  color: var(--c, var(--primary));
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-bubble.done {
+  background: var(--c, var(--primary));
+  color: #fff;
+}
+.outline a.active {
+  background: color-mix(in srgb, var(--c, var(--primary)) 14%, transparent);
+}
+
+/* Nút AI giữ màu riêng, gờ đáy cùng tông */
+.ai-fab {
+  border-bottom-color: color-mix(in srgb, var(--ai) 70%, #000);
+}
+
+/* Thanh tiến độ theo màu môn ở trang khóa học */
+.course-detail .progress-fill {
+  background: var(--c, var(--primary));
+}
+
+/* ===== Phương án trả lời dạng ô tô (ôn tập, kết quả, phòng thi) ===== */
+.answer-list li {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.answer-list.pick li {
+  border-bottom-width: 4px;
+}
+/* Ô radio/checkbox gốc ẩn khỏi mắt nhìn nhưng vẫn nhận focus và phím */
+.answer-list .choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.answer-list label.choice {
+  position: relative;
+  gap: 14px;
+}
+.answer-list label.choice:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.answer-list .option-letter {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 0;
+  border: 2px solid color-mix(in srgb, var(--graphite) 45%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--graphite);
+  background: var(--surface);
+}
+/* Câu chọn nhiều đáp án: ô vuông bo góc để phân biệt với chọn một */
+.answer-list li:has(input[type='checkbox']) .option-letter {
+  border-radius: 9px;
+}
+/* Đã chọn: ô được tô kín như bút chì 2B */
+.answer-list li.chosen {
+  border-color: var(--graphite);
+  background: color-mix(in srgb, var(--graphite) 6%, var(--surface));
+}
+.answer-list li.chosen .option-letter {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: var(--surface);
+}
+.answer-list li.correct {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+}
+.answer-list li.correct .option-letter {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.answer-list li.wrong {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--surface));
+}
+.answer-list li.wrong .option-letter {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+/* Vòng điểm theo màu môn */
+.score-ring-value {
+  stroke: var(--c, var(--primary));
+}
+.score-ring-num .score-ring-value-text {
+  color: var(--c, var(--primary));
+}
+
+/* ===== Phòng thi: yên tĩnh, cùng ngôn ngữ phiếu tô ===== */
+/* Bảng chọn câu là hàng ô tròn; câu đã làm thì ô được tô màu chì */
+.q-nav a {
+  border: 2px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.q-nav a.filled {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: var(--surface);
+}
+/* Nút đánh dấu gọn, không lấn nội dung câu */
+.flag-btn {
+  padding: 5px 12px 3px;
+  border-bottom-width: 3px;
+  font-size: 0.9rem;
+}
+.exam-bar {
+  border-top: 4px solid var(--graphite);
+}
+
+/* Nút ẩn/hiện mật khẩu: biểu tượng trơn, không dùng kiểu nút có gờ */
+.login-eye {
+  border: none;
+}
+
+/* Hình trang đăng nhập/đăng ký: phiếu trả lời, mỗi câu là một chặng học */
+.auth-sheet {
+  fill: #fffdf8;
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.auth-sheet-ink {
+  fill: var(--primary);
+}
+.auth-sheet-rule {
+  stroke: color-mix(in srgb, var(--primary) 40%, transparent);
+  stroke-width: 2;
+}
+.auth-path {
+  stroke: var(--border);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.auth-path.done {
+  stroke: #2b3040;
+}
+.auth-bubble {
+  fill: #fffdf8;
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+.auth-bubble.done {
+  fill: #2b3040;
+  stroke: #2b3040;
+}
+.auth-step {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  fill: #16213e;
+}
+
+/* Trang ôn tập: chủ đề là chip bấm, chọn thì tô màu môn */
+.topic-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.topic-picks label.choice {
+  position: relative;
+  padding: 6px 14px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.topic-picks label.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.topic-picks label.choice:has(input:checked) {
+  background: var(--c, var(--primary));
+  border-color: var(--c, var(--primary));
+  color: #fff;
+}
+.topic-picks label.choice:has(input:checked) .muted {
+  color: rgba(255, 255, 255, 0.85);
+}
+.topic-picks label.choice:focus-within {
+  outline: 3px solid var(--c, var(--primary));
+  outline-offset: 2px;
 }

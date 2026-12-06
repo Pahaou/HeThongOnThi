@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
 import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
 import { ScoreRing } from '../components/ScoreRing'
+import { subjectOf } from '../lib/subjects'
 import { api, ApiError } from '../lib/api'
 import {
   formatClock,
@@ -208,7 +209,7 @@ export function PracticePage() {
   }
 
   return (
-    <section className={done ? 'stack result-reveal' : 'stack'}>
+    <section className={done ? 'stack result-reveal' : 'stack'} style={{ '--c': subjectOf(attempt.course.slug).color } as React.CSSProperties}>
       <div className="page-head">
         <div>
           <p className="muted small">
