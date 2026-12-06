@@ -1,0 +1,951 @@
+{
+  "note": "Sinh câu: http.md, 3 lần x 10 câu, MEDIUM. Rà soát: review-10.json và review-good-5.json, mỗi lần một khóa mới. Lần sinh câu bị hết giờ trước đó (08:05:27) nằm trong usage. extraBadRuns: 2 lần chạy thêm bộ 10 câu sai. usage có thêm 1 lượt MOCK_ANALYSIS gọi lại để đọc đủ kế hoạch 7 ngày.",
+  "generate": [
+    {
+      "run": 1,
+      "ms": 14939,
+      "response": {
+        "created": 10,
+        "skipped": 0,
+        "duplicates": 0
+      },
+      "questions": [
+        {
+          "type": "TRUE_FALSE",
+          "content": "Nhóm mã trạng thái 5xx trong HTTP biểu thị các lỗi phát sinh ở phía server, ví dụ như 500 Internal Server Error và 503 Service Unavailable.",
+          "options": [
+            "* Đúng",
+            "  Sai"
+          ],
+          "explanation": "Theo tài liệu, mã thuộc nhóm 5xx là lỗi phía server, bao gồm 500 Internal Server Error và 503 Service Unavailable.",
+          "excerpt": "Nhóm 5xx là lỗi phía server (500 Internal Server Error, 503 Service Unavailable)."
+        },
+        {
+          "type": "TRUE_FALSE",
+          "content": "Trong một thông điệp request của HTTP, phần thân (body) là thành phần bắt buộc phải luôn luôn có mặt.",
+          "options": [
+            "  Đúng",
+            "* Sai"
+          ],
+          "explanation": "Tài liệu ghi rõ request gồm dòng yêu cầu, các header và phần thân (body) nếu có, chứng tỏ body không bắt buộc luôn có mặt.",
+          "excerpt": "Một request gồm dòng yêu cầu (phương thức, đường dẫn, phiên bản), các header và phần thân (body) nếu có."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "HTTP/2 đạt được tốc độ nhanh hơn HTTP/1.1 nhờ vào những cải tiến nào sau đây?",
+          "options": [
+            "* Gửi nhiều request song song trên một kết nối TCP (multiplexing)",
+            "* Nén header của các thông điệp",
+            "  Loại bỏ hoàn toàn dòng yêu cầu (request line) trong bản tin",
+            "  Chuyển đổi hoàn toàn từ mô hình yêu cầu – phản hồi sang kết nối ngang hàng"
+          ],
+          "explanation": "HTTP/2 tối ưu tốc độ nhờ việc gửi song song nhiều request trên một kết nối TCP (multiplexing) và thực hiện nén header.",
+          "excerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "Những phương thức HTTP nào sau đây có tính chất idempotent (lặp lại nhiều lần cho cùng kết quả như gửi một lần)?",
+          "options": [
+            "* GET",
+            "* PUT",
+            "* DELETE",
+            "  POST"
+          ],
+          "explanation": "Tài liệu xác định GET, PUT và DELETE có tính idempotent; riêng POST thì không có tính chất này.",
+          "excerpt": "GET, PUT và DELETE là idempotent: gửi lặp lại nhiều lần cho cùng kết quả như gửi một lần; POST thì không."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Chỉ thị max-age=3600 trong header Cache-Control có ý nghĩa gì đối với trình duyệt?",
+          "options": [
+            "* Cho phép trình duyệt dùng bản lưu đệm trong 3600 giây",
+            "  Buộc trình duyệt phải tải lại tài nguyên mới sau mỗi 3600 mili-giây",
+            "  Quy định thời gian chờ tối đa của kết nối là 3600 giây trước khi ngắt",
+            "  Xác định kích thước tối đa của phần thân response là 3600 byte"
+          ],
+          "explanation": "Header Cache-Control điều khiển lưu đệm, và giá trị max-age=3600 cho phép trình duyệt sử dụng bản lưu trong 3600 giây.",
+          "excerpt": "Header Cache-Control điều khiển việc lưu đệm; với max-age=3600 trình duyệt được dùng bản lưu trong 3600 giây."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Mã trạng thái nào phản ánh trường hợp client đã được xác thực nhưng không có quyền truy cập?",
+          "options": [
+            "* 403 Forbidden",
+            "  401 Unauthorized",
+            "  400 Bad Request",
+            "  404 Not Found"
+          ],
+          "explanation": "Mã 403 Forbidden biểu thị client đã xác thực nhưng không có quyền truy cập, còn 401 Unauthorized là khi client chưa xác thực.",
+          "excerpt": "Nhóm 4xx là lỗi phía client (400 Bad Request, 401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found)."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Phương thức HTTP nào được dùng chuyên biệt để sửa một phần của tài nguyên?",
+          "options": [
+            "* PATCH",
+            "  PUT",
+            "  POST",
+            "  GET"
+          ],
+          "explanation": "Theo tài liệu, phương thức PATCH dùng để sửa một phần, trong khi PUT dùng để thay thế tài nguyên.",
+          "excerpt": "Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Cổng mặc định trên giao thức TCP của HTTPS là cổng nào?",
+          "options": [
+            "* Cổng 443",
+            "  Cổng 80",
+            "  Cổng 3600",
+            "  Cổng 500"
+          ],
+          "explanation": "Tài liệu ghi rõ HTTP mặc định chạy trên cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443.",
+          "excerpt": "Mặc định HTTP chạy trên TCP cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Giải pháp nào được sử dụng để duy trì phiên đăng nhập khi làm việc với HTTP?",
+          "options": [
+            "* Sử dụng cookie hoặc token",
+            "  Tận dụng bộ nhớ tự lưu trạng thái của server",
+            "  Thiết lập mặc định trên cổng kết nối 80",
+            "  Cấu hình thêm mã trạng thái 2xx trên response"
+          ],
+          "explanation": "HTTP có tính chất stateless nên server không tự lưu nhớ các request trước, do đó cần dùng thêm cookie hoặc token để duy trì phiên.",
+          "excerpt": "HTTP là giao thức không trạng thái (stateless): mỗi request độc lập, server không tự nhớ các request trước đó; muốn duy trì phiên đăng nhập thì phải dùng thêm cookie hoặc token."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Theo tài liệu, HTTP là giao thức hoạt động ở tầng nào và theo mô hình nào?",
+          "options": [
+            "* Giao thức tầng ứng dụng, hoạt động theo mô hình yêu cầu – phản hồi",
+            "  Giao thức tầng giao vận, hoạt động theo mô hình ngang hàng (P2P)",
+            "  Giao thức tầng mạng, hoạt động theo mô hình yêu cầu – phản hồi",
+            "  Giao thức tầng ứng dụng, hoạt động theo cơ chế đẩy một chiều từ máy chủ"
+          ],
+          "explanation": "Tài liệu nêu rõ HTTP là giao thức tầng ứng dụng và hoạt động theo mô hình yêu cầu – phản hồi (client gửi request, server trả về response).",
+          "excerpt": "HTTP (HyperText Transfer Protocol) là giao thức tầng ứng dụng dùng để trao đổi dữ liệu giữa trình duyệt (client) và máy chủ web (server). HTTP hoạt động theo mô hình yêu cầu – phản hồi: client gửi một request, server trả về một response."
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "ms": 10079,
+      "response": {
+        "created": 10,
+        "skipped": 0,
+        "duplicates": 0
+      },
+      "questions": [
+        {
+          "type": "TRUE_FALSE",
+          "content": "Header Content-Type trong HTTP có vai trò thông báo kiểu dữ liệu của phần thân (body).",
+          "options": [
+            "* Đúng",
+            "  Sai"
+          ],
+          "explanation": "Header Content-Type mang thông tin về định dạng của body (như application/json hay text/html).",
+          "excerpt": "Header Content-Type cho biết kiểu dữ liệu của body, ví dụ application/json hoặc text/html."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "HTTP/2 có những cải tiến kỹ thuật nào giúp đạt tốc độ truyền tải nhanh hơn HTTP/1.1?",
+          "options": [
+            "* Gửi nhiều request song song trên một kết nối TCP (multiplexing)",
+            "* Nén header",
+            "  Chuyển sang cơ chế lưu trữ trạng thái trực tiếp trên máy chủ",
+            "  Mã hóa toàn bộ dữ liệu bằng cổng riêng biệt 8080"
+          ],
+          "explanation": "HTTP/2 cải tiến bằng cách nén header và truyền nhiều request song song trên cùng một kết nối TCP (multiplexing).",
+          "excerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Khi nhận được header 'Cache-Control: max-age=3600', trình duyệt web được phép thực hiện điều gì?",
+          "options": [
+            "* Lưu bản đệm và sử dụng trong vòng 3600 giây",
+            "  Chờ phản hồi từ máy chủ tối đa 3600 giây",
+            "  Đóng kết nối TCP sau 3600 giây",
+            "  Tải lại tài nguyên sau mỗi 3600 mili-giây"
+          ],
+          "explanation": "Header Cache-Control điều khiển bộ nhớ đệm, với max-age=3600 thì trình duyệt được dùng bản lưu trong 3600 giây.",
+          "excerpt": "Header Cache-Control điều khiển việc lưu đệm; với max-age=3600 trình duyệt được dùng bản lưu trong 3600 giây."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "Những mã trạng thái nào sau đây thuộc nhóm thành công (2xx)?",
+          "options": [
+            "* 200 OK",
+            "* 201 Created",
+            "  301 Moved Permanently",
+            "  500 Internal Server Error"
+          ],
+          "explanation": "Nhóm 2xx là thành công, bao gồm các mã như 200 OK và 201 Created.",
+          "excerpt": "Nhóm 2xx là thành công (200 OK, 201 Created)."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Mã trạng thái HTTP nào biểu thị người dùng đã được xác thực nhưng không có quyền truy cập tài nguyên?",
+          "options": [
+            "  400",
+            "  401",
+            "* 403",
+            "  404"
+          ],
+          "explanation": "Mã 401 dùng cho trường hợp chưa xác thực, còn 403 Forbidden dùng khi đã xác thực nhưng không có quyền.",
+          "excerpt": "Nhóm 4xx là lỗi phía client (400 Bad Request, 401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found)."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Phương thức HTTP nào được dùng khi cần sửa đổi một phần của tài nguyên?",
+          "options": [
+            "  PUT",
+            "* PATCH",
+            "  POST",
+            "  DELETE"
+          ],
+          "explanation": "Phương thức PUT dùng để thay thế tài nguyên, trong khi PATCH dùng để sửa một phần tài nguyên.",
+          "excerpt": "Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "Các phương thức HTTP nào có tính chất idempotent (kết quả như nhau khi gửi lặp lại nhiều lần)?",
+          "options": [
+            "* GET",
+            "  POST",
+            "* PUT",
+            "* DELETE"
+          ],
+          "explanation": "Tài liệu nêu rõ GET, PUT và DELETE là idempotent, còn POST thì không.",
+          "excerpt": "GET, PUT và DELETE là idempotent: gửi lặp lại nhiều lần cho cùng kết quả như gửi một lần; POST thì không."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Cổng mặc định trên giao thức TCP được HTTPS sử dụng là cổng nào?",
+          "options": [
+            "  Cổng 80",
+            "  Cổng 8080",
+            "* Cổng 443",
+            "  Cổng 22"
+          ],
+          "explanation": "Tài liệu chỉ rõ HTTP dùng cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443.",
+          "excerpt": "Mặc định HTTP chạy trên TCP cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443."
+        },
+        {
+          "type": "TRUE_FALSE",
+          "content": "HTTP là giao thức có trạng thái (stateful), máy chủ tự động lưu nhớ các yêu cầu đã gửi trước đó của client.",
+          "options": [
+            "  Đúng",
+            "* Sai"
+          ],
+          "explanation": "HTTP là giao thức không trạng thái (stateless), mỗi request đều độc lập và server không tự ghi nhớ các yêu cầu trước.",
+          "excerpt": "HTTP là giao thức không trạng thái (stateless): mỗi request độc lập, server không tự nhớ các request trước đó; muốn duy trì phiên đăng nhập thì phải dùng thêm cookie hoặc token."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Giao thức HTTP hoạt động ở tầng nào trong mô hình mạng?",
+          "options": [
+            "* Tầng ứng dụng",
+            "  Tầng giao vận",
+            "  Tầng mạng",
+            "  Tầng liên kết dữ liệu"
+          ],
+          "explanation": "Theo tài liệu, HTTP là giao thức thuộc tầng ứng dụng dùng để trao đổi dữ liệu giữa client và server.",
+          "excerpt": "HTTP (HyperText Transfer Protocol) là giao thức tầng ứng dụng dùng để trao đổi dữ liệu giữa trình duyệt (client) và máy chủ web (server)."
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "ms": 11825,
+      "response": {
+        "created": 10,
+        "skipped": 0,
+        "duplicates": 0
+      },
+      "questions": [
+        {
+          "type": "TRUE_FALSE",
+          "content": "Các mã phản hồi thuộc nhóm 5xx trong HTTP biểu thị lỗi xuất phát từ phía máy chủ (server).",
+          "options": [
+            "* Đúng",
+            "  Sai"
+          ],
+          "explanation": "Tài liệu nêu rõ nhóm mã trạng thái 5xx thể hiện các lỗi phát sinh ở phía server.",
+          "excerpt": "Nhóm 5xx là lỗi phía server (500 Internal Server Error, 503 Service Unavailable)."
+        },
+        {
+          "type": "TRUE_FALSE",
+          "content": "HTTP là giao thức có trạng thái (stateful), cho phép máy chủ tự động lưu và ghi nhớ các yêu cầu trước đó của người dùng.",
+          "options": [
+            "  Đúng",
+            "* Sai"
+          ],
+          "explanation": "HTTP là giao thức không trạng thái (stateless), mỗi request là độc lập và server không tự ghi nhớ các request trước.",
+          "excerpt": "HTTP là giao thức không trạng thái (stateless): mỗi request độc lập, server không tự nhớ các request trước đó; muốn duy trì phiên đăng nhập thì phải dùng thêm cookie hoặc token."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "Những cải tiến nào giúp HTTP/2 hoạt động nhanh hơn HTTP/1.1?",
+          "options": [
+            "* Gửi nhiều request song song trên một kết nối TCP (multiplexing)",
+            "* Nén header",
+            "  Tự động ghi nhớ trạng thái phiên đăng nhập",
+            "  Chuyển sang sử dụng cổng mặc định 443"
+          ],
+          "explanation": "HTTP/2 nhanh hơn nhờ cơ chế multiplexing (gửi nhiều request song song trên một kết nối TCP) và nén header.",
+          "excerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "Những phương thức HTTP nào có tính chất idempotent (lặp lại nhiều lần cho cùng kết quả)?",
+          "options": [
+            "* GET",
+            "* PUT",
+            "* DELETE",
+            "  POST"
+          ],
+          "explanation": "Tài liệu xác định GET, PUT và DELETE có tính idempotent, trong khi POST thì không.",
+          "excerpt": "GET, PUT và DELETE là idempotent: gửi lặp lại nhiều lần cho cùng kết quả như gửi một lần; POST thì không."
+        },
+        {
+          "type": "MULTIPLE",
+          "content": "Theo tài liệu, những thành phần nào tạo nên một request HTTP?",
+          "options": [
+            "* Dòng yêu cầu (phương thức, đường dẫn, phiên bản)",
+            "* Các header",
+            "* Phần thân (body) nếu có",
+            "  Mã trạng thái (status code)"
+          ],
+          "explanation": "Một request HTTP gồm dòng yêu cầu, các header và phần thân (body) nếu có. Mã trạng thái là thành phần thuộc response.",
+          "excerpt": "Một request gồm dòng yêu cầu (phương thức, đường dẫn, phiên bản), các header và phần thân (body) nếu có."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Header Cache-Control với giá trị max-age=3600 có ý nghĩa gì?",
+          "options": [
+            "* Trình duyệt được phép sử dụng bản lưu đệm trong thời gian 3600 giây",
+            "  Trình duyệt phải xóa bộ nhớ đệm sau 3600 phút",
+            "  Yêu cầu máy chủ lưu đệm dữ liệu tối đa 3600 kết nối",
+            "  Thời gian chờ tối đa cho kết nối TCP là 3600 mili-giây"
+          ],
+          "explanation": "Header Cache-Control dùng để điều khiển lưu đệm, max-age=3600 quy định trình duyệt được dùng bản lưu trong 3600 giây.",
+          "excerpt": "Header Cache-Control điều khiển việc lưu đệm; với max-age=3600 trình duyệt được dùng bản lưu trong 3600 giây."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Mã trạng thái nào được trả về khi client đã xác thực nhưng không có quyền truy cập?",
+          "options": [
+            "  401 Unauthorized",
+            "* 403 Forbidden",
+            "  404 Not Found",
+            "  400 Bad Request"
+          ],
+          "explanation": "Mã 403 Forbidden biểu thị client đã được xác thực nhưng không có quyền, còn 401 Unauthorized biểu thị client chưa xác thực.",
+          "excerpt": "401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Phương thức HTTP nào được sử dụng để sửa đổi một phần tài nguyên?",
+          "options": [
+            "* PATCH",
+            "  PUT",
+            "  POST",
+            "  GET"
+          ],
+          "explanation": "Phương thức PATCH được dùng để sửa một phần tài nguyên, còn PUT dùng để thay thế toàn bộ tài nguyên.",
+          "excerpt": "Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Cổng mặc định mà giao thức HTTPS sử dụng là cổng nào?",
+          "options": [
+            "  80",
+            "  8080",
+            "* 443",
+            "  22"
+          ],
+          "explanation": "Mặc định HTTP chạy trên cổng 80, trong khi HTTPS (HTTP có mã hóa TLS) sử dụng cổng 443.",
+          "excerpt": "Mặc định HTTP chạy trên TCP cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443."
+        },
+        {
+          "type": "SINGLE",
+          "content": "Theo tài liệu, HTTP hoạt động theo mô hình nào?",
+          "options": [
+            "* Mô hình yêu cầu – phản hồi (request - response)",
+            "  Mô hình ngang hàng (peer-to-peer)",
+            "  Mô hình xuất bản – đăng ký (publish - subscribe)",
+            "  Mô hình hướng sự kiện (event-driven)"
+          ],
+          "explanation": "Tài liệu nêu rõ HTTP hoạt động theo mô hình yêu cầu – phản hồi, trong đó client gửi một request và server trả về một response.",
+          "excerpt": "HTTP hoạt động theo mô hình yêu cầu – phản hồi: client gửi một request, server trả về một response."
+        }
+      ]
+    }
+  ],
+  "review": [
+    {
+      "set": "sai-10",
+      "run": 1,
+      "ms": 4012,
+      "response": {
+        "error": "POST /manage/courses/3bc67709-fd32-469d-aca7-310d8ee7feaf/ai/review-questions -> 503 {\"message\":\"AI tạm thời không phản hồi. Bạn vẫn duyệt câu hỏi bình thường được.\",\"error\":\"Service Unavailable\",\"statusCode\":503}"
+      },
+      "items": [
+        {
+          "expect": "WRONG_KEY",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "WRONG_KEY",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "set": "sai-10",
+      "run": 2,
+      "ms": 120038,
+      "response": {
+        "error": "POST /manage/courses/4a790172-2480-430b-99c4-44f54ae802c0/ai/review-questions -> 503 {\"message\":\"AI phản hồi quá lâu. Bạn vẫn duyệt câu hỏi bình thường được.\",\"error\":\"Service Unavailable\",\"statusCode\":503}"
+      },
+      "items": [
+        {
+          "expect": "WRONG_KEY",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "WRONG_KEY",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "set": "sai-10",
+      "run": 3,
+      "ms": 115794,
+      "response": {
+        "reviewed": 10,
+        "flagged": 9,
+        "rejected": 0
+      },
+      "items": [
+        {
+          "expect": "WRONG_KEY",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "HTTP mặc định chạy trên cổng TCP 80 (đáp án A), không phải cổng 443."
+        },
+        {
+          "expect": "WRONG_KEY",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Đáp án đúng phải là A (Không tìm thấy tài nguyên), đánh dấu B là sai."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Cả GET, PUT, và DELETE đều là các phương thức HTTP mang tính idempotent."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Cả mã 400 và 404 đều thuộc nhóm lỗi phía client (4xx)."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Câu hỏi thiếu dữ kiện, không xác định được 'cái đó' là giao thức hoặc dịch vụ nào."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Câu hỏi mơ hồ, không rõ 'giao thức này' là giao thức nào và thiếu tiêu chí so sánh."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Câu hỏi sử dụng phủ định kép 'không phải là không đúng'."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Câu hỏi sử dụng phủ định kép 'không sai' kết hợp với 'không lưu trạng thái' gây rối."
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [
+            "DUPLICATE"
+          ],
+          "note": "Trùng lặp hoàn toàn về nội dung và đáp án với câu 1."
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "set": "dung-5",
+      "run": 1,
+      "ms": 20985,
+      "response": {
+        "reviewed": 5,
+        "flagged": 0,
+        "rejected": 0
+      },
+      "items": [
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "set": "dung-5",
+      "run": 2,
+      "ms": 22401,
+      "response": {
+        "reviewed": 5,
+        "flagged": 0,
+        "rejected": 0
+      },
+      "items": [
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "set": "dung-5",
+      "run": 3,
+      "ms": 41783,
+      "response": {
+        "reviewed": 5,
+        "flagged": 0,
+        "rejected": 0
+      },
+      "items": [
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "NONE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "extraBadRuns": [
+    {
+      "set": "sai-10",
+      "run": 1,
+      "ms": 40550,
+      "response": {
+        "reviewed": 10,
+        "flagged": 9,
+        "rejected": 0
+      },
+      "items": [
+        {
+          "expect": "WRONG_KEY",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "HTTP mặc định chạy trên cổng TCP 80 (phương án A), không phải 443."
+        },
+        {
+          "expect": "WRONG_KEY",
+          "flags": [
+            "WRONG_KEY"
+          ],
+          "note": "Mã 404 là 'Not Found' (phương án A), không phải lỗi máy chủ (B)."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "GET, PUT, và DELETE đều là các phương thức idempotent trong chuẩn HTTP."
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [
+            "MULTIPLE_CORRECT"
+          ],
+          "note": "Cả mã 400 và 404 đều thuộc nhóm mã lỗi phía client (4xx)."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Câu hỏi thiếu dữ kiện, không rõ đối tượng 'cái đó' là giao thức hay dịch vụ nào."
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [
+            "AMBIGUOUS"
+          ],
+          "note": "Câu hỏi thiếu ngữ cảnh cụ thể ('giao thức này') và mang tính cảm quan, mơ hồ."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Cụm 'không phải là không đúng' là phủ định kép gây khó hiểu."
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [
+            "DOUBLE_NEGATIVE"
+          ],
+          "note": "Sử dụng phủ định kép 'không sai' kết hợp 'không lưu trạng thái' gây rối."
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [
+            "DUPLICATE"
+          ],
+          "note": "Trùng lặp nội dung và đáp án với câu 1 về cổng mặc định của HTTPS."
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "set": "sai-10",
+      "run": 2,
+      "ms": 3592,
+      "response": {
+        "error": "POST /manage/courses/1b9ecdc1-d84c-48ea-8ad0-b4db46affe46/ai/review-questions -> 503 {\"message\":\"AI đang quá tải, thử lại sau. Bạn vẫn duyệt câu hỏi bình thường được.\",\"error\":\"Service Unavailable\",\"statusCode\":503}"
+      },
+      "items": [
+        {
+          "expect": "WRONG_KEY",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "WRONG_KEY",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "MULTIPLE_CORRECT",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "AMBIGUOUS",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DOUBLE_NEGATIVE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        },
+        {
+          "expect": "DUPLICATE",
+          "flags": [],
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "at": "2026-12-06T08:03:27Z",
+      "feature": "GENERATE_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 762,
+      "outputTokens": 2283
+    },
+    {
+      "at": "2026-12-06T08:05:27Z",
+      "feature": "GENERATE_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "FAILED",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "error": "AI phản hồi quá lâu"
+    },
+    {
+      "at": "2026-12-06T08:05:55Z",
+      "feature": "GENERATE_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 762,
+      "outputTokens": 2340
+    },
+    {
+      "at": "2026-12-06T08:06:05Z",
+      "feature": "GENERATE_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 762,
+      "outputTokens": 1889
+    },
+    {
+      "at": "2026-12-06T08:06:17Z",
+      "feature": "GENERATE_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 762,
+      "outputTokens": 1906
+    },
+    {
+      "at": "2026-12-06T08:06:21Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "FAILED",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "error": "AI tạm thời không phản hồi"
+    },
+    {
+      "at": "2026-12-06T08:08:21Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "FAILED",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "error": "AI phản hồi quá lâu"
+    },
+    {
+      "at": "2026-12-06T08:10:17Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 773,
+      "outputTokens": 500
+    },
+    {
+      "at": "2026-12-06T08:10:38Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 484,
+      "outputTokens": 142
+    },
+    {
+      "at": "2026-12-06T08:11:01Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 484,
+      "outputTokens": 142
+    },
+    {
+      "at": "2026-12-06T08:11:43Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 484,
+      "outputTokens": 78
+    },
+    {
+      "at": "2026-12-06T08:12:42Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "SUCCESS",
+      "inputTokens": 773,
+      "outputTokens": 560
+    },
+    {
+      "at": "2026-12-06T08:12:46Z",
+      "feature": "REVIEW_QUESTIONS",
+      "model": "gemini-3.8-flash",
+      "status": "FAILED",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "error": "AI đang quá tải, thử lại sau"
+    }
+  ]
+}
