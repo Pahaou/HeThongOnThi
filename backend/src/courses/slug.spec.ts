@@ -1,4 +1,4 @@
-import { slugify } from './slug';
+import { foldVietnamese, slugify } from './slug';
 
 describe('slugify', () => {
   it('bỏ dấu tiếng Việt và chữ đ', () => {
@@ -12,5 +12,14 @@ describe('slugify', () => {
 
   it('trả chuỗi rỗng nếu không có ký tự hợp lệ', () => {
     expect(slugify('!!!')).toBe('');
+  });
+});
+
+describe('foldVietnamese', () => {
+  it('hai cách đặt dấu và dấu tổ hợp cho cùng kết quả', () => {
+    expect(foldVietnamese('Hoá')).toBe('hoa');
+    expect(foldVietnamese('Hóa')).toBe('hoa');
+    expect(foldVietnamese('Hóa'.normalize('NFD'))).toBe('hoa');
+    expect(foldVietnamese('Địa lý')).toBe('dia ly');
   });
 });

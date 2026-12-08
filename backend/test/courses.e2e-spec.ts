@@ -189,6 +189,29 @@ describe('Courses (e2e)', () => {
     expect((list.body as { total: number }).total).toBe(0);
   });
 
+  it('tìm khóa học không phụ thuộc cách đặt dấu', async () => {
+    const code = randomUUID();
+    const course = await createCourse(`Hóa học ${code}`);
+    await addLesson((await addChapter(course.id)).id);
+    await http()
+      .patch(`/api/manage/courses/${course.id}`)
+      .set(as(instructor))
+      .send({ published: true })
+      .expect(200);
+    const search = async (q: string) =>
+      (await http().get('/api/courses').query({ q }).expect(200)).body as {
+        total: number;
+      };
+    for (const q of [
+      `Hoá học ${code}`,
+      `hoa hoc ${code}`,
+      `HÓA HỌC ${code}`.toUpperCase(),
+    ]) {
+      expect((await search(q)).total).toBe(1);
+    }
+    expect((await search(randomUUID())).total).toBe(0);
+  });
+
   it('khóa đã công bố: danh mục tìm được, mục lục không lộ nội dung bài', async () => {
     const title = `Công bố ${randomUUID()}`;
     const course = await createCourse(title);
