@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
@@ -94,9 +94,17 @@ function useFullScreenPage() {
 }
 
 function Main({ children }: { children: ReactNode }) {
-  // Trang giới thiệu giữ header nhưng các section tràn hết chiều ngang
-  const fullBleed = useLocation().pathname === '/gioi-thieu'
+  // Trang chủ giữ header nhưng các section tràn hết chiều ngang
+  const fullBleed = useLocation().pathname === '/'
   return <main className={useFullScreenPage() || fullBleed ? undefined : 'container'}>{children}</main>
+}
+
+// Chỉ khách thấy trang giới thiệu; người đã đăng nhập đi thẳng tới trang việc của vai trò
+function HomePage() {
+  const { user, loading } = useAuth()
+  if (loading) return <p className="muted">Đang tải...</p>
+  if (!user) return <LandingPage />
+  return <Navigate to={user.role === 'ADMIN' ? '/admin/users' : '/courses'} replace />
 }
 
 function Header() {
@@ -125,7 +133,7 @@ function Header() {
       <nav id="main-nav" className={open ? 'open' : undefined}>
         {/* Admin chỉ quản lý người dùng, khóa học và lộ trình nên không có menu học tập */}
         {!isAdmin && (
-          <NavLink to="/" end>
+          <NavLink to="/courses" end>
             Khóa học
           </NavLink>
         )}
@@ -133,7 +141,6 @@ function Header() {
         {/* Nhóm phụ thuộc đăng nhập: chỉ vẽ khi đã biết phiên, ở mép phải, để link cố định không bị đẩy đi */}
         {!loading && (
           <div className="nav-account">
-            {!user && <NavLink to="/gioi-thieu">Giới thiệu</NavLink>}
             {user && !isAdmin && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
             {user?.role === 'STUDENT' && <NavLink to="/exams">Kỳ thi</NavLink>}
             {user?.role === 'INSTRUCTOR' && <NavLink to="/manage">Soạn khóa học</NavLink>}
@@ -152,7 +159,10 @@ function Header() {
                 </button>
               </>
             ) : (
-              <NavLink to="/login">Đăng nhập</NavLink>
+              <>
+                <NavLink to="/login">Đăng nhập</NavLink>
+                <NavLink to="/register">Đăng ký</NavLink>
+              </>
             )}
           </div>
         )}
@@ -169,10 +179,11 @@ function App() {
         <Main>
           <Suspense fallback={<p className="muted">Đang tải...</p>}>
             <Routes>
-              <Route path="/" element={<CatalogPage />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/courses" element={<CatalogPage />} />
               <Route path="/courses/:slug" element={<CourseDetailPage />} />
               <Route path="/paths" element={<PathsPage />} />
-              <Route path="/gioi-thieu" element={<LandingPage />} />
+              <Route path="/gioi-thieu" element={<Navigate to="/" replace />} />
               <Route path="/paths/:slug" element={<PathDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />

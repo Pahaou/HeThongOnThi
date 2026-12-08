@@ -2233,7 +2233,7 @@ label.choice {
   }
 }
 
-/* ===== Trang giới thiệu (/gioi-thieu) ===== */
+/* ===== Trang chủ cho khách (/) ===== */
 .landing-wrap {
   width: min(1200px, 100% - 32px);
   margin-inline: auto;
