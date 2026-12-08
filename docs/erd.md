@@ -50,6 +50,8 @@ erDiagram
         string password_hash
         string full_name
         enum role "STUDENT | INSTRUCTOR | ADMIN"
+        enum status "PENDING | ACTIVE | DISABLED"
+        timestamptz last_active_at "lần đăng nhập hoặc làm mới phiên gần nhất, null nếu chưa"
         timestamptz created_at
     }
     refresh_tokens {
@@ -334,12 +336,17 @@ erDiagram
 - **Một phiên hoạt động**: `active_session_id` đổi khi đăng nhập ở thiết bị khác, phiên cũ bị từ chối autosave.
 - `attempt_events` dùng `bigint` vì đây là bảng ghi nhiều nhất khi load test.
 
+## Trạng thái tài khoản (xem ADR-008)
+- `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký vào thẳng `ACTIVE`; giảng viên đăng ký vào `PENDING`. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.
+- `users.last_active_at` cập nhật mỗi lần cấp phiên (đăng nhập, làm mới phiên). Migration điền giá trị đầu từ phiên gần nhất trong `refresh_tokens`; người chưa có phiên nào thì `null` và trang Người dùng tính từ `created_at`.
+- Vai trò (`role`) không đổi sau khi tạo; không có API đổi vai trò.
+
 ## Mở rộng AI (GĐ7, xem ADR-006)
 - **Câu cá nhân dùng chung bảng `questions`**, phân biệt bằng `owner_id IS NOT NULL` và `status = PERSONAL`. Nhờ vậy bộ câu cá nhân đi qua đúng máy ôn tập/thi thử sẵn có (xáo phương án, chấm, sổ câu sai). Những chỗ đã lọc `status = ACTIVE` (sinh đề thi chính thức, chọn câu ôn và thi thử) tự loại câu cá nhân. Những chỗ chưa lọc phải thêm `owner_id IS NULL`: danh sách ngân hàng của giảng viên (`questions.service.ts`), SQL thống kê năng lực (`stats.service.ts`), đếm câu khi xóa chủ đề. Ràng buộc kiểm tra trong DB: `status = PERSONAL` khi và chỉ khi `owner_id IS NOT NULL`.
 - **Xóa chủ đề** khi còn câu cá nhân của học viên: xóa luôn các câu cá nhân đó (chúng không thuộc ngân hàng), chỉ chặn khi còn câu của ngân hàng chung như hiện nay.
 - **Đề xuất câu cho giảng viên** chép thành câu mới `owner_id = null`, `status = DRAFT`, `source = AI`, `proposed_by_id = học viên`. Câu gốc vẫn thuộc học viên.
 - **Đề thi thử AI** không tạo `exam_blueprints` mới (bảng đó thuộc giảng viên): ma trận đã kiểm tra lưu vào `practice_attempts.spec`, chọn câu bằng đúng thuật toán MOCK.
 - **`ai_reports`** gom các bản nhận xét dài (tóm tắt kỳ thi, phân tích sau thi thử, tóm tắt bài học) để không gọi AI lại khi mở lại trang. Cache theo model như `ai_explanations`.
-- **Lịch sử chat** chỉ chủ sở hữu đọc được; xóa tài khoản thì xóa theo (cascade).
+- **Lịch sử chat** chỉ chủ sở hữu đọc được; nếu một người dùng bị xóa khỏi CSDL thì lịch sử xóa theo (cascade). Hệ thống không có chức năng xóa tài khoản: admin chỉ ngưng.
 - **Ràng buộc `questions_personal_owner_check`** nằm ở migration riêng (`20261201173900_personal_check`) vì Postgres không cho dùng giá trị enum vừa thêm trong cùng transaction.
 - **Khóa AI trong giờ thi** không cần bảng: guard `ExamLockGuard` đếm `exam_attempts` `IN_PROGRESS` và `practice_attempts` MOCK chưa nộp còn trong hạn.

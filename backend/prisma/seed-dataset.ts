@@ -73,7 +73,7 @@ async function seedCourse(
 ) {
   const course = await prisma.course.upsert({
     where: { slug: data.slug },
-    update: { title: data.title, description: data.description },
+    update: { title: data.title, description: data.description, instructorId },
     create: {
       slug: data.slug,
       title: data.title,
@@ -451,6 +451,17 @@ async function main() {
     'Giảng viên mẫu',
     Role.INSTRUCTOR,
   );
+  // Hai khóa CNTT thuộc giảng viên thứ hai; chạy lại trên DB cũ sẽ chia lại chủ khóa
+  const gv2 = await user(
+    'gv2@hton.local',
+    'Giangvien@123',
+    'Giảng viên CNTT',
+    Role.INSTRUCTOR,
+  );
+  const cntt = new Set([
+    'nhap-mon-khoa-hoc-may-tinh',
+    'he-thong-may-tinh-mang-bao-mat',
+  ]);
   const hv = await user(
     'hv@hton.local',
     'Hocvien@123',
@@ -463,7 +474,7 @@ async function main() {
     const data = JSON.parse(
       readFileSync(join(DIR, `${slug}.json`), 'utf8'),
     ) as DatasetCourse;
-    await seedCourse(data, gv.id, hv.id);
+    await seedCourse(data, cntt.has(slug) ? gv2.id : gv.id, hv.id);
     courseIds.push(
       (await prisma.course.findUniqueOrThrow({ where: { slug } })).id,
     );

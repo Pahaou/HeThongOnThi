@@ -1,18 +1,25 @@
 # Hướng dẫn sử dụng HTON
 
-HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay các tính năng ngoài chat đã thay bằng Gemini, chat có thể vẫn chạy bằng Ollama, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác.
+HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay các tính năng ngoài chat đã thay bằng Gemini, chat có thể vẫn chạy bằng Ollama, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác. Các ảnh trang chủ, danh mục khóa học, Soạn khóa học, Ngân hàng câu hỏi, Nhập từ Excel và trang Người dùng chụp ngày 08/12/2026 theo giao diện mới; menu của giảng viên trong các ảnh còn lại (kỳ thi, giám thị, AI) chưa chụp lại nên vẫn có mục **Kỳ thi**, mục này nay chỉ dành cho học viên.
 
 - [Học viên](#học-viên): học, ôn tập, thi thử, thi chính thức
 - [Giảng viên](#giảng-viên): soạn khóa học, ngân hàng câu hỏi, đề thi thử, kỳ thi
 - [Giám thị](#giám-thị): theo dõi phòng thi, gia hạn, phân xử
-- [Quản trị](#quản-trị): tài khoản và vai trò
+- [Quản trị](#quản-trị): duyệt giảng viên, ngưng tài khoản, ẩn hoặc xóa khóa học
 
 ---
 
 ## Học viên
 
+### Đăng ký và vào hệ thống
+Khách mở trang chủ `/` thấy phần giới thiệu, kèm nút **Đăng ký miễn phí** và **Đăng nhập**. Người đã đăng nhập không thấy trang này: họ được chuyển thẳng tới danh mục khóa học (`/courses`), riêng quản trị tới trang Người dùng. Địa chỉ cũ `/gioi-thieu` chuyển về `/`.
+
+![Trang chủ cho khách](img/trang-chu.png)
+
+Ở trang **Đăng ký**, mục **Bạn là** chọn **Học viên** hoặc **Giảng viên**. Học viên đăng ký xong dùng ngay. Giảng viên phải chờ quản trị viên duyệt (xem mục [Quản trị](#quản-trị)); trong lúc chờ, đăng nhập sẽ báo tài khoản đang chờ duyệt. Vai trò không đổi được sau khi đăng ký.
+
 ### Tìm và ghi danh khóa học
-Menu **Khóa học** liệt kê các khóa đã xuất bản. Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.
+Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đăng nhập) liệt kê các khóa đã xuất bản. Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.
 
 ![Danh mục khóa học](img/hv-danh-muc.png)
 
@@ -79,7 +86,7 @@ Nộp đề thi thử xong, bấm **Phân tích bằng AI** để có nhận xé
 
 ## Giảng viên
 
-Menu **Soạn khóa học** chứa các khóa của bạn.
+Menu **Soạn khóa học** chứa các khóa của bạn; bạn không thấy hay sửa được khóa của giảng viên khác. Giảng viên vẫn ghi danh và ôn tập khóa của người khác như học viên, nhưng không có menu **Kỳ thi**: thi chính thức chỉ dành cho học viên, nên email giảng viên không thêm được làm thí sinh.
 
 ### Soạn khóa học
 Tạo khóa, sửa thông tin chung, thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. Khóa chỉ hiện với học viên khi đã xuất bản. **Chuyển về nháp** để ẩn khóa.
@@ -150,4 +157,24 @@ Khi thí sinh mất kết nối hoặc gặp sự cố, vào trang chi tiết k�
 
 ## Quản trị
 
-Tài khoản quản trị mở được trang **/admin/users**: xem danh sách người dùng và đổi vai trò (Học viên, Giảng viên, Quản trị). Không đổi được vai trò của chính mình. Muốn ai soạn khóa học thì đổi người đó sang Giảng viên.
+Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học** và **Quản lý lộ trình**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
+
+### Duyệt giảng viên, ngưng và mở lại tài khoản
+Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản. Cột **Trạng thái** có nút gạt cho học viên và giảng viên (tài khoản quản trị không có nút).
+
+![Trang Người dùng của quản trị](img/admin-nguoi-dung.png)
+
+- **Chờ duyệt:** ai đăng ký làm giảng viên có nhãn *Chờ duyệt* và nằm đầu danh sách. Bật nút gạt để duyệt. Trước khi duyệt, người đó đăng nhập sẽ thấy "Tài khoản giảng viên đang chờ quản trị viên duyệt". Hệ thống không gửi email, giảng viên tự đăng nhập lại để biết. Học viên đăng ký xong dùng được ngay, không cần duyệt.
+- **Ngưng:** tắt nút gạt, xác nhận. Người đó bị đăng xuất và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Phiên đang mở có thể còn dùng được tối đa 15 phút (hết hạn của access token) cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
+- **Mở lại:** bật nút gạt, người đó đăng nhập lại bình thường.
+- **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, hoặc *Không hoạt động trên 1, 2, 3 năm* (tính từ lần đăng nhập hoặc làm mới phiên gần nhất; chưa đăng nhập lần nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.
+
+Không có nút xóa tài khoản và không đổi được vai trò. Muốn người dùng ngừng truy cập thì ngưng tài khoản.
+
+### Khóa học và lộ trình
+**Quản lý khóa học** và **Quản lý lộ trình** liệt kê khóa học, lộ trình của mọi giảng viên, kể cả bản nháp. Quản trị có thể:
+- **Xem** nội dung (mở khóa để xem bài, mở lộ trình để xem các khóa).
+- **Ẩn / Công bố** để đưa khóa hoặc lộ trình ra khỏi, hoặc trở lại, danh mục.
+- **Xóa.** Khóa đã có bài thi chính thức không xóa được; hãy ẩn khóa đó.
+
+Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn hẳn thì ngưng tài khoản giảng viên đó.

@@ -148,7 +148,7 @@ Lệnh kiểm chứng dùng chung (trong `backend/`): `npm test`, `npm run test:
 **Cỡ:** M
 
 ### T10c: Báo cáo: Ch.4 Cài đặt và kiểm thử, Ch.5 Triển khai, Kết luận
-**Mô tả:** Giao diện chính (ảnh từ T8), chiến lược test (40 unit + 80 e2e), kết quả đo tải 300 thí sinh, kịch bản tắt server, rà soát bảo mật, kết quả AI thật (T6), triển khai và rollback (T4, T7). Kết luận: đạt được, giới hạn đã biết (rate limit 1 instance, `uuid` moderate, camera bị cắt, T5 chưa đo), hướng phát triển.
+**Mô tả:** Giao diện chính (ảnh từ T8), chiến lược test (08/12/2026: 111 unit + 124 e2e), kết quả đo tải 300 thí sinh, kịch bản tắt server, rà soát bảo mật, kết quả AI thật (T6), triển khai và rollback (T4, T7). Kết luận: đạt được, giới hạn đã biết (rate limit 1 instance, `uuid` moderate, camera bị cắt, T5 chưa đo), hướng phát triển.
 **Tiêu chí đạt:**
 - [ ] Mỗi FR và NFR có cách kiểm chứng và kết quả thật
 **Kiểm chứng:**
@@ -412,3 +412,21 @@ Cỡ: XS < 2 giờ, S ≈ nửa ngày, M ≈ 1 ngày, L ≈ 2 ngày.
 **Kiểm chứng:**
 - [x] Test dùng `fetch` giả, CI không gọi Gemini thật
 **Cỡ:** M
+
+## Giai đoạn F: Sửa theo góp ý về vai trò, tài khoản và trang chủ (R1..R10)
+
+Kế hoạch ở `docs/superpowers/plans/2026-12-08-gop-y-vai-tro-trang-chu.md`, quyết định ở [ADR-008](../docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md). Mỗi việc một nhánh, một PR.
+
+- [x] Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu ("Hoá" và "Hóa")
+- [x] Trạng thái tài khoản (`PENDING`, `ACTIVE`, `DISABLED`), đăng ký chọn học viên hoặc giảng viên, giảng viên chờ duyệt, trang Người dùng có nút gạt và bộ lọc; bỏ đổi vai trò
+- [x] Quyền theo vai trò: admin chỉ xem, ẩn/hiện, xóa khóa học và lộ trình; giảng viên không thi chính thức
+- [x] Trang chủ `/` cho khách, danh mục ở `/courses`, `/gioi-thieu` chuyển về `/`
+- [x] Dữ liệu mẫu có hai giảng viên (`gv` 7 khóa THPT, `gv2` 2 khóa CNTT), tài liệu và ảnh chụp cập nhật
+- [ ] Người dùng duyệt các PR của giai đoạn này
+
+**Để lại cho người dùng quyết định** (cần dịch vụ ngoài hoặc chưa chốt cách làm):
+- [ ] Link "Quên mật khẩu?" ở trang đăng nhập trỏ tới `/forgot-password`, trang này chưa tồn tại; nút Google đang khóa. Cả hai cần dịch vụ ngoài (gửi email, OAuth)
+- [ ] Admin ẩn khóa học thì giảng viên vẫn công bố lại được; cần chặn hẳn thì ngưng tài khoản giảng viên đó
+- [ ] Khóa học của giảng viên bị ngưng vẫn hiển thị cho học viên đang học
+- [ ] Không gửi email báo đã duyệt; giảng viên tự đăng nhập lại để biết
+- [ ] Ngưng tài khoản chưa chặn tức thì: access token đã phát dùng được tối đa 15 phút
