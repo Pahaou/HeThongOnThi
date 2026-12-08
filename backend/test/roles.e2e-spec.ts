@@ -281,6 +281,9 @@ describe('Quyền theo vai trò (e2e)', () => {
         ['get', `/api/courses/${c.id}/stats`],
         ['post', '/api/practice/topic', { courseId: c.id, count: 1 }],
         ['get', `/api/ai/personal-sets?courseId=${c.id}`],
+        ['get', '/api/ai/chats'],
+        ['post', '/api/ai/chat', { message: 'Xin chào' }],
+        ['post', `/api/courses/${c.id}/ai/recommended-practice`],
       ];
       for (const [method, url, body] of calls) {
         const req = http()[method as 'get'](url).set(as(admin));
@@ -387,6 +390,36 @@ describe('Quyền theo vai trò (e2e)', () => {
         .expect(403);
     });
 
+    it('học viên bị ngưng không bắt đầu được bài thi bằng access token còn hạn', async () => {
+      const c = await createCourse(teacherA, true);
+      const exam = await prisma.exam.create({
+        data: {
+          courseId: c.id,
+          createdById: teacherA.id,
+          title: 'Thi',
+          opensAt: new Date(Date.now() - HOUR),
+          closesAt: new Date(Date.now() + HOUR),
+          durationSec: 600,
+          status: ExamStatus.PUBLISHED,
+        },
+      });
+      const suspended = await createUser(Role.STUDENT);
+      await prisma.examCandidate.create({
+        data: { examId: exam.id, userId: suspended.id },
+      });
+      await http()
+        .patch(`/api/users/${suspended.id}/status`)
+        .set(as(admin))
+        .send({ active: false })
+        .expect(200);
+      const res = await http()
+        .post(`/api/exams/${exam.id}/start`)
+        .set(as(suspended))
+        .send({ sessionId: randomUUID() })
+        .expect(403);
+      expect(res.body).toMatchObject({ code: 'ACCOUNT_DISABLED' });
+    });
+
     it('admin không xem được kết quả hay giám sát kỳ thi của giảng viên', async () => {
       const c = await courseWithAttempt(teacherA);
       await http()
@@ -407,6 +440,38 @@ describe('Quyền theo vai trò (e2e)', () => {
         .set(as(teacherA))
         .expect(200);
     });
+  });
+
+  it('ẩn khóa học: học viên đã ghi danh không học, ôn được; hiện lại thì tiếp tục', async () => {
+    const c = await createCourse(teacherA, true);
+    await http()
+      .post(`/api/courses/${c.id}/enroll`)
+      .set(as(student))
+      .expect((res) => expect(res.status).toBeLessThan(300));
+    const setPublished = (published: boolean) =>
+      http()
+        .patch(`/api/manage/courses/${c.id}`)
+        .set(as(admin))
+        .send({ published })
+        .expect(200);
+    const check = async (status: number, listed: boolean) => {
+      for (const url of [
+        `/api/courses/${c.slug}`,
+        `/api/lessons/${c.lessonId}`,
+        `/api/courses/${c.id}/practice-options`,
+      ]) {
+        const res = await http().get(url).set(as(student));
+        expect([url, res.status]).toEqual([url, status]);
+      }
+      const mine = await http().get('/api/me/courses').set(as(student));
+      const ids = (mine.body as { id: string }[]).map((x) => x.id);
+      expect(ids.includes(c.id)).toBe(listed);
+    };
+    await check(200, true);
+    await setPublished(false);
+    await check(404, false);
+    await setPublished(true);
+    await check(200, true);
   });
 
   describe('xóa khóa học đã có bài thi chính thức', () => {

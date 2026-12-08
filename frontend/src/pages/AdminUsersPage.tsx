@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type Role, type User } from '../lib/api'
+import { scrollToError } from '../lib/scroll-to-error'
 import { formatDateTime } from '../lib/practice'
 import { inactiveYears } from '../lib/user-activity'
 
@@ -65,7 +66,11 @@ export function AdminUsersPage() {
   return (
     <section className="card">
       <h1>Người dùng</h1>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert" ref={scrollToError}>
+          {error}
+        </p>
+      )}
       {!users && !error && <p className="muted">Đang tải...</p>}
       {users && (
         <>

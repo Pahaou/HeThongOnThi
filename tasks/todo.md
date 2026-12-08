@@ -148,7 +148,7 @@ Lệnh kiểm chứng dùng chung (trong `backend/`): `npm test`, `npm run test:
 **Cỡ:** M
 
 ### T10c: Báo cáo: Ch.4 Cài đặt và kiểm thử, Ch.5 Triển khai, Kết luận
-**Mô tả:** Giao diện chính (ảnh từ T8), chiến lược test (08/12/2026: 111 unit + 124 e2e), kết quả đo tải 300 thí sinh, kịch bản tắt server, rà soát bảo mật, kết quả AI thật (T6), triển khai và rollback (T4, T7). Kết luận: đạt được, giới hạn đã biết (rate limit 1 instance, `uuid` moderate, camera bị cắt, T5 chưa đo), hướng phát triển.
+**Mô tả:** Giao diện chính (ảnh từ T8), chiến lược test (08/12/2026: 111 unit + 126 e2e), kết quả đo tải 300 thí sinh, kịch bản tắt server, rà soát bảo mật, kết quả AI thật (T6), triển khai và rollback (T4, T7). Kết luận: đạt được, giới hạn đã biết (rate limit 1 instance, `uuid` moderate, camera bị cắt, T5 chưa đo), hướng phát triển.
 **Tiêu chí đạt:**
 - [ ] Mỗi FR và NFR có cách kiểm chứng và kết quả thật
 **Kiểm chứng:**

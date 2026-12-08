@@ -40,6 +40,8 @@ const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 const AI_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 const SOURCE_EXTENSIONS = new Set(['.pdf', '.txt', '.md']);
 
+// Admin chỉ quản trị, không dùng AI; từng route bên dưới có thể thu hẹp thêm
+@Roles(Role.STUDENT, Role.INSTRUCTOR)
 @Throttle(AI_THROTTLE)
 @AiExamLock()
 @Controller()

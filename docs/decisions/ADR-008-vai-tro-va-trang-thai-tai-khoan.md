@@ -28,9 +28,11 @@ Bản đầu cho mọi người đăng ký làm học viên, rồi admin đổi 
 - **Cho admin sửa nội dung khi cần**: làm mờ ranh giới trách nhiệm và để lại hai nơi quyết định nội dung. Loại; cần ẩn khóa thì admin ẩn.
 
 ## Hệ quả
-- **Access token đã phát vẫn dùng được tối đa 15 phút sau khi ngưng** (hết hạn tự nhiên). Refresh token bị thu hồi nên không gia hạn được; tải lại trang là bị đăng xuất. Nếu cần chặn tức thì thì thêm kiểm trạng thái vào `JwtAuthGuard`.
+- **Access token đã phát vẫn dùng được tối đa 15 phút sau khi ngưng** (hết hạn tự nhiên). Refresh token bị thu hồi nên không gia hạn được; tải lại trang là bị đăng xuất. Riêng việc bắt đầu một bài thi chính thức có kiểm trạng thái, để không mở ra bài thi mà thí sinh không nộp được. Nếu cần chặn tức thì thì thêm kiểm trạng thái vào `JwtAuthGuard`.
+- Ẩn khóa học có hiệu lực với cả học viên đã ghi danh: không mở bài, không ôn tập, khóa không còn trong **Khóa học của tôi**. Tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức không bị ảnh hưởng, vì quyền thi theo danh sách thí sinh.
 - Admin ẩn khóa học thì giảng viên vẫn công bố lại được. Chặn hẳn thì ngưng tài khoản giảng viên đó.
-- Khóa học của giảng viên bị ngưng vẫn hiển thị cho học viên đang học.
+- Khóa học của giảng viên bị ngưng vẫn hiển thị cho học viên đang học. Kỳ thi của giảng viên đó vẫn mở theo lịch nhưng không có người giám thị, nên kiểm lịch thi trước khi ngưng.
+- Khóa học do admin tạo từ bản cũ không ai sửa được nữa, chỉ ẩn hoặc xóa; muốn dùng tiếp thì đổi `courses.instructor_id` sang một giảng viên.
 - Hệ thống không gửi email báo đã duyệt; giảng viên tự đăng nhập lại để biết.
 - Cột mới có migration `20261208150000_account_status`: tài khoản cũ đều `ACTIVE`, `last_active_at` lấy theo phiên đăng nhập gần nhất. Bản đang chạy phải chạy `npx prisma migrate deploy` trước khi bật bản này (Docker tự chạy khi backend khởi động).
 - Bộ dữ liệu mẫu có hai giảng viên (`gv@hton.local` và `gv2@hton.local`) để thử phân quyền theo chủ khóa; chạy lại `npm run seed:dataset` trên DB cũ sẽ chia lại chủ khóa.

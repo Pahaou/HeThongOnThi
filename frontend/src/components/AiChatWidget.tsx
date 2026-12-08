@@ -83,7 +83,7 @@ export function AiChatWidget() {
   }, [open, webSearch])
 
   // Không hiện khi chưa đăng nhập và trong phòng thi (server cũng khóa chat lúc đang thi)
-  if (!user || /^\/exams\/[^/]+\/take/.test(pathname)) return null
+  if (!user || user.role === 'ADMIN' || /^\/exams\/[^/]+\/take/.test(pathname)) return null
 
   async function send(text: string) {
     const question = text.trim()

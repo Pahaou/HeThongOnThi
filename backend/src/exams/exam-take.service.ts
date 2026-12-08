@@ -13,6 +13,7 @@ import {
   ExamStatus,
   Prisma,
   QuestionType,
+  UserStatus,
 } from '../generated/prisma/client';
 import { buildPaper, shuffle } from '../practice/grading';
 import { loadPools, poolKey } from '../practice/question-pool';
@@ -105,6 +106,15 @@ export class ExamTakeService {
       await this.claimSession(candidate.attempt.id, sessionId);
       this.proctor.notify(examId, candidate.id);
       return this.view(user, examId);
+    }
+    // Access token còn hạn tối đa 15 phút sau khi ngưng: không mở bài mới mà thí sinh sẽ không nộp được
+    if (candidate.user.status !== UserStatus.ACTIVE) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'ACCOUNT_DISABLED',
+        message:
+          'Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại.',
+      });
     }
 
     const now = new Date();
@@ -437,6 +447,7 @@ export class ExamTakeService {
       include: {
         exam: { include: { rules: true } },
         attempt: { select: { id: true } },
+        user: { select: { status: true } },
       },
     });
     if (!candidate || candidate.exam.status !== ExamStatus.PUBLISHED) {

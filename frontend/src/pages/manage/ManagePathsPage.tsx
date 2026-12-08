@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
+import { scrollToError } from '../../lib/scroll-to-error'
 import type { ManagePathRow } from '../../lib/courses'
 import { ArrowRight } from 'lucide-react'
 
@@ -85,7 +86,11 @@ export function ManagePathsPage() {
         </form>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert" ref={scrollToError}>
+          {error}
+        </p>
+      )}
       {!paths && !error && <p className="muted">Đang tải...</p>}
       {paths?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có lộ trình nào.' : 'Bạn chưa có lộ trình nào.'}</p>}
 

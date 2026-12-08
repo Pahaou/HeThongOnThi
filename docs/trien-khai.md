@@ -53,7 +53,7 @@ git pull
 docker build -t hton-backend backend && docker build -t hton-web frontend
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d backend web
 ```
-Backend chạy `prisma migrate deploy` khi khởi động nên migration mới được áp dụng ở bước này; trước khi cập nhật hãy sao lưu (mục 5). Bản từ ngày 08/12/2026 (vai trò và trạng thái tài khoản) có một migration thêm cột, tài khoản cũ đều `ACTIVE`. Nơi đã nạp bộ dữ liệu mẫu bằng bản cũ thì chạy lại lệnh dưới đây (bản đã biên dịch; image production không có ts-node nên không dùng `npm run seed:dataset`) để chuyển hai khóa CNTT sang `gv2@hton.local`:
+Backend chạy `prisma migrate deploy` khi khởi động nên migration mới được áp dụng ở bước này; trước khi cập nhật hãy sao lưu (mục 5). Bản từ ngày 08/12/2026 (vai trò và trạng thái tài khoản) có một migration thêm cột, tài khoản cũ đều `ACTIVE`. Bộ dữ liệu mẫu 9 khóa nạp bằng lệnh dưới đây (bản đã biên dịch; image production không có ts-node nên không dùng `npm run seed:dataset`). Cài mới thì chạy một lần; nơi đã nạp bằng bản cũ thì chạy lại để chuyển hai khóa CNTT sang `gv2@hton.local`:
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/prisma/seed-dataset.js
 ```

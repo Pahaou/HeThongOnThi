@@ -42,7 +42,7 @@ Trong khóa học, mở **Ôn tập và thi thử**:
 ![Năng lực của tôi](img/hv-nang-luc.png)
 
 ### ✦ Trợ lý AI
-Nút **Hỏi trợ lý AI** ở góc phải mọi trang (trừ trang làm bài thi). Hỏi bất cứ điều gì về bài học, cách ôn thi, tìm tài liệu.
+Nút **Hỏi trợ lý AI** ở góc phải mọi trang (trừ trang làm bài thi), dành cho học viên và giảng viên. Hỏi bất cứ điều gì về bài học, cách ôn thi, tìm tài liệu.
 - Đang xem một bài học hoặc kết quả ôn tập thì tích **Hỏi kèm bài học đang xem / các câu đã chấm của lượt này**: AI đọc nội dung đó để trả lời sát hơn.
 - **Lịch sử** mở lại các cuộc trò chuyện cũ; **Mới** bắt đầu cuộc mới.
 - Khi tra web đang tắt (luôn như vậy, cả khi chat chạy bằng Gemini gói miễn phí lẫn bằng Ollama), dòng dưới tiêu đề ghi "Không tra cứu web".
@@ -122,7 +122,7 @@ Nếu chưa bật AI (không có API key hoặc mất mạng), tạo câu hỏi 
 ![AI đề xuất ma trận đề](img/gv-ma-tran-ai.png)
 
 ### Kỳ thi chính thức
-**Soạn khóa học** → mở khóa → **Kỳ thi** → **+ Tạo kỳ thi**: đặt tên, giờ mở đề, giờ đóng đề, thời gian làm, ma trận đề, có xáo trộn phương án hay không. Thêm thí sinh bằng email (cách nhau bởi dấu phẩy hoặc xuống dòng) rồi công bố kỳ thi.
+**Soạn khóa học** → mở khóa → **Kỳ thi** → **+ Tạo kỳ thi** (khóa cần có ít nhất một đề thi thử để lấy ma trận): đặt tên, giờ mở đề, giờ đóng đề, thời gian làm, ma trận đề, có xáo trộn phương án hay không. Thêm thí sinh bằng email (cách nhau bởi dấu phẩy hoặc xuống dòng) rồi công bố kỳ thi.
 - Đề của mỗi thí sinh được bốc và cố định lúc thí sinh vào thi. Sửa ngân hàng câu hỏi sau đó không làm đổi bài đang làm.
 - Khi đã có thí sinh vào thi, không đổi được thời gian làm và không xóa được kỳ thi.
 
@@ -167,14 +167,14 @@ Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản. Cột *
 - **Chờ duyệt:** ai đăng ký làm giảng viên có nhãn *Chờ duyệt* và nằm đầu danh sách. Bật nút gạt để duyệt. Trước khi duyệt, người đó đăng nhập sẽ thấy "Tài khoản giảng viên đang chờ quản trị viên duyệt". Hệ thống không gửi email, giảng viên tự đăng nhập lại để biết. Học viên đăng ký xong dùng được ngay, không cần duyệt.
 - **Ngưng:** tắt nút gạt, xác nhận. Các phiên đăng nhập của người đó bị thu hồi, nên không làm mới được phiên nữa, và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Tab đang mở vẫn dùng được tối đa 15 phút cho tới khi access token hết hạn, hoặc cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
 - **Mở lại:** bật nút gạt, người đó đăng nhập lại bình thường.
-- **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, *Không hoạt động trên 1 năm*, *Không hoạt động trên 2 năm* hoặc *Không hoạt động trên 3 năm* (tính từ lần cấp phiên gần nhất: đăng ký, đăng nhập hoặc làm mới; chưa đăng nhập lần nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.
+- **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, *Không hoạt động trên 1 năm*, *Không hoạt động trên 2 năm* hoặc *Không hoạt động trên 3 năm* (tính từ lần cấp phiên gần nhất: đăng ký, đăng nhập hoặc làm mới; chưa có phiên nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.
 
 Không có nút xóa tài khoản và không đổi được vai trò. Muốn người dùng ngừng truy cập thì ngưng tài khoản.
 
 ### Khóa học và lộ trình
 **Quản lý khóa học** và **Quản lý lộ trình** liệt kê khóa học, lộ trình của mọi giảng viên, kể cả bản nháp. Quản trị có thể:
 - **Xem** nội dung (mở khóa để xem bài, mở lộ trình để xem các khóa).
-- **Ẩn** hoặc **Công bố**: một nút, nhãn đổi theo trạng thái hiện tại (khóa đang công bố thì nút là **Ẩn**, khóa đang ẩn thì nút là **Công bố**).
+- **Ẩn** hoặc **Công bố**: một nút, nhãn đổi theo trạng thái hiện tại (khóa đang công bố thì nút là **Ẩn**, khóa đang ẩn thì nút là **Công bố**). Khóa bị ẩn thì học viên không thấy nữa, kể cả người đã ghi danh. Tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch.
 - **Xóa.** Khóa đã có bài thi chính thức không xóa được; hãy ẩn khóa đó.
 
 Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn hẳn thì ngưng tài khoản giảng viên đó.

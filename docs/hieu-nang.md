@@ -43,7 +43,7 @@
 
 ## Kiểm thử tự động
 - Unit test 111 (backend, 08/12/2026): chấm điểm, tính giờ, sinh đề theo ma trận, đọc Excel, mức năng lực, chọn câu theo điểm yếu, đầu ra AI, tìm kiếm bỏ dấu.
-- e2e 124 (08/12/2026, 17 bộ) trên Postgres và Redis thật, chạy trong CI ở mỗi PR.
+- e2e 126 (08/12/2026, 17 bộ) trên Postgres và Redis thật, chạy trong CI ở mỗi PR.
 
 ## AI chạy trên máy (Ollama)
 _Từ [ADR-007](decisions/ADR-007-chuyen-sang-gemini.md), các tính năng AI khác đã chuyển sang Gemini (số đo ở mục [AI trên Gemini](#ai-trên-gemini-api)), còn khung chat vẫn chạy bằng Ollama khi `CHAT_PROVIDER=ollama` (cập nhật 05/12/2026). Số đo dưới đây vẫn áp dụng cho khung chat trong trường hợp đó; với các tính năng khác chỉ giữ làm lịch sử._

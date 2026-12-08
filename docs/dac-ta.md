@@ -34,9 +34,9 @@ Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện 
 | Ẩn/hiện khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
 | Xóa khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
 | Duyệt, ngưng, mở lại tài khoản; xem danh sách người dùng | Không | Không | Không | Có |
-| Trợ lý AI chat | Không | Có | Có | Có |
+| Trợ lý AI chat | Không | Có | Có | Không |
 
-Ghi chú: khóa học đã có bài thi chính thức không xóa được (409), chỉ ẩn. Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
+Ghi chú: khóa học đã có bài thi chính thức không xóa được (409), chỉ ẩn. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
 
 ## 3. Yêu cầu chức năng
 | Mã | Yêu cầu | Tác nhân | GĐ |
@@ -61,7 +61,7 @@ Ghi chú: khóa học đã có bài thi chính thức không xóa được (409)
 | FR-18 | AI sinh câu hỏi từ tài liệu, giảng viên duyệt trước khi vào ngân hàng | Giảng viên | 4 |
 | FR-19 | AI giải thích đáp án dựa trên bài học liên quan | Học viên | 4 |
 | FR-20 | Gợi ý đề ôn theo chủ đề học viên hay sai | Học viên | 4 |
-| FR-21 | Trợ lý AI dạng chat cho mọi vai trò: nhiều lượt, chữ hiện dần, lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Tất cả (đã đăng nhập) | 7 |
+| FR-21 | Trợ lý AI dạng chat cho học viên và giảng viên: nhiều lượt, chữ hiện dần, lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Học viên, Giảng viên | 7 |
 | FR-22 | Nâng cấp FR-18: chọn nguồn (bài học, file, đoạn dán), loại câu, số lượng; dùng 2–3 câu cùng chủ đề trong ngân hàng làm mẫu; loại câu trùng; mỗi câu kèm giải thích và trích đoạn tài liệu làm căn cứ | Giảng viên | 7 |
 | FR-23 | AI rà soát câu DRAFT và câu import, gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, mơ hồ, phủ định kép, trùng ý); chỉ là cảnh báo | Giảng viên | 7 |
 | FR-24 | Duyệt câu hỏi hàng loạt: lọc theo cờ cảnh báo, sửa nhanh trong dòng, duyệt hoặc loại nhiều câu | Giảng viên | 7 |

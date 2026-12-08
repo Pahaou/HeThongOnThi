@@ -57,8 +57,9 @@ export class EnrollmentService {
     notFoundMessage: string,
   ): Promise<Enrollment | null> {
     const enrollment = await this.find(viewer.sub, course.id);
-    if (enrollment || canViewCourse(course, viewer)) return enrollment;
+    if (canViewCourse(course, viewer)) return enrollment;
     if (!course.published) throw new NotFoundException(notFoundMessage);
+    if (enrollment) return enrollment;
     throw new ForbiddenException('Bạn cần ghi danh khóa học để xem bài này');
   }
 
@@ -128,7 +129,11 @@ export class EnrollmentService {
   /** Các khóa đã ghi danh, mới học gần đây xếp trước. */
   async myCourses(userId: string) {
     const enrollments = await this.prisma.enrollment.findMany({
-      where: { userId },
+      // Khóa bị ẩn chỉ còn hiện với chủ khóa; tiến độ giữ nguyên, hiện lại là học tiếp
+      where: {
+        userId,
+        course: { OR: [{ published: true }, { instructorId: userId }] },
+      },
       orderBy: { updatedAt: 'desc' },
       include: {
         course: {

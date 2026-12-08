@@ -56,7 +56,7 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 | 4.1 Môi trường và cấu trúc mã | Thư mục, quy ước nhánh/commit, CI | README, quy-uoc.md |
 | 4.2 Giao diện | Ảnh theo vai trò (học viên, giảng viên, giám thị, AI) | huong-dan.md, `docs/img/` |
 | 4.3 Chiến lược kiểm thử | Unit (logic thuần: chấm, giờ, ma trận, import, cắt lịch sử chat, đầu ra AI hỏng), e2e trên DB thật với AI giả (`test/fake-ai.ts`) | `backend/src/**/*.spec.ts`, `backend/test/` |
-| 4.4 Kết quả kiểm thử | Số test tại thời điểm viết: 111 unit, 124 e2e (08/12/2026); bảng NFR → test tương ứng | **cập nhật số khi chốt bản cuối** |
+| 4.4 Kết quả kiểm thử | Số test tại thời điểm viết: 111 unit, 126 e2e (08/12/2026); bảng NFR → test tương ứng | **cập nhật số khi chốt bản cuối** |
 | 4.5 Hiệu năng | 300 thí sinh: 300/300 vào thi, 0% lỗi, p95 lưu 31 ms, nộp 64 ms, 1800/1800 câu, 300/300 bài chấm | hieu-nang.md |
 | 4.6 Kịch bản sự cố | Tắt server giữa kỳ thi (1288/1288 câu, 299/299 bài), rút mạng, hai thiết bị, nộp lặp, sửa đáp án giữa giờ | hieu-nang.md |
 | 4.7 Bảo mật | Rà soát và các lỗi đã sửa | bao-mat.md |
