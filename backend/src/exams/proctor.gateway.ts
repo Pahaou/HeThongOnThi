@@ -15,7 +15,7 @@ import { examRoom, ProctorService } from './proctor.service';
 
 /**
  * Màn giám thị realtime. Xác thực bằng access token gửi trong handshake
- * (`auth.token`); chỉ giảng viên của khóa hoặc admin được vào phòng kỳ thi.
+ * (`auth.token`); chỉ giảng viên của khóa được vào phòng kỳ thi.
  */
 @WebSocketGateway({
   namespace: '/proctor',

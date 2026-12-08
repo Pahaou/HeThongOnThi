@@ -110,10 +110,10 @@ export function ManagePathsPage() {
                   {isAdmin && (
                     <td>
                       <div className="row">
-                        <button type="button" className="secondary" disabled={busy === p.id} onClick={() => void setPublished(p)}>
+                        <button type="button" className="secondary" disabled={busy === p.id} aria-label={`${p.published ? 'Ẩn' : 'Công bố'} ${p.title}`} onClick={() => void setPublished(p)}>
                           {p.published ? 'Ẩn' : 'Công bố'}
                         </button>
-                        <button type="button" className="danger" disabled={busy === p.id} onClick={() => void remove(p)}>
+                        <button type="button" className="danger" disabled={busy === p.id} aria-label={`Xóa ${p.title}`} onClick={() => void remove(p)}>
                           Xóa
                         </button>
                       </div>

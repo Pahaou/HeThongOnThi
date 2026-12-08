@@ -34,7 +34,8 @@ export function CourseDetailPage() {
 
   const lessons = course.chapters.flatMap((c) => c.lessons)
   const total = lessons.reduce((s, l) => s + l.durationSec, 0)
-  const enrollment = course.enrollment
+  // Admin chỉ xem nội dung: bỏ cả ghi danh cũ (nếu có) khỏi tiến độ và ôn tập
+  const enrollment = user?.role === 'ADMIN' ? null : course.enrollment
   const completed = new Set(enrollment?.completedLessonIds)
   // Học tiếp: bài mở gần nhất, nếu chưa có thì bài đầu tiên chưa hoàn thành
   const resume =

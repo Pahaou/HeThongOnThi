@@ -110,10 +110,10 @@ export function ManageCoursesPage() {
                   {isAdmin && (
                     <td>
                       <div className="row">
-                        <button type="button" className="secondary" disabled={busy === c.id} onClick={() => void setPublished(c)}>
+                        <button type="button" className="secondary" disabled={busy === c.id} aria-label={`${c.published ? 'Ẩn' : 'Công bố'} ${c.title}`} onClick={() => void setPublished(c)}>
                           {c.published ? 'Ẩn' : 'Công bố'}
                         </button>
-                        <button type="button" className="danger" disabled={busy === c.id} onClick={() => void remove(c)}>
+                        <button type="button" className="danger" disabled={busy === c.id} aria-label={`Xóa ${c.title}`} onClick={() => void remove(c)}>
                           Xóa
                         </button>
                       </div>

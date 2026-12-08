@@ -7,6 +7,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import {
   Difficulty,
+  ExamAttemptStatus,
   ExamStatus,
   LessonType,
   QuestionType,
@@ -129,7 +130,10 @@ describe('Quyền theo vai trò (e2e)', () => {
       data: {
         candidateId: candidate.id,
         deadlineAt: new Date(Date.now() + HOUR),
-        totalCount: 0,
+        totalCount: 3,
+        correctCount: 2,
+        score: 6.67,
+        status: ExamAttemptStatus.GRADED,
       },
     });
     return { ...c, examId: exam.id, candidateId: candidate.id };
@@ -266,7 +270,9 @@ describe('Quyền theo vai trò (e2e)', () => {
         ['get', `/api/manage/courses/${c.id}`],
         ['get', `/api/manage/courses/${c.id}/topics`],
         ['post', `/api/manage/courses/${c.id}/topics`, { name: 'B' }],
+        ['post', `/api/manage/courses/${c.id}/questions`, {}],
         ['get', `/api/manage/courses/${c.id}/blueprints`],
+        ['post', `/api/manage/courses/${c.id}/blueprints`, {}],
         ['get', `/api/manage/courses/${c.id}/exams`],
         ['post', `/api/manage/courses/${c.id}/exams`, {}],
         ['post', `/api/manage/courses/${c.id}/ai/generate-questions`, {}],
@@ -417,11 +423,10 @@ describe('Quyền theo vai trò (e2e)', () => {
               'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
             );
           });
-        expect(
-          await prisma.examAttempt.count({
-            where: { candidateId: c.candidateId },
-          }),
-        ).toBe(1);
+        const attempt = await prisma.examAttempt.findUnique({
+          where: { candidateId: c.candidateId },
+        });
+        expect(attempt).toMatchObject({ score: 6.67, correctCount: 2 });
         expect(await prisma.course.count({ where: { id: c.id } })).toBe(1);
       },
     );

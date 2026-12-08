@@ -279,7 +279,10 @@ export class PathsService {
       where: { id: pathId },
     });
     if (!path) throw new NotFoundException('Không tìm thấy lộ trình');
-    if (!(allowAdmin ? canViewPath : canManagePath)(path, actor)) {
+    const ok = allowAdmin
+      ? canViewPath(path, actor)
+      : canManagePath(path, actor);
+    if (!ok) {
       throw new ForbiddenException('Bạn không phải người tạo lộ trình này');
     }
     return path;
