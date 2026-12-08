@@ -13,7 +13,7 @@ Bản đầu cho mọi người đăng ký làm học viên, rồi admin đổi 
 3. Không có cách ngưng một tài khoản.
 
 ## Quyết định
-- **Trạng thái tài khoản** `PENDING | ACTIVE | DISABLED` trong cột `users.status`, kèm `users.last_active_at` (ghi mỗi lần đăng nhập hoặc làm mới phiên) để admin lọc người lâu không hoạt động.
+- **Trạng thái tài khoản** `PENDING | ACTIVE | DISABLED` trong cột `users.status`, kèm `users.last_active_at` (ghi mỗi lần cấp phiên: học viên đăng ký xong, đăng nhập, làm mới phiên) để admin lọc người lâu không hoạt động.
 - **Giảng viên chờ duyệt.** Đăng ký với vai trò giảng viên tạo tài khoản `PENDING`, chưa nhận token. Học viên đăng ký xong dùng được ngay (`ACTIVE`). Admin bật tài khoản bằng `PATCH /users/:id/status` với `{ "active": true }`; `{ "active": false }` là ngưng.
 - **Đăng nhập tài khoản chưa hoạt động** trả 403 với `code` là `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`. Mật khẩu được kiểm trước, để người lạ không dò được email nào đang chờ hay bị ngưng.
 - **Ngưng tài khoản** thu hồi mọi refresh token. Từ chối (400) với tài khoản admin; từ chối (409, `EXAM_IN_PROGRESS`) khi người đó đang làm bài thi chính thức, kể cả trong khoảng ân hạn đồng bộ sau hạn nộp. Mở lại không thu hồi phiên.

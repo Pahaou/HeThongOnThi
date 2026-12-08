@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng HTON
 
-HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay các tính năng ngoài chat đã thay bằng Gemini, chat có thể vẫn chạy bằng Ollama, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác. Các ảnh trang chủ, danh mục khóa học, Soạn khóa học, Ngân hàng câu hỏi, Nhập từ Excel và trang Người dùng chụp ngày 08/12/2026 theo giao diện mới; menu của giảng viên trong các ảnh còn lại (kỳ thi, giám thị, AI) chưa chụp lại nên vẫn có mục **Kỳ thi**, mục này nay chỉ dành cho học viên.
+HTON là hệ thống học và ôn thi trực tuyến. Mỗi vai trò có một mục riêng bên dưới. Ảnh chụp từ bản chạy ngày 26/11/2026; ảnh các tính năng AI (dấu ✦) chụp ngày 02/12/2026 với AI chạy trên máy (Ollama `qwen2.5:3b`, nay các tính năng ngoài chat đã thay bằng Gemini, chat có thể vẫn chạy bằng Ollama, xem ADR-007), nên nội dung AI viết trong ảnh có chỗ chưa chính xác. Các ảnh trang chủ, danh mục khóa học, Soạn khóa học, Ngân hàng câu hỏi, Nhập từ Excel, Chi tiết kỳ thi, Màn giám thị và trang Người dùng chụp ngày 08/12/2026 theo giao diện mới; các ảnh AI của giảng viên chưa chụp lại nên menu trong đó vẫn có mục **Kỳ thi**, mục này nay chỉ dành cho học viên.
 
 - [Học viên](#học-viên): học, ôn tập, thi thử, thi chính thức
 - [Giảng viên](#giảng-viên): soạn khóa học, ngân hàng câu hỏi, đề thi thử, kỳ thi
@@ -115,14 +115,14 @@ Mỗi câu thuộc một chủ đề và có độ khó (Dễ, Trung bình, Khó
 Nếu chưa bật AI (không có API key hoặc mất mạng), tạo câu hỏi bằng AI báo không dùng được và bạn soạn tay. Giải thích đáp án và gợi ý ôn cho học viên vẫn chạy bằng phương án dự phòng.
 
 ### Đề thi thử
-**Đề thi thử** → **+ Tạo đề**: đặt thời gian và ma trận (mỗi chủ đề, mỗi độ khó lấy bao nhiêu câu). Mỗi lượt thi thử bốc câu ngẫu nhiên theo ma trận.
+**Soạn khóa học** → mở khóa → **Ngân hàng câu hỏi** → **Đề thi thử** → **+ Tạo đề**: đặt thời gian và ma trận (mỗi chủ đề, mỗi độ khó lấy bao nhiêu câu). Mỗi lượt thi thử bốc câu ngẫu nhiên theo ma trận.
 
 **✦ AI đề xuất ma trận:** nhập mục tiêu (ví dụ "ôn giữa kỳ, nặng phần HTML"), số câu, số phút. AI đọc dàn bài và số câu đang có để đề xuất; hệ thống kiểm tra đề xuất và hiện cột **Kho có**. Ô nào thiếu thì bấm **Sinh bù bằng AI** (AI soạn từ nội dung bài học của khóa, câu vào hàng chờ duyệt). Bấm **Dùng ma trận này** để điền sẵn vào form, sửa rồi lưu.
 
 ![AI đề xuất ma trận đề](img/gv-ma-tran-ai.png)
 
 ### Kỳ thi chính thức
-**Kỳ thi** → **+ Tạo kỳ thi**: đặt tên, giờ mở đề, giờ đóng đề, thời gian làm, ma trận đề, có xáo trộn phương án hay không. Thêm thí sinh bằng email (cách nhau bởi dấu phẩy hoặc xuống dòng) rồi công bố kỳ thi.
+**Soạn khóa học** → mở khóa → **Kỳ thi** → **+ Tạo kỳ thi**: đặt tên, giờ mở đề, giờ đóng đề, thời gian làm, ma trận đề, có xáo trộn phương án hay không. Thêm thí sinh bằng email (cách nhau bởi dấu phẩy hoặc xuống dòng) rồi công bố kỳ thi.
 - Đề của mỗi thí sinh được bốc và cố định lúc thí sinh vào thi. Sửa ngân hàng câu hỏi sau đó không làm đổi bài đang làm.
 - Khi đã có thí sinh vào thi, không đổi được thời gian làm và không xóa được kỳ thi.
 
@@ -165,16 +165,16 @@ Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản. Cột *
 ![Trang Người dùng của quản trị](img/admin-nguoi-dung.png)
 
 - **Chờ duyệt:** ai đăng ký làm giảng viên có nhãn *Chờ duyệt* và nằm đầu danh sách. Bật nút gạt để duyệt. Trước khi duyệt, người đó đăng nhập sẽ thấy "Tài khoản giảng viên đang chờ quản trị viên duyệt". Hệ thống không gửi email, giảng viên tự đăng nhập lại để biết. Học viên đăng ký xong dùng được ngay, không cần duyệt.
-- **Ngưng:** tắt nút gạt, xác nhận. Người đó bị đăng xuất và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Phiên đang mở có thể còn dùng được tối đa 15 phút (hết hạn của access token) cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
+- **Ngưng:** tắt nút gạt, xác nhận. Các phiên đăng nhập của người đó bị thu hồi, nên không làm mới được phiên nữa, và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Tab đang mở vẫn dùng được tối đa 15 phút cho tới khi access token hết hạn, hoặc cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
 - **Mở lại:** bật nút gạt, người đó đăng nhập lại bình thường.
-- **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, hoặc *Không hoạt động trên 1, 2, 3 năm* (tính từ lần đăng nhập hoặc làm mới phiên gần nhất; chưa đăng nhập lần nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.
+- **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, *Không hoạt động trên 1 năm*, *Không hoạt động trên 2 năm* hoặc *Không hoạt động trên 3 năm* (tính từ lần cấp phiên gần nhất: đăng ký, đăng nhập hoặc làm mới; chưa đăng nhập lần nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.
 
 Không có nút xóa tài khoản và không đổi được vai trò. Muốn người dùng ngừng truy cập thì ngưng tài khoản.
 
 ### Khóa học và lộ trình
 **Quản lý khóa học** và **Quản lý lộ trình** liệt kê khóa học, lộ trình của mọi giảng viên, kể cả bản nháp. Quản trị có thể:
 - **Xem** nội dung (mở khóa để xem bài, mở lộ trình để xem các khóa).
-- **Ẩn / Công bố** để đưa khóa hoặc lộ trình ra khỏi, hoặc trở lại, danh mục.
+- **Ẩn** hoặc **Công bố**: một nút, nhãn đổi theo trạng thái hiện tại (khóa đang công bố thì nút là **Ẩn**, khóa đang ẩn thì nút là **Công bố**).
 - **Xóa.** Khóa đã có bài thi chính thức không xóa được; hãy ẩn khóa đó.
 
 Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn hẳn thì ngưng tài khoản giảng viên đó.

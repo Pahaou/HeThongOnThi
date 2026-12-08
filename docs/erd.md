@@ -51,7 +51,7 @@ erDiagram
         string full_name
         enum role "STUDENT | INSTRUCTOR | ADMIN"
         enum status "PENDING | ACTIVE | DISABLED"
-        timestamptz last_active_at "lần đăng nhập hoặc làm mới phiên gần nhất, null nếu chưa"
+        timestamptz last_active_at "lần cấp phiên gần nhất (đăng ký của học viên, đăng nhập, làm mới), null nếu chưa"
         timestamptz created_at
     }
     refresh_tokens {
@@ -338,7 +338,7 @@ erDiagram
 
 ## Trạng thái tài khoản (xem ADR-008)
 - `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký vào thẳng `ACTIVE`; giảng viên đăng ký vào `PENDING`. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.
-- `users.last_active_at` cập nhật mỗi lần cấp phiên (đăng nhập, làm mới phiên). Migration điền giá trị đầu từ phiên gần nhất trong `refresh_tokens`; người chưa có phiên nào thì `null` và trang Người dùng tính từ `created_at`.
+- `users.last_active_at` cập nhật mỗi lần cấp phiên (học viên đăng ký xong, đăng nhập, làm mới phiên). Migration điền giá trị đầu từ phiên gần nhất trong `refresh_tokens`; người chưa có phiên nào thì `null` và trang Người dùng tính từ `created_at`.
 - Vai trò (`role`) không đổi sau khi tạo; không có API đổi vai trò.
 
 ## Mở rộng AI (GĐ7, xem ADR-006)
