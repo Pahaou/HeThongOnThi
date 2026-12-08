@@ -8,7 +8,10 @@ Chạy trên cụm production ở máy cá nhân ([trien-khai.md, mục 3b](trie
 |---|---|---|
 | Học viên | `hv@hton.local` | `Hocvien@123` |
 | Giảng viên | `gv@hton.local` | `Giangvien@123` |
+| Giảng viên CNTT | `gv2@hton.local` | `Giangvien@123` |
 | Quản trị | theo `ADMIN_EMAIL` trong `.env.prod` | theo `ADMIN_PASSWORD` |
+
+`gv2` chỉ có sau khi nạp bộ dữ liệu 9 khóa (trên cụm production: `docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/prisma/seed-dataset.js`; trên máy dev: `npm run seed:dataset`, xem [README](../README.md#dữ-liệu)): `gv` sở hữu 7 khóa THPT, `gv2` sở hữu 2 khóa CNTT, nên mỗi giảng viên chỉ thấy khóa của mình ở **Soạn khóa học**. Tài khoản quản trị không soạn khóa học, chỉ duyệt người dùng và ẩn/xóa khóa.
 
 ## Chuẩn bị (trước buổi demo 10 phút)
 

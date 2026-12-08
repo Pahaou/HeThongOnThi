@@ -158,7 +158,7 @@ describe('Learning paths (e2e)', () => {
     await setCourses(instructor, path.id, [randomUUID()]).expect(400);
   });
 
-  it('người khác không sửa được; admin thì được', async () => {
+  it('người khác không sửa được; admin chỉ ẩn/hiện được', async () => {
     const path = await createPath(instructor);
     await http()
       .patch(`/api/manage/paths/${path.id}`)
@@ -169,6 +169,11 @@ describe('Learning paths (e2e)', () => {
       .patch(`/api/manage/paths/${path.id}`)
       .set(as(admin))
       .send({ title: 'Admin sửa' })
+      .expect(403);
+    await http()
+      .patch(`/api/manage/paths/${path.id}`)
+      .set(as(admin))
+      .send({ published: false })
       .expect(200);
 
     const mine = await http()

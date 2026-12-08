@@ -117,6 +117,7 @@ export interface AddCandidatesResult {
   added: string[]
   alreadyAdded: string[]
   notFound: string[]
+  notStudent: string[]
 }
 
 /** ISO -> giá trị cho <input type="datetime-local"> theo giờ máy */

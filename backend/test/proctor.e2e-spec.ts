@@ -45,6 +45,7 @@ describe('Proctor realtime (e2e)', () => {
   let instructor: User;
   let otherInstructor: User;
   let student: User;
+  let admin: User;
   let examId: string;
   let candidateId: string;
   const session = randomUUID();
@@ -123,6 +124,7 @@ describe('Proctor realtime (e2e)', () => {
     instructor = await createUser(Role.INSTRUCTOR);
     otherInstructor = await createUser(Role.INSTRUCTOR);
     student = await createUser(Role.STUDENT);
+    admin = await createUser(Role.ADMIN);
     const course = await prisma.course.create({
       data: {
         slug: `proctor-${randomUUID()}`,
@@ -174,9 +176,12 @@ describe('Proctor realtime (e2e)', () => {
     await app.close();
   });
 
-  it('từ chối kết nối không có token hoặc của học viên', async () => {
+  it('từ chối kết nối không có token, của học viên hoặc của admin', async () => {
     await expect(connected(connect())).rejects.toThrow('Chưa đăng nhập');
     await expect(connected(connect(student.token))).rejects.toThrow(
+      'Không có quyền giám thị',
+    );
+    await expect(connected(connect(admin.token))).rejects.toThrow(
       'Không có quyền giám thị',
     );
   });

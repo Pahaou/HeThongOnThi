@@ -2,7 +2,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { BookOpen, ClipboardCheck, Timer } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useAuth } from '../auth/auth-context'
 import { ExamPreview } from '../landing/ExamPreview'
 
 // three/R3F chỉ nằm trong chunk này, các trang khác không phải tải
@@ -35,7 +34,6 @@ function cssColor(name: string, fallback: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 }
 
-/** Ảnh tĩnh của phiếu trả lời: hiện khi đang tải cảnh 3D hoặc máy không có WebGL. */
 /** Ảnh tĩnh của phiếu và bút chì: hiện khi đang tải cảnh 3D, máy không có WebGL hoặc cảnh lỗi. */
 function Poster() {
   return (
@@ -62,7 +60,6 @@ function Poster() {
 }
 
 export function LandingPage() {
-  const { user } = useAuth()
   const reduced = !!useReducedMotion()
   const heroRef = useRef<HTMLElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
@@ -118,14 +115,12 @@ export function LandingPage() {
               tự gửi khi có mạng lại.
             </motion.p>
             <motion.div className="landing-actions" {...enter(0.13, 12)}>
-              <Link className="button" to="/">
-                Vào ôn thi
+              <Link className="button" to="/register">
+                Đăng ký miễn phí
               </Link>
-              {!user && (
-                <Link className="button secondary" to="/login">
-                  Đăng nhập
-                </Link>
-              )}
+              <Link className="button secondary" to="/login">
+                Đăng nhập
+              </Link>
             </motion.div>
           </div>
           <motion.div className="landing-hero-visual" style={reduced ? undefined : { opacity: sceneOpacity }}>
@@ -192,7 +187,7 @@ export function LandingPage() {
       <section className="landing-section landing-close">
         <div className="landing-wrap">
           <h2>Chọn một khóa học và bắt đầu ôn</h2>
-          <Link className="button" to="/">
+          <Link className="button" to="/courses">
             Xem thư viện khóa học
           </Link>
         </div>

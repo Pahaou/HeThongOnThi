@@ -1,4 +1,4 @@
-# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI)
+# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI; 08/12/2026: vai trò và trạng thái tài khoản)
 
 Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án chuyên ngành Công nghệ phần mềm, 14 tuần, một người thực hiện.
 
@@ -17,7 +17,26 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | Khách | Xem danh sách khóa học, đăng ký tài khoản |
 | Học viên | Học, ôn tập, thi thử, thi chính thức |
 | Giảng viên | Quản lý khóa học, câu hỏi, kỳ thi; giám thị; duyệt câu hỏi AI |
-| Admin | Quản lý người dùng, phân quyền, cấu hình hệ thống |
+| Admin | Duyệt giảng viên, ngưng và mở lại tài khoản; xem, ẩn/hiện, xóa khóa học và lộ trình |
+
+Vai trò chọn lúc đăng ký (học viên hoặc giảng viên) và không đổi được; không ai tự đăng ký làm admin. Tài khoản có trạng thái `PENDING`, `ACTIVE` hoặc `DISABLED` ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)): học viên đăng ký xong dùng ngay, giảng viên chờ admin duyệt, tài khoản bị ngưng không đăng nhập được (403 `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`). Hệ thống không có chức năng xóa tài khoản.
+
+### Quyền theo vai trò
+Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện chỉ ẩn menu theo.
+
+| Việc | Khách | Học viên | Giảng viên | Admin |
+|---|---|---|---|---|
+| Xem trang chủ `/`, danh mục `/courses`, lộ trình, khóa học đã công bố | Có | Có | Có | Có |
+| Xem khóa học và lộ trình nháp, bài học của khóa nháp | Không | Không | Của mình | Của mọi người |
+| Ghi danh, học, ôn tập, thi thử, bộ câu cá nhân AI | Không | Có | Có | Không |
+| Thi chính thức | Không | Có | Không | Không |
+| Tạo, sửa khóa học, lộ trình, câu hỏi, đề ôn, kỳ thi; giám thị, kết quả kỳ thi | Không | Không | Của mình | Không |
+| Ẩn/hiện khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
+| Xóa khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
+| Duyệt, ngưng, mở lại tài khoản; xem danh sách người dùng | Không | Không | Không | Có |
+| Trợ lý AI chat | Không | Có | Có | Không |
+
+Ghi chú: khóa học đã có bài thi chính thức không xóa được (409), chỉ ẩn. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
 
 ## 3. Yêu cầu chức năng
 | Mã | Yêu cầu | Tác nhân | GĐ |
@@ -42,7 +61,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | FR-18 | AI sinh câu hỏi từ tài liệu, giảng viên duyệt trước khi vào ngân hàng | Giảng viên | 4 |
 | FR-19 | AI giải thích đáp án dựa trên bài học liên quan | Học viên | 4 |
 | FR-20 | Gợi ý đề ôn theo chủ đề học viên hay sai | Học viên | 4 |
-| FR-21 | Trợ lý AI dạng chat cho mọi vai trò: nhiều lượt, chữ hiện dần, lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Tất cả (đã đăng nhập) | 7 |
+| FR-21 | Trợ lý AI dạng chat cho học viên và giảng viên: nhiều lượt, chữ hiện dần, lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Học viên, Giảng viên | 7 |
 | FR-22 | Nâng cấp FR-18: chọn nguồn (bài học, file, đoạn dán), loại câu, số lượng; dùng 2–3 câu cùng chủ đề trong ngân hàng làm mẫu; loại câu trùng; mỗi câu kèm giải thích và trích đoạn tài liệu làm căn cứ | Giảng viên | 7 |
 | FR-23 | AI rà soát câu DRAFT và câu import, gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, mơ hồ, phủ định kép, trùng ý); chỉ là cảnh báo | Giảng viên | 7 |
 | FR-24 | Duyệt câu hỏi hàng loạt: lọc theo cờ cảnh báo, sửa nhanh trong dòng, duyệt hoặc loại nhiều câu | Giảng viên | 7 |

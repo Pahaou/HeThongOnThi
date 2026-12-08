@@ -32,7 +32,8 @@ import { StatsService } from './stats.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 
-/** Học viên ôn tập và thi thử. */
+/** Học viên và giảng viên ôn tập, thi thử. */
+@Roles(Role.STUDENT, Role.INSTRUCTOR)
 @Controller()
 export class PracticeController {
   constructor(
@@ -108,7 +109,7 @@ export class PracticeController {
 }
 
 /** Giảng viên soạn ma trận đề thi thử. */
-@Roles(Role.INSTRUCTOR, Role.ADMIN)
+@Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class BlueprintsController {
   constructor(private readonly blueprints: BlueprintsService) {}

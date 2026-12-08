@@ -34,7 +34,8 @@ export function CourseDetailPage() {
 
   const lessons = course.chapters.flatMap((c) => c.lessons)
   const total = lessons.reduce((s, l) => s + l.durationSec, 0)
-  const enrollment = course.enrollment
+  // Admin chỉ xem nội dung: bỏ cả ghi danh cũ (nếu có) khỏi tiến độ và ôn tập
+  const enrollment = user?.role === 'ADMIN' ? null : course.enrollment
   const completed = new Set(enrollment?.completedLessonIds)
   // Học tiếp: bài mở gần nhất, nếu chưa có thì bài đầu tiên chưa hoàn thành
   const resume =
@@ -63,6 +64,13 @@ export function CourseDetailPage() {
           Đăng nhập để ghi danh
         </Link>
       )
+    } else if (user.role === 'ADMIN') {
+      // Admin chỉ xem nội dung, không ghi danh hay học
+      action = (
+        <Link className="button" to={`/learn/${course.slug}/${lessons[0].id}`}>
+          Xem nội dung
+        </Link>
+      )
     } else if (enrollment || course.canManage) {
       action = (
         <Link className="button" to={`/learn/${course.slug}/${resume.id}`}>
@@ -83,7 +91,7 @@ export function CourseDetailPage() {
       <div className="card stack course-hero">
         <CourseCover slug={course.slug} />
         <div>
-          {!course.published && <p className="badge">Bản nháp, chỉ bạn thấy</p>}
+          {!course.published && <p className="badge">Bản nháp, học viên chưa thấy</p>}
           <h1>{course.title}</h1>
           <p className="muted">Giảng viên: {course.instructor.fullName}</p>
           {course.description && <p className="pre-line">{course.description}</p>}

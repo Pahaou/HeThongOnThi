@@ -9,6 +9,13 @@ datasource db {
   provider = "postgresql"
 }
 
+// PENDING: giảng viên mới đăng ký, chờ admin duyệt; DISABLED: admin ngưng
+enum UserStatus {
+  PENDING
+  ACTIVE
+  DISABLED
+}
+
 enum Role {
   STUDENT
   INSTRUCTOR
@@ -21,6 +28,8 @@ model User {
   passwordHash      String             @map("password_hash")
   fullName          String             @map("full_name")
   role              Role               @default(STUDENT)
+  status            UserStatus         @default(ACTIVE)
+  lastActiveAt      DateTime?          @map("last_active_at") @db.Timestamptz
   createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   refreshTokens     RefreshToken[]

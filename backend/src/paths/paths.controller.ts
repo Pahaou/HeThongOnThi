@@ -45,11 +45,12 @@ export class PathsController {
 
 const Id = () => Param('id', ParseUUIDPipe);
 
-@Roles(Role.INSTRUCTOR, Role.ADMIN)
+@Roles(Role.INSTRUCTOR)
 @Controller('manage/paths')
 export class ManagePathsController {
   constructor(private readonly paths: PathsService) {}
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Get()
   list(@CurrentUser() actor: JwtPayload) {
     return this.paths.listManaged(actor);
@@ -65,6 +66,7 @@ export class ManagePathsController {
     return this.paths.getManaged(actor, id);
   }
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Patch(':id')
   update(
     @CurrentUser() actor: JwtPayload,
@@ -74,6 +76,7 @@ export class ManagePathsController {
     return this.paths.update(actor, id, dto);
   }
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@CurrentUser() actor: JwtPayload, @Id() id: string) {

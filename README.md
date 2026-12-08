@@ -32,6 +32,7 @@ Tài khoản do seed tạo:
 |---|---|---|
 | Admin | `admin@hton.local` | `Admin@123` (đổi trong `backend/.env`) |
 | Giảng viên | `gv@hton.local` | `Giangvien@123` |
+| Giảng viên CNTT | `gv2@hton.local` | `Giangvien@123` (chỉ có sau `npm run seed:dataset`, xem mục Dữ liệu) |
 | Học viên | `hv@hton.local` | `Hocvien@123` |
 
 Seed cũng tạo hai khóa học mẫu đã công bố ("Nhập môn lập trình Web", "JavaScript cơ bản") và lộ trình "Lập trình Web từ con số 0" gồm hai khóa đó.
@@ -50,10 +51,11 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - Refresh token ngẫu nhiên trong cookie `httpOnly`, `SameSite=Strict`, `Path=/api/auth`; DB chỉ lưu SHA-256.
 - Mỗi lần refresh sẽ xoay vòng token. Dùng lại token đã thu hồi thì toàn bộ chuỗi phiên bị thu hồi.
 - Mọi API mặc định cần đăng nhập; route công khai gắn `@Public()`, giới hạn vai trò bằng `@Roles(...)`.
+- Tài khoản có trạng thái `PENDING`, `ACTIVE`, `DISABLED`: giảng viên mới đăng ký chờ admin duyệt, học viên dùng được ngay; tài khoản chưa hoạt động đăng nhập bị 403. Bảng quyền ba vai trò ở [dac-ta.md](docs/dac-ta.md#quyền-theo-vai-trò), lý do ở [ADR-008](docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md).
 - Rate limit: 10 lần/phút cho đăng ký và đăng nhập, 300 lần/phút cho các API khác.
 
 ## Tài liệu
-- [Hướng dẫn sử dụng (học viên, giảng viên, giám thị)](docs/huong-dan.md)
+- [Hướng dẫn sử dụng (học viên, giảng viên, giám thị, quản trị)](docs/huong-dan.md)
 - [Kịch bản demo](docs/demo.md)
 - [Đặc tả yêu cầu](docs/dac-ta.md)
 - [ERD](docs/erd.md)
@@ -66,7 +68,7 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 
 ## Dữ liệu
 ### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`)
-Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, cùng tài khoản `gv@hton.local` (giảng viên sở hữu) và `hv@hton.local` (học viên được ghi danh). Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
+Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 9 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
 ```bash
 cd backend

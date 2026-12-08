@@ -2,8 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { canManageCourse } from './course-access';
+import { canManageCourse, canViewCourse } from './course-access';
 import { ListCoursesQuery } from './dto/course.dto';
+import { foldVietnamese } from './slug';
 import { EnrollmentService } from './enrollment.service';
 
 @Injectable()
@@ -16,10 +17,20 @@ export class CatalogService {
   async list(query: ListCoursesQuery) {
     const where: Prisma.CourseWhereInput = { published: true };
     if (query.q) {
-      where.OR = [
-        { title: { contains: query.q, mode: 'insensitive' } },
-        { description: { contains: query.q, mode: 'insensitive' } },
-      ];
+      // shortcut: lọc trong bộ nhớ, đủ cho vài nghìn dòng; lớn hơn thì dùng extension unaccent.
+      const needle = foldVietnamese(query.q);
+      const rows = await this.prisma.course.findMany({
+        where,
+        select: { id: true, title: true, description: true },
+      });
+      where.id = {
+        in: rows
+          .filter((r) =>
+            foldVietnamese(`${r.title}
+${r.description}`).includes(needle),
+          )
+          .map((r) => r.id),
+      };
     }
 
     const [total, courses] = await Promise.all([
@@ -80,7 +91,8 @@ export class CatalogService {
       },
     });
     const canManage = !!course && canManageCourse(course, viewer);
-    if (!course || (!course.published && !canManage)) {
+    const canView = !!course && canViewCourse(course, viewer);
+    if (!course || (!course.published && !canView)) {
       throw new NotFoundException('Không tìm thấy khóa học');
     }
     const enrollment = viewer
@@ -89,6 +101,7 @@ export class CatalogService {
     return {
       ...course,
       canManage,
+      canView,
       enrollment: enrollment
         ? await this.enrollments.summary(enrollment)
         : null,

@@ -40,6 +40,8 @@ const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 const AI_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 const SOURCE_EXTENSIONS = new Set(['.pdf', '.txt', '.md']);
 
+// Admin chỉ quản trị, không dùng AI; từng route bên dưới có thể thu hẹp thêm
+@Roles(Role.STUDENT, Role.INSTRUCTOR)
 @Throttle(AI_THROTTLE)
 @AiExamLock()
 @Controller()
@@ -55,7 +57,7 @@ export class AiController {
     return this.ai.status();
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Roles(Role.INSTRUCTOR)
   @Post('manage/courses/:courseId/ai/generate-questions')
   @UseInterceptors(
     FileInterceptor('file', {
@@ -81,7 +83,7 @@ export class AiController {
     return this.ai.generateQuestions(actor, courseId, dto, file);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Roles(Role.INSTRUCTOR)
   @Post('manage/courses/:courseId/ai/review-questions')
   @HttpCode(HttpStatus.OK)
   review(
@@ -92,7 +94,7 @@ export class AiController {
     return this.ai.reviewQuestions(actor, courseId, dto);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Roles(Role.INSTRUCTOR)
   @Post('manage/courses/:courseId/ai/fill-explanations')
   @HttpCode(HttpStatus.OK)
   fillExplanations(
@@ -103,7 +105,7 @@ export class AiController {
     return this.ai.fillExplanations(actor, courseId, dto);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Roles(Role.INSTRUCTOR)
   @Post('manage/courses/:courseId/ai/suggest-blueprint')
   @HttpCode(HttpStatus.OK)
   suggestBlueprint(
@@ -114,7 +116,7 @@ export class AiController {
     return this.ai.suggestBlueprint(actor, courseId, dto);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Roles(Role.INSTRUCTOR)
   @Post('manage/courses/:courseId/ai/fill-gap')
   fillGap(
     @CurrentUser() actor: JwtPayload,
@@ -125,7 +127,7 @@ export class AiController {
   }
 
   /** Tóm tắt kết quả lớp sau kỳ thi; gọi lại thì dùng bản đã lưu */
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Roles(Role.INSTRUCTOR)
   @Post('manage/exams/:id/ai/summary')
   @HttpCode(HttpStatus.OK)
   examSummary(@CurrentUser() actor: JwtPayload, @Id() id: string) {

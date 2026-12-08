@@ -27,7 +27,7 @@ export function MyCoursesPage() {
         <div className="card stack">
           <p className="muted">Bạn chưa ghi danh khóa học nào.</p>
           <div>
-            <Link className="button" to="/">
+            <Link className="button" to="/courses">
               Xem danh mục khóa học
             </Link>
           </div>

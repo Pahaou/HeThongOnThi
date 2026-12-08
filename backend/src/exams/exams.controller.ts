@@ -31,7 +31,8 @@ import { ExamTakeService } from './exam-take.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 
-/** Thí sinh làm bài thi chính thức. */
+/** Thí sinh làm bài thi chính thức; chỉ học viên. */
+@Roles(Role.STUDENT)
 @Controller('exams')
 export class ExamsController {
   constructor(private readonly take: ExamTakeService) {}
@@ -92,7 +93,7 @@ export class ExamsController {
 }
 
 /** Giảng viên tổ chức kỳ thi. */
-@Roles(Role.INSTRUCTOR, Role.ADMIN)
+@Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class ManageExamsController {
   constructor(private readonly manage: ExamManageService) {}

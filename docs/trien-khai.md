@@ -12,10 +12,10 @@ git clone https://github.com/Pahaou/HeThongOnThi.git && cd HeThongOnThi
 cp .env.prod.example .env.prod      # điền DOMAIN, mật khẩu, JWT_ACCESS_SECRET (openssl rand -hex 32)
 docker build -t hton-backend backend && docker build -t hton-web frontend
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
-# Tài khoản demo (admin theo ADMIN_EMAIL/ADMIN_PASSWORD, gv@hton.local, hv@hton.local) và dữ liệu mẫu
+# Tài khoản demo (admin theo ADMIN_EMAIL/ADMIN_PASSWORD, gv@hton.local, hv@hton.local; `gv2@hton.local` chỉ có sau khi nạp bộ dữ liệu 9 khóa, xem mục 4) và dữ liệu mẫu
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/prisma/seed.js
 ```
-Backend tự chạy `prisma migrate deploy` mỗi lần khởi động. Image được build bằng `docker build` vì `compose --build` của Compose v5 đòi cấp thêm quyền đọc file.
+Backend tự chạy `prisma migrate deploy` mỗi lần khởi động. Bản có trạng thái tài khoản thêm migration `20261208150000_account_status` (cột `users.status`, `users.last_active_at`); nơi đã có dữ liệu mà không chạy backend bằng image này (máy dev, bản chạy trực tiếp) phải chạy `cd backend && npx prisma migrate deploy` trước khi bật bản mới. Tài khoản cũ đều thành `ACTIVE`. Image được build bằng `docker build` vì `compose --build` của Compose v5 đòi cấp thêm quyền đọc file.
 
 ## 3. Kiểm tra sau khi triển khai (giờ đầu)
 - [ ] `curl https://DOMAIN/api/health` trả `{"status":"ok"}`
@@ -53,6 +53,11 @@ git pull
 docker build -t hton-backend backend && docker build -t hton-web frontend
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d backend web
 ```
+Backend chạy `prisma migrate deploy` khi khởi động nên migration mới được áp dụng ở bước này; trước khi cập nhật hãy sao lưu (mục 5). Bản từ ngày 08/12/2026 (vai trò và trạng thái tài khoản) có một migration thêm cột, tài khoản cũ đều `ACTIVE`. Bộ dữ liệu mẫu 9 khóa nạp bằng lệnh dưới đây (bản đã biên dịch; image production không có ts-node nên không dùng `npm run seed:dataset`). Cài mới thì chạy một lần; nơi đã nạp bằng bản cũ thì chạy lại để chuyển hai khóa CNTT sang `gv2@hton.local`:
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/prisma/seed-dataset.js
+```
+Lệnh chạy lại không nhân đôi dữ liệu; kỳ thi mẫu đã kết thúc được tạo lại mỗi lần chạy.
 Tránh cập nhật **trong giờ thi**: backend khởi động lại vài giây, client tự gửi bù (IndexedDB) nhưng thí sinh sẽ thấy thông báo mất kết nối.
 
 ## 5. Sao lưu và khôi phục

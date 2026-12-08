@@ -348,6 +348,26 @@ describe('Question bank (e2e)', () => {
     expect(res.body).toMatchObject({ total: 1 });
   });
 
+  it('tìm câu hỏi không phụ thuộc cách đặt dấu', async () => {
+    const code = randomUUID();
+    const topic = await createTopic(`Dấu ${code}`);
+    await http()
+      .post(`/api/manage/courses/${courseId}/questions`)
+      .set(as(instructor))
+      .send(single(topic.id, { content: `Phản ứng hóa hợp ${code}` }))
+      .expect(201);
+    const search = async (q: string) =>
+      (
+        await http()
+          .get(`/api/manage/courses/${courseId}/questions`)
+          .query({ q })
+          .set(as(instructor))
+          .expect(200)
+      ).body as { total: number };
+    expect((await search(`hoá hợp ${code}`)).total).toBe(1);
+    expect((await search(randomUUID())).total).toBe(0);
+  });
+
   it('tải được file mẫu .xlsx', async () => {
     const res = await http()
       .get('/api/manage/questions/import-template')

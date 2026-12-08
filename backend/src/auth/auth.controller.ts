@@ -58,7 +58,8 @@ export class AuthController {
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.respond(await this.auth.register(dto), res);
+    const result = await this.auth.register(dto);
+    return 'pending' in result ? result : this.respond(result, res);
   }
 
   @Public()

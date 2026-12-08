@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
+import { scrollToError } from '../../lib/scroll-to-error'
 import type { ManagePathRow } from '../../lib/courses'
 import { ArrowRight } from 'lucide-react'
 
@@ -11,6 +12,9 @@ export function ManagePathsPage() {
   const [paths, setPaths] = useState<ManagePathRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+  // Admin chỉ xem, ẩn/hiện và xóa; id lộ trình đang xử lý để chặn bấm lặp
+  const isAdmin = user?.role === 'ADMIN'
+  const [busy, setBusy] = useState<string | null>(null)
 
   useEffect(() => {
     api<ManagePathRow[]>('/manage/paths')
@@ -36,6 +40,36 @@ export function ManagePathsPage() {
     }
   }
 
+  async function setPublished(p: ManagePathRow) {
+    setError(null)
+    setBusy(p.id)
+    try {
+      const updated = await api<ManagePathRow>(`/manage/paths/${p.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ published: !p.published }),
+      })
+      setPaths((list) => list?.map((x) => (x.id === p.id ? { ...x, published: updated.published } : x)) ?? null)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function remove(p: ManagePathRow) {
+    if (!window.confirm(`Xóa lộ trình "${p.title}"? Các khóa học trong lộ trình vẫn giữ nguyên.`)) return
+    setError(null)
+    setBusy(p.id)
+    try {
+      await api(`/manage/paths/${p.id}`, { method: 'DELETE' })
+      setPaths((list) => list?.filter((x) => x.id !== p.id) ?? null)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <section className="stack">
       <div className="page-head">
@@ -43,16 +77,22 @@ export function ManagePathsPage() {
         <Link to="/manage">Quản lý khóa học <ArrowRight size={16} /></Link>
       </div>
 
-      <form className="card inline-form" onSubmit={onCreate}>
-        <input name="title" placeholder="Tên lộ trình mới, vd. Frontend cơ bản" required maxLength={200} />
-        <button type="submit" disabled={creating}>
-          Tạo lộ trình
-        </button>
-      </form>
+      {!isAdmin && (
+        <form className="card inline-form" onSubmit={onCreate}>
+          <input name="title" placeholder="Tên lộ trình mới, vd. Frontend cơ bản" required maxLength={200} />
+          <button type="submit" disabled={creating}>
+            Tạo lộ trình
+          </button>
+        </form>
+      )}
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert" ref={scrollToError}>
+          {error}
+        </p>
+      )}
       {!paths && !error && <p className="muted">Đang tải...</p>}
-      {paths?.length === 0 && <p className="muted">Bạn chưa có lộ trình nào.</p>}
+      {paths?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có lộ trình nào.' : 'Bạn chưa có lộ trình nào.'}</p>}
 
       {paths && paths.length > 0 && (
         <div className="card table-wrap">
@@ -60,7 +100,8 @@ export function ManagePathsPage() {
             <thead>
               <tr>
                 <th>Lộ trình</th>
-                {user?.role === 'ADMIN' && <th>Người tạo</th>}
+                {isAdmin && <th>Thao tác</th>}
+                {isAdmin && <th>Người tạo</th>}
                 <th>Số khóa</th>
                 <th>Trạng thái</th>
               </tr>
@@ -69,9 +110,21 @@ export function ManagePathsPage() {
               {paths.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    <Link to={`/manage/paths/${p.id}`}>{p.title}</Link>
+                    <Link to={isAdmin ? `/paths/${p.slug}` : `/manage/paths/${p.id}`}>{p.title}</Link>
                   </td>
-                  {user?.role === 'ADMIN' && <td>{p.createdBy.fullName}</td>}
+                  {isAdmin && (
+                    <td>
+                      <div className="row">
+                        <button type="button" className="secondary" disabled={busy === p.id} aria-label={`${p.published ? 'Ẩn' : 'Công bố'} ${p.title}`} onClick={() => void setPublished(p)}>
+                          {p.published ? 'Ẩn' : 'Công bố'}
+                        </button>
+                        <button type="button" className="danger" disabled={busy === p.id} aria-label={`Xóa ${p.title}`} onClick={() => void remove(p)}>
+                          Xóa
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                  {isAdmin && <td>{p.createdBy.fullName}</td>}
                   <td>{p._count.courses}</td>
                   <td>
                     <span className={p.published ? 'badge ok' : 'badge'}>

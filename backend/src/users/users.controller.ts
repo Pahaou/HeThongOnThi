@@ -6,11 +6,9 @@ import {
   ParseUUIDPipe,
   Patch,
 } from '@nestjs/common';
-import type { JwtPayload } from '../auth/auth.types';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
-import { UpdateRoleDto } from './dto/update-role.dto';
+import { UpdateStatusDto } from './dto/update-status.dto';
 import { UsersService } from './users.service';
 
 @Roles(Role.ADMIN)
@@ -23,12 +21,11 @@ export class UsersController {
     return this.users.findAll();
   }
 
-  @Patch(':id/role')
-  updateRole(
-    @CurrentUser() actor: JwtPayload,
+  @Patch(':id/status')
+  setStatus(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateRoleDto,
+    @Body() dto: UpdateStatusDto,
   ) {
-    return this.users.updateRole(actor.sub, id, dto.role);
+    return this.users.setStatus(id, dto.active);
   }
 }

@@ -6,7 +6,7 @@ import {
 import { JwtPayload } from '../auth/auth.types';
 import { Enrollment } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { canManageCourse } from './course-access';
+import { canManageCourse, canViewCourse } from './course-access';
 import { ProgressDto } from './dto/progress.dto';
 
 export interface EnrollmentSummary {
@@ -48,7 +48,7 @@ export class EnrollmentService {
   }
 
   /**
-   * Chủ khóa học và admin luôn xem được. Người khác cần khóa đã công bố
+   * Chủ khóa học và admin luôn xem được (chỉ đọc, không có tiến độ). Người khác cần khóa đã công bố
    * và đã ghi danh. Trả về bản ghi ghi danh (null nếu là người quản lý).
    */
   async assertCanLearn(
@@ -57,8 +57,9 @@ export class EnrollmentService {
     notFoundMessage: string,
   ): Promise<Enrollment | null> {
     const enrollment = await this.find(viewer.sub, course.id);
-    if (enrollment || canManageCourse(course, viewer)) return enrollment;
+    if (canViewCourse(course, viewer)) return enrollment;
     if (!course.published) throw new NotFoundException(notFoundMessage);
+    if (enrollment) return enrollment;
     throw new ForbiddenException('Bạn cần ghi danh khóa học để xem bài này');
   }
 
@@ -128,7 +129,11 @@ export class EnrollmentService {
   /** Các khóa đã ghi danh, mới học gần đây xếp trước. */
   async myCourses(userId: string) {
     const enrollments = await this.prisma.enrollment.findMany({
-      where: { userId },
+      // Khóa bị ẩn chỉ còn hiện với chủ khóa; tiến độ giữ nguyên, hiện lại là học tiếp
+      where: {
+        userId,
+        course: { OR: [{ published: true }, { instructorId: userId }] },
+      },
       orderBy: { updatedAt: 'desc' },
       include: {
         course: {

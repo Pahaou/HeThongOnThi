@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
@@ -94,15 +94,37 @@ function useFullScreenPage() {
 }
 
 function Main({ children }: { children: ReactNode }) {
-  // Trang giới thiệu giữ header nhưng các section tràn hết chiều ngang
-  const fullBleed = useLocation().pathname === '/gioi-thieu'
+  // Trang chủ giữ header nhưng các section tràn hết chiều ngang
+  const fullBleed = useLocation().pathname === '/'
   return <main className={useFullScreenPage() || fullBleed ? undefined : 'container'}>{children}</main>
+}
+
+// Chỗ giữ cho trang chủ: cùng chiều cao hero và lề, để chờ phiên hay chờ tải chunk đều không làm bố cục nhảy
+const homePlaceholder = (
+  <section className="landing-hero">
+    <div className="landing-wrap">
+      <p className="muted">Đang tải...</p>
+    </div>
+  </section>
+)
+
+// Chỉ khách thấy trang giới thiệu; người đã đăng nhập đi thẳng tới trang việc của vai trò
+function HomePage() {
+  const { user, loading } = useAuth()
+  if (loading) return homePlaceholder
+  if (!user)
+    return (
+      <Suspense fallback={homePlaceholder}>
+        <LandingPage />
+      </Suspense>
+    )
+  return <Navigate to={user.role === 'ADMIN' ? '/admin/users' : '/courses'} replace />
 }
 
 function Header() {
   const fullScreen = useFullScreenPage()
   const { user, loading, logout } = useAuth()
-  const canManage = user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN'
+  const isAdmin = user?.role === 'ADMIN'
   // Màn hẹp: menu thu gọn sau nút ☰, chuyển trang thì tự đóng
   const [open, setOpen] = useState(false)
   const location = useLocation()
@@ -123,18 +145,26 @@ function Header() {
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav id="main-nav" className={open ? 'open' : undefined}>
-        <NavLink to="/" end>
-          Khóa học
-        </NavLink>
-        <NavLink to="/paths">Lộ trình</NavLink>
+        {/* Admin chỉ quản lý người dùng, khóa học và lộ trình nên không có menu học tập */}
+        {!isAdmin && (
+          <NavLink to="/courses" end>
+            Khóa học
+          </NavLink>
+        )}
+        {!isAdmin && <NavLink to="/paths">Lộ trình</NavLink>}
         {/* Nhóm phụ thuộc đăng nhập: chỉ vẽ khi đã biết phiên, ở mép phải, để link cố định không bị đẩy đi */}
         {!loading && (
           <div className="nav-account">
-            {!user && <NavLink to="/gioi-thieu">Giới thiệu</NavLink>}
-            {user && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
-            {user && <NavLink to="/exams">Kỳ thi</NavLink>}
-            {canManage && <NavLink to="/manage">Soạn khóa học</NavLink>}
-            {user?.role === 'ADMIN' && <NavLink to="/admin/users">Người dùng</NavLink>}
+            {user && !isAdmin && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
+            {user?.role === 'STUDENT' && <NavLink to="/exams">Kỳ thi</NavLink>}
+            {user?.role === 'INSTRUCTOR' && <NavLink to="/manage">Soạn khóa học</NavLink>}
+            {isAdmin && <NavLink to="/admin/users">Người dùng</NavLink>}
+            {isAdmin && (
+              <NavLink to="/manage" end>
+                Quản lý khóa học
+              </NavLink>
+            )}
+            {isAdmin && <NavLink to="/manage/paths">Quản lý lộ trình</NavLink>}
             {user ? (
               <>
                 <span className="muted">{user.fullName}</span>
@@ -143,7 +173,10 @@ function Header() {
                 </button>
               </>
             ) : (
-              <NavLink to="/login">Đăng nhập</NavLink>
+              <>
+                <NavLink to="/login">Đăng nhập</NavLink>
+                <NavLink to="/register">Đăng ký</NavLink>
+              </>
             )}
           </div>
         )}
@@ -160,10 +193,11 @@ function App() {
         <Main>
           <Suspense fallback={<p className="muted">Đang tải...</p>}>
             <Routes>
-              <Route path="/" element={<CatalogPage />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/courses" element={<CatalogPage />} />
               <Route path="/courses/:slug" element={<CourseDetailPage />} />
               <Route path="/paths" element={<PathsPage />} />
-              <Route path="/gioi-thieu" element={<LandingPage />} />
+              <Route path="/gioi-thieu" element={<Navigate to="/" replace />} />
               <Route path="/paths/:slug" element={<PathDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -178,7 +212,7 @@ function App() {
               <Route
                 path="/courses/:slug/practice"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT', 'INSTRUCTOR']}>
                     <PracticeHomePage />
                   </RequireAuth>
                 }
@@ -186,7 +220,7 @@ function App() {
               <Route
                 path="/courses/:slug/personal"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT', 'INSTRUCTOR']}>
                     <PersonalSetsPage />
                   </RequireAuth>
                 }
@@ -194,7 +228,7 @@ function App() {
               <Route
                 path="/courses/:slug/stats"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT', 'INSTRUCTOR']}>
                     <StatsPage />
                   </RequireAuth>
                 }
@@ -202,7 +236,7 @@ function App() {
               <Route
                 path="/courses/:slug/wrong"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT', 'INSTRUCTOR']}>
                     <WrongNotebookPage />
                   </RequireAuth>
                 }
@@ -210,7 +244,7 @@ function App() {
               <Route
                 path="/practice/:id"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT', 'INSTRUCTOR']}>
                     <PracticePage />
                   </RequireAuth>
                 }
@@ -218,7 +252,7 @@ function App() {
               <Route
                 path="/exams"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT']}>
                     <MyExamsPage />
                   </RequireAuth>
                 }
@@ -226,7 +260,7 @@ function App() {
               <Route
                 path="/exams/:id/take"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT']}>
                     <ExamTakePage />
                   </RequireAuth>
                 }
@@ -234,7 +268,7 @@ function App() {
               <Route
                 path="/my-courses"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['STUDENT', 'INSTRUCTOR']}>
                     <MyCoursesPage />
                   </RequireAuth>
                 }
@@ -250,7 +284,7 @@ function App() {
               <Route
                 path="/manage/courses/:id"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <CourseEditorPage />
                   </RequireAuth>
                 }
@@ -258,7 +292,7 @@ function App() {
               <Route
                 path="/manage/courses/:id/questions"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <QuestionBankPage />
                   </RequireAuth>
                 }
@@ -266,7 +300,7 @@ function App() {
               <Route
                 path="/manage/courses/:id/blueprints"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <BlueprintsPage />
                   </RequireAuth>
                 }
@@ -274,7 +308,7 @@ function App() {
               <Route
                 path="/manage/courses/:id/exams"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <ManageExamsPage />
                   </RequireAuth>
                 }
@@ -282,7 +316,7 @@ function App() {
               <Route
                 path="/manage/exams/:id/proctor"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <ProctorPage />
                   </RequireAuth>
                 }
@@ -290,7 +324,7 @@ function App() {
               <Route
                 path="/manage/exams/:id"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <ExamDetailPage />
                   </RequireAuth>
                 }
@@ -306,7 +340,7 @@ function App() {
               <Route
                 path="/manage/paths/:id"
                 element={
-                  <RequireAuth roles={['INSTRUCTOR', 'ADMIN']}>
+                  <RequireAuth roles={['INSTRUCTOR']}>
                     <PathEditorPage />
                   </RequireAuth>
                 }

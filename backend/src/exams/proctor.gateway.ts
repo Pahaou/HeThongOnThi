@@ -15,7 +15,7 @@ import { examRoom, ProctorService } from './proctor.service';
 
 /**
  * Màn giám thị realtime. Xác thực bằng access token gửi trong handshake
- * (`auth.token`); chỉ giảng viên của khóa hoặc admin được vào phòng kỳ thi.
+ * (`auth.token`); chỉ giảng viên của khóa được vào phòng kỳ thi.
  */
 @WebSocketGateway({
   namespace: '/proctor',
@@ -42,7 +42,7 @@ export class ProctorGateway implements OnGatewayInit {
       this.jwt
         .verifyAsync<JwtPayload>(token ?? '')
         .then((user) => {
-          if (user.role !== Role.INSTRUCTOR && user.role !== Role.ADMIN) {
+          if (user.role !== Role.INSTRUCTOR) {
             return next(new Error('Không có quyền giám thị'));
           }
           (socket.data as { user?: JwtPayload }).user = user;
@@ -68,11 +68,7 @@ export class ProctorGateway implements OnGatewayInit {
           })
           .catch(() => null)
       : null;
-    if (
-      !user ||
-      !exam ||
-      (user.role !== Role.ADMIN && exam.course.instructorId !== user.sub)
-    ) {
+    if (!user || !exam || exam.course.instructorId !== user.sub) {
       return { ok: false, message: 'Không có quyền giám thị kỳ thi này' };
     }
     await client.join(examRoom(examId));

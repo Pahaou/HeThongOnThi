@@ -136,7 +136,7 @@ describe('Security review (e2e)', () => {
     const id = randomUUID();
     const calls: [string, string][] = [
       ['get', '/api/users'],
-      ['patch', `/api/users/${id}/role`],
+      ['patch', `/api/users/${id}/status`],
       ['get', '/api/manage/courses'],
       ['post', '/api/manage/courses'],
       ['get', `/api/manage/courses/${id}/questions`],

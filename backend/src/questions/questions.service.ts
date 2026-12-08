@@ -24,6 +24,7 @@ import {
 import { parseRow, ParsedQuestion } from './excel-import';
 import { ImportFileError, readQuestionRows } from './excel-workbook';
 import { validateOptions } from './question-rules';
+import { foldVietnamese } from '../courses/slug';
 
 const QUESTION_INCLUDE = {
   topic: { select: { id: true, name: true } },
@@ -128,13 +129,25 @@ export class QuestionsService {
       difficulty: query.difficulty,
       // Mặc định ẩn câu đã lưu trữ
       status: query.status ?? { not: QuestionStatus.ARCHIVED },
-      content: query.q ? { contains: query.q, mode: 'insensitive' } : undefined,
       aiReview: !query.flag
         ? undefined
         : query.flag === 'ANY'
           ? { flags: { isEmpty: false } }
           : { flags: { has: query.flag } },
     };
+    if (query.q) {
+      // shortcut: lọc trong bộ nhớ, đủ cho vài nghìn dòng (khóa lớn nhất 2.438 câu); lớn hơn thì dùng extension unaccent.
+      const needle = foldVietnamese(query.q);
+      const rows = await this.prisma.question.findMany({
+        where,
+        select: { id: true, content: true },
+      });
+      where.id = {
+        in: rows
+          .filter((r) => foldVietnamese(r.content).includes(needle))
+          .map((r) => r.id),
+      };
+    }
     const [total, items] = await Promise.all([
       this.prisma.question.count({ where }),
       this.prisma.question.findMany({

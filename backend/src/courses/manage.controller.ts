@@ -25,12 +25,13 @@ import { ManageService } from './manage.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 
-/** API cho giảng viên soạn khóa học. Admin quản lý được mọi khóa. */
-@Roles(Role.INSTRUCTOR, Role.ADMIN)
+/** API cho giảng viên soạn khóa học. Admin chỉ xem danh sách, ẩn/hiện và xóa. */
+@Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class ManageController {
   constructor(private readonly manage: ManageService) {}
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Get('courses')
   listCourses(@CurrentUser() actor: JwtPayload) {
     return this.manage.listCourses(actor);
@@ -46,6 +47,7 @@ export class ManageController {
     return this.manage.getCourse(actor, id);
   }
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Patch('courses/:id')
   updateCourse(
     @CurrentUser() actor: JwtPayload,
@@ -55,6 +57,7 @@ export class ManageController {
     return this.manage.updateCourse(actor, id, dto);
   }
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Delete('courses/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteCourse(@CurrentUser() actor: JwtPayload, @Id() id: string) {
