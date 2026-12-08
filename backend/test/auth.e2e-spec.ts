@@ -244,10 +244,10 @@ describe('Auth (e2e)', () => {
       .expect(200);
   });
 
-  it('không ngưng được học viên đang làm bài thi chính thức', async () => {
+  // Dựng một lượt thi IN_PROGRESS có hạn nộp lệch deadlineOffsetMs so với giờ hiện tại
+  const sitStudentExam = async (deadlineOffsetMs: number) => {
     const { body: student } = await register();
     const { body: inst } = await register();
-    const { auth } = await makeAdmin();
     const course = await prisma.course.create({
       data: {
         title: 'e2e',
@@ -260,7 +260,7 @@ describe('Auth (e2e)', () => {
         courseId: course.id,
         title: 'e2e',
         createdById: inst.user.id,
-        opensAt: new Date(Date.now() - 60_000),
+        opensAt: new Date(Date.now() - 3_600_000),
         closesAt: new Date(Date.now() + 3_600_000),
         durationSec: 1800,
       },
@@ -271,19 +271,37 @@ describe('Auth (e2e)', () => {
     await prisma.examAttempt.create({
       data: {
         candidateId: candidate.id,
-        deadlineAt: new Date(Date.now() + 600_000),
+        deadlineAt: new Date(Date.now() + deadlineOffsetMs),
         totalCount: 1,
       },
     });
+    return { student, courseId: course.id };
+  };
+
+  it.each([
+    ['còn hạn', 600_000, 409],
+    ['quá hạn 30 giây (còn trong thời gian ân hạn đồng bộ)', -30_000, 409],
+    ['quá hạn 2 phút', -120_000, 200],
+  ])('ngưng học viên có lượt thi %s', async (_name, offset, expected) => {
+    const { auth } = await makeAdmin();
+    const { student, courseId } = await sitStudentExam(offset);
     try {
-      await setStatus(auth, student.user.id, false).expect(409);
+      await setStatus(auth, student.user.id, false).expect(expected);
       const after = await prisma.user.findUniqueOrThrow({
         where: { id: student.user.id },
       });
-      expect(after.status).toBe('ACTIVE');
+      expect(after.status).toBe(expected === 409 ? 'ACTIVE' : 'DISABLED');
     } finally {
-      await prisma.course.delete({ where: { id: course.id } });
+      await prisma.course.delete({ where: { id: courseId } });
     }
+  });
+
+  it('mở lại tài khoản đang ACTIVE không thu hồi phiên đang dùng', async () => {
+    const { res, body: student } = await register();
+    const cookie = refreshCookie(res);
+    const { auth } = await makeAdmin();
+    await setStatus(auth, student.user.id, true).expect(200);
+    await http().post('/api/auth/refresh').set('Cookie', cookie).expect(200);
   });
 
   it('không đổi được trạng thái tài khoản admin, kể cả của chính mình', async () => {

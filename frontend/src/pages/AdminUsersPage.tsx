@@ -29,6 +29,7 @@ export function AdminUsersPage() {
   const [users, setUsers] = useState<User[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  const [busy, setBusy] = useState<string | null>(null)
 
   useEffect(() => {
     api<User[]>('/users')
@@ -47,6 +48,7 @@ export function AdminUsersPage() {
   async function setActive(u: User, active: boolean) {
     if (!active && !window.confirm(`Ngưng tài khoản ${u.email}? Người này sẽ bị đăng xuất và không đăng nhập được.`)) return
     setError(null)
+    setBusy(u.id)
     try {
       const updated = await api<User>(`/users/${u.id}/status`, {
         method: 'PATCH',
@@ -55,6 +57,8 @@ export function AdminUsersPage() {
       setUsers((list) => list?.map((x) => (x.id === u.id ? updated : x)) ?? null)
     } catch (err) {
       setError((err as Error).message)
+    } finally {
+      setBusy(null)
     }
   }
 
@@ -80,19 +84,16 @@ export function AdminUsersPage() {
               <thead>
                 <tr>
                   <th>Họ tên</th>
+                  <th>Trạng thái</th>
                   <th>Email</th>
                   <th>Vai trò</th>
                   <th>Hoạt động cuối</th>
-                  <th>Trạng thái</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((u) => (
                   <tr key={u.id}>
                     <td>{u.fullName}</td>
-                    <td>{u.email}</td>
-                    <td>{ROLE_LABEL[u.role]}</td>
-                    <td>{u.lastActiveAt ? formatDateTime(u.lastActiveAt) : 'Chưa đăng nhập'}</td>
                     <td>
                       {u.role !== 'ADMIN' && (
                         <span className="user-status">
@@ -102,6 +103,7 @@ export function AdminUsersPage() {
                             className="switch"
                             aria-checked={u.status === 'ACTIVE'}
                             aria-label={`Tài khoản ${u.email} hoạt động`}
+                            disabled={busy === u.id}
                             onClick={() => void setActive(u, u.status !== 'ACTIVE')}
                           />
                           {u.status === 'PENDING' && <span className="badge warn">Chờ duyệt</span>}
@@ -109,6 +111,9 @@ export function AdminUsersPage() {
                         </span>
                       )}
                     </td>
+                    <td>{u.email}</td>
+                    <td>{ROLE_LABEL[u.role]}</td>
+                    <td>{u.lastActiveAt ? formatDateTime(u.lastActiveAt) : 'Chưa đăng nhập'}</td>
                   </tr>
                 ))}
               </tbody>
