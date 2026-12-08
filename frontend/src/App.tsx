@@ -99,11 +99,25 @@ function Main({ children }: { children: ReactNode }) {
   return <main className={useFullScreenPage() || fullBleed ? undefined : 'container'}>{children}</main>
 }
 
+// Chỗ giữ cho trang chủ: cùng chiều cao hero và lề, để chờ phiên hay chờ tải chunk đều không làm bố cục nhảy
+const homePlaceholder = (
+  <section className="landing-hero">
+    <div className="landing-wrap">
+      <p className="muted">Đang tải...</p>
+    </div>
+  </section>
+)
+
 // Chỉ khách thấy trang giới thiệu; người đã đăng nhập đi thẳng tới trang việc của vai trò
 function HomePage() {
   const { user, loading } = useAuth()
-  if (loading) return <p className="muted">Đang tải...</p>
-  if (!user) return <LandingPage />
+  if (loading) return homePlaceholder
+  if (!user)
+    return (
+      <Suspense fallback={homePlaceholder}>
+        <LandingPage />
+      </Suspense>
+    )
   return <Navigate to={user.role === 'ADMIN' ? '/admin/users' : '/courses'} replace />
 }
 
