@@ -258,6 +258,7 @@ describe('Official exams (e2e)', () => {
       added: [s1.email],
       alreadyAdded: [],
       notFound: ['khong-co@e2e.local'],
+      notStudent: [],
     });
     const again = await http()
       .post(`/api/manage/exams/${exam.id}/candidates`)

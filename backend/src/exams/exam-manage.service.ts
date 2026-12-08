@@ -169,20 +169,22 @@ export class ExamManageService {
 
   // ---------- Thí sinh ----------
 
-  /** Thêm thí sinh theo email; báo lại email không tồn tại hoặc đã có. */
+  /** Thêm thí sinh theo email; báo lại email không tồn tại, đã có hoặc không phải học viên. */
   async addCandidates(actor: JwtPayload, examId: string, emails: string[]) {
     await this.assertExam(actor, examId);
     const normalized = [...new Set(emails.map((e) => e.trim().toLowerCase()))];
     const users = await this.prisma.user.findMany({
       where: { email: { in: normalized } },
-      select: { id: true, email: true },
+      select: { id: true, email: true, role: true },
     });
+    // Chỉ học viên được thi chính thức
+    const students = users.filter((u) => u.role === Role.STUDENT);
     const existing = await this.prisma.examCandidate.findMany({
-      where: { examId, userId: { in: users.map((u) => u.id) } },
+      where: { examId, userId: { in: students.map((u) => u.id) } },
       select: { userId: true },
     });
     const already = new Set(existing.map((c) => c.userId));
-    const toAdd = users.filter((u) => !already.has(u.id));
+    const toAdd = students.filter((u) => !already.has(u.id));
     await this.prisma.examCandidate.createMany({
       data: toAdd.map((u) => ({ examId, userId: u.id })),
       skipDuplicates: true,
@@ -190,8 +192,13 @@ export class ExamManageService {
     const found = new Set(users.map((u) => u.email));
     return {
       added: toAdd.map((u) => u.email),
-      alreadyAdded: users.filter((u) => already.has(u.id)).map((u) => u.email),
+      alreadyAdded: students
+        .filter((u) => already.has(u.id))
+        .map((u) => u.email),
       notFound: normalized.filter((e) => !found.has(e)),
+      notStudent: users
+        .filter((u) => u.role !== Role.STUDENT)
+        .map((u) => u.email),
     };
   }
 
@@ -389,7 +396,7 @@ export class ExamManageService {
       include: { course: { select: { instructorId: true } } },
     });
     if (!exam) throw new NotFoundException('Không tìm thấy kỳ thi');
-    if (actor.role !== Role.ADMIN && exam.course.instructorId !== actor.sub) {
+    if (!canManageCourse(exam.course, actor)) {
       throw new ForbiddenException(
         'Bạn không phải giảng viên của khóa học này',
       );

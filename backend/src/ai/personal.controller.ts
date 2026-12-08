@@ -13,6 +13,8 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Role } from '../generated/prisma/client';
 import {
   AiMockDto,
   CreatePersonalSetDto,
@@ -27,6 +29,7 @@ import { PersonalService } from './personal.service';
 const Id = () => Param('id', ParseUUIDPipe);
 
 /** AI cho học viên: bộ câu cá nhân (FR-28), đề thi thử AI (FR-29); khóa trong giờ thi. */
+@Roles(Role.STUDENT, Role.INSTRUCTOR)
 @Throttle({ default: { limit: 10, ttl: 60_000 } })
 @AiExamLock()
 @Controller('ai')

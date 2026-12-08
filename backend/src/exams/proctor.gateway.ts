@@ -42,7 +42,7 @@ export class ProctorGateway implements OnGatewayInit {
       this.jwt
         .verifyAsync<JwtPayload>(token ?? '')
         .then((user) => {
-          if (user.role !== Role.INSTRUCTOR && user.role !== Role.ADMIN) {
+          if (user.role !== Role.INSTRUCTOR) {
             return next(new Error('Không có quyền giám thị'));
           }
           (socket.data as { user?: JwtPayload }).user = user;
@@ -68,11 +68,7 @@ export class ProctorGateway implements OnGatewayInit {
           })
           .catch(() => null)
       : null;
-    if (
-      !user ||
-      !exam ||
-      (user.role !== Role.ADMIN && exam.course.instructorId !== user.sub)
-    ) {
+    if (!user || !exam || exam.course.instructorId !== user.sub) {
       return { ok: false, message: 'Không có quyền giám thị kỳ thi này' };
     }
     await client.join(examRoom(examId));

@@ -38,7 +38,7 @@ const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /** Ngân hàng câu hỏi của từng khóa học, chỉ giảng viên khóa và admin dùng. */
-@Roles(Role.INSTRUCTOR, Role.ADMIN)
+@Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class QuestionsController {
   constructor(private readonly questions: QuestionsService) {}

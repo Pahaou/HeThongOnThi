@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { canManageCourse } from './course-access';
+import { canManageCourse, canViewCourse } from './course-access';
 import { ListCoursesQuery } from './dto/course.dto';
 import { foldVietnamese } from './slug';
 import { EnrollmentService } from './enrollment.service';
@@ -91,7 +91,8 @@ ${r.description}`).includes(needle),
       },
     });
     const canManage = !!course && canManageCourse(course, viewer);
-    if (!course || (!course.published && !canManage)) {
+    const canView = !!course && canViewCourse(course, viewer);
+    if (!course || (!course.published && !canView)) {
       throw new NotFoundException('Không tìm thấy khóa học');
     }
     const enrollment = viewer
@@ -100,6 +101,7 @@ ${r.description}`).includes(needle),
     return {
       ...course,
       canManage,
+      canView,
       enrollment: enrollment
         ? await this.enrollments.summary(enrollment)
         : null,

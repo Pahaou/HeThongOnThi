@@ -267,7 +267,10 @@ export function ExamDetailPage() {
             {addResult.added.length > 0 && <span className="notice">Đã thêm {addResult.added.length}. </span>}
             {addResult.alreadyAdded.length > 0 && <span className="muted">Đã có sẵn: {addResult.alreadyAdded.join(', ')}. </span>}
             {addResult.notFound.length > 0 && (
-              <span className="error">Không tìm thấy tài khoản: {addResult.notFound.join(', ')}.</span>
+              <span className="error">Không tìm thấy tài khoản: {addResult.notFound.join(', ')}. </span>
+            )}
+            {addResult.notStudent.length > 0 && (
+              <span className="error">Không phải học viên: {addResult.notStudent.join(', ')}.</span>
             )}
           </p>
         )}

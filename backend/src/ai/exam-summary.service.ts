@@ -11,7 +11,6 @@ import {
   AiFeature,
   AiReportKind,
   ExamAttemptStatus,
-  Role,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AI_CLIENT, type AiClient, AiUnavailableError } from './ai-client';
@@ -62,7 +61,7 @@ export class ExamSummaryService {
       include: { course: { select: { instructorId: true, title: true } } },
     });
     if (!exam) throw new NotFoundException('Không tìm thấy kỳ thi');
-    if (actor.role !== Role.ADMIN && exam.course.instructorId !== actor.sub) {
+    if (exam.course.instructorId !== actor.sub) {
       throw new ForbiddenException(
         'Bạn không phải giảng viên của khóa học này',
       );

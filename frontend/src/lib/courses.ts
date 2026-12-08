@@ -57,6 +57,7 @@ export interface CourseDetail {
   instructor: InstructorRef
   chapters: OutlineChapter[]
   canManage: boolean
+  canView: boolean
   enrollment: EnrollmentSummary | null
 }
 

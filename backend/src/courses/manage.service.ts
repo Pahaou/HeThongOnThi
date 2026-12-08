@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -8,7 +9,11 @@ import { randomBytes } from 'node:crypto';
 import { JwtPayload } from '../auth/auth.types';
 import { LessonType, Prisma, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { canManageCourse } from './course-access';
+import {
+  assertAdminOnlyPublished,
+  canManageCourse,
+  canViewCourse,
+} from './course-access';
 import { ChapterDto } from './dto/chapter.dto';
 import { CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
 import { CreateLessonDto, UpdateLessonDto } from './dto/lesson.dto';
@@ -86,7 +91,8 @@ export class ManageService {
     courseId: string,
     dto: UpdateCourseDto,
   ) {
-    await this.assertCourse(actor, courseId);
+    await this.assertCourse(actor, courseId, true);
+    assertAdminOnlyPublished(dto, actor);
     if (dto.published) {
       const lessons = await this.prisma.lesson.count({
         where: { chapter: { courseId } },
@@ -110,9 +116,22 @@ export class ManageService {
   }
 
   async deleteCourse(actor: JwtPayload, courseId: string) {
-    await this.assertCourse(actor, courseId);
+    await this.assertCourse(actor, courseId, true);
     const keys = await this.storageKeys({ chapter: { courseId } });
-    await this.prisma.course.delete({ where: { id: courseId } });
+    // Điều kiện nằm trong chính lệnh xóa để không có khoảng hở giữa kiểm tra và xóa
+    const { count } = await this.prisma.course.deleteMany({
+      where: {
+        id: courseId,
+        exams: {
+          none: { candidates: { some: { attempt: { isNot: null } } } },
+        },
+      },
+    });
+    if (count === 0) {
+      throw new ConflictException(
+        'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
+      );
+    }
     await this.storage.remove(keys);
   }
 
@@ -295,20 +314,29 @@ export class ManageService {
   private assertCanManage(
     actor: JwtPayload,
     course: { instructorId: string },
+    allowAdmin = false,
   ): void {
-    if (!canManageCourse(course, actor)) {
+    const ok = allowAdmin
+      ? canViewCourse(course, actor)
+      : canManageCourse(course, actor);
+    if (!ok) {
       throw new ForbiddenException(
         'Bạn không phải giảng viên của khóa học này',
       );
     }
   }
 
-  private async assertCourse(actor: JwtPayload, courseId: string) {
+  /** allowAdmin: chỉ dùng cho ẩn/hiện và xóa, nơi admin được phép. */
+  private async assertCourse(
+    actor: JwtPayload,
+    courseId: string,
+    allowAdmin = false,
+  ) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
     });
     if (!course) throw new NotFoundException('Không tìm thấy khóa học');
-    this.assertCanManage(actor, course);
+    this.assertCanManage(actor, course, allowAdmin);
     return course;
   }
 

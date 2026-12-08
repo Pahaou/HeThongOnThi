@@ -6,7 +6,11 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { JwtPayload } from '../auth/auth.types';
-import { canManageCourse } from '../courses/course-access';
+import {
+  assertAdminOnlyPublished,
+  canManageCourse,
+  canViewCourse,
+} from '../courses/course-access';
 import { slugify } from '../courses/slug';
 import { Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -29,7 +33,12 @@ const COURSE_CARD_SELECT = {
 } as const;
 
 function canManagePath(path: { createdById: string }, user: JwtPayload) {
-  return user.role === Role.ADMIN || user.sub === path.createdById;
+  return user.sub === path.createdById;
+}
+
+/** Người tạo hoặc admin xem được lộ trình nháp. */
+function canViewPath(path: { createdById: string }, user: JwtPayload) {
+  return canManagePath(path, user) || user.role === Role.ADMIN;
 }
 
 function percent(done: number, total: number): number {
@@ -76,13 +85,14 @@ export class PathsService {
       },
     });
     const canManage = !!path && !!viewer && canManagePath(path, viewer);
-    if (!path || (!path.published && !canManage)) {
+    const canView = !!path && !!viewer && canViewPath(path, viewer);
+    if (!path || (!path.published && !canView)) {
       throw new NotFoundException('Không tìm thấy lộ trình');
     }
 
     const visible = path.courses
       .map((pc) => pc.course)
-      .filter((c) => c.published || canManageCourse(c, viewer));
+      .filter((c) => c.published || canViewCourse(c, viewer));
     const progress = viewer
       ? await this.progressByCourse(
           viewer.sub,
@@ -183,7 +193,8 @@ export class PathsService {
   }
 
   async update(actor: JwtPayload, pathId: string, dto: UpdatePathDto) {
-    await this.assertPath(actor, pathId);
+    await this.assertPath(actor, pathId, true);
+    assertAdminOnlyPublished(dto, actor);
     if (dto.published) {
       const count = await this.prisma.learningPathCourse.count({
         where: { pathId, course: { published: true } },
@@ -205,13 +216,13 @@ export class PathsService {
   }
 
   async remove(actor: JwtPayload, pathId: string) {
-    await this.assertPath(actor, pathId);
+    await this.assertPath(actor, pathId, true);
     await this.prisma.learningPath.delete({ where: { id: pathId } });
   }
 
   /**
    * Thay toàn bộ danh sách khóa theo thứ tự mới. Chỉ được thêm khóa đã
-   * công bố, hoặc khóa nháp của chính mình (admin thì mọi khóa).
+   * công bố, hoặc khóa nháp của chính mình.
    */
   async setCourses(actor: JwtPayload, pathId: string, dto: SetPathCoursesDto) {
     await this.assertPath(actor, pathId);
@@ -258,12 +269,17 @@ export class PathsService {
     return slug;
   }
 
-  private async assertPath(actor: JwtPayload, pathId: string) {
+  /** allowAdmin: chỉ dùng cho ẩn/hiện và xóa, nơi admin được phép. */
+  private async assertPath(
+    actor: JwtPayload,
+    pathId: string,
+    allowAdmin = false,
+  ) {
     const path = await this.prisma.learningPath.findUnique({
       where: { id: pathId },
     });
     if (!path) throw new NotFoundException('Không tìm thấy lộ trình');
-    if (!canManagePath(path, actor)) {
+    if (!(allowAdmin ? canViewPath : canManagePath)(path, actor)) {
       throw new ForbiddenException('Bạn không phải người tạo lộ trình này');
     }
     return path;
