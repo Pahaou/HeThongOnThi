@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
+import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
+import { ScoreRing } from '../components/ScoreRing'
+import { subjectOf } from '../lib/subjects'
 import { api, ApiError } from '../lib/api'
 import {
   formatClock,
@@ -9,6 +12,7 @@ import {
   type TopicAnswerResult,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
+import { ArrowLeft } from 'lucide-react'
 
 /** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai và hiện giải thích. */
 function QuestionCard({
@@ -39,6 +43,7 @@ function QuestionCard({
       <div className="question-meta">
         <strong>Câu {index + 1}</strong>
         <span className="badge">{question.topic.name}</span>
+        {question.personal && <span className="badge warn">AI tạo – chưa kiểm duyệt</span>}
         <span className={`badge diff-${question.difficulty.toLowerCase()}`}>
           {DIFFICULTY_LABEL[question.difficulty]}
         </span>
@@ -204,11 +209,11 @@ export function PracticePage() {
   }
 
   return (
-    <section className="stack">
+    <section className={done ? 'stack result-reveal' : 'stack'} style={{ '--c': subjectOf(attempt.course.slug).color } as React.CSSProperties}>
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${attempt.course.slug}/practice`}>← Ôn tập và thi thử</Link>
+            <Link to={`/courses/${attempt.course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
           <h1>{attempt.title}</h1>
         </div>
@@ -216,10 +221,7 @@ export function PracticePage() {
 
       {done && (
         <div className="card result-box">
-          <div className="score">
-            {attempt.score ?? 0}
-            <span>/10</span>
-          </div>
+          <ScoreRing score={attempt.score ?? 0} />
           <div>
             <p>
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu
@@ -231,6 +233,8 @@ export function PracticePage() {
           </div>
         </div>
       )}
+
+      {done && isMock && <MockAnalysisPanel attemptId={attempt.id} />}
 
       {!done && (
         <div className="card exam-bar">

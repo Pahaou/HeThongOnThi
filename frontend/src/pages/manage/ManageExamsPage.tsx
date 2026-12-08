@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { toLocalInput, type ManageExamRow } from '../../lib/exams'
 import { formatDateTime, type ManageBlueprint } from '../../lib/practice'
+import { ArrowLeft } from 'lucide-react'
 
 export function ManageExamsPage() {
   const { id: courseId = '' } = useParams()
@@ -61,7 +62,7 @@ export function ManageExamsPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/courses/${courseId}`}>← Khóa học</Link>
+            <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> Khóa học</Link>
           </p>
           <h1>Kỳ thi chính thức</h1>
         </div>

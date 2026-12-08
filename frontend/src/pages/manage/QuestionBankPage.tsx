@@ -5,6 +5,7 @@ import type { ManageCourse } from '../../lib/courses'
 import {
   DIFFICULTY_LABEL,
   LETTERS,
+  REVIEW_FLAG_LABEL,
   SOURCE_LABEL,
   TYPE_LABEL,
   type Question,
@@ -15,6 +16,7 @@ import {
 import { AiGeneratePanel } from './AiGeneratePanel'
 import { ImportPanel } from './ImportPanel'
 import { QuestionForm } from './QuestionForm'
+import { ArrowLeft, TriangleAlert } from 'lucide-react'
 
 export function QuestionBankPage() {
   const { id: courseId = '' } = useParams()
@@ -27,12 +29,19 @@ export function QuestionBankPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [showImport, setShowImport] = useState(false)
   const [showAi, setShowAi] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
+  const [filling, setFilling] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  // Câu chờ duyệt đang được chọn để duyệt/loại hàng loạt
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
 
   const topicId = params.get('topic') ?? ''
   const type = params.get('type') ?? ''
   const difficulty = params.get('difficulty') ?? ''
   const q = params.get('q') ?? ''
   const status = params.get('status') ?? ''
+  const flag = params.get('flag') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
 
   function setFilter(key: string, value: string) {
@@ -59,10 +68,11 @@ export function QuestionBankPage() {
     if (difficulty) qs.set('difficulty', difficulty)
     if (q) qs.set('q', q)
     if (status) qs.set('status', status)
+    if (flag) qs.set('flag', flag)
     return api<QuestionList>(`/manage/courses/${courseId}/questions?${qs}`)
       .then(setList)
       .catch((e: Error) => setError(e.message))
-  }, [courseId, topicId, type, difficulty, q, status, page])
+  }, [courseId, topicId, type, difficulty, q, status, flag, page])
 
   useEffect(() => {
     api<ManageCourse>(`/manage/courses/${courseId}`)
@@ -73,6 +83,8 @@ export function QuestionBankPage() {
 
   useEffect(() => {
     void loadQuestions()
+    // Đổi bộ lọc/trang thì bỏ chọn, tránh duyệt nhầm câu không còn nhìn thấy
+    setSelected(new Set())
   }, [loadQuestions])
 
   const reloadAll = () => Promise.all([loadTopics(), loadQuestions()])
@@ -123,6 +135,109 @@ export function QuestionBankPage() {
     await reloadAll()
   }
 
+  /** AI rà soát tối đa 20 câu chờ duyệt / nhập từ Excel chưa rà; chỉ gắn cờ cảnh báo */
+  async function aiReview() {
+    setReviewing(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const [r, status] = await Promise.all([
+        api<{ reviewed: number; flagged: number; rejected: number }>(
+          `/manage/courses/${courseId}/ai/review-questions`,
+          { method: 'POST', body: JSON.stringify({}) },
+        ),
+        api<{ webSearch: boolean }>('/ai/status').catch(() => null),
+      ])
+      setNotice(
+        r.reviewed === 0
+          ? 'Không còn câu chờ duyệt hay câu nhập từ Excel nào chưa được rà.'
+          : `AI đã rà ${r.reviewed} câu, ${r.flagged} câu có cảnh báo.` +
+              (r.rejected ? ` Bỏ ${r.rejected} kết quả AI trả sai định dạng.` : '') +
+              ' Cảnh báo chỉ để tham khảo, bạn vẫn quyết định duyệt hay không.' +
+              // Đo thực tế trên qwen2.5:3b: báo nhầm nhiều câu đúng (docs/hieu-nang.md)
+              (status?.webSearch === false
+                ? ' AI đang chạy trên máy (model nhỏ): kết quả rà soát kém tin cậy, hay báo nhầm câu đúng.'
+                : ''),
+      )
+      if (r.flagged > 0) setFilter('flag', 'ANY')
+      else await loadQuestions()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setReviewing(false)
+    }
+  }
+
+  function toggle(id: string) {
+    setSelected((cur) => {
+      const next = new Set(cur)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  async function bulk(action: 'APPROVE' | 'REJECT') {
+    if (action === 'REJECT' && !confirm(`Loại ${selected.size} câu (chuyển vào lưu trữ)?`)) return
+    setBulkBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const r = await api<{ updated: number; notDraft: number; invalid: { id: string; content: string }[] }>(
+        `/manage/courses/${courseId}/questions/bulk`,
+        { method: 'POST', body: JSON.stringify({ ids: [...selected], action }) },
+      )
+      setNotice(
+        `${action === 'APPROVE' ? 'Đã duyệt' : 'Đã loại'} ${r.updated} câu.` +
+          (r.invalid.length
+            ? ` ${r.invalid.length} câu chưa hợp lệ, cần sửa trước khi duyệt: ${r.invalid.map((q) => `"${q.content.slice(0, 40)}"`).join(', ')}.`
+            : ''),
+      )
+      setSelected(new Set(r.invalid.map((q) => q.id)))
+      await reloadAll()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  /** AI viết giải thích cho tối đa 10 câu còn thiếu; chỉ là đề xuất */
+  async function aiFill() {
+    setFilling(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const r = await api<{ suggested: number; rejected: number }>(
+        `/manage/courses/${courseId}/ai/fill-explanations`,
+        { method: 'POST', body: JSON.stringify({}) },
+      )
+      setNotice(
+        r.suggested === 0
+          ? 'Không còn câu nào thiếu giải thích (hoặc đang chờ bạn xem đề xuất).'
+          : `AI đã đề xuất giải thích cho ${r.suggested} câu. Xem từng câu rồi bấm "Dùng" hoặc "Bỏ".` +
+              (r.rejected ? ` Bỏ ${r.rejected} kết quả AI trả sai định dạng.` : ''),
+      )
+      await loadQuestions()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setFilling(false)
+    }
+  }
+
+  async function resolveSuggestion(question: Question, use: boolean) {
+    try {
+      await api(`/manage/questions/${question.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(use ? { explanation: question.suggestedExplanation } : { dismissSuggestion: true }),
+      })
+      await loadQuestions()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
   async function approve(question: Question) {
     try {
       await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'ACTIVE' }) })
@@ -151,7 +266,7 @@ export function QuestionBankPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/courses/${courseId}`}>← {course?.title ?? 'Khóa học'}</Link>
+            <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> {course?.title ?? 'Khóa học'}</Link>
           </p>
           <h1>Ngân hàng câu hỏi</h1>
         </div>
@@ -161,6 +276,12 @@ export function QuestionBankPage() {
           </Link>
           <button className="secondary" onClick={() => setShowAi((v) => !v)} disabled={topics.length === 0}>
             {showAi ? 'Đóng AI' : '✦ Tạo bằng AI'}
+          </button>
+          <button className="secondary" onClick={() => void aiReview()} disabled={reviewing}>
+            {reviewing ? 'AI đang rà soát...' : '✦ AI rà soát'}
+          </button>
+          <button className="secondary" onClick={() => void aiFill()} disabled={filling}>
+            {filling ? 'AI đang viết...' : '✦ AI viết giải thích'}
           </button>
           <button className="secondary" onClick={() => setShowImport((v) => !v)}>
             {showImport ? 'Đóng nhập Excel' : 'Nhập từ Excel'}
@@ -172,6 +293,7 @@ export function QuestionBankPage() {
       </div>
 
       {error && <p className="error">{error}</p>}
+      {notice && <p className="notice">{notice}</p>}
       {showImport && <ImportPanel courseId={courseId} onImported={() => void reloadAll()} />}
       {showAi && (
         <AiGeneratePanel
@@ -241,6 +363,15 @@ export function QuestionBankPage() {
               <option value="ACTIVE">Đang dùng</option>
               <option value="ARCHIVED">Lưu trữ</option>
             </select>
+            <select value={flag} onChange={(e) => setFilter('flag', e.target.value)} aria-label="Cảnh báo AI">
+              <option value="">Mọi cảnh báo AI</option>
+              <option value="ANY">Có cảnh báo</option>
+              {Object.entries(REVIEW_FLAG_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
             <select value={difficulty} onChange={(e) => setFilter('difficulty', e.target.value)}>
               <option value="">Mọi độ khó</option>
               {Object.entries(DIFFICULTY_LABEL).map(([v, l]) => (
@@ -274,6 +405,33 @@ export function QuestionBankPage() {
             </div>
           )}
 
+          {(list?.items.some((x) => x.status === 'DRAFT') || selected.size > 0) && (
+            <div className="card bulk-bar" role="toolbar" aria-label="Duyệt hàng loạt">
+              <span className="small">
+                {selected.size ? `Đã chọn ${selected.size} câu chờ duyệt` : 'Chọn câu chờ duyệt để duyệt hoặc loại nhiều câu'}
+              </span>
+              <button
+                className="link small"
+                onClick={() => setSelected(new Set(list?.items.filter((x) => x.status === 'DRAFT').map((x) => x.id)))}
+              >
+                Chọn tất cả trên trang
+              </button>
+              {selected.size > 0 && (
+                <>
+                  <button onClick={() => void bulk('APPROVE')} disabled={bulkBusy}>
+                    Duyệt {selected.size} câu
+                  </button>
+                  <button className="secondary" onClick={() => void bulk('REJECT')} disabled={bulkBusy}>
+                    Loại
+                  </button>
+                  <button className="link small" onClick={() => setSelected(new Set())}>
+                    Bỏ chọn
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           {!list && <p className="muted">Đang tải...</p>}
           {list && (
             <p className="muted small">
@@ -297,18 +455,37 @@ export function QuestionBankPage() {
             ) : (
               <article key={question.id} className="card question-card">
                 <div className="question-meta">
+                  {question.status === 'DRAFT' && (
+                    <input
+                      type="checkbox"
+                      checked={selected.has(question.id)}
+                      onChange={() => toggle(question.id)}
+                      aria-label={`Chọn câu: ${question.content.slice(0, 60)}`}
+                    />
+                  )}
                   <span className="badge">{question.topic.name}</span>
                   <span className="badge">{TYPE_LABEL[question.type]}</span>
                   <span className={`badge diff-${question.difficulty.toLowerCase()}`}>
                     {DIFFICULTY_LABEL[question.difficulty]}
                   </span>
                   {question.status === 'DRAFT' && <span className="badge wrong">Chờ duyệt</span>}
+                  {question.proposedBy && <span className="badge">Học viên đề xuất: {question.proposedBy.fullName}</span>}
                   {question.source !== 'MANUAL' && (
                     <span className="badge">{SOURCE_LABEL[question.source]}</span>
                   )}
                 </div>
+                {question.aiReview && question.aiReview.flags.length > 0 && (
+                  <div className="review-flags" role="note">
+                    {question.aiReview.flags.map((f) => (
+                      <span key={f} className="badge warn">
+                        <TriangleAlert size={14} /> {REVIEW_FLAG_LABEL[f]}
+                      </span>
+                    ))}
+                    {question.aiReview.note && <span className="small">{question.aiReview.note}</span>}
+                  </div>
+                )}
                 <p className="question-content pre-line">{question.content}</p>
-                <ul className="answer-list">
+                <ul className="answer-list bank-answers">
                   {question.options.map((o, i) => (
                     <li key={o.id} className={o.isCorrect ? 'correct' : undefined}>
                       <span className="option-letter">{LETTERS[i]}</span> {o.content}
@@ -319,7 +496,27 @@ export function QuestionBankPage() {
                 {question.explanation && (
                   <p className="muted small pre-line">Giải thích: {question.explanation}</p>
                 )}
+                {question.suggestedExplanation && (
+                  <div className="source-excerpt small">
+                    <p>
+                      <strong>Giải thích AI đề xuất (chưa dùng):</strong> {question.suggestedExplanation}
+                    </p>
+                    <div className="row tight">
+                      <button className="small" onClick={() => void resolveSuggestion(question, true)}>
+                        Dùng
+                      </button>
+                      <button className="link small" onClick={() => void resolveSuggestion(question, false)}>
+                        Bỏ
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {question.lesson && <p className="muted small">Bài học: {question.lesson.title}</p>}
+                {question.status === 'DRAFT' && question.sourceExcerpt && (
+                  <blockquote className="source-excerpt small">
+                    <strong>Căn cứ trong tài liệu:</strong> {question.sourceExcerpt}
+                  </blockquote>
+                )}
                 <div className="row tight">
                   {question.status === 'DRAFT' && (
                     <button onClick={() => void approve(question)}>Duyệt</button>

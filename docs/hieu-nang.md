@@ -46,6 +46,8 @@
 - e2e 79 trên Postgres và Redis thật, chạy trong CI ở mỗi PR.
 
 ## AI chạy trên máy (Ollama)
+_Từ [ADR-007](decisions/ADR-007-chuyen-sang-gemini.md), các tính năng AI khác đã chuyển sang Gemini (số đo ở mục [AI trên Gemini](#ai-trên-gemini-api)), còn khung chat vẫn chạy bằng Ollama khi `CHAT_PROVIDER=ollama` (cập nhật 05/12/2026). Số đo dưới đây vẫn áp dụng cho khung chat trong trường hợp đó; với các tính năng khác chỉ giữ làm lịch sử._
+
 Đo ngày 27/11/2026 trên cụm production ở máy cá nhân: Intel i5-12500H, RAM 16 GB, RTX 3050 Laptop 4 GB VRAM, Ollama 0.40.18, model `qwen2.5:3b` (1,9 GB, chạy hết trên GPU). Gọi qua API thật của app bằng tài khoản demo.
 
 | Tính năng | Thời gian | Token trung bình (vào / ra) | Chất lượng |
@@ -59,4 +61,61 @@
 - Đổi prompt (cấm câu phủ định và phương án chồng ý; nêu đủ mọi đáp án đúng) và giới hạn số token đầu ra nâng tỉ lệ câu dùng được từ 3/10 lên 5–6/10, và hết trường hợp giải thích chạy quá 30 giây.
 - `qwen3:4b` bị loại: không vừa VRAM (16 token/giây), sinh 10 câu quá 120 giây nên rơi về dự phòng.
 - Đặt model không tồn tại: sinh câu hỏi trả 503 có hướng dẫn soạn tay, giải thích và gợi ý dùng dự phòng, không có lỗi 500.
+- **Đo lại sau khi nâng cấp sinh câu hỏi (T20, 02/12/2026)**, cùng máy và model, 3 lần × 10 câu, độ khó trung bình, mỗi lần một khóa mới (không có câu mẫu, không có câu để loại trùng). Đoạn tài liệu HTTP gốc của lần đo 27/11 không được lưu nên đã viết lại một đoạn cùng phạm vi (1.559 ký tự) và lưu tại `backend/scripts/fixtures/http.md`; kết quả từng câu ở `docs/do-ai/2026-12-02-sinh-cau-http-ollama.json`. Vì tài liệu khác, so sánh với 3/6/5 chỉ mang tính tương đối.
+  - Thời gian 27,6–31,5 giây (cũ 21–27). Token vào 784, ra 1.992–2.257 mỗi lần (cũ 444 / 953): prompt dài hơn vì thêm luật loại câu, và mỗi câu kèm đoạn căn cứ.
+  - Câu dùng được ngay, không phải sửa (Claude Code chấm theo tiêu chí: đúng theo tài liệu, một đáp án đúng rõ ràng, phương án nhiễu hợp lý, không sai thuật ngữ): **1, 7, 5 trên 10**. Lần 3 app loại 1 câu sai định dạng. Không cải thiện rõ so với 3/6/5.
+  - Lỗi thường gặp: gán tính chất sai cho HTTP/2 ("dùng nhiều kết nối TCP"), coi HTTP chạy "cổng 80 và 443", sai tên mã ("201 OK"), nhiều câu cùng ý về HTTP/2 trong một lượt (loại trùng chỉ bắt câu trùng chữ, không bắt trùng ý).
+  - Dù prompt cho phép trộn ba loại, cả 29 câu đều là "một đáp án": `qwen2.5:3b` không theo yêu cầu trộn loại.
+  - Đoạn căn cứ có ở mọi câu và phần lớn chép đúng nguyên văn tài liệu, nên giảng viên đối chiếu nhanh được. Đây là điểm cải thiện chính của T20 với model nhỏ.
+- **AI rà soát câu hỏi (T21, 02/12/2026)**, cùng máy và model. Bộ 10 câu cố tình sai, mỗi loại lỗi 2 câu (`backend/scripts/fixtures/review-10.json`), cộng nhóm đối chứng 5 câu đúng (`review-good-5.json`); mỗi bộ chạy 3 lần, mỗi lần một khóa mới. Kết quả từng câu ở `docs/do-ai/2026-12-02-ra-soat-ollama.json`.
+  - Thời gian 5,7–6,5 giây cho lô 10 câu, 2,1–3,0 giây cho lô 5 câu. Token lô 10 câu: vào 774, ra 421–436.
+  - Câu sai được gắn cờ: 10/10 cả 3 lần; nhưng **đúng loại lỗi chỉ 3, 3, 4 trên 10**. Bắt đúng ổn định: phủ định kép rõ ("không phải là không đúng"), câu hỏi thiếu chủ ngữ ("Giao thức này tốt hơn không?"), đáp án cổng 80/443 bị đánh dấu ngược. Hai câu trùng ý (HTTPS cổng 443) chưa lần nào được gắn DUPLICATE.
+  - Nhóm đối chứng: **cảnh báo nhầm 2, 2, 5 trên 5 câu đúng**. Nhiều ghi chú vô nghĩa ("Đáp án đúng là A, nhưng A được đánh dấu là A").
+  - Kết luận: trên `qwen2.5:3b` tính năng rà soát gần như gắn cờ mọi câu, chưa giúp lọc câu. Giao diện ghi rõ điều này khi chạy AI trên máy. Cần đo lại với Claude (`claude-sonnet-5-5`) khi có API key.
+- **Đo mọi tính năng AI (T31, 02/12/2026)**, cùng máy và model, gọi qua API thật bằng tài khoản demo trên khóa "Nhập môn lập trình Web" của seed, mỗi tính năng **1 lần** sau một lượt chat để nạp model (lần nạp mất 4,4 giây). Token lấy từ bảng `ai_usages`; kết quả thô ở `docs/do-ai/2026-12-02-tat-ca-tinh-nang-ollama.json`.
+
+| Tính năng | Vai trò | Thời gian | Token vào / ra | Ghi chú chất lượng |
+|---|---|---|---|---|
+| Sinh 5 câu bù ô thiếu (tài liệu = nội dung bài học của khóa) | Giảng viên | 15,4 giây | 691 / 1.145 | 4 câu vào DRAFT, 1 câu bị loại vì trùng ngân hàng |
+| Rà soát 4 câu vừa sinh | Giảng viên | 2,6 giây | 640 / 175 | Gắn cờ cả 4 câu (giống kết quả T21: model nhỏ gắn cờ gần như mọi câu) |
+| Viết giải thích còn thiếu | Giảng viên | 5,3 giây | 448 / 389 | Đề xuất cho 6 câu, không bản nào bị loại |
+| Đề xuất ma trận đề (10 câu, 15 phút) | Giảng viên | 3,8 giây | 316 / 264 | Qua kiểm tra của server, tổng đúng 10 câu |
+| Giải thích đáp án | Học viên | 2,6 giây | 222 / 192 | |
+| Lời khuyên theo điểm yếu | Học viên | 2,0 giây | 96 / 150 | |
+| Bộ câu cá nhân 5 câu từ bài học | Học viên | 13,5 giây | 407 / 1.011 | 5/5 câu qua kiểm tra cấu trúc |
+| Chat một lượt kèm ngữ cảnh bài học | Học viên | 1,0 giây | 282 / 72 | Tóm tắt đúng ý bài |
+| Đề thi thử từ yêu cầu "5 câu, 10 phút, dễ" | Học viên | 1,4 giây | 261 / 94 | Đúng 10 phút và mức dễ nhưng ra **6 câu** thay vì 5; tên đề vô nghĩa ("Đề Thi Thể Hiến") |
+| Nhận xét + kế hoạch 7 ngày | Học viên | 3,7 giây | 304 / 262 | 7/7 mục trỏ đúng bài học/đề có thật, nhưng nội dung mục chỉ lặp tên bài; nhận xét tự mâu thuẫn ("CSS là điểm yếu duy nhất" khi cả 3 chủ đề đều 0 điểm) |
+
+  Đây là số đo một lần, chỉ để biết cỡ thời gian và token; thời gian thay đổi theo độ dài tài liệu và câu trả lời. Các phần server kiểm tra (cấu trúc, mã tài nguyên, ma trận) đều chặn được đầu ra sai, nhưng phần diễn giải bằng lời của model nhỏ còn sai ý. Muốn chất lượng cao hơn thì dùng Claude API.
 - Kết luận: dùng được để demo luồng AI thật không tốn phí. Câu AI sinh **phải** được giảng viên duyệt (app đã bắt buộc). Muốn chất lượng cao hơn thì dùng Claude API hoặc model lớn hơn trên máy có GPU nhiều VRAM hơn.
+
+## AI trên Gemini API
+Đo ngày 06/12/2026, backend chạy trên máy cá nhân (`npm run start`) với DB thử đã nạp bộ dữ liệu 9 khóa, gọi Gemini qua Internet bằng gói miễn phí. Model `gemini-3.8-flash` cho các tác vụ nặng, `gemini-3.5-flash-lite` cho các tác vụ nhanh (ADR-007). Gọi qua API thật của app bằng tài khoản demo; token lấy từ bảng `ai_usages`. Khung chat trong lần đo này chạy bằng Gemini (không bật `CHAT_PROVIDER=ollama`).
+
+- **Đo mọi tính năng (cùng kịch bản với T31)** trên khóa "Hệ thống máy tính, mạng và bảo mật" (bài học có nội dung thật, 1.449–5.114 ký tự), mỗi tính năng 1 lần. Kết quả thô ở `docs/do-ai/2026-12-06-tat-ca-tinh-nang-gemini.json`. Vì khóa khác khóa đo Ollama, so sánh chỉ mang tính tương đối.
+
+| Tính năng | Vai trò | Model | Thời gian | Token vào / ra | Ghi chú chất lượng |
+|---|---|---|---|---|---|
+| Sinh 5 câu bù ô thiếu (tài liệu = nội dung bài học) | Giảng viên | 3.8-flash | 31,7 giây (lần trước đó 12,8) | 5.481 / 1.388 | 5/5 câu vào DRAFT; trộn đủ 3 loại (một đáp án, nhiều đáp án, đúng/sai); mỗi câu có đoạn căn cứ chép đúng bài học |
+| Rà soát 10 câu chờ duyệt | Giảng viên | 3.8-flash | 6,8 giây | 2.893 / 321 | Gắn cờ 2 câu DUPLICATE, đúng là 2 cặp trùng ý giữa hai lượt sinh; 8 câu còn lại không bị cảnh báo |
+| Viết giải thích còn thiếu | Giảng viên | 3.5-flash-lite | 2,3 giây | 5.028 / 601 | Đề xuất cho 10 câu, không bản nào bị loại; 10 bản đọc lại đều khớp đáp án đã đánh dấu |
+| Đề xuất ma trận đề (10 câu, 15 phút) | Giảng viên | 3.8-flash | 9,7 giây (lần trước đó 4,0) | 422 / 367 | Qua kiểm tra của server, phủ 6 nhóm chủ đề |
+| Giải thích đáp án | Học viên | 3.5-flash-lite | 1,1 giây | 1.595 / 150 | Nói rõ "Bài học chưa nói tới ý này. Theo kiến thức chung:" rồi giải thích từng phương án, nội dung đúng |
+| Lời khuyên theo điểm yếu | Học viên | 3.5-flash-lite | 1,2 giây | 88 / 204 | Khen quá mức: "đã nắm rất vững" khi học viên mới làm 1 câu |
+| Bộ câu cá nhân 5 câu từ bài học | Học viên | 3.8-flash | 16,8 giây (lần trước đó 13,1) | 905 / 1.348 | 5/5 câu qua kiểm tra cấu trúc |
+| Chat một lượt kèm ngữ cảnh bài học | Học viên | 3.8-flash | 16,0 giây (lần trước đó 5,5) | 837 / 384 | Tóm tắt đúng ý bài "Kiến trúc máy tính" |
+| Đề thi thử từ yêu cầu "5 câu, 10 phút, dễ" | Học viên | 3.5-flash-lite | 1,0 giây | 329 / 72 | Đúng 5 câu, 10 phút, mức dễ; cả 5 câu dồn vào một chủ đề vì yêu cầu không nêu chủ đề |
+| Nhận xét + kế hoạch 7 ngày | Học viên | 3.5-flash-lite | 1,5 giây | 333 / 360 | 7/7 mục trỏ đúng bài học/đề có thật; nhận xét khớp số liệu (0/5 câu); ngày 3, 4, 6 ôn chủ đề không bị sai |
+
+  Thời gian của `gemini-3.8-flash` dao động mạnh giữa hai lần chạy cách nhau 1 phút (sinh câu 12,8 và 31,7 giây; chat 5,5 và 16,0 giây). Lần chạy đầu rơi vào lúc hạn mức ngày của `gemini-3.5-flash-lite` đã hết (đặt lại lúc 08:00 UTC): giải thích đáp án và lời khuyên trả bản dự phòng, viết giải thích và đề thi thử trả 503 có hướng dẫn, không có lỗi 500.
+
+- **Sinh câu hỏi từ tài liệu HTTP** (`backend/scripts/fixtures/http.md`, cùng tài liệu với lần đo T20), 3 lần × 10 câu, độ khó trung bình, mỗi lần một khóa mới. Kết quả từng câu ở `docs/do-ai/2026-12-06-sinh-cau-ra-soat-gemini.json`.
+  - 3 lần thành công mất 14,9 / 10,1 / 11,8 giây; token vào 762, ra 2.340 / 1.889 / 1.906. Thêm 1 lần khác bị hết giờ 120 giây, app trả 503 "AI phản hồi quá lâu" (1 trên 4 lần gọi).
+  - Câu dùng được ngay, không phải sửa (Claude Code chấm theo cùng tiêu chí với T20: đúng theo tài liệu, một đáp án đúng rõ ràng, phương án nhiễu hợp lý, không sai thuật ngữ): **8, 10, 10 trên 10** (Ollama `qwen2.5:3b`: 1, 7, 5). Không câu nào sai kiến thức; 2 câu của lần 1 có phương án nhiễu vô lý ("Cổng 3600", "Cổng 500"; "Cấu hình thêm mã trạng thái 2xx" để giữ phiên đăng nhập).
+  - Mỗi lần trộn đủ ba loại: 5–6 câu một đáp án, 2–3 câu nhiều đáp án, 2 câu đúng/sai (`qwen2.5:3b` chỉ ra loại một đáp án). Không có câu trùng ý trong cùng một lần.
+- **AI rà soát câu hỏi**, bộ 10 câu cố tình sai (`review-10.json`) và 5 câu đúng (`review-good-5.json`), mỗi lần một khóa mới.
+  - Bộ 10 câu sai: gọi 5 lần, **chỉ 2 lần thành công** (115,8 và 40,6 giây; token 773 / 500). 3 lần lỗi: Gemini báo lỗi tạm thời (503 sau 4,0 giây), hết giờ 120 giây, và vượt hạn mức theo phút (429 sau 3,6 giây). App trả 503 kèm "Bạn vẫn duyệt câu hỏi bình thường được" ở cả 3 lần.
+  - Hai lần thành công: **đúng loại lỗi 9/10 cả hai lần** (Ollama: 3, 3, 4). Câu bị sót là câu thứ hai của cặp trùng ý (HTTPS cổng 443); câu còn lại của cặp được gắn DUPLICATE nhưng ghi chú nói trùng với câu 1 thay vì câu 10.
+  - Bộ 5 câu đúng: 3/3 lần thành công (21,0 / 22,4 / 41,8 giây), **không cảnh báo nhầm câu nào** (Ollama: 2, 2, 5 trên 5).
+- Kết luận: chất lượng sinh câu và rà soát của Gemini cao hơn rõ so với `qwen2.5:3b`, đủ để rà soát giúp lọc câu thật. Đổi lại, gói miễn phí không ổn định: thời gian dao động gấp 2–3 lần và có lần hết giờ hoặc vượt hạn mức, nên các thông báo dự phòng của app là cần thiết. Trước buổi demo nên gọi thử từng tính năng. Hạn mức ngày đặt lại lúc 08:00 UTC (15:00 giờ Việt Nam); nếu trong ngày đã gọi nhiều (ví dụ dựng bộ dữ liệu) thì hạn mức có thể hết trước giờ demo.

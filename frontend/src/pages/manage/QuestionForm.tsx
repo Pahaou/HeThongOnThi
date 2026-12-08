@@ -11,6 +11,7 @@ import {
   type QuestionType,
   type Topic,
 } from '../../lib/questions'
+import { X } from 'lucide-react'
 
 const TF_OPTIONS = ['Đúng', 'Sai']
 
@@ -199,7 +200,7 @@ export function QuestionForm({
                   disabled={options.length <= 2}
                   onClick={() => setOptions((list) => list.filter((_, j) => j !== i))}
                 >
-                  ✕
+                  <X size={16} />
                 </button>
               </div>
             ))}

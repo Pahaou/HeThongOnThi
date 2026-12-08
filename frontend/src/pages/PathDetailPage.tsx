@@ -4,6 +4,7 @@ import { useAuth } from '../auth/auth-context'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import type { PathDetail } from '../lib/courses'
+import { Check } from 'lucide-react'
 
 export function PathDetailPage() {
   const { slug = '' } = useParams()
@@ -54,7 +55,7 @@ export function PathDetailPage() {
         {path.courses.map((c, i) => (
           <li key={c.id} className="card path-step">
             <span className={c.progressPercent === 100 ? 'step-no done' : 'step-no'}>
-              {c.progressPercent === 100 ? '✓' : i + 1}
+              {c.progressPercent === 100 ? <Check size={16} /> : i + 1}
             </span>
             <div className="path-step-body">
               <h2>

@@ -120,3 +120,21 @@ export async function downloadFile(path: string, fileName: string): Promise<void
   a.click()
   URL.revokeObjectURL(url)
 }
+
+/** Gọi API trả chữ dần (streaming): onChunk nhận từng đoạn ngay khi server gửi. */
+export async function apiStream(
+  path: string,
+  init: RequestInit,
+  onChunk: (text: string) => void,
+  onResponse?: (res: Response) => void,
+): Promise<void> {
+  const res = await request(path, init, true)
+  onResponse?.(res)
+  if (!res.body) return
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) return
+    onChunk(value)
+  }
+}

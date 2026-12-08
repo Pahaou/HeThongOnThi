@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { formatDuration, type OutlineChapter } from '../lib/courses'
+import { CircleCheck, CirclePlay, FileText } from 'lucide-react'
 
 export function CourseOutline({
   slug,
@@ -15,10 +16,19 @@ export function CourseOutline({
 }) {
   return (
     <ol className="outline">
-      {chapters.map((ch, i) => (
+      {chapters.map((ch, i) => {
+        // Chương học xong: ô tròn được tô kín như đã chọn đáp án
+        const chapterDone = !!completed && ch.lessons.length > 0 && ch.lessons.every((l) => completed.has(l.id))
+        return (
         <li key={ch.id}>
           <div className="outline-chapter">
-            Chương {i + 1}. {ch.title}
+            <span className={chapterDone ? 'chapter-bubble done' : 'chapter-bubble'} aria-hidden="true">
+              {i + 1}
+            </span>
+            <span>
+              <span className="sr-only">Chương {i + 1}{chapterDone ? ', đã học xong' : ''}. </span>
+              {ch.title}
+            </span>
           </div>
           <ol>
             {ch.lessons.map((l) => {
@@ -30,7 +40,7 @@ export function CourseOutline({
                     className={l.id === activeLessonId ? 'active' : undefined}
                   >
                     <span className={done ? 'lesson-icon done' : 'lesson-icon'}>
-                      {done ? '✓' : l.type === 'VIDEO' ? '▶' : '📄'}
+                      {done ? <CircleCheck size={16} /> : l.type === 'VIDEO' ? <CirclePlay size={16} /> : <FileText size={16} />}
                     </span>
                     <span className="lesson-title">{l.title}</span>
                     {l.durationSec > 0 && (
@@ -42,7 +52,8 @@ export function CourseOutline({
             })}
           </ol>
         </li>
-      ))}
+        )
+      })}
     </ol>
   )
 }

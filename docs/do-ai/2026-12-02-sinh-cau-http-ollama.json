@@ -1,0 +1,385 @@
+[
+  {
+    "run": 1,
+    "ms": 31538,
+    "result": {
+      "created": 10,
+      "skipped": 0,
+      "duplicates": 0
+    },
+    "questions": [
+      {
+        "type": "SINGLE",
+        "content": "Mã trạng thái 400 Bad Request được sử dụng cho trường hợp nào?",
+        "options": [
+          "[ ] Khi yêu cầu đã được xử lý và tài nguyên đã được tạo.",
+          "[ ] Khi yêu cầu đã được xử lý và tài nguyên đã được cập nhật.",
+          "[ ] Khi yêu cầu đã được xử lý và tài nguyên đã được xóa.",
+          "[x] Khi yêu cầu đã không thể được xử lý."
+        ],
+        "explanation": "Mã trạng thái 400 Bad Request được sử dụng khi yêu cầu đã không thể được xử lý.",
+        "sourceExcerpt": "Nhóm 4xx là lỗi phía client: 400 Bad Request."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 sử dụng header nào để xác định kiểu dữ liệu của body?",
+        "options": [
+          "[x] Header Content-Type",
+          "[ ] Header Type",
+          "[ ] Header Type-Content",
+          "[ ] Header Type-Type"
+        ],
+        "explanation": "HTTP/2 sử dụng header Content-Type để xác định kiểu dữ liệu của body.",
+        "sourceExcerpt": "Header Content-Type cho biết kiểu dữ liệu của body, ví dụ application/json hoặc text/html."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 sử dụng nhiều kết nối TCP hơn để làm gì?",
+        "options": [
+          "[ ] Để giảm tốc độ",
+          "[x] Để tăng tốc độ",
+          "[ ] Để giảm tốc độ và nén header",
+          "[ ] Để tăng tốc độ và nén header"
+        ],
+        "explanation": "HTTP/2 sử dụng nhiều kết nối TCP hơn để tăng tốc độ và nén header, nhờ đó nhanh hơn HTTP/1.1.",
+        "sourceExcerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 nén header giúp tăng tốc độ như thế nào?",
+        "options": [
+          "[ ] Tăng tốc độ 2 lần",
+          "[ ] Tăng tốc độ 10 lần",
+          "[ ] Giảm tốc độ 2 lần",
+          "[ ] Giảm tốc độ 10 lần",
+          "[x] Giảm tốc độ 1/2 lần"
+        ],
+        "explanation": "HTTP/2 nén header giúp giảm tốc độ 1/2 lần, nhờ đó nhanh hơn HTTP/1.1.",
+        "sourceExcerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 sử dụng TCP cổng nào để truyền dữ liệu?",
+        "options": [
+          "[ ] TCP cổng 80",
+          "[ ] TCP cổng 443",
+          "[ ] TCP cổng 80 và 443",
+          "[ ] TCP cổng 443 (HTTPS)",
+          "[x] TCP cổng 80 (HTTP) và 443 (HTTPS)"
+        ],
+        "explanation": "HTTP/2 sử dụng TCP cổng 80 (HTTP) và 443 (HTTPS) để truyền dữ liệu.",
+        "sourceExcerpt": "HTTP (HyperText Transfer Protocol) hoạt động theo mô hình yêu cầu-đáp lại: client gửi một request, server trả về một response. HTTP là giao thức không trạng thái: mỗi request độc lập, server không tự nhớ các request trước đó;"
+      },
+      {
+        "type": "SINGLE",
+        "content": "Mã trạng thái 304 Not Modified được sử dụng cho trường hợp nào?",
+        "options": [
+          "[ ] Khi tài nguyên đã được cập nhật.",
+          "[ ] Khi tài nguyên đã được xóa.",
+          "[ ] Khi tài nguyên đã được tạo.",
+          "[x] Khi tài nguyên đã được cập nhật và client đã được thông báo."
+        ],
+        "explanation": "Mã trạng thái 304 Not Modified được sử dụng khi tài nguyên đã được cập nhật và client đã được thông báo.",
+        "sourceExcerpt": "Nhóm 3xx là chuyển hướng: 304 Not Modified."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 có ưu điểm gì so với HTTP/1.1?",
+        "options": [
+          "[ ] HTTP/2 sử dụng nhiều kết nối TCP hơn để tăng tốc độ.",
+          "[ ] HTTP/2 sử dụng nhiều kết nối TCP hơn để giảm tốc độ.",
+          "[x] HTTP/2 sử dụng nhiều kết nối TCP hơn để tăng tốc độ và nén header.",
+          "[ ] HTTP/2 sử dụng nhiều kết nối TCP hơn để giảm tốc độ và nén header."
+        ],
+        "explanation": "HTTP/2 sử dụng nhiều kết nối TCP hơn để tăng tốc độ và nén header, nhờ đó nhanh hơn HTTP/1.1.",
+        "sourceExcerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+      },
+      {
+        "type": "SINGLE",
+        "content": "Mã trạng thái 201 OK được sử dụng cho trường hợp nào?",
+        "options": [
+          "[x] Khi yêu cầu đã được xử lý và tài nguyên đã được tạo.",
+          "[ ] Khi yêu cầu đã được xử lý và tài nguyên đã được cập nhật.",
+          "[ ] Khi yêu cầu đã được xử lý và tài nguyên đã được xóa.",
+          "[ ] Khi yêu cầu đã không thể được xử lý."
+        ],
+        "explanation": "Mã trạng thái 201 OK được sử dụng khi yêu cầu đã được xử lý và tài nguyên đã được tạo.",
+        "sourceExcerpt": "Nhóm 2xx là thành công: 200 OK, 201 Created."
+      },
+      {
+        "type": "SINGLE",
+        "content": "Trong HTTP, phương thức nào được gọi là idempotent?",
+        "options": [
+          "[x] GET, PUT và DELETE",
+          "[ ] GET và PUT",
+          "[ ] PUT và DELETE",
+          "[ ] GET và DELETE"
+        ],
+        "explanation": "GET, PUT và DELETE đều là idempotent, nghĩa là gửi lặp lại nhiều lần cho cùng kết quả như gửi một lần.",
+        "sourceExcerpt": "GET, PUT và DELETE là idempotent: gửi lặp lại nhiều lần cho cùng kết quả như gửi một lần;"
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP hoạt động theo mô hình yêu cầu-đáp lại. Điều này có nghĩa là gì?",
+        "options": [
+          "[ ] HTTP là một giao thức không có yêu cầu-đáp lại.",
+          "[ ] HTTP yêu cầu client gửi yêu cầu và server trả lời.",
+          "[ ] HTTP yêu cầu client gửi yêu cầu và server trả lời, nhưng không cần thiết phải có yêu cầu trước.",
+          "[x] HTTP yêu cầu client gửi yêu cầu và server trả lời, nhưng server không nhớ yêu cầu trước đó."
+        ],
+        "explanation": "HTTP hoạt động theo mô hình yêu cầu-đáp lại, nghĩa là client gửi yêu cầu và server trả lời. Tuy nhiên, server không tự nhớ các yêu cầu trước đó.",
+        "sourceExcerpt": "HTTP hoạt động theo mô hình yêu cầu-đáp lại: client gửi một request, server trả về một response. HTTP là giao thức không trạng thái: mỗi request độc lập, server không tự nhớ các request trước đó;"
+      }
+    ]
+  },
+  {
+    "run": 2,
+    "ms": 27562,
+    "result": {
+      "created": 10,
+      "skipped": 0,
+      "duplicates": 0
+    },
+    "questions": [
+      {
+        "type": "SINGLE",
+        "content": "HTTP/1.1 sử dụng header nào để điều khiển việc lưu đệm?",
+        "options": [
+          "[x] Cache-Control",
+          "[ ] Content-Type",
+          "[ ] Content-Length",
+          "[ ] Content-Encoding"
+        ],
+        "explanation": "Header Cache-Control điều khiển việc lưu đệm. Tài liệu đã chỉ rõ rằng HTTP/1.1 sử dụng header Cache-Control để điều khiển việc lưu đệm.",
+        "sourceExcerpt": "Header Cache-Control điều khiển việc lưu đệm; với max-age=3600 trình duyệt được dùng bản lưu trong 3600 giây."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP có thể sử dụng phương thức nào để lấy tài nguyên?",
+        "options": [
+          "[x] GET",
+          "[ ] POST",
+          "[ ] PUT",
+          "[ ] DELETE"
+        ],
+        "explanation": "GET được sử dụng để lấy tài nguyên. Tài liệu đã chỉ rõ rằng HTTP có phương thức GET để lấy tài nguyên.",
+        "sourceExcerpt": "Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP có thể sử dụng phương thức nào để xóa một tài nguyên?",
+        "options": [
+          "[ ] GET",
+          "[ ] PUT",
+          "[x] DELETE",
+          "[ ] PATCH"
+        ],
+        "explanation": "DELETE được sử dụng để xóa một tài nguyên. Tài liệu đã chỉ rõ rằng HTTP có phương thức DELETE để xóa.",
+        "sourceExcerpt": "Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/1.1 sử dụng header nào để xác định kiểu dữ liệu của body?",
+        "options": [
+          "[x] Content-Type",
+          "[ ] Content-Length",
+          "[ ] Content-Range",
+          "[ ] Content-Encoding"
+        ],
+        "explanation": "Header Content-Type cho biết kiểu dữ liệu của body. Tài liệu đã chỉ rõ rằng HTTP/1.1 sử dụng header Content-Type để xác định kiểu dữ liệu của body.",
+        "sourceExcerpt": "Header Content-Type cho biết kiểu dữ liệu của body, ví dụ application/json hoặc text/html."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/1.1 sử dụng phương thức nào để tạo mới một tài nguyên?",
+        "options": [
+          "[ ] GET",
+          "[x] POST",
+          "[ ] PUT",
+          "[ ] DELETE"
+        ],
+        "explanation": "POST được sử dụng để gửi dữ liệu tạo mới. Tài liệu đã chỉ rõ rằng HTTP có phương thức POST để gửi dữ liệu tạo mới.",
+        "sourceExcerpt": "Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 có ưu điểm gì so với HTTP/1.1?",
+        "options": [
+          "[x] Gửi nhiều request song song trên một kết nối TCP",
+          "[ ] Không nén header",
+          "[ ] Không sử dụng TCP",
+          "[ ] Không sử dụng mã hóa TLS"
+        ],
+        "explanation": "HTTP/2 có ưu điểm là gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1. Tài liệu đã chỉ rõ rằng HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1.",
+        "sourceExcerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP có thể sử dụng phương thức nào để gửi dữ liệu?",
+        "options": [
+          "[ ] GET và PUT",
+          "[ ] GET và DELETE",
+          "[x] GET, PUT và DELETE",
+          "[ ] POST và PUT"
+        ],
+        "explanation": "GET, PUT và DELETE là phương thức HTTP được sử dụng để gửi dữ liệu. Tài liệu đã chỉ rõ rằng HTTP có phương thức GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa.",
+        "sourceExcerpt": "Mặc định HTTP chạy trên TCP cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443. Một request gồm dòng yêu cầu (phương thức, đường dẫn, phiên bản), các header và phần thân (body) nếu có. Các phương thức thường gặp: GET để lấy tài nguyên, POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa."
+      },
+      {
+        "type": "SINGLE",
+        "content": "Mã trạng thái 403 trong HTTP có nghĩa là gì?",
+        "options": [
+          "[x] Đã xác thực nhưng không có quyền",
+          "[ ] Không tìm thấy tài nguyên",
+          "[ ] Đã xác thực nhưng không có tài nguyên",
+          "[ ] Không tìm thấy tài nguyên nhưng đã xác thực"
+        ],
+        "explanation": "Mã trạng thái 403 trong HTTP có nghĩa là",
+        "sourceExcerpt": "Nhóm 4xx là lỗi phía client (400 Bad Request, 401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found)."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP có thể hoạt động trên cổng nào?",
+        "options": [
+          "[ ] Cổng 80",
+          "[ ] Cổng 443",
+          "[x] Cổng 80 và 443",
+          "[ ] Cổng 8080"
+        ],
+        "explanation": "HTTP hoạt động trên cổng 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443. Tài liệu đã chỉ rõ rằng HTTP hoạt động trên cổng 80.",
+        "sourceExcerpt": "HTTP (HyperText Transfer Protocol) là giao thức tầng ứng dụng dùng để trao đổi dữ liệu giữa trình duyệt (client) và máy chủ web (server). HTTP hoạt động theo mô hình yêu cầu – phản hồi: client gửi một request, server trả về một response."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP sử dụng giao thức nào để mã hóa dữ liệu?",
+        "options": [
+          "[ ] HTTP",
+          "[x] HTTPS",
+          "[ ] TLS",
+          "[ ] SSL"
+        ],
+        "explanation": "HTTPS sử dụng giao thức TLS để mã hóa dữ liệu. Tài liệu đã chỉ rõ rằng HTTPS (HTTP có mã hóa TLS) dùng cổng 443.",
+        "sourceExcerpt": "HTTPS (HTTP có mã hóa TLS) dùng cổng 443."
+      }
+    ]
+  },
+  {
+    "run": 3,
+    "ms": 29240,
+    "result": {
+      "created": 9,
+      "skipped": 1,
+      "duplicates": 0
+    },
+    "questions": [
+      {
+        "type": "SINGLE",
+        "content": "HTTP có phương thức nào để gửi dữ liệu mới không?",
+        "options": [
+          "[x] POST",
+          "[ ] GET",
+          "[ ] PUT",
+          "[ ] PATCH"
+        ],
+        "explanation": "Đáp án đúng là 'POST'. Tài liệu đã viết: 'POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa. POST thì không.'",
+        "sourceExcerpt": "POST để gửi dữ liệu tạo mới, PUT để thay thế tài nguyên, PATCH để sửa một phần, DELETE để xóa. POST thì không."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP có thể hoạt động trên các cổng nào?",
+        "options": [
+          "[x] Cổng 80 và 443",
+          "[ ] Cổng 80 và 8080",
+          "[ ] Cổng 443 và 8080",
+          "[ ] Cổng 443 và 4443"
+        ],
+        "explanation": "Đáp án đúng là 'Cổng 80 và 443'. Tài liệu đã viết: 'HTTP (HyperText Transfer Protocol) hoạt động theo mặc định trên cổng TCP 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443.'",
+        "sourceExcerpt": "HTTP (HyperText Transfer Protocol) hoạt động theo mặc định trên cổng TCP 80, còn HTTPS (HTTP có mã hóa TLS) dùng cổng 443."
+      },
+      {
+        "type": "SINGLE",
+        "content": "Tên giao thức HTTPS được tạo ra từ việc thêm gì vào HTTP?",
+        "options": [
+          "[ ] HTTPS",
+          "[x] TLS",
+          "[ ] SSL",
+          "[ ] SSH"
+        ],
+        "explanation": "Đáp án đúng là 'TLS'. Tài liệu đã viết: 'HTTPS (HTTP có mã hóa TLS) dùng cổng 443.'",
+        "sourceExcerpt": "HTTPS (HTTP có mã hóa TLS) dùng cổng 443."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 nén header giúp cải thiện hiệu suất như thế nào?",
+        "options": [
+          "[ ] Tăng tốc độ gửi yêu cầu",
+          "[x] Giảm lượng dữ liệu cần gửi",
+          "[ ] Tăng tốc độ nhận yêu cầu",
+          "[ ] Giảm lượng dữ liệu cần nhận"
+        ],
+        "explanation": "Đáp án đúng là 'Giảm lượng dữ liệu cần gửi'. Tài liệu đã viết: 'HTTP/2 nén header, nhờ đó nhanh hơn HTTP/1.1.'",
+        "sourceExcerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing) và nén header, nhờ đó nhanh hơn HTTP/1.1."
+      },
+      {
+        "type": "SINGLE",
+        "content": "Mã trạng thái 404 Not Found được sử dụng để xác nhận điều gì?",
+        "options": [
+          "[x] Đã không tìm thấy yêu cầu",
+          "[ ] Đã nhận yêu cầu và xử lý thành công",
+          "[ ] Đã không xác thực yêu cầu",
+          "[ ] Đã không nhận yêu cầu"
+        ],
+        "explanation": "Đáp án đúng là 'Đã không tìm thấy yêu cầu'. Tài liệu đã viết: 'Nhóm 4xx là lỗi phía client (400 Bad Request, 401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found).'",
+        "sourceExcerpt": "Nhóm 4xx là lỗi phía client (400 Bad Request, 401 Unauthorized khi chưa xác thực, 403 Forbidden khi đã xác thực nhưng không có quyền, 404 Not Found)."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP/2 có ưu điểm gì so với phiên bản HTTP/1.1?",
+        "options": [
+          "[x] Gửi nhiều request song song trên một kết nối TCP",
+          "[ ] Gửi một request trên nhiều kết nối TCP",
+          "[ ] Gửi nhiều request song song trên nhiều kết nối TCP",
+          "[ ] Gửi một request trên một kết nối TCP"
+        ],
+        "explanation": "Đáp án đúng là 'Gửi nhiều request song song trên một kết nối TCP'. Tài liệu đã viết: 'HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing)'",
+        "sourceExcerpt": "HTTP/2 gửi nhiều request song song trên một kết nối TCP (multiplexing)."
+      },
+      {
+        "type": "SINGLE",
+        "content": "Mã trạng thái 200 OK được sử dụng để xác nhận điều gì?",
+        "options": [
+          "[x] Đã nhận yêu cầu và xử lý thành công",
+          "[ ] Đã không nhận yêu cầu",
+          "[ ] Đã không tìm thấy yêu cầu",
+          "[ ] Đã không xác thực yêu cầu"
+        ],
+        "explanation": "Đáp án đúng là 'Đã nhận yêu cầu và xử lý thành công'. Tài liệu đã viết: 'Nhóm 2xx là thành công (200 OK, 201 Created).'",
+        "sourceExcerpt": "Nhóm 2xx là thành công (200 OK, 201 Created)."
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP là một giao thức không trạng thái. Điều này có nghĩa là?",
+        "options": [
+          "[x] Server không nhớ các request trước đó",
+          "[ ] Client không nhớ các request trước đó",
+          "[ ] Server tự nhớ các request trước đó",
+          "[ ] Client tự nhớ các request trước đó"
+        ],
+        "explanation": "Đáp án đúng là 'Server không nhớ các request trước đó'. Tài liệu đã viết: 'HTTP là giao thức không trạng thái (stateless): mỗi request độc lập, server không tự nhớ các request trước đó'",
+        "sourceExcerpt": "HTTP là giao thức không trạng thái (stateless): mỗi request độc lập, server không tự nhớ các request trước đó;"
+      },
+      {
+        "type": "SINGLE",
+        "content": "HTTP hoạt động theo mô hình yêu cầu-đáp lại. Điều này được mô tả bằng từ nào?",
+        "options": [
+          "[ ] Mô hình yêu cầu-đáp lại",
+          "[ ] Mô hình gửi-đáp lại",
+          "[ ] Mô hình gửi-đón",
+          "[x] Mô hình yêu cầu-đón"
+        ],
+        "explanation": "Đáp án đúng là 'Mô hình yêu cầu-đáp lại'. Tài liệu đã mô tả mô hình yêu cầu-đáp lại của HTTP như sau: 'HTTP hoạt động theo mô hình yêu cầu-đáp lại: client gửi một request, server trả về một response.'",
+        "sourceExcerpt": "HTTP hoạt động theo mô hình yêu cầu-đáp lại: client gửi một request, server trả về một response."
+      }
+    ]
+  }
+]

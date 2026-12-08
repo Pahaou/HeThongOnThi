@@ -35,7 +35,19 @@ export function WeaknessCard({ courseId }: { courseId: string }) {
   }
 
   if (error) return <p className="error small">{error}</p>
-  if (!rec) return <div className="card muted">Đang phân tích điểm yếu...</div>
+  // Cùng khung với thẻ thật (tiêu đề, một dòng, nút) để phần bên dưới dịch ít nhất khi dữ liệu về
+  if (!rec)
+    return (
+      <div className="card stack weakness-card" aria-busy="true">
+        <div className="chapter-head">
+          <h2>Gợi ý ôn theo điểm yếu</h2>
+        </div>
+        <p className="muted">Đang phân tích điểm yếu...</p>
+        <div>
+          <button disabled>Ôn theo điểm yếu</button>
+        </div>
+      </div>
+    )
 
   return (
     <div className="card stack weakness-card">

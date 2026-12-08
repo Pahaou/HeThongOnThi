@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import { LEVEL_LABEL, type Attempt, type CourseStats } from '../lib/practice'
 import { DIFFICULTY_LABEL } from '../lib/questions'
+import { ArrowLeft } from 'lucide-react'
 
 export function StatsPage() {
   const { slug = '' } = useParams()
@@ -49,7 +50,7 @@ export function StatsPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${course.slug}/practice`}>← Ôn tập và thi thử</Link>
+            <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
           <h1>Năng lực của tôi</h1>
           <p className="muted small">{course.title}</p>

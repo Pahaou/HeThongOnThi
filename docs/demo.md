@@ -18,9 +18,14 @@ Chạy trên cụm production ở máy cá nhân ([trien-khai.md, mục 3b](trie
    docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/prisma/seed.js
    ```
 3. Kiểm tra `curl -k https://localhost/api/health` trả `{"status":"ok"}`.
-4. Nếu dùng AI chạy trên máy (`AI_PROVIDER=ollama`): kiểm tra Ollama đang chạy (biểu tượng ở khay hệ thống, hoặc `curl http://localhost:11434/api/version`), rồi nạp model trước bằng `ollama run qwen2.5:3b "xin chào"`. Lần nạp đầu mất khoảng 40 giây; nạp trước để lúc demo AI trả lời trong 2–3 giây.
-5. Mở 2 cửa sổ trình duyệt khác nhau (ví dụ Chrome thường và Chrome ẩn danh): một cho học viên, một cho giảng viên.
-6. Muốn demo lại từ đầu hoàn toàn (học viên chưa ghi danh, chưa có lịch sử ôn): xem lệnh `down -v` ở mục 3b của runbook.
+4. Kiểm tra `GEMINI_API_KEY` đã đặt trong `.env.prod` (không có key thì AI dùng phương án dự phòng) và máy có mạng. Gói miễn phí chỉ dùng với dữ liệu mẫu; hạn mức xem https://aistudio.google.com/rate-limit.
+5. Sinh sẵn cache giải thích cho đề thi thử mẫu (chạy lại thì bỏ qua câu đã có):
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend node dist-seed/scripts/ai-warmup.js
+   ```
+   Seed ở bước 2 cũng tạo sẵn dữ liệu cho phần AI: học viên mẫu đã ghi danh, một **bộ câu cá nhân**, một **đề thi thử AI đã nộp** ("Đề AI: 3 câu HTML và HTTP (mẫu)") và một **kỳ thi đã đóng** ("Kiểm tra 15 phút (đã đóng, mẫu)").
+6. Mở 2 cửa sổ trình duyệt khác nhau (ví dụ Chrome thường và Chrome ẩn danh): một cho học viên, một cho giảng viên.
+7. Muốn demo lại từ đầu hoàn toàn (học viên chưa ghi danh, chưa có lịch sử ôn): xem lệnh `down -v` ở mục 3b của runbook.
 
 ## Các bước
 
@@ -37,7 +42,19 @@ Chạy trên cụm production ở máy cá nhân ([trien-khai.md, mục 3b](trie
 | 9 | 1′ | Học viên | Chuyển sang tab/ứng dụng khác rồi quay lại | Cảnh báo trên màn hình thí sinh, màn giám thị tăng số vi phạm ngay |
 | 10 | 1′ | Giảng viên | Trên màn giám thị đổi **Phân xử** sang "Nghi vấn"; ở trang chi tiết kỳ thi mở **Nhật ký** và **Gia hạn** | Nhật ký từng sự kiện; gia hạn khi thí sinh mất kết nối |
 | 11 | 1′ | Học viên | **Nộp bài** | Chấm qua hàng đợi; điểm chỉ công bố khi kỳ thi đóng |
-| 12 | 1′ | Giảng viên | **Ngân hàng câu hỏi** → **Nhập từ Excel** (có **file mẫu**) và **✦ Tạo bằng AI** | Câu do AI tạo vào trạng thái "Chờ duyệt (AI)", giảng viên duyệt mới dùng |
+| 12 | 1′ | Giảng viên | **Ngân hàng câu hỏi** → **Nhập từ Excel** (có **file mẫu**) và **✦ Tạo bằng AI** | Câu do AI tạo vào trạng thái "Chờ duyệt (AI)" kèm đoạn căn cứ, giảng viên duyệt mới dùng |
+
+### Phần AI theo vai trò (thêm 6–8 phút, tùy thời gian)
+
+| # | Thời lượng | Vai trò | Làm gì | Điều cần chỉ ra |
+|---|---|---|---|---|
+| A1 | 1′ | Giảng viên | Ngân hàng câu hỏi → **✦ AI rà soát**, lọc **Có cảnh báo**, chọn nhiều câu → **Duyệt** | AI chỉ cảnh báo; giảng viên quyết định; câu chưa hợp lệ bị giữ lại |
+| A2 | 1′ | Giảng viên | Đề thi thử → **✦ AI đề xuất ma trận** → bảng **Kho có**, **Sinh bù bằng AI** | AI đề xuất, server kiểm tra và đếm kho thật |
+| A3 | 1′ | Giảng viên | Kỳ thi "Kiểm tra 15 phút (đã đóng, mẫu)" → **Tóm tắt bằng AI** | Số liệu server tính, AI chỉ diễn giải, không nhận tên thí sinh |
+| A4 | 1′ | Học viên | Ôn tập → **✦ Bộ câu của tôi (AI)** → **Xem câu**, **Đề xuất cho giảng viên** | Câu cá nhân chỉ mình thấy, nhãn "chưa kiểm duyệt"; giảng viên thấy bản đề xuất trong hàng chờ duyệt |
+| A5 | 1′ | Học viên | Ôn tập → **Đề thi thử theo yêu cầu (AI)**: "10 câu, 15 phút, HTML" → làm vài câu → mở trợ lý AI | Đề chọn câu bằng thuật toán; **đang làm đề tính giờ thì AI khóa** |
+| A6 | 1′ | Học viên | Mở "Đề AI: 3 câu HTML và HTTP (mẫu)" ở **Lịch sử làm bài** → **Phân tích bằng AI** | Kế hoạch 7 ngày chỉ trỏ tới bài học/đề có thật |
+| A7 | 1′ | Học viên | Mở một bài học → **Hỏi trợ lý AI**, tích "Hỏi kèm bài học đang xem" | Lịch sử chat lưu lại; ngữ cảnh do server lấy sau khi kiểm tra quyền |
 
 ## Khi có sự cố trong lúc demo
 

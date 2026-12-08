@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/auth-context'
+import { CourseCover } from '../components/CourseCover'
 import { CourseOutline } from '../components/CourseOutline'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import { formatDuration, type CourseDetail } from '../lib/courses'
+import { subjectOf } from '../lib/subjects'
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams()
@@ -77,8 +79,9 @@ export function CourseDetailPage() {
   }
 
   return (
-    <section className="course-detail">
-      <div className="card stack">
+    <section className="course-detail" style={{ '--c': subjectOf(course.slug).color } as React.CSSProperties}>
+      <div className="card stack course-hero">
+        <CourseCover slug={course.slug} />
         <div>
           {!course.published && <p className="badge">Bản nháp, chỉ bạn thấy</p>}
           <h1>{course.title}</h1>

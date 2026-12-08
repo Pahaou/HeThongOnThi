@@ -1,44 +1,49 @@
 import {
   BadRequestException,
   ForbiddenException,
-  HttpException,
-  HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { JwtPayload } from '../auth/auth.types';
 import { canManageCourse } from '../courses/course-access';
 import {
   AiCallStatus,
   AiFeature,
   QuestionSource,
+  QuestionType,
   QuestionStatus,
 } from '../generated/prisma/client';
 import { assertLearner } from '../practice/learner-access';
+import { MAX_PAPER_QUESTIONS } from '../practice/dto/practice.dto';
+import { loadPools, poolKey } from '../practice/question-pool';
 import { PracticeService } from '../practice/practice.service';
 import { StatsService } from '../practice/stats.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { normalizeContent } from '../questions/normalize';
 import { validateOptions } from '../questions/question-rules';
 import {
   AI_CLIENT,
   type AiClient,
+  AiInvalidOutputError,
   AiUnavailableError,
   type AiUsageInfo,
 } from './ai-client';
-import { GenerateQuestionsDto } from './dto/ai.dto';
+import * as tasks from './ai-tasks';
+import { AiUsageService } from './ai-usage.service';
+import {
+  FillGapDto,
+  GenerateQuestionsDto,
+  ReviewQuestionsDto,
+  SuggestBlueprintDto,
+} from './dto/ai.dto';
 import { fallbackAdvice, pickWeaknessQuestions } from './weakness';
 
-// Lượt gọi AI tối đa mỗi người trong 24 giờ (đổi bằng biến môi trường)
-const DEFAULT_LIMITS: Record<AiFeature, number> = {
-  GENERATE_QUESTIONS: 20,
-  EXPLAIN: 30,
-  ADVICE: 10,
-};
 const MAX_SOURCE_CHARS = 60_000;
 const RECOMMEND_COUNT = 10;
+const REVIEW_BATCH = 20;
+const FILL_BATCH = 10;
 
 export interface ExplainResult {
   source: 'AI' | 'FALLBACK';
@@ -49,25 +54,13 @@ export interface ExplainResult {
 
 @Injectable()
 export class AiService {
-  private readonly limits: Record<AiFeature, number>;
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
     private readonly practice: PracticeService,
     @Inject(AI_CLIENT) private readonly ai: AiClient,
-    config: ConfigService,
-  ) {
-    const num = (key: string, d: number) => Number(config.get(key) ?? d) || d;
-    this.limits = {
-      GENERATE_QUESTIONS: num(
-        'AI_LIMIT_GENERATE',
-        DEFAULT_LIMITS.GENERATE_QUESTIONS,
-      ),
-      EXPLAIN: num('AI_LIMIT_EXPLAIN', DEFAULT_LIMITS.EXPLAIN),
-      ADVICE: num('AI_LIMIT_ADVICE', DEFAULT_LIMITS.ADVICE),
-    };
-  }
+    private readonly usage: AiUsageService,
+  ) {}
 
   // ---------- 1. Sinh câu hỏi từ tài liệu ----------
 
@@ -131,18 +124,38 @@ export class AiService {
       );
     }
 
-    await this.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
+    await this.usage.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
+    // Few-shot: vài câu đã duyệt cùng chủ đề làm mẫu (ngân hàng chung, không lấy câu cá nhân)
+    const examples = await this.prisma.question.findMany({
+      where: {
+        topicId: topic.id,
+        status: QuestionStatus.ACTIVE,
+        ownerId: null,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 3,
+      select: {
+        type: true,
+        content: true,
+        options: {
+          orderBy: { position: 'asc' },
+          select: { content: true, isCorrect: true },
+        },
+      },
+    });
     let result;
     try {
-      result = await this.ai.generateQuestions({
+      result = await tasks.generateQuestions(this.ai, {
         topicName: topic.name,
         difficulty: dto.difficulty,
         count: dto.count,
         text,
         pdfBase64,
+        types: dto.types,
+        examples,
       });
     } catch (e) {
-      await this.log(
+      await this.usage.log(
         actor.sub,
         AiFeature.GENERATE_QUESTIONS,
         AiCallStatus.FAILED,
@@ -157,11 +170,28 @@ export class AiService {
       throw e;
     }
 
-    const valid = result.questions.filter(
-      (q) => q.content.trim() && validateOptions(q.type, q.options) === null,
+    // Sai luật phương án hoặc sai loại được chọn: bỏ
+    const allowed = new Set(dto.types ?? Object.values(QuestionType));
+    const valid = result.items.filter(
+      (q) =>
+        q.content.trim() &&
+        allowed.has(q.type) &&
+        validateOptions(q.type, q.options) === null,
     );
+    // Trùng với câu đã có trong ngân hàng của khóa, hoặc trùng nhau trong cùng lượt: bỏ
+    const existing = await this.prisma.question.findMany({
+      where: { courseId, ownerId: null },
+      select: { content: true },
+    });
+    const seen = new Set(existing.map((q) => normalizeContent(q.content)));
+    const fresh = valid.filter((q) => {
+      const key = normalizeContent(q.content);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     await this.prisma.$transaction(
-      valid.map((q) =>
+      fresh.map((q) =>
         this.prisma.question.create({
           data: {
             courseId,
@@ -172,6 +202,7 @@ export class AiService {
             difficulty: dto.difficulty,
             content: q.content.trim(),
             explanation: q.explanation.trim(),
+            sourceExcerpt: q.sourceExcerpt.trim().slice(0, 2000) || null,
             source: QuestionSource.AI,
             // Chờ giảng viên duyệt mới vào ngân hàng chính thức
             status: QuestionStatus.DRAFT,
@@ -186,16 +217,386 @@ export class AiService {
         }),
       ),
     );
-    await this.log(
+    await this.usage.log(
       actor.sub,
       AiFeature.GENERATE_QUESTIONS,
       AiCallStatus.SUCCESS,
       result.usage,
     );
     return {
-      created: valid.length,
-      skipped: result.questions.length - valid.length,
+      created: fresh.length,
+      // Câu sai cấu trúc (bị loại khi kiểm tra schema), sai luật phương án hoặc sai loại
+      skipped: result.rejected + result.items.length - valid.length,
+      duplicates: valid.length - fresh.length,
     };
+  }
+
+  // ---------- 1b. AI rà soát câu hỏi (FR-23) ----------
+
+  /**
+   * Gắn cờ cảnh báo cho câu chờ duyệt / câu nhập từ Excel. Chỉ là cảnh báo:
+   * giảng viên vẫn duyệt được mọi câu, kể cả khi AI lỗi.
+   */
+  async reviewQuestions(
+    actor: JwtPayload,
+    courseId: string,
+    dto: ReviewQuestionsDto,
+  ) {
+    await this.assertManage(actor, courseId);
+    const bankWhere = { courseId, ownerId: null } as const;
+    const questions = await this.prisma.question.findMany({
+      where: dto.questionIds?.length
+        ? { ...bankWhere, id: { in: dto.questionIds } }
+        : {
+            ...bankWhere,
+            OR: [
+              { status: QuestionStatus.DRAFT },
+              { source: QuestionSource.IMPORT, status: QuestionStatus.ACTIVE },
+            ],
+            // Chưa rà, hoặc rà bằng model khác
+            NOT: { aiReview: { model: this.ai.model } },
+          },
+      orderBy: { createdAt: 'desc' },
+      take: REVIEW_BATCH,
+      include: { options: { orderBy: { position: 'asc' } } },
+    });
+    if (
+      dto.questionIds?.length &&
+      questions.length !== dto.questionIds.length
+    ) {
+      throw new NotFoundException('Có câu hỏi không thuộc khóa học này');
+    }
+    if (questions.length === 0) return { reviewed: 0, flagged: 0, rejected: 0 };
+
+    // Câu đang dùng cùng chủ đề, để AI phát hiện trùng ý (giới hạn cho vừa prompt)
+    const bank = await this.prisma.question.findMany({
+      where: {
+        ...bankWhere,
+        status: QuestionStatus.ACTIVE,
+        topicId: { in: [...new Set(questions.map((q) => q.topicId))] },
+        id: { notIn: questions.map((q) => q.id) },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 60,
+      select: { content: true },
+    });
+
+    await this.usage.assertQuota(actor.sub, AiFeature.REVIEW_QUESTIONS);
+    let result;
+    try {
+      result = await tasks.reviewQuestions(this.ai, {
+        questions: questions.map((q) => ({
+          type: q.type,
+          content: q.content,
+          options: q.options,
+        })),
+        bank: bank.map((b) => b.content),
+      });
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.REVIEW_QUESTIONS,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn duyệt câu hỏi bình thường được.`,
+        );
+      }
+      throw e;
+    }
+
+    // Mỗi câu lấy kết quả đầu tiên có index hợp lệ; index lạ hoặc lặp thì bỏ
+    const byIndex = new Map<number, tasks.ReviewItem>();
+    let rejected = result.rejected;
+    for (const item of result.items) {
+      const ok = item.index >= 1 && item.index <= questions.length;
+      if (!ok || byIndex.has(item.index)) rejected++;
+      else byIndex.set(item.index, item);
+    }
+    await this.prisma.$transaction(
+      [...byIndex].map(([index, item]) => {
+        const data = {
+          flags: [...new Set(item.flags)],
+          note: item.note.trim().slice(0, 1000),
+          model: result.usage.model,
+        };
+        const questionId = questions[index - 1].id;
+        return this.prisma.aiQuestionReview.upsert({
+          where: { questionId },
+          create: { questionId, ...data },
+          update: data,
+        });
+      }),
+    );
+    await this.usage.log(
+      actor.sub,
+      AiFeature.REVIEW_QUESTIONS,
+      AiCallStatus.SUCCESS,
+      result.usage,
+    );
+    return {
+      reviewed: byIndex.size,
+      flagged: [...byIndex.values()].filter((i) => i.flags.length > 0).length,
+      rejected,
+    };
+  }
+
+  // ---------- 1c. AI bổ sung giải thích còn thiếu (FR-25) ----------
+
+  /**
+   * Viết giải thích cho tối đa 10 câu ngân hàng chưa có giải thích. Kết quả
+   * chỉ là đề xuất (suggested_explanation), giảng viên bấm dùng mới thay vào.
+   */
+  async fillExplanations(
+    actor: JwtPayload,
+    courseId: string,
+    dto: ReviewQuestionsDto,
+  ) {
+    await this.assertManage(actor, courseId);
+    const questions = await this.prisma.question.findMany({
+      where: {
+        courseId,
+        ownerId: null,
+        status: { in: [QuestionStatus.DRAFT, QuestionStatus.ACTIVE] },
+        explanation: '',
+        suggestedExplanation: null,
+        ...(dto.questionIds?.length ? { id: { in: dto.questionIds } } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: FILL_BATCH,
+      include: {
+        options: { orderBy: { position: 'asc' } },
+        lesson: { select: { title: true, content: true } },
+      },
+    });
+    if (questions.length === 0) return { suggested: 0, rejected: 0 };
+
+    await this.usage.assertQuota(actor.sub, AiFeature.FILL_EXPLANATIONS);
+    let result;
+    try {
+      result = await tasks.fillExplanations(this.ai, {
+        questions: questions.map((q) => ({
+          content: q.content,
+          options: q.options,
+          lesson: q.lesson ?? undefined,
+        })),
+      });
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.FILL_EXPLANATIONS,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn có thể tự viết giải thích hoặc thử lại sau.`,
+        );
+      }
+      throw e;
+    }
+
+    const byIndex = new Map<number, string>();
+    let rejected = result.rejected;
+    for (const item of result.items) {
+      const text = item.explanation.trim();
+      const ok = item.index >= 1 && item.index <= questions.length && text;
+      if (!ok || byIndex.has(item.index)) rejected++;
+      else byIndex.set(item.index, text.slice(0, 2000));
+    }
+    await this.prisma.$transaction(
+      [...byIndex].map(([index, text]) =>
+        this.prisma.question.updateMany({
+          // Giảng viên vừa tự viết giải thích trong lúc chờ AI thì không đè
+          where: { id: questions[index - 1].id, explanation: '' },
+          data: { suggestedExplanation: text },
+        }),
+      ),
+    );
+    await this.usage.log(
+      actor.sub,
+      AiFeature.FILL_EXPLANATIONS,
+      AiCallStatus.SUCCESS,
+      result.usage,
+    );
+    return { suggested: byIndex.size, rejected };
+  }
+
+  // ---------- 1d. AI đề xuất ma trận đề (FR-26) ----------
+
+  /**
+   * AI đề xuất ma trận; server kiểm tra (chủ đề có thật, số câu dương, không
+   * trùng cặp, không vượt giới hạn) rồi đếm câu ACTIVE để báo chỗ thiếu.
+   * Không lưu gì: giảng viên xem, sửa rồi tự lưu thành đề thi thử.
+   */
+  async suggestBlueprint(
+    actor: JwtPayload,
+    courseId: string,
+    dto: SuggestBlueprintDto,
+  ) {
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      include: {
+        topics: { orderBy: { name: 'asc' } },
+        chapters: {
+          orderBy: { position: 'asc' },
+          include: {
+            lessons: { orderBy: { position: 'asc' }, select: { title: true } },
+          },
+        },
+      },
+    });
+    if (!course) throw new NotFoundException('Không tìm thấy khóa học');
+    if (!canManageCourse(course, actor)) {
+      throw new ForbiddenException(
+        'Bạn không phải giảng viên của khóa học này',
+      );
+    }
+    if (course.topics.length === 0) {
+      throw new BadRequestException('Khóa học chưa có chủ đề nào');
+    }
+    const pools = await loadPools(this.prisma, courseId);
+    const available = (topicId: string, d: string) =>
+      pools.get(poolKey(topicId, d))?.length ?? 0;
+    const totalQuestions = dto.totalQuestions ?? 30;
+    const durationMin = dto.durationMin ?? 45;
+
+    await this.usage.assertQuota(actor.sub, AiFeature.SUGGEST_BLUEPRINT);
+    let suggestion: tasks.BlueprintSuggestion;
+    let usage: AiUsageInfo;
+    try {
+      ({ data: suggestion, usage } = await tasks.suggestBlueprint(this.ai, {
+        courseTitle: course.title,
+        outline: course.chapters.map((c) => ({
+          chapter: c.title,
+          lessons: c.lessons.map((l) => l.title),
+        })),
+        topics: course.topics.map((t) => ({
+          name: t.name,
+          EASY: available(t.id, 'EASY'),
+          MEDIUM: available(t.id, 'MEDIUM'),
+          HARD: available(t.id, 'HARD'),
+        })),
+        goal: dto.goal?.trim() ?? '',
+        totalQuestions,
+        durationMin,
+      }));
+      checkSuggestion(suggestion);
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.SUGGEST_BLUEPRINT,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn có thể tự lập ma trận đề.`,
+        );
+      }
+      throw e;
+    }
+
+    const byName = new Map(
+      course.topics.map((t) => [normalizeContent(t.name), t]),
+    );
+    const rules = suggestion.rules.map((r) => {
+      const topic = byName.get(normalizeContent(r.topic))!;
+      return {
+        topicId: topic.id,
+        topicName: topic.name,
+        difficulty: r.difficulty,
+        count: r.count,
+        available: available(topic.id, r.difficulty),
+      };
+    });
+    await this.usage.log(
+      actor.sub,
+      AiFeature.SUGGEST_BLUEPRINT,
+      AiCallStatus.SUCCESS,
+      usage,
+    );
+    return {
+      title: suggestion.title.trim().slice(0, 200) || 'Đề thi thử',
+      durationSec: suggestion.durationMin * 60,
+      rationale: suggestion.rationale.trim(),
+      rules,
+      shortage: rules
+        .filter((r) => r.available < r.count)
+        .map((r) => ({ ...r, missing: r.count - r.available })),
+    };
+
+    /** Đề xuất phải dùng đúng chủ đề của khóa và đủ điều kiện lưu thành đề */
+    function checkSuggestion(s: tasks.BlueprintSuggestion) {
+      const bad = (why: string) => {
+        throw new AiInvalidOutputError(
+          `AI đề xuất ma trận không hợp lệ (${why})`,
+        );
+      };
+      const names = new Set(
+        course!.topics.map((t) => normalizeContent(t.name)),
+      );
+      if (s.rules.length === 0) bad('không có dòng nào');
+      const keys = new Set<string>();
+      for (const r of s.rules) {
+        if (!names.has(normalizeContent(r.topic)))
+          bad(`chủ đề lạ "${r.topic}"`);
+        if (r.count < 1 || r.count > 100) bad(`số câu ${r.count}`);
+        const key = `${normalizeContent(r.topic)}|${r.difficulty}`;
+        if (keys.has(key)) bad('trùng chủ đề và độ khó');
+        keys.add(key);
+      }
+      const total = s.rules.reduce((n, r) => n + r.count, 0);
+      if (total > MAX_PAPER_QUESTIONS) bad(`tổng ${total} câu`);
+      if (s.durationMin < 1 || s.durationMin > 180)
+        bad(`${s.durationMin} phút`);
+    }
+  }
+
+  /**
+   * Sinh bù câu cho ô thiếu của ma trận: dùng nội dung các bài học của khóa
+   * làm tài liệu, đi qua đúng luồng sinh câu hỏi (vào DRAFT, loại trùng).
+   */
+  async fillGap(actor: JwtPayload, courseId: string, dto: FillGapDto) {
+    await this.assertManage(actor, courseId);
+    const lessons = await this.prisma.lesson.findMany({
+      where: { chapter: { courseId }, content: { not: '' } },
+      orderBy: [{ chapter: { position: 'asc' } }, { position: 'asc' }],
+      select: { title: true, content: true },
+    });
+    const text = lessons
+      .map((l) => `## ${l.title}\n${l.content}`)
+      .join('\n\n')
+      .slice(0, MAX_SOURCE_CHARS);
+    if (!text.trim()) {
+      throw new BadRequestException(
+        'Khóa học chưa có nội dung bài học để AI dựa vào; hãy dùng "Tạo bằng AI" với tài liệu',
+      );
+    }
+    return this.generateQuestions(actor, courseId, {
+      topicId: dto.topicId,
+      difficulty: dto.difficulty,
+      count: dto.count,
+      text,
+    });
+  }
+
+  private async assertManage(actor: JwtPayload, courseId: string) {
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+    });
+    if (!course) throw new NotFoundException('Không tìm thấy khóa học');
+    if (!canManageCourse(course, actor)) {
+      throw new ForbiddenException(
+        'Bạn không phải giảng viên của khóa học này',
+      );
+    }
+    return course;
   }
 
   // ---------- 2. Giải thích đáp án ----------
@@ -232,8 +633,8 @@ export class AiService {
       );
     }
 
-    // Chỉ dùng lại giải thích của đúng model đang chạy: đổi model (vd. AI trên máy sang Claude) thì giải thích lại
-    if (question.aiExplanation?.model === this.ai.model) {
+    // Chỉ dùng lại giải thích của đúng model đang chạy: đổi model thì giải thích lại
+    if (question.aiExplanation?.model === this.ai.fastModel) {
       return { source: 'AI', content: question.aiExplanation.content };
     }
     const fallback = (note: string): ExplainResult => ({
@@ -249,11 +650,11 @@ export class AiService {
         .join('\n\n'),
     });
 
-    if (!(await this.withinQuota(user.sub, AiFeature.EXPLAIN))) {
+    if (!(await this.usage.withinQuota(user.sub, AiFeature.EXPLAIN))) {
       return fallback('Bạn đã dùng hết lượt giải thích AI hôm nay');
     }
     try {
-      const result = await this.ai.explain({
+      const result = await tasks.explain(this.ai, {
         question: question.content,
         options: question.options.map((o) => ({
           content: o.content,
@@ -262,13 +663,13 @@ export class AiService {
         teacherExplanation: question.explanation,
         lesson: question.lesson ?? undefined,
       });
-      const cached = { content: result.text, model: this.ai.model };
+      const cached = { content: result.text, model: result.usage.model };
       await this.prisma.aiExplanation.upsert({
         where: { questionId },
         create: { questionId, ...cached },
         update: cached,
       });
-      await this.log(
+      await this.usage.log(
         user.sub,
         AiFeature.EXPLAIN,
         AiCallStatus.SUCCESS,
@@ -277,7 +678,7 @@ export class AiService {
       return { source: 'AI', content: result.text };
     } catch (e) {
       if (!(e instanceof AiUnavailableError)) throw e;
-      await this.log(
+      await this.usage.log(
         user.sub,
         AiFeature.EXPLAIN,
         AiCallStatus.FALLBACK,
@@ -308,14 +709,14 @@ export class AiService {
 
     let advice: { source: 'AI' | 'FALLBACK'; text: string };
     const noData = overview.total.answered === 0;
-    if (noData || !(await this.withinQuota(user.sub, AiFeature.ADVICE))) {
+    if (noData || !(await this.usage.withinQuota(user.sub, AiFeature.ADVICE))) {
       advice = {
         source: 'FALLBACK',
         text: fallbackAdvice(weakTopics, unresolvedWrong),
       };
     } else {
       try {
-        const r = await this.ai.advise({
+        const r = await tasks.advise(this.ai, {
           courseTitle: course.title,
           weakTopics: weakTopics.map((t) => ({
             name: t.name,
@@ -324,7 +725,7 @@ export class AiService {
           })),
           unresolvedWrong,
         });
-        await this.log(
+        await this.usage.log(
           user.sub,
           AiFeature.ADVICE,
           AiCallStatus.SUCCESS,
@@ -333,7 +734,7 @@ export class AiService {
         advice = { source: 'AI', text: r.text };
       } catch (e) {
         if (!(e instanceof AiUnavailableError)) throw e;
-        await this.log(
+        await this.usage.log(
           user.sub,
           AiFeature.ADVICE,
           AiCallStatus.FALLBACK,
@@ -403,54 +804,14 @@ export class AiService {
     return { overview, unresolvedWrong, questionIds };
   }
 
-  private async withinQuota(
-    userId: string,
-    feature: AiFeature,
-  ): Promise<boolean> {
-    // Chỉ lượt AI trả lời thành công mới bị trừ: AI lỗi hay chưa bật (dự phòng) thì không,
-    // kẻo mỗi lần mở trang lúc AI tắt đã tiêu hết lượt của ngày
-    const used = await this.prisma.aiUsage.count({
-      where: {
-        userId,
-        feature,
-        status: AiCallStatus.SUCCESS,
-        createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-      },
-    });
-    return used < this.limits[feature];
-  }
-
-  private async assertQuota(userId: string, feature: AiFeature) {
-    if (!(await this.withinQuota(userId, feature))) {
-      throw new HttpException(
-        `Bạn đã dùng hết ${this.limits[feature]} lượt AI trong 24 giờ, hãy thử lại sau`,
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-  }
-
-  private async log(
-    userId: string,
-    feature: AiFeature,
-    status: AiCallStatus,
-    usage?: AiUsageInfo,
-    error?: unknown,
-  ) {
-    await this.prisma.aiUsage.create({
-      data: {
-        userId,
-        feature,
-        status,
-        inputTokens: usage?.inputTokens ?? 0,
-        outputTokens: usage?.outputTokens ?? 0,
-        error: error instanceof Error ? error.message.slice(0, 500) : undefined,
-      },
-    });
-  }
-
   /** Trạng thái AI cho giao diện (có cấu hình không, model nào) */
   status() {
-    return { available: this.ai.available, model: this.ai.model };
+    return {
+      available: this.ai.available,
+      model: this.ai.model,
+      fastModel: this.ai.fastModel,
+      webSearch: this.ai.webSearch,
+    };
   }
 }
 

@@ -4,6 +4,10 @@ import { clearLocal, loadLocal, markSynced, saveLocal, type LocalAnswer } from '
 import { api, ApiError } from '../lib/api'
 import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
+import { clearFlags, loadFlags, saveFlags } from '../lib/flags'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Flag } from 'lucide-react'
+import { isFlagKey, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, pickCurrent, shouldHandleExamKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
 import { LETTERS } from '../lib/questions'
 
@@ -46,6 +50,7 @@ export function ExamTakePage() {
   const flushing = useRef(false)
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null)
   const submitted = useRef(false)
+  const submitting_ = useRef(false)
 
   const serverNow = () => Date.now() + clockOffset.current
   const guard = useExamGuard(id, sessionId.current, view?.status === 'IN_PROGRESS' && !sessionLost, serverNow)
@@ -167,7 +172,8 @@ export function ExamTakePage() {
   }, [flush])
 
   const submit = useCallback(async () => {
-    if (submitted.current) return
+    if (submitted.current || submitting_.current) return // chặn nộp hai lần đồng bộ, không đợi render
+    submitting_.current = true
     setSubmitting(true)
     try {
       // Gửi hết câu còn chờ trước khi nộp; còn mất mạng thì đợi
@@ -180,6 +186,8 @@ export function ExamTakePage() {
         body: JSON.stringify({ sessionId: sessionId.current }),
       })
       setWaitingToSubmit(false)
+      clearFlags(id)
+      setConfirmOpen(false) // hết giờ tự nộp khi hộp thoại đang mở: đóng nó để thấy kết quả
       await applyServer(v)
       window.scrollTo({ top: 0 })
     } catch (e) {
@@ -192,6 +200,7 @@ export function ExamTakePage() {
         setError(e.message)
       }
     } finally {
+      submitting_.current = false
       setSubmitting(false)
     }
   }, [id, flush, applyServer])
@@ -237,6 +246,69 @@ export function ExamTakePage() {
     const timer = setInterval(tick, 1000)
     return () => clearInterval(timer)
   }, [deadline, submit])
+
+  // Phím tắt: một handler duy nhất; thêm phím mới bằng một nhánh nữa trong onKey.
+  const [flags, setFlags] = useState(() => loadFlags(id))
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  function toggleFlag(qid: string) {
+    const next = new Set(flags)
+    if (!next.delete(qid)) next.add(qid)
+    setFlags(next)
+    saveFlags(id, next)
+  }
+  const keyCtx = useRef<{ questions: ExamQuestion[]; choose: (q: ExamQuestion, optionId: string) => void; toggleFlag: (qid: string) => void; sessionLost: boolean; submitting: boolean; dialogOpen: boolean } | null>(null)
+  keyCtx.current = null // chỉ được gán lại ở lần render có đề đang làm; tránh ngữ cảnh cũ sau khi nộp/đóng/đang tải
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const ctx = keyCtx.current
+      if (
+        !ctx ||
+        !shouldHandleExamKey({
+          dialogOpen: ctx.dialogOpen,
+          inProgress: true,
+          submitting: ctx.submitting,
+          submitted: submitted.current,
+          sessionLost: ctx.sessionLost,
+          typing: isTypingTarget(document.activeElement),
+          modifier: e.ctrlKey || e.altKey || e.metaKey,
+          repeat: e.repeat,
+        })
+      )
+        return
+      const cards = [...document.querySelectorAll<HTMLElement>('article.question-card')]
+      const stickyBottom = document.querySelector('.exam-bar')?.getBoundingClientRect().bottom ?? 0
+      const cur = pickCurrent(
+        cards.findIndex((c) => c.contains(document.activeElement)),
+        cards.map((c) => c.getBoundingClientRect()),
+        stickyBottom,
+        window.innerHeight,
+      )
+      if (cur === -1) return
+      // Đang đứng trên ô chọn: để trình duyệt tự xử lý mũi tên (chuyển giữa các phương án)
+      const onChoice = document.activeElement instanceof HTMLInputElement && /^(radio|checkbox)$/.test(document.activeElement.type)
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !onChoice) {
+        const target = cards[nextQuestionIndex(cur, e.key, cards.length)]
+        if (!target) return
+        e.preventDefault()
+        target.focus({ preventScroll: true })
+        target.scrollIntoView({ block: 'start' })
+        return
+      }
+      const q = ctx.questions[cur]
+      if (q && isFlagKey(e.key)) {
+        e.preventDefault()
+        ctx.toggleFlag(q.questionId)
+        return
+      }
+      const idx = q ? optionIndexForKey(e.key, q.options.length) : null
+      if (q && idx !== null) {
+        e.preventDefault()
+        ctx.choose(q, q.options[idx].id)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   if (error && !view) {
     return (
@@ -318,10 +390,22 @@ export function ExamTakePage() {
     debounce.current = setTimeout(() => void flush(), DEBOUNCE_MS)
   }
 
+  if (inProgress) keyCtx.current = { questions: view.questions, choose, toggleFlag, sessionLost, submitting, dialogOpen: confirmOpen }
+
+  const flaggedCount = view.questions.filter((q) => flags.has(q.questionId)).length
+  const left = view.totalCount - answered
+  const confirmMsg =
+    (left > 0 ? `Còn ${left} câu chưa làm. ` : 'Bạn đã làm hết các câu. ') +
+    (flaggedCount > 0 ? `${flaggedCount} câu đang đánh dấu. ` : '') +
+    'Nộp rồi không sửa được.'
+  // Hộp thoại <dialog> không làm cửa sổ mất focus nên không cần guard.quietly như confirm() gốc.
   function confirmSubmit() {
-    const left = view!.totalCount - answered
-    const msg = left > 0 ? `Còn ${left} câu chưa làm. Vẫn nộp bài? Nộp rồi không sửa được.` : 'Nộp bài? Nộp rồi không sửa được.'
-    if (guard.quietly(() => confirm(msg))) void submit()
+    setConfirmOpen(true)
+  }
+  function doSubmit() {
+    setConfirmOpen(false)
+    if (submitting || sessionLost) return
+    void submit()
   }
 
   let saveText = ''
@@ -380,11 +464,9 @@ export function ExamTakePage() {
         <span>
           Đã làm {answered}/{view.totalCount}
         </span>
-        <span className={offline || sessionLost ? 'small error' : 'muted small'} aria-live="polite">
-          {saveText}
-        </span>
+        <SaveStatus text={saveText} className={offline || sessionLost ? 'small error' : 'muted small'} />
         {remaining !== null && (
-          <span className={remaining < 60 ? 'clock urgent' : 'clock'} aria-label="Thời gian còn lại">
+          <span className={remaining < 60 ? 'clock urgent final' : isWarningTime(remaining) ? 'clock urgent' : 'clock'} aria-label="Thời gian còn lại">
             ⏱ {formatClock(remaining)}
           </span>
         )}
@@ -393,9 +475,17 @@ export function ExamTakePage() {
         </button>
       </div>
 
+      <p className="muted small exam-keys-hint">Phím A–H chọn đáp án · ←/→ chuyển câu · M đánh dấu</p>
+      {inProgress && <ConfirmDialog open={confirmOpen} title="Nộp bài?" message={confirmMsg} confirmLabel="Nộp bài" onConfirm={doSubmit} onCancel={() => setConfirmOpen(false)} />}
+
       <nav className="card q-nav" aria-label="Chọn câu">
         {view.questions.map((q, i) => (
-          <a key={q.questionId} href={`#q-${i}`} className={q.selectedOptionIds.length ? 'filled' : undefined}>
+          <a
+            key={q.questionId}
+            href={`#q-${i}`}
+            onClick={() => document.getElementById(`q-${i}`)?.focus({ preventScroll: true })}
+            className={[q.selectedOptionIds.length ? 'filled' : '', flags.has(q.questionId) ? 'flagged' : ''].filter(Boolean).join(' ') || undefined}
+            aria-label={`Câu ${i + 1}${flags.has(q.questionId) ? ' (đã đánh dấu)' : ''}`}>
             {i + 1}
           </a>
         ))}
@@ -407,10 +497,13 @@ export function ExamTakePage() {
         const multi = q.type === 'MULTIPLE'
         const chosen = new Set(q.selectedOptionIds)
         return (
-          <article key={q.questionId} id={`q-${i}`} className="card question-card">
+          <article key={q.questionId} id={`q-${i}`} className="card question-card" tabIndex={-1}>
             <div className="question-meta">
               <strong>Câu {i + 1}</strong>
               {multi && <span className="badge">Chọn nhiều đáp án</span>}
+              <button type="button" className="secondary flag-btn" aria-pressed={flags.has(q.questionId)} onClick={() => toggleFlag(q.questionId)}>
+                <Flag size={14} aria-hidden /> Đánh dấu
+              </button>
             </div>
             <p className="question-content pre-line">{q.content}</p>
             <ul className="answer-list pick">
@@ -434,5 +527,19 @@ export function ExamTakePage() {
         )
       })}
     </section>
+  )
+}
+
+// Fade 150 ms mỗi khi nội dung đổi; không remount để transition chạy được
+function SaveStatus({ text, className }: { text: string; className: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    // Fade 150 ms mỗi lần chữ đổi; Web Animations chạy lại được kể cả khi animation trước chưa xong
+    ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
+  }, [text])
+  return (
+    <span ref={ref} className={`${className} fade-status`} aria-live="polite">
+      {text}
+    </span>
   )
 }

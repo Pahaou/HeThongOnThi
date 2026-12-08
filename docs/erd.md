@@ -36,6 +36,14 @@ erDiagram
     users ||--o{ ai_usages : "gọi AI"
     questions ||--o| ai_explanations : "cache giải thích"
 
+    users ||--o{ question_sets : "bộ câu cá nhân [GĐ7]"
+    question_sets ||--o{ questions : "câu cá nhân"
+    users ||--o{ questions : "owner (null = ngân hàng chung)"
+    questions ||--o| ai_question_reviews : "cờ rà soát [GĐ7]"
+    users ||--o{ chat_conversations : "trợ lý AI [GĐ7]"
+    chat_conversations ||--o{ chat_messages : has
+    users ||--o{ ai_reports : "nhận xét AI [GĐ7]"
+
     users {
         uuid id PK
         string email UK
@@ -249,7 +257,8 @@ erDiagram
     ai_usages {
         uuid id PK
         uuid user_id FK
-        enum feature "GENERATE_QUESTIONS | EXPLAIN | ADVICE"
+        enum feature "GENERATE_QUESTIONS | EXPLAIN | ADVICE | CHAT | REVIEW_QUESTIONS | FILL_EXPLANATIONS | SUGGEST_BLUEPRINT | EXAM_SUMMARY | PERSONAL_QUESTIONS | MOCK_CONFIG | MOCK_ANALYSIS"
+        string model "[GĐ7] model đã trả lời, vd. gemini-3.8-flash, gemini-3.5-flash-lite"
         enum status "SUCCESS | FALLBACK | FAILED"
         int input_tokens
         int output_tokens
@@ -261,7 +270,60 @@ erDiagram
         text content
         string model
     }
+    questions_gd7 {
+        uuid owner_id FK "null = ngân hàng chung; có giá trị = câu cá nhân của học viên"
+        uuid set_id FK "bộ câu cá nhân"
+        enum status "DRAFT | ACTIVE | ARCHIVED | PERSONAL (thêm)"
+        text source_excerpt "đoạn tài liệu làm căn cứ cho câu AI sinh"
+        text suggested_explanation "giải thích AI đề xuất cho câu thiếu, chờ duyệt"
+        uuid proposed_by_id FK "học viên đề xuất câu này cho giảng viên"
+        timestamptz reported_at "học viên báo câu cá nhân sai"
+        string report_note
+    }
+    question_sets {
+        uuid id PK
+        uuid owner_id FK "học viên"
+        uuid course_id FK "khóa đã ghi danh"
+        uuid lesson_id FK "nguồn là bài học (null nếu tài liệu riêng)"
+        string title
+        timestamptz created_at
+    }
+    ai_question_reviews {
+        uuid question_id PK
+        string_array flags "WRONG_KEY | MULTIPLE_CORRECT | AMBIGUOUS | DOUBLE_NEGATIVE | DUPLICATE"
+        text note
+        string model
+        timestamptz created_at
+    }
+    practice_attempts_gd7 {
+        jsonb spec "đề thi thử AI: yêu cầu gốc + ma trận đã kiểm tra"
+        uuid set_id FK "ôn bộ câu cá nhân"
+    }
+    chat_conversations {
+        uuid id PK
+        uuid user_id FK
+        string title
+        timestamptz updated_at
+    }
+    chat_messages {
+        uuid id PK
+        uuid conversation_id FK
+        enum role "USER | ASSISTANT"
+        text content
+        jsonb context "trang đang mở lúc hỏi: lessonId / practiceAttemptId"
+        timestamptz created_at
+    }
+    ai_reports {
+        uuid id PK
+        enum kind "EXAM_SUMMARY | MOCK_ANALYSIS | LESSON_SUMMARY"
+        uuid subject_id "exam_id / practice_attempt_id / lesson_id"
+        uuid user_id FK "người xem; cache theo (kind, subject_id, user_id, model)"
+        text content
+        string model
+        timestamptz created_at
+    }
 ```
+`questions_gd7` và `practice_attempts_gd7` không phải bảng mới: đó là các cột thêm vào `questions` và `practice_attempts` ở GĐ7, vẽ tách ra cho dễ đọc.
 
 ## Ghi chú thiết kế
 - **Câu hỏi AI sinh** lưu thẳng vào `questions` với `source = AI`, `status = DRAFT`; giảng viên duyệt thì chuyển `ACTIVE`. Chỉ câu ACTIVE được dùng cho ôn tập, thi thử và thi chính thức.
@@ -271,3 +333,13 @@ erDiagram
 - **Nộp bài idempotent**: `submissions.idempotency_key` là unique, gửi lại cùng key trả về kết quả cũ.
 - **Một phiên hoạt động**: `active_session_id` đổi khi đăng nhập ở thiết bị khác, phiên cũ bị từ chối autosave.
 - `attempt_events` dùng `bigint` vì đây là bảng ghi nhiều nhất khi load test.
+
+## Mở rộng AI (GĐ7, xem ADR-006)
+- **Câu cá nhân dùng chung bảng `questions`**, phân biệt bằng `owner_id IS NOT NULL` và `status = PERSONAL`. Nhờ vậy bộ câu cá nhân đi qua đúng máy ôn tập/thi thử sẵn có (xáo phương án, chấm, sổ câu sai). Những chỗ đã lọc `status = ACTIVE` (sinh đề thi chính thức, chọn câu ôn và thi thử) tự loại câu cá nhân. Những chỗ chưa lọc phải thêm `owner_id IS NULL`: danh sách ngân hàng của giảng viên (`questions.service.ts`), SQL thống kê năng lực (`stats.service.ts`), đếm câu khi xóa chủ đề. Ràng buộc kiểm tra trong DB: `status = PERSONAL` khi và chỉ khi `owner_id IS NOT NULL`.
+- **Xóa chủ đề** khi còn câu cá nhân của học viên: xóa luôn các câu cá nhân đó (chúng không thuộc ngân hàng), chỉ chặn khi còn câu của ngân hàng chung như hiện nay.
+- **Đề xuất câu cho giảng viên** chép thành câu mới `owner_id = null`, `status = DRAFT`, `source = AI`, `proposed_by_id = học viên`. Câu gốc vẫn thuộc học viên.
+- **Đề thi thử AI** không tạo `exam_blueprints` mới (bảng đó thuộc giảng viên): ma trận đã kiểm tra lưu vào `practice_attempts.spec`, chọn câu bằng đúng thuật toán MOCK.
+- **`ai_reports`** gom các bản nhận xét dài (tóm tắt kỳ thi, phân tích sau thi thử, tóm tắt bài học) để không gọi AI lại khi mở lại trang. Cache theo model như `ai_explanations`.
+- **Lịch sử chat** chỉ chủ sở hữu đọc được; xóa tài khoản thì xóa theo (cascade).
+- **Ràng buộc `questions_personal_owner_check`** nằm ở migration riêng (`20261201173900_personal_check`) vì Postgres không cho dùng giá trị enum vừa thêm trong cùng transaction.
+- **Khóa AI trong giờ thi** không cần bảng: guard `ExamLockGuard` đếm `exam_attempts` `IN_PROGRESS` và `practice_attempts` MOCK chưa nộp còn trong hạn.

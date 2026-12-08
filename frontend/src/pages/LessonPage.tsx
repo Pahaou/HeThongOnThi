@@ -11,6 +11,7 @@ import {
   type LessonDetail,
   type LessonProgress,
 } from '../lib/courses'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 export function LessonPage() {
   const { slug = '', lessonId = '' } = useParams()
@@ -156,7 +157,13 @@ export function LessonPage() {
               onClick={() => void toggleDone()}
               disabled={saving}
             >
-              {isDone ? '✓ Đã hoàn thành (bấm để bỏ)' : 'Đánh dấu đã hoàn thành'}
+              {isDone ? (
+                <>
+                  <Check size={16} /> Đã hoàn thành (bấm để bỏ)
+                </>
+              ) : (
+                'Đánh dấu đã hoàn thành'
+              )}
             </button>
           </div>
         )}
@@ -164,14 +171,14 @@ export function LessonPage() {
         <nav className="lesson-nav">
           {prev ? (
             <Link className="button secondary" to={`/learn/${slug}/${prev.id}`}>
-              ← Bài trước
+              <ArrowLeft size={16} /> Bài trước
             </Link>
           ) : (
             <span />
           )}
           {next && (
             <Link className="button" to={`/learn/${slug}/${next.id}`}>
-              Bài tiếp →
+              Bài tiếp <ArrowRight size={16} />
             </Link>
           )}
         </nav>

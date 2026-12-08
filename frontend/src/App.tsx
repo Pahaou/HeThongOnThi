@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
 import { AuthProvider } from './auth/AuthProvider'
@@ -6,14 +6,18 @@ import { RequireAuth } from './auth/RequireAuth'
 import { CatalogPage } from './pages/CatalogPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { Menu, X } from 'lucide-react'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
+// Trợ lý AI kéo theo react-markdown: tải riêng sau trang chính
+const AiChatWidget = lazy(() => import('./components/AiChatWidget').then((m) => ({ default: m.AiChatWidget })))
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })))
 const CourseDetailPage = lazy(() =>
   import('./pages/CourseDetailPage').then((m) => ({
     default: m.CourseDetailPage,
   })),
 )
+const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })))
 const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })))
 const BlueprintsPage = lazy(() =>
   import('./pages/manage/BlueprintsPage').then((m) => ({
@@ -53,6 +57,11 @@ const PracticeHomePage = lazy(() =>
     default: m.PracticeHomePage,
   })),
 )
+const PersonalSetsPage = lazy(() =>
+  import('./pages/PersonalSetsPage').then((m) => ({
+    default: m.PersonalSetsPage,
+  })),
+)
 const PracticePage = lazy(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })))
 const ExamTakePage = lazy(() => import('./pages/ExamTakePage').then((m) => ({ default: m.ExamTakePage })))
 const MyExamsPage = lazy(() => import('./pages/MyExamsPage').then((m) => ({ default: m.MyExamsPage })))
@@ -78,17 +87,31 @@ const WrongNotebookPage = lazy(() =>
   })),
 )
 
+// Trang đăng nhập/đăng ký tự vẽ bố cục toàn màn hình, không dùng header/khung chung
+function useFullScreenPage() {
+  const { pathname } = useLocation()
+  return pathname === '/login' || pathname === '/register'
+}
+
+function Main({ children }: { children: ReactNode }) {
+  // Trang giới thiệu giữ header nhưng các section tràn hết chiều ngang
+  const fullBleed = useLocation().pathname === '/gioi-thieu'
+  return <main className={useFullScreenPage() || fullBleed ? undefined : 'container'}>{children}</main>
+}
+
 function Header() {
-  const { user, logout } = useAuth()
+  const fullScreen = useFullScreenPage()
+  const { user, loading, logout } = useAuth()
   const canManage = user?.role === 'INSTRUCTOR' || user?.role === 'ADMIN'
   // Màn hẹp: menu thu gọn sau nút ☰, chuyển trang thì tự đóng
   const [open, setOpen] = useState(false)
   const location = useLocation()
   useEffect(() => setOpen(false), [location.pathname])
+  if (fullScreen) return null
   return (
     <header className="topbar">
-      <Link to="/" className="brand">
-        HTON
+      <Link to="/" className="brand" aria-label="HTON, trang chủ">
+        HT<span className="brand-bubble" aria-hidden="true" />N
       </Link>
       <button
         className="menu-toggle"
@@ -97,26 +120,32 @@ function Header() {
         aria-label={open ? 'Đóng menu' : 'Mở menu'}
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? '✕' : '☰'}
+        {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav id="main-nav" className={open ? 'open' : undefined}>
         <NavLink to="/" end>
           Khóa học
         </NavLink>
         <NavLink to="/paths">Lộ trình</NavLink>
-        {user && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
-        {user && <NavLink to="/exams">Kỳ thi</NavLink>}
-        {canManage && <NavLink to="/manage">Soạn khóa học</NavLink>}
-        {user?.role === 'ADMIN' && <NavLink to="/admin/users">Người dùng</NavLink>}
-        {user ? (
-          <>
-            <span className="muted">{user.fullName}</span>
-            <button className="link" onClick={() => void logout()}>
-              Đăng xuất
-            </button>
-          </>
-        ) : (
-          <NavLink to="/login">Đăng nhập</NavLink>
+        {/* Nhóm phụ thuộc đăng nhập: chỉ vẽ khi đã biết phiên, ở mép phải, để link cố định không bị đẩy đi */}
+        {!loading && (
+          <div className="nav-account">
+            {!user && <NavLink to="/gioi-thieu">Giới thiệu</NavLink>}
+            {user && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
+            {user && <NavLink to="/exams">Kỳ thi</NavLink>}
+            {canManage && <NavLink to="/manage">Soạn khóa học</NavLink>}
+            {user?.role === 'ADMIN' && <NavLink to="/admin/users">Người dùng</NavLink>}
+            {user ? (
+              <>
+                <span className="muted">{user.fullName}</span>
+                <button className="link" onClick={() => void logout()}>
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <NavLink to="/login">Đăng nhập</NavLink>
+            )}
+          </div>
         )}
       </nav>
     </header>
@@ -128,12 +157,13 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Header />
-        <main className="container">
+        <Main>
           <Suspense fallback={<p className="muted">Đang tải...</p>}>
             <Routes>
               <Route path="/" element={<CatalogPage />} />
               <Route path="/courses/:slug" element={<CourseDetailPage />} />
               <Route path="/paths" element={<PathsPage />} />
+              <Route path="/gioi-thieu" element={<LandingPage />} />
               <Route path="/paths/:slug" element={<PathDetailPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -150,6 +180,14 @@ function App() {
                 element={
                   <RequireAuth>
                     <PracticeHomePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/courses/:slug/personal"
+                element={
+                  <RequireAuth>
+                    <PersonalSetsPage />
                   </RequireAuth>
                 }
               />
@@ -284,7 +322,10 @@ function App() {
               <Route path="*" element={<p className="muted">Không tìm thấy trang.</p>} />
             </Routes>
           </Suspense>
-        </main>
+        </Main>
+        <Suspense fallback={null}>
+          <AiChatWidget />
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   )

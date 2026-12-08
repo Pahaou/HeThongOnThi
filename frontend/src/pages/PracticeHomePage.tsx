@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { WeaknessCard } from '../components/WeaknessCard'
+import { subjectOf } from '../lib/subjects'
 import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import {
@@ -10,6 +11,7 @@ import {
   type PracticeOptions,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/questions'
+import { ArrowLeft } from 'lucide-react'
 
 export function PracticeHomePage() {
   const { slug = '' } = useParams()
@@ -90,15 +92,18 @@ export function PracticeHomePage() {
   }
 
   return (
-    <section className="stack">
+    <section className="stack" style={{ '--c': subjectOf(course.slug).color } as React.CSSProperties}>
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${course.slug}`}>← {course.title}</Link>
+            <Link to={`/courses/${course.slug}`}><ArrowLeft size={16} /> {course.title}</Link>
           </p>
           <h1>Ôn tập và thi thử</h1>
         </div>
         <div className="row">
+          <Link className="button secondary" to={`/courses/${course.slug}/personal`}>
+            ✦ Bộ câu của tôi (AI)
+          </Link>
           <Link className="button secondary" to={`/courses/${course.slug}/stats`}>
             Năng lực của tôi
           </Link>
@@ -108,8 +113,6 @@ export function PracticeHomePage() {
         </div>
       </div>
       {error && <p className="error">{error}</p>}
-
-      <WeaknessCard courseId={course.id} />
 
       <div className="practice-grid">
         <form className="card stack" onSubmit={onStartTopic}>
@@ -188,6 +191,60 @@ export function PracticeHomePage() {
           ))}
         </div>
       </div>
+
+      {/* Dưới lưới ôn tập: thẻ cao lên khi gợi ý AI về, không đẩy form chọn chủ đề đang bấm */}
+      <WeaknessCard courseId={course.id} />
+
+      <form
+        className="card stack"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const form = new FormData(e.currentTarget)
+          if (!confirm('AI sẽ tạo đề và đồng hồ chạy ngay khi vào bài. Tiếp tục?')) return
+          void start('/ai/mock', {
+            courseId: course.id,
+            request: String(form.get('request')),
+            includePersonal: form.get('includePersonal') === 'on',
+          })
+        }}
+      >
+        <div>
+          <h2>✦ Đề thi thử theo yêu cầu (AI)</h2>
+          <p className="muted small">
+            Nói AI bạn muốn đề thế nào. AI chỉ dựng cấu hình; câu hỏi lấy từ ngân hàng của giảng viên bằng đúng cách
+            sinh đề thi thử, điểm do hệ thống chấm.
+          </p>
+        </div>
+        <textarea
+          name="request"
+          rows={2}
+          minLength={3}
+          maxLength={500}
+          required
+          placeholder="vd. 30 câu, 45 phút, tập trung HTTP và CSS, khó vừa"
+        />
+        <label className="choice">
+          <input type="checkbox" name="includePersonal" /> Thêm câu trong bộ câu cá nhân của tôi (đề này sẽ không tính vào
+          điểm thi thử)
+        </label>
+        <div className="row">
+          <button type="submit" disabled={starting}>
+            Tạo đề bằng AI
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            disabled={starting}
+            onClick={() => {
+              if (confirm('Tạo đề 20 câu, 30 phút từ các chủ đề bạn làm yếu nhất? Đồng hồ chạy ngay khi vào bài.')) {
+                void start('/ai/mock/weakness', { courseId: course.id })
+              }
+            }}
+          >
+            Tạo đề theo điểm yếu của tôi
+          </button>
+        </div>
+      </form>
 
       <div className="card">
         <h2>Lịch sử làm bài</h2>

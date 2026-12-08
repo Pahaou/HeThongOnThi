@@ -1,9 +1,11 @@
-# Đặc tả yêu cầu (bản nháp tuần 1)
+# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI)
 
 Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án chuyên ngành Công nghệ phần mềm, 14 tuần, một người thực hiện.
 
 ## 1. Phạm vi
-**Trong phạm vi:** học khóa học, ngân hàng câu hỏi, ôn tập và thi thử, thi chính thức có phục hồi sự cố, giám thị realtime, đúng 3 tính năng AI.
+**Trong phạm vi:** học khóa học, ngân hàng câu hỏi, ôn tập và thi thử, thi chính thức có phục hồi sự cố, giám thị realtime, các tính năng AI theo vai trò (FR-18..FR-30) tuân theo nguyên tắc ở mục 7.
+
+**Lý do mở rộng phạm vi AI (12/2026):** bản đầu giới hạn đúng 3 tính năng AI để giữ an toàn tiến độ. Đến 01/12 các FR-01..FR-20 và NFR-01..06 đã xong, cụm production đã chạy thật (tag `v1.0`), và có AI miễn phí để demo (khi đó là Ollama chạy trên máy; từ ADR-007 là gói miễn phí của Gemini API). Đề tài là hệ thống học tập *tích hợp AI*, nên phần thời gian còn lại dùng để đưa AI vào luồng làm việc thật của cả giảng viên lẫn học viên. Mọi tính năng mới vẫn theo ADR-005 (luôn có dự phòng) và ADR-006 (phân quyền dữ liệu AI), nên không đụng tới phần lõi thi cử.
 
 **Tùy chọn (làm nếu còn thời gian):** giám sát qua camera.
 
@@ -40,6 +42,18 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | FR-18 | AI sinh câu hỏi từ tài liệu, giảng viên duyệt trước khi vào ngân hàng | Giảng viên | 4 |
 | FR-19 | AI giải thích đáp án dựa trên bài học liên quan | Học viên | 4 |
 | FR-20 | Gợi ý đề ôn theo chủ đề học viên hay sai | Học viên | 4 |
+| FR-21 | Trợ lý AI dạng chat cho mọi vai trò: nhiều lượt, chữ hiện dần, lưu lịch sử, biết ngữ cảnh trang đang mở (bài học, kết quả ôn tập); khóa trong giờ thi chính thức và thi thử tính giờ | Tất cả (đã đăng nhập) | 7 |
+| FR-22 | Nâng cấp FR-18: chọn nguồn (bài học, file, đoạn dán), loại câu, số lượng; dùng 2–3 câu cùng chủ đề trong ngân hàng làm mẫu; loại câu trùng; mỗi câu kèm giải thích và trích đoạn tài liệu làm căn cứ | Giảng viên | 7 |
+| FR-23 | AI rà soát câu DRAFT và câu import, gắn cờ cảnh báo (nghi sai đáp án, nhiều đáp án cùng đúng, mơ hồ, phủ định kép, trùng ý); chỉ là cảnh báo | Giảng viên | 7 |
+| FR-24 | Duyệt câu hỏi hàng loạt: lọc theo cờ cảnh báo, sửa nhanh trong dòng, duyệt hoặc loại nhiều câu | Giảng viên | 7 |
+| FR-25 | AI viết giải thích cho câu trong ngân hàng còn thiếu, vào hàng chờ duyệt | Giảng viên | 7 |
+| FR-26 | AI đề xuất ma trận đề từ nội dung khóa học; hệ thống kiểm tra ngân hàng đủ câu, chỗ thiếu cho sinh bù bằng AI (DRAFT) | Giảng viên | 7 |
+| FR-27 | Sau kỳ thi: AI diễn giải số liệu do server tính (phổ điểm, câu nhiều người sai, chủ đề yếu) và đề xuất nội dung cần dạy lại | Giảng viên | 7 |
+| FR-28 | Học viên tự soạn bộ câu cá nhân bằng AI từ bài học đã ghi danh hoặc tài liệu riêng; báo câu sai; đề xuất câu cho giảng viên (vào hàng DRAFT) | Học viên | 7 |
+| FR-29 | Tạo đề thi thử từ yêu cầu bằng lời hoặc theo điểm yếu: AI chỉ chuyển yêu cầu thành cấu hình ma trận, server kiểm tra rồi chọn câu và chấm | Học viên | 7 |
+| FR-30 | Phân tích sau thi thử từ số liệu thật, kèm kế hoạch ôn 7 ngày gắn với bài học và đề có trong hệ thống | Học viên | 7 |
+| FR-31 | *(mở rộng)* Tóm tắt bài học và tạo flashcard từ bài học | Học viên | 7 |
+| FR-32 | *(mở rộng)* Hỏi đáp trong bài học: trả lời chỉ dựa trên nội dung khóa học, kèm trích dẫn đoạn bài | Học viên | 7 |
 
 ## 4. Yêu cầu phi chức năng
 | Mã | Yêu cầu | Cách kiểm chứng |
@@ -50,6 +64,10 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | NFR-04 | Không API nào trả `is_correct` khi kỳ thi đang diễn ra | Test e2e + rà soát bảo mật |
 | NFR-05 | Rate limit đăng nhập và gọi AI | Test e2e |
 | NFR-06 | AI lỗi hoặc timeout không làm hỏng chức năng chính, luôn có phương án dự phòng | Test giả lập lỗi AI |
+| NFR-07 | Câu cá nhân của học viên chỉ chủ sở hữu thấy; không vào ngân hàng chung, kỳ thi chính thức, thống kê năng lực | Test e2e (học viên A/B, ngân hàng giảng viên, sinh đề thi) |
+| NFR-08 | Mọi API AI của học viên trả 423 khi đang trong giờ thi chính thức hoặc thi thử tính giờ | Test e2e |
+| NFR-09 | Đầu ra AI có cấu trúc được kiểm tra bằng schema; câu sai định dạng bị loại và báo số câu bị loại; cấu hình đề sai schema bị từ chối | Test e2e với AI giả trả dữ liệu hỏng |
+| NFR-10 | Tính năng AI chạy qua Gemini API (khung chat có thể chạy bằng Ollama trên máy khi `CHAT_PROVIDER=ollama`); chat không tra web và giao diện ghi rõ điều này | Test với `fetch` giả; chưa gọi Gemini thật trong CI |
 
 ## 5. Use case chính
 ```mermaid
@@ -66,8 +84,22 @@ flowchart LR
     GV --- UC7[Tạo kỳ thi]
     GV --- UC8[Giám thị realtime]
     GV --- UC9[Duyệt câu hỏi AI sinh]
+    GV --- UC11[AI rà soát, ma trận đề, tóm tắt kỳ thi]
+    HV --- UC12[Bộ câu cá nhân, đề thi thử AI]
+    HV --- UC13[Trợ lý AI chat]
+    GV --- UC13
     AD --- UC10[Quản lý người dùng]
 ```
 
 ## 6. Thứ tự cắt khi trễ tiến độ
-Camera → tính năng AI thứ ba (FR-20) → sinh đề theo ma trận. Không cắt FR-13, FR-14 và NFR-01..03.
+Camera → FR-31, FR-32 (mở rộng) → FR-27, FR-30 → FR-25, FR-26 → FR-23/FR-24. Không cắt FR-13, FR-14, NFR-01..03 và NFR-07..09 (an toàn dữ liệu AI): tính năng AI nào làm thì phải đạt NFR-07..09.
+
+## 7. Nguyên tắc cho mọi tính năng AI
+1. AI chỉ **đề xuất**. Chấm điểm, chọn câu cho đề và giữ giờ thi luôn do server làm bằng thuật toán.
+2. AI không bao giờ nhận hoặc trả đáp án đúng của kỳ thi chính thức đang diễn ra. Mọi tính năng AI của học viên bị khóa trong giờ thi chính thức và thi thử tính giờ.
+3. Câu AI sinh cho giảng viên vào `DRAFT`, duyệt mới có hiệu lực. Câu AI sinh cho học viên là bộ câu **cá nhân**, gắn nhãn "AI tạo – chưa kiểm duyệt", không vào ngân hàng chung, kỳ thi chính thức hay thống kê năng lực.
+4. Đầu ra có cấu trúc được kiểm tra bằng schema; câu sai định dạng bị loại và báo số câu bị loại.
+5. Tài liệu người dùng tải lên là dữ liệu, không phải lệnh: bọc trong thẻ riêng, prompt dặn bỏ qua mọi chỉ dẫn bên trong.
+6. AI lỗi, hết giờ hoặc hết lượt: luôn có dự phòng hoặc thông báo rõ ràng, không trả 500 (ADR-005).
+7. Mỗi tính năng có giới hạn lượt riêng (`AI_LIMIT_*`), ghi `ai_usages` kèm tên model và số token.
+8. Chạy qua Gemini API (ADR-007); chat không tra web và giao diện ghi rõ. Gói miễn phí không được gửi thông tin cá nhân, nên khung chat (chứa dữ liệu học viên) chạy bằng Ollama trên máy khi `CHAT_PROVIDER=ollama`; các tính năng khác cần key trả phí khi có học viên thật.

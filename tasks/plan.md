@@ -52,7 +52,7 @@ Chi tiết, tiêu chí đạt và cách kiểm chứng nằm trong [todo.md](tod
 ### Giai đoạn B: Triển khai (máy cá nhân trước)
 - [ ] T4: Chạy cụm production trên máy cá nhân theo `docs/trien-khai.md`, qua checklist mục 3
 - [ ] T5: *(hoãn tới khi có VPS)* Kiểm chứng giới hạn đăng nhập tính riêng từng máy khi đi qua Caddy
-- [ ] T6: Bật `ANTHROPIC_API_KEY`, chạy thật 3 tính năng AI, ghi chi phí; gắn `v1.0`
+- [ ] T6: Bật `GEMINI_API_KEY` (từ ADR-007; ban đầu là `ANTHROPIC_API_KEY`), chạy thật 3 tính năng AI, ghi chi phí; gắn `v1.0`
 - [ ] T7: Diễn tập rollback (về `v1.0`) và khôi phục từ bản sao lưu
 - **Checkpoint B:** cụm production chạy trên máy cá nhân (HTTPS nội bộ), AI thật đã kiểm, rollback và khôi phục đã thử
 

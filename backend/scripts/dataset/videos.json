@@ -1,0 +1,11 @@
+{
+  "_huong_dan": "Tự điền video bài giảng (link YouTube). Mỗi mục: course = slug khóa (xem scripts/dataset/courses.ts), chapter = tên chương đúng như trong courses.ts, title = tên bài, url = link YouTube, durationSec = độ dài (giây, không bắt buộc). Sau khi sửa: chạy lại scripts/dataset/build.ts rồi npm run seed:dataset. Không điền thì khóa chỉ có bài đọc.",
+  "_vi_du": {
+    "course": "vat-ly-thpt",
+    "chapter": "Dao động cơ",
+    "title": "Dao động điều hòa (video)",
+    "url": "https://www.youtube.com/watch?v=...",
+    "durationSec": 600
+  },
+  "videos": []
+}

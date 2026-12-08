@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import { formatDateTime, type Attempt, type WrongList } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
+import { ArrowLeft, Check } from 'lucide-react'
 
 const RETRY_COUNT = 20
 
@@ -60,7 +61,7 @@ export function WrongNotebookPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${course.slug}/practice`}>← Ôn tập và thi thử</Link>
+            <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
           <h1>Sổ tay câu sai</h1>
           <p className="muted small">
@@ -92,7 +93,7 @@ export function WrongNotebookPage() {
             <span className="badge">{q.topic.name}</span>
             <span className={`badge diff-${q.difficulty.toLowerCase()}`}>{DIFFICULTY_LABEL[q.difficulty]}</span>
             <span className="badge wrong">Sai {wrongCount} lần</span>
-            {resolved && <span className="badge ok">✓ Đã làm đúng lại</span>}
+            {resolved && <span className="badge ok"><Check size={14} /> Đã làm đúng lại</span>}
             <span className="muted small">Lần sai gần nhất: {formatDateTime(lastWrongAt)}</span>
           </div>
           <p className="question-content pre-line">{q.content}</p>

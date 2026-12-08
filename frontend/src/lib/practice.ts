@@ -1,6 +1,6 @@
 import type { Difficulty, QuestionType } from './questions'
 
-export type PracticeMode = 'TOPIC' | 'MOCK'
+export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL'
 
 export interface PracticeOptions {
   topics: { id: string; name: string; counts: Record<Difficulty, number> }[]
@@ -13,6 +13,8 @@ export interface AttemptQuestion {
   type: QuestionType
   difficulty: Difficulty
   topic: { id: string; name: string }
+  /** Câu cá nhân do AI tạo, chưa ai kiểm duyệt */
+  personal?: boolean
   content: string
   options: { id: string; content: string }[]
   selectedOptionIds: string[]

@@ -11,6 +11,8 @@ import {
 } from '../../lib/exams'
 import { formatDateTime } from '../../lib/practice'
 import { DIFFICULTY_LABEL } from '../../lib/questions'
+import { ExamSummaryPanel } from './ExamSummaryPanel'
+import { ArrowLeft } from 'lucide-react'
 
 function attemptStatus(r: ExamResultRow): string {
   if (!r.attempt) return 'Chưa vào thi'
@@ -127,7 +129,7 @@ export function ExamDetailPage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/manage/courses/${exam.courseId}/exams`}>← Kỳ thi của khóa</Link>
+            <Link to={`/manage/courses/${exam.courseId}/exams`}><ArrowLeft size={16} /> Kỳ thi của khóa</Link>
           </p>
           <h1>{exam.title}</h1>
           <p className="muted small">
@@ -319,29 +321,31 @@ export function ExamDetailPage() {
                         '—'
                       )}
                     </td>
-                    <td className="row tight">
-                      {r.attempt && (
-                        <button className="link" onClick={() => void openLog(r.id)}>
-                          {logFor?.id === r.id ? 'Ẩn nhật ký' : 'Nhật ký'}
-                        </button>
-                      )}
-                      {r.attempt?.status === 'IN_PROGRESS' && (
-                        <button className="link" onClick={() => extend(r)}>
-                          Gia hạn
-                        </button>
-                      )}
-                      {!r.attempt && (
-                        <button
-                          className="link danger"
-                          onClick={() => {
-                            if (confirm(`Bỏ ${r.user.email} khỏi kỳ thi?`)) {
-                              void run(() => api(`/manage/exams/${id}/candidates/${r.id}`, { method: 'DELETE' }))
-                            }
-                          }}
-                        >
-                          Bỏ
-                        </button>
-                      )}
+                    <td>
+                      <div className="row tight">
+                        {r.attempt && (
+                          <button className="link" onClick={() => void openLog(r.id)}>
+                            {logFor?.id === r.id ? 'Ẩn nhật ký' : 'Nhật ký'}
+                          </button>
+                        )}
+                        {r.attempt?.status === 'IN_PROGRESS' && (
+                          <button className="link" onClick={() => extend(r)}>
+                            Gia hạn
+                          </button>
+                        )}
+                        {!r.attempt && (
+                          <button
+                            className="link danger"
+                            onClick={() => {
+                              if (confirm(`Bỏ ${r.user.email} khỏi kỳ thi?`)) {
+                                void run(() => api(`/manage/exams/${id}/candidates/${r.id}`, { method: 'DELETE' }))
+                              }
+                            }}
+                          >
+                            Bỏ
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -385,6 +389,9 @@ export function ExamDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Chỉ tóm tắt khi kỳ thi đã đóng (server cũng kiểm tra) */}
+      {new Date(exam.closesAt) < new Date() && <ExamSummaryPanel examId={exam.id} />}
     </section>
   )
 }

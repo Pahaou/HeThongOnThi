@@ -64,16 +64,104 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - [Hiệu năng và kịch bản sự cố](docs/hieu-nang.md)
 - [Rà soát bảo mật](docs/bao-mat.md)
 
-## Tính năng AI
-Hai cách bật, chọn bằng `AI_PROVIDER`. Không bật, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
+## Dữ liệu
+### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`)
+Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, cùng tài khoản `gv@hton.local` (giảng viên sở hữu) và `hv@hton.local` (học viên được ghi danh). Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
-- **Claude API** (mặc định, trả phí): đặt `ANTHROPIC_API_KEY` (model `claude-opus-5-5`).
-- **AI chạy trên máy, miễn phí ([Ollama](https://ollama.com))**: cài Ollama, chạy `ollama pull qwen2.5:3b`, rồi đặt `AI_PROVIDER=ollama` (tùy chọn `OLLAMA_MODEL`, `OLLAMA_URL`; mặc định `qwen2.5:3b`, `http://localhost:11434`). Trong cụm production chạy bằng Docker, backend gọi Ollama trên máy chủ qua `http://host.docker.internal:11434` (đã cấu hình sẵn). Model nhỏ không đọc được PDF: chọn bài học hoặc dán nội dung. Chất lượng thực đo ở [hieu-nang.md](docs/hieu-nang.md#ai-chạy-trên-máy-ollama).
+```bash
+cd backend
+npm run seed:dataset                      # chạy lại không nhân đôi (khóa theo slug, câu theo nội dung + phương án)
+npx ts-node scripts/dataset/check.ts      # mỗi đề ôn/kỳ thi sinh đề 5 lần, in số dòng các bảng
+```
 
-| Tính năng | Ai dùng | Dự phòng khi AI không phản hồi |
+**Nguồn và giấy phép** (chỉ ba nguồn câu hỏi này):
+
+| Nguồn | Dùng cho | Giấy phép |
 |---|---|---|
-| Sinh câu hỏi từ tài liệu (PDF/txt/md/bài học) → câu **chờ duyệt** | Giảng viên | Báo lỗi rõ ràng, soạn tay hoặc import Excel |
-| Giải thích đáp án dựa trên bài học liên quan (cache theo câu) | Học viên (câu đã làm) | Giải thích của giảng viên + trích đoạn bài học |
-| Gợi ý ôn theo điểm yếu (chọn câu bằng thuật toán, lời khuyên bằng AI) | Học viên | Lời khuyên soạn sẵn; việc chọn câu không phụ thuộc AI |
+| [VMLU](https://github.com/ZaloAI-Jaist/VMLU) (Zalo AI, JAIST) | 2 khóa CNTT | MIT |
+| [MMLU tiếng Việt, VLSP 2023](https://huggingface.co/datasets/vlsp-2023-vllm/mmlu) | 2 khóa CNTT | chưa rõ (thẻ dataset không ghi); bản gốc `cais/mmlu` là MIT |
+| [VNHSGE](https://github.com/Xdao85/VNHSGE) | 7 khóa THPT | chưa rõ (repo không có LICENSE) |
+| Bài đọc: [vi.wikipedia.org](https://vi.wikipedia.org) | 58 bài đọc | CC BY-SA 4.0, ghi nguồn cuối mỗi bài |
 
-Giới hạn mỗi người trong 24 giờ: `AI_LIMIT_GENERATE`, `AI_LIMIT_EXPLAIN`, `AI_LIMIT_ADVICE` (mặc định 20/30/10), chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` (kèm số token) để theo dõi chi phí.
+Vì giấy phép MMLU tiếng Việt và VNHSGE chưa rõ, bộ dữ liệu chỉ dùng cho học tập và nghiên cứu. Bài học chỉ lấy từ Wikipedia; chương không có bài phù hợp thì bỏ bài đọc (2 chương). Video không tự đoán: tự điền vào `backend/scripts/dataset/videos.json`. Lời giải chỉ lấy từ nguồn; câu nhắc chữ cái phương án ("Chọn B") được đổi thành nội dung đáp án hoặc để trống vì app xáo phương án.
+
+**Số liệu thật (build ngày 05/12/2026, seed hai lần vào DB trống ngày 06/12/2026):**
+
+| Khóa | Câu thô | Giữ | Bỏ nhiều nhất | Kỳ thi (đề thật) |
+|---|---:|---:|---|---:|
+| Nhập môn khoa học máy tính | 626 | 265 | không có đáp án 359 | 2 (0) |
+| Hệ thống máy tính, mạng và bảo mật | 713 | 171 | không có đáp án 539 | 2 (0) |
+| Lịch sử | 2000 | 1896 | trùng 88 | 9 (7) |
+| Địa lý | 2000 | 1127 | cần Atlat/biểu đồ 687 | 2 (0) |
+| Giáo dục công dân | 1997 | 1786 | trùng 189 | 7 (5) |
+| Tiếng Anh | 2500 | 2438 | không tách được phương án 33 | 10 (8) |
+| Sinh học | 1990 | 1381 | có LaTeX 284 | 2 (0) |
+| Vật lý | 2000 | 1230 | có LaTeX 579 | 2 (0) |
+| Hóa học | 1987 | 1350 | có LaTeX 528 | 2 (0) |
+
+Sau seed: `course=9 chapter=60 lesson=58 topic=88 question=11644 questionOption=46576 examBlueprint=18 exam=38 learningPath=1`; lần seed thứ hai tạo 0 câu mới, số dòng không đổi; mọi đề ôn và kỳ thi sinh đề thành công 5 lần (`check.ts`); `scripts/dataset/flow.ts` chạy trọn luồng học viên (học 1 bài → ôn → thi thử → thi chính thức → xem kết quả) đạt cả 6 bước. Mỗi khóa có đề ôn "Ôn nhanh" 15 câu/20 phút và "Thi thử" 40 câu/60 phút (mỗi ô chủ đề × độ khó lấy tối đa 50% số câu của ô), một kỳ thi đang mở và một kỳ thi đã kết thúc có bài làm mẫu đã chấm. Đề thật còn ≥ 90% số câu sau làm sạch thành kỳ thi riêng; đề thiếu câu ghi rõ số câu trong tên.
+
+**Phân loại chương và độ khó** bằng Gemini (gói miễn phí): `gemini-3.5-flash-lite` cho các khóa đầu, rồi `gemini-3.1-flash-lite` sau khi model trước hết hạn mức ngày. Câu AI không chắc hoặc bỏ sót vào chủ đề "Tổng hợp" (nhiều nhất: Tiếng Anh 68 câu không có kết quả, Hóa 149 câu vào "Tổng hợp"). Nguồn không có nhãn độ khó nên độ khó do AI ước lượng. Kết quả AI lưu cache, chạy lại chỉ gọi phần còn thiếu.
+
+**Làm mới dữ liệu** (cần mạng và `GEMINI_API_KEY`; dữ liệu tải về ở `backend/scripts/data/`, không commit):
+```bash
+cd backend
+npx ts-node scripts/dataset/download.ts   # tải VMLU, MMLU tiếng Việt, VNHSGE (bỏ qua file đã có)
+npx ts-node scripts/dataset/build.ts      # làm sạch, AI phân loại, bài đọc Wikipedia → prisma/dataset/*.json + BAO-CAO.md
+npm run seed:dataset
+```
+Gặp giới hạn lượt gọi theo phút, build tự chờ 60 giây rồi thử lại (tối đa 5 lần mỗi lô); hết hạn mức ngày thì đổi model nhẹ khác bằng `GEMINI_MODEL_FAST=<model> npx ts-node scripts/dataset/build.ts`.
+
+### Nạp VMLU qua Excel (cách cũ, thủ công)
+Ngoài câu giảng viên tự soạn, có thể nạp câu trắc nghiệm CNTT từ **VMLU** (Vietnamese Multitask Language Understanding) của Zalo AI và JAIST: [github.com/ZaloAI-Jaist/VMLU](https://github.com/ZaloAI-Jaist/VMLU), giấy phép MIT (Copyright (c) 2023 Zalo AI and JAIST). Dữ liệu tải về không commit vào repo.
+
+```bash
+cd backend && mkdir -p scripts/data/vmlu && cd scripts/data/vmlu
+for f in test valid train; do curl -sSLO https://huggingface.co/datasets/tridm/VMLU/resolve/main/$f.jsonl; done
+cd ../../.. && npx ts-node scripts/vmlu-to-xlsx.ts            # mặc định 6 môn CNTT, ghi vào scripts/data/vmlu/out/
+npx ts-node scripts/vmlu-to-xlsx.ts --subjects 13,20 --out ./out
+```
+Sau đó vào ngân hàng câu hỏi của khóa học → **Nhập từ Excel** → chọn file sinh ra. Chủ đề là tên môn.
+
+Kết quả chạy ngày 02/12/2026 (bản sao trên Hugging Face `tridm/VMLU`):
+- `test.jsonl` 9.833 câu nhưng **0 câu có đáp án**: VMLU giấu đáp án tập test để chấm bảng xếp hạng. Chỉ `valid.jsonl` (744/744) và `train.jsonl` (303/303) dùng được.
+- 6 môn CNTT lấy được **98 câu**: Tin học ứng dụng 20, Kiến trúc máy tính 20, Mạng máy tính 18, Toán rời rạc 2, Nhập môn lập trình 18, Hệ điều hành 20. Bỏ 15 câu có công thức LaTeX (gần hết môn Toán rời rạc, viết tập hợp bằng `\left \{ … \right \}`), không câu nào trùng hoặc có ảnh.
+- Mọi dòng đầu ra qua `parseRow()` của tính năng import (0 lỗi); đã nhập thử 98 câu qua màn Nhập từ Excel trên DB dev.
+- VMLU không có độ khó: mọi câu là "Trung bình", loại "Một đáp án", phần giải thích ghi mã câu gốc để tra lại.
+
+## Tính năng AI
+Các tính năng AI dùng **Gemini API** của Google ([ADR-007](docs/decisions/ADR-007-chuyen-sang-gemini.md)); riêng **khung chat** có thể chạy bằng **Ollama** trên máy (xem bên dưới). Không có key, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
+
+- **Lấy key:** tạo tại [Google AI Studio](https://aistudio.google.com/apikey), đặt `GEMINI_API_KEY` (bắt buộc để bật AI; không có thì AI tắt và mọi tính năng dùng dự phòng). Hạn mức lượt gọi của gói miễn phí xem tại https://aistudio.google.com/rate-limit.
+- **Model theo tác vụ** ([ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): `GEMINI_MODEL` (mặc định `gemini-3.8-flash`) cho sinh câu hỏi, rà soát, ma trận đề và chat; `GEMINI_MODEL_FAST` (mặc định `gemini-3.5-flash-lite`) cho giải thích, gợi ý, tóm tắt. Mỗi lượt gọi ghi tên model vào `ai_usages.model`.
+- **Đọc PDF** được hỗ trợ (gửi thẳng tệp cho Gemini). Chat trả lời chữ hiện dần (SSE) nhưng **không tra web** (tra web bằng Google Search không có ở gói miễn phí); chat chạy bằng Ollama cũng không tra web.
+- **Chat bằng Ollama (khuyến nghị khi có học viên thật):** gói miễn phí của Gemini cấm gửi thông tin cá nhân, mà khung chat chứa dữ liệu học viên, nên chat nên chạy trên máy. Cài [Ollama](https://ollama.com), chạy `ollama pull qwen2.5:3b`, đặt `CHAT_PROVIDER=ollama` (tùy chọn `OLLAMA_URL`, mặc định `http://localhost:11434`, trong Docker compose là `http://host.docker.internal:11434`; `OLLAMA_MODEL`, mặc định `qwen2.5:3b`). Để trống `CHAT_PROVIDER` thì chat cũng dùng Gemini. Mọi tính năng AI khác luôn dùng Gemini ([ADR-007](docs/decisions/ADR-007-chuyen-sang-gemini.md), mục cập nhật 05/12).
+- **Cảnh báo gói miễn phí:** theo điều khoản của Google, "Do not submit sensitive, confidential, or personal information to the Unpaid Services"; Google dùng nội dung để cải thiện sản phẩm và "human reviewers may read, annotate, and process your API input and output". Gói miễn phí chỉ để phát triển và demo với dữ liệu mẫu; khi có học viên thật cần key của gói trả phí (gói trả phí không dùng prompt/response để cải thiện sản phẩm).
+
+Nguyên tắc chung ([dac-ta.md mục 7](docs/dac-ta.md), [ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): AI chỉ **đề xuất**, chấm điểm và chọn câu cho đề luôn do server làm; mọi tính năng AI của học viên **bị khóa (423)** khi đang thi chính thức hoặc thi thử tính giờ; đầu ra có cấu trúc được kiểm tra bằng schema, phần sai bị loại và báo số lượng.
+
+**Giảng viên**
+
+| Tính năng | Lượt/24 giờ (biến) | Dự phòng khi AI không phản hồi |
+|---|---|---|
+| Sinh câu hỏi từ tài liệu (PDF/txt/md/bài học/đoạn dán): chọn loại câu, dùng câu đã duyệt làm mẫu, loại câu trùng, kèm đoạn căn cứ → câu **chờ duyệt** | 20 (`AI_LIMIT_GENERATE`) | Báo lỗi rõ ràng, soạn tay hoặc import Excel |
+| Rà soát câu chờ duyệt / câu import: gắn cờ nghi sai đáp án, nhiều đáp án đúng, mơ hồ, phủ định kép, trùng ý (chỉ cảnh báo) + duyệt/loại hàng loạt | 20 (`AI_LIMIT_REVIEW`) | Báo lỗi; câu vẫn duyệt được |
+| Viết giải thích cho câu còn thiếu (đề xuất, bấm Dùng/Bỏ) | 10 (`AI_LIMIT_FILL_EXPLANATIONS`) | Báo lỗi; tự viết |
+| Đề xuất ma trận đề thi thử, báo ô thiếu câu, sinh bù từ nội dung bài học | 10 (`AI_LIMIT_BLUEPRINT`) | Báo lỗi; tự lập ma trận |
+| Tóm tắt kết quả lớp sau kỳ thi (số liệu server tính, AI diễn giải) | 10 (`AI_LIMIT_EXAM_SUMMARY`) | Số liệu + nhận xét soạn sẵn |
+
+**Học viên**
+
+| Tính năng | Lượt/24 giờ (biến) | Dự phòng khi AI không phản hồi |
+|---|---|---|
+| Giải thích đáp án dựa trên bài học liên quan (cache theo câu) | 30 (`AI_LIMIT_EXPLAIN`) | Giải thích của giảng viên + trích đoạn bài học |
+| Gợi ý ôn theo điểm yếu (chọn câu bằng thuật toán, lời khuyên bằng AI) | 10 (`AI_LIMIT_ADVICE`) | Lời khuyên soạn sẵn |
+| Bộ câu cá nhân soạn bằng AI (chỉ mình thấy, "AI tạo – chưa kiểm duyệt", không tính năng lực), báo câu sai, đề xuất cho giảng viên | 10 (`AI_LIMIT_PERSONAL_QUESTIONS`) | Báo lỗi |
+| Đề thi thử từ yêu cầu bằng lời (AI chỉ cấu hình ma trận) và đề theo điểm yếu (không gọi AI) | 10 (`AI_LIMIT_MOCK`) | Báo lỗi; chọn đề có sẵn |
+| Nhận xét sau thi thử + kế hoạch 7 ngày gắn bài học/đề có thật | 10 (`AI_LIMIT_MOCK_ANALYSIS`) | Nhận xét soạn sẵn |
+
+**Mọi người đã đăng nhập:** trợ lý chat (nút nổi góc phải), lưu lịch sử, hỏi kèm bài học đang xem hoặc các câu đã chấm của lượt ôn; không tra web (giao diện ghi rõ). 50 lượt (`AI_LIMIT_CHAT`).
+
+Chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` kèm model và số token để theo dõi chi phí. Số đo thời gian và token trước đây (trên Ollama, khi mọi tính năng còn chạy bằng Ollama) giữ làm lịch sử ở [hieu-nang.md](docs/hieu-nang.md); chưa đo lại trên Gemini.
+
+**Trước buổi demo:** `cd backend && npx ts-node scripts/ai-warmup.ts` (cụm production: `node dist-seed/scripts/ai-warmup.js` trong container backend) kiểm tra key và sinh sẵn cache giải thích cho đề thi thử mẫu.

@@ -1,9 +1,11 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  IsArray,
   ArrayMaxSize,
   ArrayMinSize,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -18,7 +20,14 @@ import {
   Difficulty,
   QuestionStatus,
   QuestionType,
+  ReviewFlag,
 } from '../../generated/prisma/client';
+
+const BANK_STATUSES = [
+  QuestionStatus.DRAFT,
+  QuestionStatus.ACTIVE,
+  QuestionStatus.ARCHIVED,
+];
 import { MAX_OPTIONS } from '../question-rules';
 
 export class TopicDto {
@@ -102,8 +111,14 @@ export class UpdateQuestionDto {
   @MaxLength(5000)
   explanation?: string;
 
+  /** Bỏ giải thích AI đề xuất (đặt explanation thì đề xuất cũng tự bỏ) */
   @IsOptional()
-  @IsEnum(QuestionStatus)
+  @IsBoolean()
+  dismissSuggestion?: boolean;
+
+  // PERSONAL chỉ dành cho câu cá nhân của học viên (ADR-006)
+  @IsOptional()
+  @IsIn(BANK_STATUSES)
   status?: QuestionStatus;
 
   /** Gửi kèm thì thay toàn bộ danh sách phương án (giữ id những cái được gửi lại) */
@@ -129,8 +144,13 @@ export class ListQuestionsQuery {
   difficulty?: Difficulty;
 
   @IsOptional()
-  @IsEnum(QuestionStatus)
+  @IsIn(BANK_STATUSES)
   status?: QuestionStatus;
+
+  /** Lọc theo cờ AI rà soát; ANY = có ít nhất một cờ */
+  @IsOptional()
+  @IsIn([...Object.values(ReviewFlag), 'ANY'])
+  flag?: ReviewFlag | 'ANY';
 
   @IsOptional()
   @IsString()
@@ -150,4 +170,16 @@ export class ListQuestionsQuery {
   @Min(1)
   @Max(100)
   pageSize: number = 20;
+}
+
+/** Duyệt (DRAFT → ACTIVE) hoặc loại (DRAFT → ARCHIVED) nhiều câu một lần */
+export class BulkQuestionsDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @IsUUID('all', { each: true })
+  ids!: string[];
+
+  @IsIn(['APPROVE', 'REJECT'])
+  action!: 'APPROVE' | 'REJECT';
 }

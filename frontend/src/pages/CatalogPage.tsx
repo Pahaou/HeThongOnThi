@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { CourseCover } from '../components/CourseCover'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../lib/api'
 import { formatDuration, type CourseList } from '../lib/courses'
@@ -51,7 +52,7 @@ export function CatalogPage() {
           {data.items.map((c) => (
             <Link key={c.id} to={`/courses/${c.slug}`} className="course-card">
               <div className="thumb">
-                {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <span>{c.title[0]}</span>}
+                {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
               </div>
               <div className="course-card-body">
                 <h2>{c.title}</h2>

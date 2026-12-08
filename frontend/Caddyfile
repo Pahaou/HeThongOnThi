@@ -10,7 +10,10 @@
 	}
 
 	handle /api/* {
-		reverse_proxy backend:3000
+		# Gửi ngay từng đoạn trả lời của trợ lý AI (streaming), không gom lại
+		reverse_proxy backend:3000 {
+			flush_interval -1
+		}
 	}
 	handle /socket.io/* {
 		reverse_proxy backend:3000

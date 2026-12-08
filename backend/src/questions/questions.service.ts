@@ -19,6 +19,7 @@ import {
   OptionDto,
   TopicDto,
   UpdateQuestionDto,
+  BulkQuestionsDto,
 } from './dto/question.dto';
 import { parseRow, ParsedQuestion } from './excel-import';
 import { ImportFileError, readQuestionRows } from './excel-workbook';
@@ -26,6 +27,8 @@ import { validateOptions } from './question-rules';
 
 const QUESTION_INCLUDE = {
   topic: { select: { id: true, name: true } },
+  aiReview: { select: { flags: true, note: true, model: true } },
+  proposedBy: { select: { fullName: true } },
   lesson: { select: { id: true, title: true } },
   options: {
     orderBy: { position: 'asc' },
@@ -81,13 +84,21 @@ export class QuestionsService {
 
   async deleteTopic(actor: JwtPayload, topicId: string) {
     await this.assertTopic(actor, topicId);
-    const count = await this.prisma.question.count({ where: { topicId } });
+    const count = await this.prisma.question.count({
+      where: { topicId, ownerId: null },
+    });
     if (count > 0) {
       throw new BadRequestException(
         `Chủ đề còn ${count} câu hỏi, hãy chuyển hoặc xóa câu hỏi trước`,
       );
     }
-    await this.prisma.topic.delete({ where: { id: topicId } });
+    // Câu cá nhân của học viên không thuộc ngân hàng: xóa theo chủ đề
+    await this.prisma.$transaction([
+      this.prisma.question.deleteMany({
+        where: { topicId, ownerId: { not: null } },
+      }),
+      this.prisma.topic.delete({ where: { id: topicId } }),
+    ]);
   }
 
   private async saveTopic<T>(save: () => Promise<T>): Promise<T> {
@@ -110,12 +121,19 @@ export class QuestionsService {
     await this.assertCourse(actor, courseId);
     const where: Prisma.QuestionWhereInput = {
       courseId,
+      // Câu cá nhân của học viên không thuộc ngân hàng (ADR-006)
+      ownerId: null,
       topicId: query.topicId,
       type: query.type,
       difficulty: query.difficulty,
       // Mặc định ẩn câu đã lưu trữ
       status: query.status ?? { not: QuestionStatus.ARCHIVED },
       content: query.q ? { contains: query.q, mode: 'insensitive' } : undefined,
+      aiReview: !query.flag
+        ? undefined
+        : query.flag === 'ANY'
+          ? { flags: { isEmpty: false } }
+          : { flags: { has: query.flag } },
     };
     const [total, items] = await Promise.all([
       this.prisma.question.count({ where }),
@@ -128,6 +146,47 @@ export class QuestionsService {
       }),
     ]);
     return { total, page: query.page, pageSize: query.pageSize, items };
+  }
+
+  /**
+   * Duyệt hoặc loại nhiều câu chờ duyệt. Chỉ tác động câu DRAFT của ngân hàng
+   * khóa này; câu duyệt vẫn phải qua luật phương án như khi sửa từng câu.
+   */
+  async bulk(actor: JwtPayload, courseId: string, dto: BulkQuestionsDto) {
+    await this.assertCourse(actor, courseId);
+    const questions = await this.prisma.question.findMany({
+      where: { id: { in: dto.ids }, courseId, ownerId: null },
+      include: { options: true },
+    });
+    if (questions.length !== new Set(dto.ids).size) {
+      throw new NotFoundException('Có câu hỏi không thuộc khóa học này');
+    }
+    const drafts = questions.filter((q) => q.status === QuestionStatus.DRAFT);
+    const invalid =
+      dto.action === 'APPROVE'
+        ? drafts.filter((q) => validateOptions(q.type, q.options) !== null)
+        : [];
+    const target = drafts.filter((q) => !invalid.includes(q));
+    const { count } = await this.prisma.question.updateMany({
+      // Lọc lại theo trạng thái để hai thao tác đồng thời không duyệt chồng
+      where: {
+        id: { in: target.map((q) => q.id) },
+        status: QuestionStatus.DRAFT,
+      },
+      data: {
+        status:
+          dto.action === 'APPROVE'
+            ? QuestionStatus.ACTIVE
+            : QuestionStatus.ARCHIVED,
+      },
+    });
+    return {
+      updated: count,
+      // Câu không ở trạng thái chờ duyệt thì bỏ qua
+      notDraft: questions.length - drafts.length,
+      // Câu chưa hợp lệ (vd. một đáp án mà có 2 đáp án đúng) phải sửa trước khi duyệt
+      invalid: invalid.map((q) => ({ id: q.id, content: q.content })),
+    };
   }
 
   async get(actor: JwtPayload, questionId: string) {
@@ -187,6 +246,11 @@ export class QuestionsService {
       content: dto.content?.trim(),
       explanation: dto.explanation?.trim(),
       status: dto.status,
+      // Đã có giải thích mới (tự viết hoặc dùng bản AI) hoặc bấm bỏ: xóa đề xuất
+      suggestedExplanation:
+        dto.explanation !== undefined || dto.dismissSuggestion
+          ? null
+          : undefined,
     };
 
     if (!dto.options) {
@@ -229,6 +293,8 @@ export class QuestionsService {
     }
     // Giải thích AI đã lưu dựa trên nội dung cũ (có thể cả đáp án cũ)
     await this.prisma.aiExplanation.deleteMany({ where: { questionId } });
+    // Cờ rà soát dựa trên nội dung cũ: rà lại sau khi sửa
+    await this.prisma.aiQuestionReview.deleteMany({ where: { questionId } });
     return this.get(actor, questionId);
   }
 
@@ -338,7 +404,10 @@ export class QuestionsService {
     const question = await this.prisma.question.findUnique({
       where: { id: questionId },
     });
-    if (!question) throw new NotFoundException('Không tìm thấy câu hỏi');
+    // Câu cá nhân của học viên: giảng viên cũng không xem/sửa được (404 để không lộ là có)
+    if (!question || question.ownerId) {
+      throw new NotFoundException('Không tìm thấy câu hỏi');
+    }
     await this.assertCourse(actor, question.courseId);
     return question;
   }
