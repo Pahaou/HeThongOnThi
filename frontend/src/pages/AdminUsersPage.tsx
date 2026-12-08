@@ -1,13 +1,34 @@
-import { useEffect, useState } from 'react'
-import { useAuth } from '../auth/auth-context'
+import { useEffect, useMemo, useState } from 'react'
 import { api, type Role, type User } from '../lib/api'
+import { formatDateTime } from '../lib/practice'
+import { inactiveYears } from '../lib/user-activity'
 
 const ROLE_LABEL: Record<Role, string> = { STUDENT: 'Học viên', INSTRUCTOR: 'Giảng viên', ADMIN: 'Quản trị' }
 
+const FILTERS = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'pending', label: 'Chờ duyệt' },
+  { value: 'active', label: 'Đang hoạt động' },
+  { value: 'disabled', label: 'Đã ngưng' },
+  { value: 'idle1', label: 'Không hoạt động trên 1 năm' },
+  { value: 'idle2', label: 'Không hoạt động trên 2 năm' },
+  { value: 'idle3', label: 'Không hoạt động trên 3 năm' },
+] as const
+type Filter = (typeof FILTERS)[number]['value']
+
+function matches(u: User, filter: Filter, now: Date): boolean {
+  if (filter === 'all') return true
+  if (filter === 'pending') return u.status === 'PENDING'
+  if (filter === 'active') return u.status === 'ACTIVE'
+  if (filter === 'disabled') return u.status === 'DISABLED'
+  // "trên N năm" nghĩa là đã trọn N năm không hoạt động (cùng cách tính với inactiveYears)
+  return inactiveYears(u, now) >= Number(filter.slice(4))
+}
+
 export function AdminUsersPage() {
-  const { user: me } = useAuth()
   const [users, setUsers] = useState<User[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>('all')
 
   useEffect(() => {
     api<User[]>('/users')
@@ -15,14 +36,23 @@ export function AdminUsersPage() {
       .catch((err: Error) => setError(err.message))
   }, [])
 
-  async function changeRole(id: string, role: Role) {
+  const shown = useMemo(() => {
+    const now = new Date()
+    // sort ổn định: người chờ duyệt lên đầu, còn lại giữ thứ tự server
+    return (users ?? [])
+      .filter((u) => matches(u, filter, now))
+      .sort((a, b) => Number(b.status === 'PENDING') - Number(a.status === 'PENDING'))
+  }, [users, filter])
+
+  async function setActive(u: User, active: boolean) {
+    if (!active && !window.confirm(`Ngưng tài khoản ${u.email}? Người này sẽ bị đăng xuất và không đăng nhập được.`)) return
     setError(null)
     try {
-      const updated = await api<User>(`/users/${id}/role`, {
+      const updated = await api<User>(`/users/${u.id}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ role }),
+        body: JSON.stringify({ active }),
       })
-      setUsers((list) => list?.map((u) => (u.id === id ? updated : u)) ?? null)
+      setUsers((list) => list?.map((x) => (x.id === u.id ? updated : x)) ?? null)
     } catch (err) {
       setError((err as Error).message)
     }
@@ -34,38 +64,57 @@ export function AdminUsersPage() {
       {error && <p className="error">{error}</p>}
       {!users && !error && <p className="muted">Đang tải...</p>}
       {users && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Họ tên</th>
-                <th>Email</th>
-                <th>Vai trò</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td>{u.fullName}</td>
-                  <td>{u.email}</td>
-                  <td>
-                    <select
-                      value={u.role}
-                      disabled={u.id === me?.id}
-                      onChange={(e) => void changeRole(u.id, e.target.value as Role)}
-                    >
-                      {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
-                        <option key={r} value={r}>
-                          {ROLE_LABEL[r]}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
+        <>
+          <label className="user-filter">
+            Lọc
+            <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+              {FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </select>
+          </label>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Họ tên</th>
+                  <th>Email</th>
+                  <th>Vai trò</th>
+                  <th>Hoạt động cuối</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((u) => (
+                  <tr key={u.id}>
+                    <td>{u.fullName}</td>
+                    <td>{u.email}</td>
+                    <td>{ROLE_LABEL[u.role]}</td>
+                    <td>{u.lastActiveAt ? formatDateTime(u.lastActiveAt) : 'Chưa đăng nhập'}</td>
+                    <td>
+                      {u.role !== 'ADMIN' && (
+                        <span className="user-status">
+                          <button
+                            type="button"
+                            role="switch"
+                            className="switch"
+                            aria-checked={u.status === 'ACTIVE'}
+                            aria-label={`Tài khoản ${u.email} hoạt động`}
+                            onClick={() => void setActive(u, u.status !== 'ACTIVE')}
+                          />
+                          {u.status === 'PENDING' && <span className="badge warn">Chờ duyệt</span>}
+                          {u.status === 'DISABLED' && <span className="muted">Đã ngưng</span>}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   )

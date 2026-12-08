@@ -148,40 +148,157 @@ describe('Auth (e2e)', () => {
     await http().post('/api/auth/refresh').set('Cookie', cookie).expect(401);
   });
 
-  it('chỉ admin được xem danh sách và đổi vai trò người dùng', async () => {
-    const adminEmail = newEmail();
+  const makeAdmin = async () => {
+    const email = newEmail();
     await prisma.user.create({
       data: {
-        email: adminEmail,
+        email,
         fullName: 'Admin',
         role: Role.ADMIN,
         passwordHash: await bcrypt.hash(PASSWORD, 4),
       },
     });
-    const adminRes = await http()
+    const res = await http()
       .post('/api/auth/login')
-      .send({ email: adminEmail, password: PASSWORD })
+      .send({ email, password: PASSWORD })
       .expect(200);
-    const admin = adminRes.body as AuthBody;
-    const { body: student } = await register();
+    const body = res.body as AuthBody;
+    return { body, auth: `Bearer ${body.accessToken}` };
+  };
+  const setStatus = (auth: string, id: string, active: boolean) =>
+    http()
+      .patch(`/api/users/${id}/status`)
+      .set('Authorization', auth)
+      .send({ active });
 
-    const asAdmin = `Bearer ${admin.accessToken}`;
+  it('chỉ admin được xem danh sách; không còn API đổi vai trò', async () => {
+    const { body: admin, auth: asAdmin } = await makeAdmin();
+    const { body: student } = await register();
     const asStudent = `Bearer ${student.accessToken}`;
 
     await http().get('/api/users').set('Authorization', asStudent).expect(403);
     await http().get('/api/users').set('Authorization', asAdmin).expect(200);
-
-    const updated = await http()
+    await setStatus(asStudent, admin.user.id, false).expect(403);
+    await http()
       .patch(`/api/users/${student.user.id}/role`)
       .set('Authorization', asAdmin)
       .send({ role: 'INSTRUCTOR' })
-      .expect(200);
-    expect((updated.body as AuthBody['user']).role).toBe('INSTRUCTOR');
+      .expect(404);
+  });
 
+  it('giảng viên đăng ký thì chờ duyệt, admin duyệt xong mới đăng nhập được', async () => {
+    const email = newEmail();
+    const res = await http()
+      .post('/api/auth/register')
+      .send({ email, password: PASSWORD, fullName: 'GV', role: 'INSTRUCTOR' })
+      .expect(201);
+    expect(res.body).toEqual({ pending: true });
+    expect(setCookies(res)).toEqual([]);
+
+    const login = () =>
+      http().post('/api/auth/login').send({ email, password: PASSWORD });
+    const denied = await login().expect(403);
+    expect(denied.body).toMatchObject({ code: 'ACCOUNT_PENDING' });
+
+    const { auth } = await makeAdmin();
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    await setStatus(auth, user.id, true).expect(200);
+    const ok = await login().expect(200);
+    expect((ok.body as AuthBody).user.role).toBe('INSTRUCTOR');
+  });
+
+  it('ngưng tài khoản thu hồi phiên, chặn đăng nhập; mở lại thì vào được', async () => {
+    const email = newEmail();
+    const { res, body: student } = await register(email);
+    const cookie = refreshCookie(res);
+    const { auth } = await makeAdmin();
+
+    const off = await setStatus(auth, student.user.id, false).expect(200);
+    expect(off.body).toMatchObject({ status: 'DISABLED' });
+    const tokensBefore = await prisma.refreshToken.count({
+      where: { userId: student.user.id },
+    });
+    await http().post('/api/auth/refresh').set('Cookie', cookie).expect(401);
+    // refresh bị từ chối thì không được tạo token mới
+    expect(
+      await prisma.refreshToken.count({ where: { userId: student.user.id } }),
+    ).toBe(tokensBefore);
+
+    const denied = await http()
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(403);
+    expect(denied.body).toMatchObject({ code: 'ACCOUNT_DISABLED' });
+    const wrong = await http()
+      .post('/api/auth/login')
+      .send({ email, password: 'sai-mat-khau' })
+      .expect(401);
+    expect((wrong.body as { message: string }).message).toBe(
+      'Email hoặc mật khẩu không đúng',
+    );
+
+    await setStatus(auth, student.user.id, true).expect(200);
     await http()
-      .patch(`/api/users/${admin.user.id}/role`)
-      .set('Authorization', asAdmin)
-      .send({ role: 'STUDENT' })
-      .expect(400);
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(200);
+  });
+
+  it('không ngưng được học viên đang làm bài thi chính thức', async () => {
+    const { body: student } = await register();
+    const { body: inst } = await register();
+    const { auth } = await makeAdmin();
+    const course = await prisma.course.create({
+      data: {
+        title: 'e2e',
+        slug: `e2e-${randomUUID()}`,
+        instructorId: inst.user.id,
+      },
+    });
+    const exam = await prisma.exam.create({
+      data: {
+        courseId: course.id,
+        title: 'e2e',
+        createdById: inst.user.id,
+        opensAt: new Date(Date.now() - 60_000),
+        closesAt: new Date(Date.now() + 3_600_000),
+        durationSec: 1800,
+      },
+    });
+    const candidate = await prisma.examCandidate.create({
+      data: { examId: exam.id, userId: student.user.id },
+    });
+    await prisma.examAttempt.create({
+      data: {
+        candidateId: candidate.id,
+        deadlineAt: new Date(Date.now() + 600_000),
+        totalCount: 1,
+      },
+    });
+    try {
+      await setStatus(auth, student.user.id, false).expect(409);
+      const after = await prisma.user.findUniqueOrThrow({
+        where: { id: student.user.id },
+      });
+      expect(after.status).toBe('ACTIVE');
+    } finally {
+      await prisma.course.delete({ where: { id: course.id } });
+    }
+  });
+
+  it('không đổi được trạng thái tài khoản admin, kể cả của chính mình', async () => {
+    const { body: admin, auth } = await makeAdmin();
+    const { body: other } = await makeAdmin();
+    await setStatus(auth, admin.user.id, false).expect(400);
+    await setStatus(auth, other.user.id, false).expect(400);
+  });
+
+  it('đăng nhập ghi lastActiveAt', async () => {
+    const email = newEmail();
+    const { body } = await register(email);
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: body.user.id },
+    });
+    expect(user.lastActiveAt).not.toBeNull();
   });
 });

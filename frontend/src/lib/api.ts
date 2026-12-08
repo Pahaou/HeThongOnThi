@@ -1,10 +1,14 @@
 export type Role = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
 
+export type UserStatus = 'PENDING' | 'ACTIVE' | 'DISABLED'
+
 export interface User {
   id: string
   email: string
   fullName: string
   role: Role
+  status: UserStatus
+  lastActiveAt: string | null
   createdAt: string
 }
 

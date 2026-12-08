@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -7,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { User } from '../generated/prisma/client';
+import { Role, User, UserStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtPayload } from './auth.types';
 import { LoginDto } from './dto/login.dto';
@@ -49,18 +50,22 @@ export class AuthService {
     this.refreshTtlMs = days * 24 * 60 * 60 * 1000;
   }
 
-  async register(dto: RegisterDto): Promise<AuthResult> {
+  async register(dto: RegisterDto): Promise<AuthResult | { pending: true }> {
     const email = dto.email.toLowerCase();
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('Email đã được sử dụng');
 
+    const instructor = dto.role === 'INSTRUCTOR';
     const user = await this.prisma.user.create({
       data: {
         email,
         fullName: dto.fullName.trim(),
         passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
+        role: instructor ? Role.INSTRUCTOR : Role.STUDENT,
+        status: instructor ? UserStatus.PENDING : UserStatus.ACTIVE,
       },
     });
+    if (instructor) return { pending: true };
     return this.issueTokens(user, randomUUID());
   }
 
@@ -74,6 +79,22 @@ export class AuthService {
     );
     if (!user || !ok) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
+    }
+    // Kiểm trạng thái sau mật khẩu để người lạ không dò được email nào bị ngưng
+    if (user.status === UserStatus.PENDING) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'ACCOUNT_PENDING',
+        message: 'Tài khoản giảng viên đang chờ quản trị viên duyệt.',
+      });
+    }
+    if (user.status === UserStatus.DISABLED) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'ACCOUNT_DISABLED',
+        message:
+          'Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại.',
+      });
     }
     return this.issueTokens(user, randomUUID());
   }
@@ -97,6 +118,9 @@ export class AuthService {
       throw new UnauthorizedException('Phiên đăng nhập không hợp lệ');
     }
     if (stored.expiresAt <= new Date()) throw new UnauthorizedException();
+    if (stored.user.status !== UserStatus.ACTIVE) {
+      throw new UnauthorizedException();
+    }
 
     // updateMany có điều kiện revokedAt = null để hai request refresh
     // đồng thời không cùng dùng được một token.
@@ -142,14 +166,20 @@ export class AuthService {
     const refreshToken = randomBytes(48).toString('base64url');
     const refreshExpiresAt = new Date(Date.now() + this.refreshTtlMs);
 
-    await this.prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        familyId,
-        tokenHash: hashToken(refreshToken),
-        expiresAt: refreshExpiresAt,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.create({
+        data: {
+          userId: user.id,
+          familyId,
+          tokenHash: hashToken(refreshToken),
+          expiresAt: refreshExpiresAt,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { lastActiveAt: new Date() },
+      }),
+    ]);
 
     return {
       accessToken: await this.jwt.signAsync(payload),
