@@ -512,9 +512,24 @@ async function seedAiDemo(instructorId: string, studentId: string) {
   });
   const lesson = course.chapters.flatMap((c) => c.lessons)[0];
   const personal: [string, string[], number, string][] = [
-    ['HTTP là giao thức hoạt động theo mô hình nào?', ['Yêu cầu – phản hồi', 'Ngang hàng', 'Phát quảng bá'], 0, 'Trình duyệt gửi yêu cầu HTTP, máy chủ trả về phản hồi.'],
-    ['Máy chủ web trả về những gì để trình duyệt hiển thị trang?', ['HTML, CSS và JavaScript', 'Chỉ ảnh', 'Chỉ cơ sở dữ liệu'], 0, 'Máy chủ trả về HTML, CSS và JavaScript.'],
-    ['Trình duyệt dùng gì để tìm địa chỉ máy chủ từ tên miền?', ['DNS', 'FTP', 'SMTP'], 0, 'Tên miền được phân giải ra địa chỉ IP qua DNS.'],
+    [
+      'HTTP là giao thức hoạt động theo mô hình nào?',
+      ['Yêu cầu – phản hồi', 'Ngang hàng', 'Phát quảng bá'],
+      0,
+      'Trình duyệt gửi yêu cầu HTTP, máy chủ trả về phản hồi.',
+    ],
+    [
+      'Máy chủ web trả về những gì để trình duyệt hiển thị trang?',
+      ['HTML, CSS và JavaScript', 'Chỉ ảnh', 'Chỉ cơ sở dữ liệu'],
+      0,
+      'Máy chủ trả về HTML, CSS và JavaScript.',
+    ],
+    [
+      'Trình duyệt dùng gì để tìm địa chỉ máy chủ từ tên miền?',
+      ['DNS', 'FTP', 'SMTP'],
+      0,
+      'Tên miền được phân giải ra địa chỉ IP qua DNS.',
+    ],
   ];
   await prisma.questionSet.create({
     data: {
@@ -584,7 +599,9 @@ async function seedAiDemo(instructorId: string, studentId: string) {
               ? correctIds(q)
               : [q.options.find((o) => !o.isCorrect)!.id],
             isCorrect: right,
-            answeredAt: new Date(startedAt.getTime() + (position + 1) * 60 * 1000),
+            answeredAt: new Date(
+              startedAt.getTime() + (position + 1) * 60 * 1000,
+            ),
           };
         }),
       },
