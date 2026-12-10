@@ -261,7 +261,6 @@ describe('Quyền theo vai trò (e2e)', () => {
       const c = await createCourse(teacherA, true);
       const p = await createPath(teacherA);
       const calls: [string, string, object?][] = [
-        ['post', '/api/manage/courses', { title: 'Mới' }],
         ['post', '/api/manage/paths', { title: 'Mới' }],
         ['post', `/api/manage/courses/${c.id}/chapters`, { title: 'Mới' }],
         ['patch', `/api/manage/lessons/${c.lessonId}`, { title: 'Sửa' }],

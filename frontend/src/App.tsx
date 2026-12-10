@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
 import { AuthProvider } from './auth/AuthProvider'
@@ -6,7 +6,8 @@ import { RequireAuth } from './auth/RequireAuth'
 import { CatalogPage } from './pages/CatalogPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
-import { Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
+import { ROLE_LABEL, type User } from './lib/api'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
 // Trợ lý AI kéo theo react-markdown: tải riêng sau trang chính
@@ -166,12 +167,7 @@ function Header() {
             )}
             {isAdmin && <NavLink to="/manage/paths">Quản lý lộ trình</NavLink>}
             {user ? (
-              <>
-                <span className="muted">{user.fullName}</span>
-                <button className="link" onClick={() => void logout()}>
-                  Đăng xuất
-                </button>
-              </>
+              <AccountMenu user={user} onLogout={() => void logout()} />
             ) : (
               <>
                 <NavLink to="/login">Đăng nhập</NavLink>
@@ -182,6 +178,49 @@ function Header() {
         )}
       </nav>
     </header>
+  )
+}
+
+// Bấm tên ở thanh menu: khung nhỏ hiện họ tên, email, vai trò và nút đăng xuất
+function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const location = useLocation()
+  useEffect(() => setOpen(false), [location.pathname])
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div className="account-menu" ref={ref}>
+      <button
+        className="account-trigger"
+        aria-expanded={open}
+        aria-controls="account-pop"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {user.fullName} <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id="account-pop" className="account-pop">
+          <strong>{user.fullName}</strong>
+          <span className="muted">{user.email}</span>
+          <span className="muted">Vai trò: {ROLE_LABEL[user.role]}</span>
+          <button className="link" onClick={onLogout}>
+            Đăng xuất
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 
