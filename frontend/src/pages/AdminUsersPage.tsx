@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type Role, type User } from '../lib/api'
+import { api, ROLE_LABEL, type User } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
 import { formatDateTime } from '../lib/practice'
 import { inactiveYears } from '../lib/user-activity'
-
-const ROLE_LABEL: Record<Role, string> = { STUDENT: 'Học viên', INSTRUCTOR: 'Giảng viên', ADMIN: 'Quản trị' }
 
 const FILTERS = [
   { value: 'all', label: 'Tất cả' },

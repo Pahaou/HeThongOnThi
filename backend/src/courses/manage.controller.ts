@@ -19,13 +19,18 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { ChapterDto, ReorderDto } from './dto/chapter.dto';
-import { CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
+import {
+  CreateCourseDto,
+  CreateCourseRequestDto,
+  RejectCourseRequestDto,
+  UpdateCourseDto,
+} from './dto/course.dto';
 import { CreateLessonDto, UpdateLessonDto } from './dto/lesson.dto';
 import { ManageService } from './manage.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 
-/** API cho giảng viên soạn khóa học. Admin chỉ xem danh sách, ẩn/hiện và xóa. */
+/** API cho giảng viên soạn khóa học. Admin xem danh sách, ẩn/hiện, xóa, tạo khóa cho giảng viên và duyệt yêu cầu tạo khóa. */
 @Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class ManageController {
@@ -37,9 +42,36 @@ export class ManageController {
     return this.manage.listCourses(actor);
   }
 
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Post('courses')
   createCourse(@CurrentUser() actor: JwtPayload, @Body() dto: CreateCourseDto) {
     return this.manage.createCourse(actor, dto);
+  }
+
+  @Post('course-requests')
+  createRequest(
+    @CurrentUser() actor: JwtPayload,
+    @Body() dto: CreateCourseRequestDto,
+  ) {
+    return this.manage.createRequest(actor, dto);
+  }
+
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Get('course-requests')
+  listRequests(@CurrentUser() actor: JwtPayload) {
+    return this.manage.listRequests(actor);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('course-requests/:id/approve')
+  approveRequest(@Id() id: string) {
+    return this.manage.approveRequest(id);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('course-requests/:id/reject')
+  rejectRequest(@Id() id: string, @Body() dto: RejectCourseRequestDto) {
+    return this.manage.rejectRequest(id, dto);
   }
 
   @Get('courses/:id')

@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -25,6 +26,36 @@ export class CreateCourseDto {
   @IsOptional()
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   thumbnailUrl?: string;
+
+  /** Chỉ admin gửi: giảng viên phụ trách, khóa đứng tên người này. */
+  @IsOptional()
+  @IsUUID()
+  instructorId?: string;
+}
+
+/** Giảng viên gửi admin khi không tự tạo được khóa. */
+export class CreateCourseRequestDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  note?: string;
+}
+
+export class RejectCourseRequestDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  adminNote?: string;
 }
 
 export class UpdateCourseDto {

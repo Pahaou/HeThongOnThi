@@ -18,7 +18,7 @@ Bản đầu cho mọi người đăng ký làm học viên, rồi admin đổi 
 - **Đăng nhập tài khoản chưa hoạt động** trả 403 với `code` là `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`. Mật khẩu được kiểm trước, để người lạ không dò được email nào đang chờ hay bị ngưng.
 - **Ngưng tài khoản** thu hồi mọi refresh token. Từ chối (400) với tài khoản admin; từ chối (409, `EXAM_IN_PROGRESS`) khi người đó đang làm bài thi chính thức, kể cả trong khoảng ân hạn đồng bộ sau hạn nộp. Mở lại không thu hồi phiên.
 - **Bỏ đổi vai trò và xóa tài khoản.** Vai trò chọn lúc đăng ký (học viên hoặc giảng viên) và không đổi được; không ai tự chọn admin. Muốn người dùng ngừng truy cập thì ngưng, dữ liệu học tập giữ nguyên.
-- **Admin quản trị, không soạn nội dung.** Admin xem mọi khóa học và lộ trình (cả bản nháp), ẩn/hiện và xóa, nhưng không tạo, không sửa (403). Xóa khóa đã có bài thi chính thức trả 409, khi đó chỉ ẩn. Admin không ghi danh, ôn tập, thi, không xem kết quả hay giám sát kỳ thi.
+- **Admin quản trị, không soạn nội dung.** Admin xem mọi khóa học và lộ trình (cả bản nháp), ẩn/hiện và xóa, nhưng không sửa nội dung (403). Admin tạo được khóa học nhưng phải chọn một giảng viên đang hoạt động làm chủ (`instructorId`), khóa đứng tên giảng viên đó (bổ sung 11/12/2026). Xóa khóa đã có bài thi chính thức trả 409, khi đó chỉ ẩn. Admin không ghi danh, ôn tập, thi, không xem kết quả hay giám sát kỳ thi.
 - **Giảng viên chỉ quản lý khóa và lộ trình của mình.** Giảng viên vẫn ghi danh và ôn tập khóa của người khác như học viên. Kỳ thi chính thức chỉ dành cho học viên: email giảng viên bị từ chối khi thêm thí sinh (`notStudent`).
 - Tìm kiếm khóa học và câu hỏi bỏ dấu trước khi so khớp, nên "Hoá" và "Hóa" ra cùng kết quả.
 
@@ -36,4 +36,10 @@ Bản đầu cho mọi người đăng ký làm học viên, rồi admin đổi 
 - Hệ thống không gửi email báo đã duyệt; giảng viên tự đăng nhập lại để biết.
 - Cột mới có migration `20261208150000_account_status`: tài khoản cũ đều `ACTIVE`, `last_active_at` lấy theo phiên đăng nhập gần nhất. Bản đang chạy phải chạy `npx prisma migrate deploy` trước khi bật bản này (Docker tự chạy khi backend khởi động).
 - Bộ dữ liệu mẫu có hai giảng viên (`gv@hton.local` và `gv2@hton.local`) để thử phân quyền theo chủ khóa; chạy lại `npm run seed:dataset` trên DB cũ sẽ chia lại chủ khóa.
-- Mã nguồn kiểm chứng bằng `backend/test/roles.e2e-spec.ts` và `backend/test/auth.e2e-spec.ts`.
+
+## Bổ sung 11/12/2026: admin tạo khóa và yêu cầu tạo khóa
+- **Admin tạo khóa cho giảng viên.** `POST /manage/courses` mở cho admin, bắt buộc `instructorId` của một giảng viên `ACTIVE` (thiếu hoặc sai trả 400). Khóa là bản nháp đứng tên giảng viên, giảng viên soạn nội dung; admin vẫn không sửa được. Giữ nguyên nguyên tắc "giảng viên chịu trách nhiệm nội dung".
+- **Yêu cầu tạo khóa.** Giảng viên tạo khóa bị lỗi thì gửi yêu cầu (`POST /manage/course-requests`: tên, mô tả, ghi chú lỗi). Admin xem mọi yêu cầu (chờ duyệt lên đầu), giảng viên chỉ xem của mình (`GET /manage/course-requests`). Admin `POST .../:id/approve` tạo khóa nháp đứng tên người gửi, `POST .../:id/reject` kèm `adminNote`. Yêu cầu đã xử lý trả 409; duyệt dùng cập nhật có điều kiện trong transaction nên hai admin bấm cùng lúc chỉ tạo một khóa.
+- Bảng `course_requests`, migration `20261211120000_course_requests`.
+
+- Mã nguồn kiểm chứng bằng `backend/test/roles.e2e-spec.ts`, `backend/test/course-requests.e2e-spec.ts` và `backend/test/auth.e2e-spec.ts`.
