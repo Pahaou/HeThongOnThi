@@ -24,7 +24,7 @@ const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
 const realFetch = global.fetch;
 beforeEach(() => {
   fetchMock.mockReset();
-  global.fetch = fetchMock;
+  global.fetch = fetchMock as typeof fetch;
 });
 afterAll(() => {
   global.fetch = realFetch;

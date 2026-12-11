@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
 import { LessonEditor, type LessonInput } from './LessonEditor'
@@ -14,7 +14,6 @@ function moved<T extends { id: string }>(items: T[], i: number, delta: number): 
 
 export function CourseEditorPage() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
   const [course, setCourse] = useState<ManageCourse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -74,11 +73,13 @@ export function CourseEditorPage() {
     )
   }
 
-  function deleteCourse() {
-    if (!confirm(`Xóa khóa học "${course!.title}" cùng toàn bộ chương, bài học và tài liệu?`)) return
-    void api(`/manage/courses/${course!.id}`, { method: 'DELETE' })
-      .then(() => navigate('/manage'))
-      .catch((e: Error) => setError(e.message))
+  function toggleDeleteRequest() {
+    const pending = !!course!.deleteRequestedAt
+    if (!pending && !confirm(`Gửi yêu cầu xóa khóa học "${course!.title}" cùng toàn bộ chương, bài học và tài liệu?`)) return
+    void run(
+      () => api(`/manage/courses/${course!.id}/delete-request`, { method: pending ? 'DELETE' : 'POST' }),
+      pending ? 'Đã rút yêu cầu xóa' : 'Đã gửi yêu cầu xóa. Khóa học chỉ bị xóa khi admin duyệt.',
+    )
   }
 
   function addChapter(e: FormEvent<HTMLFormElement>) {
@@ -289,9 +290,13 @@ export function CourseEditorPage() {
 
       <div className="card danger-zone">
         <h2>Xóa khóa học</h2>
-        <p className="muted">Xóa vĩnh viễn khóa học cùng toàn bộ chương, bài học và tài liệu.</p>
-        <button className="danger" onClick={deleteCourse}>
-          Xóa khóa học
+        <p className="muted">
+          {course.deleteRequestedAt
+            ? 'Đã gửi yêu cầu xóa, đang chờ admin duyệt. Khóa học vẫn hoạt động bình thường cho đến khi được duyệt.'
+            : 'Khóa học cùng toàn bộ chương, bài học và tài liệu sẽ bị xóa vĩnh viễn sau khi admin duyệt.'}
+        </p>
+        <button className={course.deleteRequestedAt ? 'secondary' : 'danger'} onClick={toggleDeleteRequest}>
+          {course.deleteRequestedAt ? 'Rút yêu cầu xóa' : 'Gửi yêu cầu xóa'}
         </button>
       </div>
     </section>

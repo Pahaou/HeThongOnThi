@@ -350,9 +350,10 @@ describe('Courses (e2e)', () => {
     );
 
     // Xóa khóa học thì file trên đĩa cũng bị xóa
+    const admin = await userToken(Role.ADMIN);
     await http()
       .delete(`/api/manage/courses/${course.id}`)
-      .set(as(instructor))
+      .set(as(admin))
       .expect(204);
     expect(readdirSync(uploadDir)).toHaveLength(0);
     expect(existsSync(uploadDir)).toBe(true);

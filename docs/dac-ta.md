@@ -32,7 +32,8 @@ Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện 
 | Thi chính thức | Không | Có | Không | Không |
 | Tạo, sửa khóa học, lộ trình, câu hỏi, đề ôn, kỳ thi; giám thị, kết quả kỳ thi | Không | Không | Của mình | Không |
 | Ẩn/hiện khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
-| Xóa khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
+| Xóa khóa học | Không | Không | Gửi yêu cầu xóa khóa của mình, chờ admin duyệt | Của mọi người |
+| Xóa lộ trình | Không | Không | Của mình | Của mọi người |
 | Duyệt, ngưng, mở lại tài khoản; xem danh sách người dùng | Không | Không | Không | Có |
 | Trợ lý AI chat | Không | Có | Có | Không |
 

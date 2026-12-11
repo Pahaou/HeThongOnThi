@@ -63,6 +63,13 @@ const REQUEST_COURSE_SELECT = {
   title: true,
 } satisfies Prisma.CourseSelect;
 
+/** Khóa đã có bài thi chính thức thì không xóa được. */
+const deletable = (id: string) =>
+  ({
+    id,
+    exams: { none: { candidates: { some: { attempt: { isNot: null } } } } },
+  }) satisfies Prisma.CourseWhereInput;
+
 @Injectable()
 export class ManageService {
   constructor(
@@ -233,19 +240,27 @@ export class ManageService {
     const keys = await this.storageKeys({ chapter: { courseId } });
     // Điều kiện nằm trong chính lệnh xóa để không có khoảng hở giữa kiểm tra và xóa
     const { count } = await this.prisma.course.deleteMany({
-      where: {
-        id: courseId,
-        exams: {
-          none: { candidates: { some: { attempt: { isNot: null } } } },
-        },
-      },
+      where: deletable(courseId),
     });
-    if (count === 0) {
-      throw new ConflictException(
-        'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
-      );
-    }
+    assertDeletable(count);
     await this.storage.remove(keys);
+  }
+
+  async requestDelete(actor: JwtPayload, courseId: string) {
+    await this.assertCourse(actor, courseId);
+    const { count } = await this.prisma.course.updateMany({
+      where: deletable(courseId),
+      data: { deleteRequestedAt: new Date() },
+    });
+    assertDeletable(count);
+  }
+
+  async clearDeleteRequest(actor: JwtPayload, courseId: string) {
+    await this.assertCourse(actor, courseId, true);
+    await this.prisma.course.update({
+      where: { id: courseId },
+      data: { deleteRequestedAt: null },
+    });
   }
 
   // ---------- Chương ----------
@@ -439,7 +454,7 @@ export class ManageService {
     }
   }
 
-  /** allowAdmin: chỉ dùng cho ẩn/hiện và xóa, nơi admin được phép. */
+  /** allowAdmin: chỉ dùng cho ẩn/hiện, xóa và từ chối xóa, nơi admin được phép. */
   private async assertCourse(
     actor: JwtPayload,
     courseId: string,
@@ -471,6 +486,14 @@ export class ManageService {
     if (!lesson) throw new NotFoundException('Không tìm thấy bài học');
     this.assertCanManage(actor, lesson.chapter.course);
     return lesson;
+  }
+}
+
+function assertDeletable(count: number) {
+  if (count === 0) {
+    throw new ConflictException(
+      'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
+    );
   }
 }
 

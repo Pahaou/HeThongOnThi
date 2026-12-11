@@ -70,6 +70,7 @@ erDiagram
         text description
         string thumbnail_url
         bool published "chỉ công bố khi có ít nhất một bài"
+        timestamptz delete_requested_at "giảng viên xin xóa, chờ admin duyệt"
     }
     learning_paths {
         uuid id PK

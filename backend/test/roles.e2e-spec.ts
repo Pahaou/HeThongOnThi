@@ -478,9 +478,13 @@ describe('Quyền theo vai trò (e2e)', () => {
       '%s nhận 409, điểm thi còn nguyên',
       async (who) => {
         const c = await courseWithAttempt(teacherA);
-        await http()
-          .delete(`/api/manage/courses/${c.id}`)
-          .set(as(who === 'admin' ? admin : teacherA))
+        await (
+          who === 'admin'
+            ? http().delete(`/api/manage/courses/${c.id}`).set(as(admin))
+            : http()
+                .post(`/api/manage/courses/${c.id}/delete-request`)
+                .set(as(teacherA))
+        )
           .expect(409)
           .expect((res) => {
             expect((res.body as { message: string }).message).toBe(
@@ -495,16 +499,41 @@ describe('Quyền theo vai trò (e2e)', () => {
       },
     );
 
-    it('khóa chưa có bài thi vẫn xóa được, người khác thì 403', async () => {
+    it('giảng viên chỉ xin xóa khóa của mình, admin duyệt mới xóa', async () => {
       const c = await createCourse(teacherA, true);
+      const url = `/api/manage/courses/${c.id}`;
+      const requestedAt = async () => {
+        const res = await http()
+          .get('/api/manage/courses')
+          .set(as(admin))
+          .expect(200);
+        return (
+          res.body as { id: string; deleteRequestedAt: string | null }[]
+        ).find((x) => x.id === c.id)?.deleteRequestedAt;
+      };
+
+      await http().delete(url).set(as(teacherA)).expect(403);
+      for (const u of [teacherB, admin, student]) {
+        await http().post(`${url}/delete-request`).set(as(u)).expect(403);
+      }
+      expect(await requestedAt()).toBeNull();
+
+      await http().post(`${url}/delete-request`).set(as(teacherA)).expect(204);
+      // Chờ duyệt: khóa vẫn còn, admin thấy yêu cầu
+      expect(await requestedAt()).toEqual(expect.any(String));
+
       await http()
-        .delete(`/api/manage/courses/${c.id}`)
+        .delete(`${url}/delete-request`)
         .set(as(teacherB))
         .expect(403);
-      await http()
-        .delete(`/api/manage/courses/${c.id}`)
-        .set(as(teacherA))
-        .expect(204);
+      // Admin từ chối
+      await http().delete(`${url}/delete-request`).set(as(admin)).expect(204);
+      expect(await requestedAt()).toBeNull();
+
+      // Giảng viên gửi lại rồi admin duyệt
+      await http().post(`${url}/delete-request`).set(as(teacherA)).expect(204);
+      await http().delete(url).set(as(admin)).expect(204);
+      expect(await requestedAt()).toBeUndefined();
     });
   });
 });

@@ -28,7 +28,7 @@ describe('OllamaAiClient', () => {
 
   beforeEach(() => {
     fetchMock.mockReset();
-    global.fetch = fetchMock;
+    global.fetch = fetchMock as typeof fetch;
   });
 
   it('báo model đang dùng và luôn sẵn sàng (lỗi kết nối xử lý khi gọi)', () => {
@@ -185,7 +185,7 @@ describe('OllamaAiClient: chat', () => {
   const client = new OllamaAiClient(config({ OLLAMA_MODEL: 'qwen2.5:3b' }));
   beforeEach(() => {
     fetchMock.mockReset();
-    global.fetch = fetchMock;
+    global.fetch = fetchMock as typeof fetch;
   });
 
   /** Giả luồng NDJSON, cố tình cắt một dòng ra hai lần gửi */

@@ -473,9 +473,10 @@ describe('Question bank (e2e)', () => {
       .send(single(topic.id))
       .expect(201);
 
+    const admin = await createUser(Role.ADMIN);
     await http()
       .delete(`/api/manage/courses/${course.id}`)
-      .set(as(instructor))
+      .set(as(admin))
       .expect(204);
     expect(await prisma.topic.count({ where: { courseId: course.id } })).toBe(
       0,

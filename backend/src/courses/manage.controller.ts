@@ -89,11 +89,26 @@ export class ManageController {
     return this.manage.updateCourse(actor, id, dto);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  /** Chỉ admin xóa thật; giảng viên gửi yêu cầu xóa khóa của mình. */
+  @Roles(Role.ADMIN)
   @Delete('courses/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteCourse(@CurrentUser() actor: JwtPayload, @Id() id: string) {
     return this.manage.deleteCourse(actor, id);
+  }
+
+  @Post('courses/:id/delete-request')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  requestDelete(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.manage.requestDelete(actor, id);
+  }
+
+  /** Giảng viên rút lại, hoặc admin từ chối. */
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Delete('courses/:id/delete-request')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  clearDeleteRequest(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.manage.clearDeleteRequest(actor, id);
   }
 
   @Post('courses/:id/chapters')

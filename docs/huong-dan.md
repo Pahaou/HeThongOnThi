@@ -176,5 +176,6 @@ Không có nút xóa tài khoản và không đổi được vai trò. Muốn ng
 - **Xem** nội dung (mở khóa để xem bài, mở lộ trình để xem các khóa).
 - **Ẩn** hoặc **Công bố**: một nút, nhãn đổi theo trạng thái hiện tại (khóa đang công bố thì nút là **Ẩn**, khóa đang ẩn thì nút là **Công bố**). Khóa bị ẩn thì học viên không thấy nữa, kể cả người đã ghi danh. Tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch.
 - **Xóa.** Khóa đã có bài thi chính thức không xóa được; hãy ẩn khóa đó.
+- **Duyệt yêu cầu xóa.** Giảng viên không tự xóa khóa học được, chỉ gửi yêu cầu ở cuối trang soạn khóa. Khóa được xin xóa có nhãn *Chờ duyệt xóa*: bấm **Duyệt xóa** để xóa vĩnh viễn, hoặc **Từ chối xóa** để giữ lại. Trong lúc chờ, khóa vẫn hoạt động bình thường.
 
 Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn hẳn thì ngưng tài khoản giảng viên đó.

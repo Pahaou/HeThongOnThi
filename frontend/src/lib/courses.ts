@@ -124,6 +124,7 @@ export interface ManageCourse {
   description: string
   thumbnailUrl: string | null
   published: boolean
+  deleteRequestedAt: string | null
   instructor: InstructorRef
   chapters: ManageChapter[]
 }
@@ -148,6 +149,8 @@ export interface ManageCourseRow {
   slug: string
   title: string
   published: boolean
+  /** Giảng viên đã xin xóa, chờ admin duyệt */
+  deleteRequestedAt: string | null
   updatedAt: string
   instructor: InstructorRef
   _count: { chapters: number }

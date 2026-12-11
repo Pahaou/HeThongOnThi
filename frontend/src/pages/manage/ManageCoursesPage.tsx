@@ -173,6 +173,21 @@ export function ManageCoursesPage() {
     }
   }
 
+  async function rejectDelete(c: ManageCourseRow) {
+    setError(null)
+    setBusy(c.id)
+    try {
+      await api(`/manage/courses/${c.id}/delete-request`, { method: 'DELETE' })
+      setCourses((list) => list?.map((x) => (x.id === c.id ? { ...x, deleteRequestedAt: null } : x)) ?? null)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const deleteRequests = courses?.filter((c) => c.deleteRequestedAt).length ?? 0
+
   return (
     <section className="stack">
       <div className="page-head">
@@ -289,6 +304,9 @@ export function ManageCoursesPage() {
       {!courses && !error && <p className="muted">Đang tải...</p>}
       {courses?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có khóa học nào.' : 'Bạn chưa có khóa học nào.'}</p>}
 
+      {isAdmin && deleteRequests > 0 && (
+        <p className="notice">Có {deleteRequests} khóa học giảng viên xin xóa, đang chờ duyệt.</p>
+      )}
       {courses && courses.length > 0 && (
         <div className="card table-wrap">
           <table>
@@ -313,9 +331,14 @@ export function ManageCoursesPage() {
                         <button type="button" className="secondary" disabled={busy === c.id} aria-label={`${c.published ? 'Ẩn' : 'Công bố'} ${c.title}`} onClick={() => void setPublished(c)}>
                           {c.published ? 'Ẩn' : 'Công bố'}
                         </button>
-                        <button type="button" className="danger" disabled={busy === c.id} aria-label={`Xóa ${c.title}`} onClick={() => void remove(c)}>
-                          Xóa
+                        <button type="button" className="danger" disabled={busy === c.id} aria-label={`${c.deleteRequestedAt ? 'Duyệt xóa' : 'Xóa'} ${c.title}`} onClick={() => void remove(c)}>
+                          {c.deleteRequestedAt ? 'Duyệt xóa' : 'Xóa'}
                         </button>
+                        {c.deleteRequestedAt && (
+                          <button type="button" className="secondary" disabled={busy === c.id} aria-label={`Từ chối xóa ${c.title}`} onClick={() => void rejectDelete(c)}>
+                            Từ chối xóa
+                          </button>
+                        )}
                       </div>
                     </td>
                   )}
@@ -325,6 +348,7 @@ export function ManageCoursesPage() {
                     <span className={c.published ? 'badge ok' : 'badge'}>
                       {c.published ? 'Đã công bố' : 'Bản nháp'}
                     </span>
+                    {c.deleteRequestedAt && <span className="badge wrong">Chờ duyệt xóa</span>}
                   </td>
                 </tr>
               ))}

@@ -76,26 +76,28 @@ enum LessonType {
 }
 
 model Course {
-  id           String               @id @default(uuid()) @db.Uuid
-  instructorId String               @map("instructor_id") @db.Uuid
-  slug         String               @unique
-  title        String
-  description  String               @default("")
-  thumbnailUrl String?              @map("thumbnail_url")
-  published    Boolean              @default(false)
-  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz
-  instructor   User                 @relation(fields: [instructorId], references: [id])
-  chapters     Chapter[]
-  enrollments  Enrollment[]
-  paths        LearningPathCourse[]
-  topics       Topic[]
-  questions    Question[]
-  blueprints   ExamBlueprint[]
-  attempts     PracticeAttempt[]
-  exams        Exam[]
-  questionSets QuestionSet[]
-  requests     CourseRequest[]
+  id                String               @id @default(uuid()) @db.Uuid
+  instructorId      String               @map("instructor_id") @db.Uuid
+  slug              String               @unique
+  title             String
+  description       String               @default("")
+  thumbnailUrl      String?              @map("thumbnail_url")
+  published         Boolean              @default(false)
+  // Có giá trị: giảng viên đã xin xóa, chờ admin duyệt
+  deleteRequestedAt DateTime?            @map("delete_requested_at") @db.Timestamptz
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  instructor        User                 @relation(fields: [instructorId], references: [id])
+  chapters          Chapter[]
+  enrollments       Enrollment[]
+  paths             LearningPathCourse[]
+  topics            Topic[]
+  questions         Question[]
+  blueprints        ExamBlueprint[]
+  attempts          PracticeAttempt[]
+  exams             Exam[]
+  questionSets      QuestionSet[]
+  requests          CourseRequest[]
 
   @@index([instructorId])
   @@index([published])
