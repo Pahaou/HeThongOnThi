@@ -1,18 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
-import { api, type User } from '../../lib/api'
+import { api } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
-import type { CourseRequest, CourseRequestStatus, ManageCourseRow } from '../../lib/courses'
+import type { ManageCourseRow } from '../../lib/courses'
 import { ArrowRight } from 'lucide-react'
-
-const instructorLabel = (u: User) => `${u.fullName} (${u.email})`
-
-const REQUEST_STATUS: Record<CourseRequestStatus, { label: string; cls: string }> = {
-  PENDING: { label: 'Chờ duyệt', cls: 'badge' },
-  APPROVED: { label: 'Đã duyệt', cls: 'badge ok' },
-  REJECTED: { label: 'Từ chối', cls: 'badge wrong' },
-}
 
 export function ManageCoursesPage() {
   const { user } = useAuth()
@@ -20,126 +12,31 @@ export function ManageCoursesPage() {
   const [courses, setCourses] = useState<ManageCourseRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-  // Admin không soạn nội dung: tạo khóa cho giảng viên, ẩn/hiện, xóa, duyệt yêu cầu; busy là id đang xử lý để chặn bấm lặp
+  // Admin chỉ xem, ẩn/hiện và xóa; id khóa đang xử lý để chặn bấm lặp
   const isAdmin = user?.role === 'ADMIN'
   const [busy, setBusy] = useState<string | null>(null)
-  const [requests, setRequests] = useState<CourseRequest[]>([])
-  // Admin tạo khóa phải chọn giảng viên phụ trách (ADR-008)
-  const [instructors, setInstructors] = useState<User[]>([])
-  // Giảng viên tạo khóa bị lỗi: giữ tên và lỗi để gửi yêu cầu cho admin
-  const [failed, setFailed] = useState<{ title: string; message: string } | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
-  const loadCourses = () =>
+  useEffect(() => {
     api<ManageCourseRow[]>('/manage/courses')
       .then(setCourses)
       .catch((e: Error) => setError(e.message))
-  const loadRequests = () =>
-    api<CourseRequest[]>('/manage/course-requests')
-      .then(setRequests)
-      .catch((e: Error) => setError(e.message))
-
-  useEffect(() => {
-    void loadCourses()
-    void loadRequests()
-    if (isAdmin) {
-      api<User[]>('/users')
-        .then((list) => setInstructors(list.filter((u) => u.role === 'INSTRUCTOR' && u.status === 'ACTIVE')))
-        .catch((e: Error) => setError(e.message))
-    }
-  }, [isAdmin])
+  }, [])
 
   async function onCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const form = e.currentTarget
-    const data = new FormData(form)
-    const title = String(data.get('title')).trim()
+    const title = String(new FormData(e.currentTarget).get('title')).trim()
     if (!title) return
-    setError(null)
-    setNotice(null)
-    setFailed(null)
-    let instructorId: string | undefined
-    if (isAdmin) {
-      // Ô gõ tay có gợi ý: nhận email, họ tên, hoặc dòng gợi ý "Tên (email)"
-      const typed = String(data.get('instructor')).trim().toLowerCase()
-      const match = instructors.find(
-        (u) =>
-          u.email.toLowerCase() === typed ||
-          u.fullName.toLowerCase() === typed ||
-          instructorLabel(u).toLowerCase() === typed,
-      )
-      if (!match) {
-        setError('Không tìm thấy giảng viên đang hoạt động khớp với tên hoặc email đã nhập')
-        return
-      }
-      instructorId = match.id
-    }
     setCreating(true)
+    setError(null)
     try {
       const course = await api<{ id: string }>('/manage/courses', {
         method: 'POST',
-        body: JSON.stringify({ title, instructorId }),
+        body: JSON.stringify({ title }),
       })
-      if (!isAdmin) {
-        navigate(`/manage/courses/${course.id}`)
-        return
-      }
-      // Admin không soạn nội dung: ở lại trang, khóa mới hiện trong bảng
-      form.reset()
-      setNotice(`Đã tạo khóa "${title}". Giảng viên phụ trách sẽ soạn nội dung.`)
-      await loadCourses()
-    } catch (err) {
-      const message = (err as Error).message
-      setError(message)
-      if (!isAdmin) setFailed({ title, message })
-    } finally {
-      setCreating(false)
-    }
-  }
-
-  async function sendRequest(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    setCreating(true)
-    setError(null)
-    try {
-      await api('/manage/course-requests', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: String(data.get('title')).trim(),
-          note: String(data.get('note')).trim(),
-        }),
-      })
-      setFailed(null)
-      setNotice('Đã gửi yêu cầu. Admin duyệt xong, khóa học sẽ hiện trong danh sách của bạn.')
-      await loadRequests()
+      navigate(`/manage/courses/${course.id}`)
     } catch (err) {
       setError((err as Error).message)
-    } finally {
       setCreating(false)
-    }
-  }
-
-  async function decide(r: CourseRequest, approve: boolean) {
-    let adminNote = ''
-    if (!approve) {
-      const reason = window.prompt(`Lý do từ chối yêu cầu "${r.title}" (không bắt buộc):`)
-      if (reason === null) return
-      adminNote = reason
-    }
-    setError(null)
-    setNotice(null)
-    setBusy(r.id)
-    try {
-      await api(`/manage/course-requests/${r.id}/${approve ? 'approve' : 'reject'}`, {
-        method: 'POST',
-        body: JSON.stringify(approve ? {} : { adminNote }),
-      })
-      await Promise.all([loadRequests(), approve ? loadCourses() : null])
-    } catch (err) {
-      setError((err as Error).message)
-    } finally {
-      setBusy(null)
     }
   }
 
@@ -180,111 +77,19 @@ export function ManageCoursesPage() {
         <Link to="/manage/paths">Quản lý lộ trình <ArrowRight size={16} /></Link>
       </div>
 
-      <form className="card inline-form" onSubmit={onCreate}>
-        <input name="title" aria-label="Tên khóa học mới" placeholder="Tên khóa học mới" required maxLength={200} />
-        {isAdmin && (
-          <>
-            <input
-              name="instructor"
-              list="instructor-options"
-              aria-label="Giảng viên phụ trách"
-              placeholder="Gõ tên hoặc email giảng viên"
-              required
-              autoComplete="off"
-            />
-            <datalist id="instructor-options">
-              {instructors.map((u) => (
-                <option key={u.id} value={instructorLabel(u)} />
-              ))}
-            </datalist>
-          </>
-        )}
-        <button type="submit" disabled={creating}>
-          Tạo khóa học
-        </button>
-      </form>
-      {isAdmin && instructors.length === 0 && (
-        <p className="muted">Chưa có giảng viên nào đang hoạt động để giao khóa học.</p>
+      {!isAdmin && (
+        <form className="card inline-form" onSubmit={onCreate}>
+          <input name="title" placeholder="Tên khóa học mới" required maxLength={200} />
+          <button type="submit" disabled={creating}>
+            Tạo khóa học
+          </button>
+        </form>
       )}
 
       {error && (
         <p className="error" role="alert" ref={scrollToError}>
           {error}
         </p>
-      )}
-      {notice && <p className="notice">{notice}</p>}
-
-      {failed && (
-        <form className="card stack" onSubmit={sendRequest}>
-          <strong>Không tạo được khóa học? Gửi yêu cầu để admin tạo hộ.</strong>
-          <label>
-            Tên khóa học
-            <input name="title" defaultValue={failed.title} required maxLength={200} />
-          </label>
-          <label>
-            Lỗi gặp phải / ghi chú cho admin
-            <textarea name="note" defaultValue={failed.message} maxLength={2000} rows={3} />
-          </label>
-          <div className="row">
-            <button type="submit" disabled={creating}>
-              Gửi yêu cầu cho admin
-            </button>
-            <button type="button" className="secondary" onClick={() => setFailed(null)}>
-              Bỏ qua
-            </button>
-          </div>
-        </form>
-      )}
-
-      {requests.length > 0 && (
-        <div className="card table-wrap">
-          <h2>
-            {isAdmin ? 'Yêu cầu tạo khóa' : 'Yêu cầu đã gửi'}
-            {isAdmin && ` (${requests.filter((r) => r.status === 'PENDING').length} chờ duyệt)`}
-          </h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Khóa xin tạo</th>
-                {isAdmin && <th>Giảng viên</th>}
-                <th>Ghi chú</th>
-                <th>Trạng thái</th>
-                {isAdmin && <th>Thao tác</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {requests.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    {r.course && !isAdmin ? <Link to={`/manage/courses/${r.course.id}`}>{r.title}</Link> : r.title}
-                  </td>
-                  {isAdmin && <td>{r.instructor.fullName}</td>}
-                  <td>
-                    {r.note}
-                    {r.adminNote && <div className="muted">Admin: {r.adminNote}</div>}
-                  </td>
-                  <td>
-                    <span className={REQUEST_STATUS[r.status].cls}>{REQUEST_STATUS[r.status].label}</span>
-                  </td>
-                  {isAdmin && (
-                    <td>
-                      {r.status === 'PENDING' && (
-                        <div className="row">
-                          <button type="button" disabled={busy === r.id} aria-label={`Duyệt ${r.title}`} onClick={() => void decide(r, true)}>
-                            Duyệt
-                          </button>
-                          <button type="button" className="danger" disabled={busy === r.id} aria-label={`Từ chối ${r.title}`} onClick={() => void decide(r, false)}>
-                            Từ chối
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       )}
       {!courses && !error && <p className="muted">Đang tải...</p>}
       {courses?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có khóa học nào.' : 'Bạn chưa có khóa học nào.'}</p>}

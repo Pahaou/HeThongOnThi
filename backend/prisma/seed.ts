@@ -673,7 +673,7 @@ async function main() {
   await upsertUser(
     adminEmail,
     process.env.ADMIN_PASSWORD ?? 'Admin@123',
-    'Admin HTON',
+    'Quản trị viên',
     Role.ADMIN,
   );
   console.log(`Admin: ${adminEmail}`);
