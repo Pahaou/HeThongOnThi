@@ -128,21 +128,6 @@ export interface ManageCourse {
   chapters: ManageChapter[]
 }
 
-export type CourseRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
-
-/** Yêu cầu giảng viên gửi admin tạo khóa hộ */
-export interface CourseRequest {
-  id: string
-  title: string
-  description: string
-  note: string
-  status: CourseRequestStatus
-  adminNote: string
-  createdAt: string
-  instructor: InstructorRef & { email: string }
-  course: { id: string; slug: string; title: string } | null
-}
-
 export interface ManageCourseRow {
   id: string
   slug: string

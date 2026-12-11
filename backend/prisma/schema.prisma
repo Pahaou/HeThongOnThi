@@ -48,7 +48,6 @@ model User {
   extensionsGranted TimeExtension[]
   candidacies       ExamCandidate[]
   aiUsages          AiUsage[]
-  courseRequests    CourseRequest[]    @relation("CourseRequestBy")
 
   @@map("users")
 }
@@ -95,37 +94,10 @@ model Course {
   attempts     PracticeAttempt[]
   exams        Exam[]
   questionSets QuestionSet[]
-  requests     CourseRequest[]
 
   @@index([instructorId])
   @@index([published])
   @@map("courses")
-}
-
-enum CourseRequestStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
-
-// Giảng viên không tự tạo được khóa thì gửi yêu cầu; admin duyệt thì khóa được tạo đứng tên người gửi
-model CourseRequest {
-  id           String              @id @default(uuid()) @db.Uuid
-  instructorId String              @map("instructor_id") @db.Uuid
-  title        String
-  description  String              @default("")
-  note         String              @default("")
-  status       CourseRequestStatus @default(PENDING)
-  adminNote    String              @default("") @map("admin_note")
-  courseId     String?             @map("course_id") @db.Uuid
-  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
-  decidedAt    DateTime?           @map("decided_at") @db.Timestamptz
-  instructor   User                @relation("CourseRequestBy", fields: [instructorId], references: [id], onDelete: Cascade)
-  course       Course?             @relation(fields: [courseId], references: [id], onDelete: SetNull)
-
-  @@index([instructorId])
-  @@index([status])
-  @@map("course_requests")
 }
 
 model Chapter {
