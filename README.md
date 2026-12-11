@@ -68,7 +68,7 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 
 ## Dữ liệu
 ### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`)
-Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 9 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
+Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, thêm khóa Tiếng Trung HSK1–HSK3 đứng riêng (4 bài đọc, 65 câu), cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT và khóa Tiếng Trung), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 10 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
 ```bash
 cd backend
@@ -76,7 +76,7 @@ npm run seed:dataset                      # chạy lại không nhân đôi (kh�
 npx ts-node scripts/dataset/check.ts      # mỗi đề ôn/kỳ thi sinh đề 5 lần, in số dòng các bảng
 ```
 
-**Nguồn và giấy phép** (chỉ ba nguồn câu hỏi này):
+**Nguồn và giấy phép** (9 khóa CNTT và THPT chỉ dùng ba nguồn câu hỏi đầu):
 
 | Nguồn | Dùng cho | Giấy phép |
 |---|---|---|
@@ -84,6 +84,7 @@ npx ts-node scripts/dataset/check.ts      # mỗi đề ôn/kỳ thi sinh đề 
 | [MMLU tiếng Việt, VLSP 2023](https://huggingface.co/datasets/vlsp-2023-vllm/mmlu) | 2 khóa CNTT | chưa rõ (thẻ dataset không ghi); bản gốc `cais/mmlu` là MIT |
 | [VNHSGE](https://github.com/Xdao85/VNHSGE) | 7 khóa THPT | chưa rõ (repo không có LICENSE) |
 | Bài đọc: [vi.wikipedia.org](https://vi.wikipedia.org) | 58 bài đọc | CC BY-SA 4.0, ghi nguồn cuối mỗi bài |
+| Nhóm tự soạn (`tieng-trung.json`; Bài 1 soạn bằng AI, chưa có người chuyên môn duyệt) | khóa Tiếng Trung | — |
 
 Vì giấy phép MMLU tiếng Việt và VNHSGE chưa rõ, bộ dữ liệu chỉ dùng cho học tập và nghiên cứu. Bài học chỉ lấy từ Wikipedia; chương không có bài phù hợp thì bỏ bài đọc (2 chương). Video không tự đoán: tự điền vào `backend/scripts/dataset/videos.json`. Lời giải chỉ lấy từ nguồn; câu nhắc chữ cái phương án ("Chọn B") được đổi thành nội dung đáp án hoặc để trống vì app xáo phương án.
 

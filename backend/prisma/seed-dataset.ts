@@ -469,18 +469,22 @@ async function main() {
     Role.STUDENT,
   );
 
-  const courseIds: string[] = [];
-  for (const slug of index.courses) {
-    const data = JSON.parse(
+  const load = (slug: string) =>
+    JSON.parse(
       readFileSync(join(DIR, `${slug}.json`), 'utf8'),
     ) as DatasetCourse;
-    await seedCourse(data, cntt.has(slug) ? gv2.id : gv.id, hv.id);
+  const courseIds: string[] = [];
+  for (const slug of index.courses) {
+    await seedCourse(load(slug), cntt.has(slug) ? gv2.id : gv.id, hv.id);
     courseIds.push(
       (await prisma.course.findUniqueOrThrow({ where: { slug } })).id,
     );
   }
 
-  // Lộ trình gom mọi khóa của bộ dữ liệu
+  // Soạn tay, không do build.ts dựng (build ghi lại index.json) và không thuộc lộ trình CNTT/THPT
+  await seedCourse(load('tieng-trung'), gv.id, hv.id);
+
+  // Lộ trình gom mọi khóa trong index.json
   const path = await prisma.learningPath.upsert({
     where: { slug: index.path.slug },
     update: { title: index.path.title, description: index.path.description },
