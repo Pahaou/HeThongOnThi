@@ -19,7 +19,7 @@ cd backend
 cp .env.example .env          # đổi JWT_ACCESS_SECRET
 npm install                   # tự chạy prisma generate
 npx prisma migrate dev        # tạo bảng
-npx prisma db seed            # tạo tài khoản admin
+npx prisma db seed            # tài khoản, khóa mẫu, giao diện và bộ dữ liệu 10 khóa (~40 giây, chạy lại không nhân đôi)
 npm run start:dev             # http://localhost:3000/api/health
 
 cd frontend && npm install && npm run dev         # http://localhost:5173
@@ -32,10 +32,11 @@ Tài khoản do seed tạo:
 |---|---|---|
 | Admin (tên hiển thị "Admin") | `admin123@gmail.com` | `Admin123` (đổi trong `backend/.env`) |
 | Giảng viên | `gv@hton.local` | `Giangvien@123` |
-| Giảng viên CNTT | `gv2@hton.local` | `Giangvien@123` (chỉ có sau `npm run seed:dataset`, xem mục Dữ liệu) |
+| Giảng viên CNTT | `gv2@hton.local` | `Giangvien@123` |
+| Giảng viên (Ngô Thị Tuyết Nhi) | `nhi1512@gmail.com` | `Giangvien@123` (máy đã có tài khoản này thì giữ mật khẩu cũ) |
 | Học viên | `hv@hton.local` | `Hocvien@123` |
 
-Seed cũng tạo hai khóa học mẫu đã công bố ("Nhập môn lập trình Web", "JavaScript cơ bản") và lộ trình "Lập trình Web từ con số 0" gồm hai khóa đó.
+Seed cũng tạo hai khóa học mẫu đã công bố ("Nhập môn lập trình Web", "JavaScript cơ bản") và lộ trình "Lập trình Web từ con số 0" gồm hai khóa đó, logo/khẩu hiệu/banner mẫu, rồi nạp bộ dữ liệu ở mục dưới. Mọi bài học đều có câu hỏi ôn tập cuối bài (câu gắn với bài).
 
 File đính kèm lưu ở `backend/uploads/` (đổi bằng `UPLOAD_DIR`), chỉ tải được qua API có kiểm tra quyền.
 
@@ -68,7 +69,7 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - [Rà soát bảo mật](docs/bao-mat.md)
 
 ## Dữ liệu
-### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`)
+### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`, đã nằm trong `npx prisma db seed`)
 Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, thêm khóa Tiếng Trung HSK1–HSK3 đứng riêng (4 bài đọc, 65 câu), cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT và khóa Tiếng Trung), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 10 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
 ```bash

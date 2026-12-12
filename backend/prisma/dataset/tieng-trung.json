@@ -42,7 +42,7 @@
   {
    "ref": "tieng-trung:1",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Câu「你好！」có nghĩa là gì?",
    "options": [
@@ -69,7 +69,7 @@
   {
    "ref": "tieng-trung:2",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Bạn khỏe không?”",
    "options": [
@@ -96,7 +96,7 @@
   {
    "ref": "tieng-trung:3",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Câu「我很好，谢谢。」có nghĩa là gì?",
    "options": [
@@ -123,7 +123,7 @@
   {
    "ref": "tieng-trung:4",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Bạn tên là gì?”",
    "options": [
@@ -150,7 +150,7 @@
   {
    "ref": "tieng-trung:5",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Câu「我叫小明。」có nghĩa là gì?",
    "options": [
@@ -177,7 +177,7 @@
   {
    "ref": "tieng-trung:6",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Rất vui được làm quen với bạn.”",
    "options": [
@@ -204,7 +204,7 @@
   {
    "ref": "tieng-trung:7",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Câu「再见！」có nghĩa là gì?",
    "options": [
@@ -231,7 +231,7 @@
   {
    "ref": "tieng-trung:8",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Hẹn gặp lại ngày mai!”",
    "options": [
@@ -258,7 +258,7 @@
   {
    "ref": "tieng-trung:9",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「你家有几口人？」có nghĩa là gì?",
    "options": [
@@ -285,7 +285,7 @@
   {
    "ref": "tieng-trung:10",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Nhà tôi có bốn người.”",
    "options": [
@@ -312,7 +312,7 @@
   {
    "ref": "tieng-trung:11",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「我爸爸是医生。」có nghĩa là gì?",
    "options": [
@@ -339,7 +339,7 @@
   {
    "ref": "tieng-trung:12",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Mẹ tôi là giáo viên.”",
    "options": [
@@ -366,7 +366,7 @@
   {
    "ref": "tieng-trung:13",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Bây giờ là mấy giờ?”",
    "options": [
@@ -393,7 +393,7 @@
   {
    "ref": "tieng-trung:14",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「现在八点半。」có nghĩa là gì?",
    "options": [
@@ -420,7 +420,7 @@
   {
    "ref": "tieng-trung:15",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Hôm nay là thứ mấy?”",
    "options": [
@@ -447,7 +447,7 @@
   {
    "ref": "tieng-trung:16",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「你想吃什么？」có nghĩa là gì?",
    "options": [
@@ -474,7 +474,7 @@
   {
    "ref": "tieng-trung:17",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Tôi muốn uống trà.”",
    "options": [
@@ -501,7 +501,7 @@
   {
    "ref": "tieng-trung:18",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「这个菜很好吃。」có nghĩa là gì?",
    "options": [
@@ -528,7 +528,7 @@
   {
    "ref": "tieng-trung:19",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Cái này bao nhiêu tiền?”",
    "options": [
@@ -555,7 +555,7 @@
   {
    "ref": "tieng-trung:20",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Tôi đang học tiếng Trung.”",
    "options": [
@@ -582,7 +582,7 @@
   {
    "ref": "tieng-trung:21",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「这个字怎么读？」có nghĩa là gì?",
    "options": [
@@ -609,7 +609,7 @@
   {
    "ref": "tieng-trung:22",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Bạn làm công việc gì?”",
    "options": [
@@ -636,7 +636,7 @@
   {
    "ref": "tieng-trung:23",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Bạn thích làm gì?”",
    "options": [
@@ -663,7 +663,7 @@
   {
    "ref": "tieng-trung:24",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Câu「今天天气怎么样？」có nghĩa là gì?",
    "options": [
@@ -690,7 +690,7 @@
   {
    "ref": "tieng-trung:25",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 你＿＿什么名字？",
    "options": [
@@ -717,7 +717,7 @@
   {
    "ref": "tieng-trung:26",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 1: Giới thiệu bản thân",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 认识你很＿＿。",
    "options": [
@@ -744,7 +744,7 @@
   {
    "ref": "tieng-trung:27",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 我家有四＿＿人。",
    "options": [
@@ -771,7 +771,7 @@
   {
    "ref": "tieng-trung:28",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 现在几＿＿？",
    "options": [
@@ -798,7 +798,7 @@
   {
    "ref": "tieng-trung:29",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 今天＿＿几？",
    "options": [
@@ -825,7 +825,7 @@
   {
    "ref": "tieng-trung:30",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 我想＿＿茶。",
    "options": [
@@ -852,7 +852,7 @@
   {
    "ref": "tieng-trung:31",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 这个多少＿＿？",
    "options": [
@@ -879,7 +879,7 @@
   {
    "ref": "tieng-trung:32",
    "topic": "HSK1",
-   "lesson": null,
+   "lesson": "Bài 2: Mẫu câu HSK1",
    "difficulty": "EASY",
    "content": "Chọn từ điền vào chỗ trống: 我＿＿学习汉语。",
    "options": [
@@ -906,7 +906,7 @@
   {
    "ref": "tieng-trung:33",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「我有一个哥哥和一个妹妹。」có nghĩa là gì?",
    "options": [
@@ -933,7 +933,7 @@
   {
    "ref": "tieng-trung:34",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「今天是我的生日。」có nghĩa là gì?",
    "options": [
@@ -960,7 +960,7 @@
   {
    "ref": "tieng-trung:35",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Mỗi sáng tôi dậy lúc sáu giờ.”",
    "options": [
@@ -987,7 +987,7 @@
   {
    "ref": "tieng-trung:36",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Phục vụ ơi, tính tiền!”",
    "options": [
@@ -1014,7 +1014,7 @@
   {
    "ref": "tieng-trung:37",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「太贵了，便宜一点儿吧。」có nghĩa là gì?",
    "options": [
@@ -1041,7 +1041,7 @@
   {
    "ref": "tieng-trung:38",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Xin hỏi, ga tàu hỏa đi thế nào?”",
    "options": [
@@ -1068,7 +1068,7 @@
   {
    "ref": "tieng-trung:39",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「这儿离机场远吗？」có nghĩa là gì?",
    "options": [
@@ -1095,7 +1095,7 @@
   {
    "ref": "tieng-trung:40",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「汉语难不难？」có nghĩa là gì?",
    "options": [
@@ -1122,7 +1122,7 @@
   {
    "ref": "tieng-trung:41",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Xin hãy nói lại một lần nữa.”",
    "options": [
@@ -1149,7 +1149,7 @@
   {
    "ref": "tieng-trung:42",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Tôi nghe không hiểu.”",
    "options": [
@@ -1176,7 +1176,7 @@
   {
    "ref": "tieng-trung:43",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「我在一家公司上班。」có nghĩa là gì?",
    "options": [
@@ -1203,7 +1203,7 @@
   {
    "ref": "tieng-trung:44",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Câu「虽然很累，但是我很开心。」có nghĩa là gì?",
    "options": [
@@ -1230,7 +1230,7 @@
   {
    "ref": "tieng-trung:45",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: 太贵了，＿＿一点儿吧。",
    "options": [
@@ -1257,7 +1257,7 @@
   {
    "ref": "tieng-trung:46",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: 请问，火车站＿＿走？",
    "options": [
@@ -1284,7 +1284,7 @@
   {
    "ref": "tieng-trung:47",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: 这儿＿＿机场远吗？",
    "options": [
@@ -1311,7 +1311,7 @@
   {
    "ref": "tieng-trung:48",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: 请再说一＿＿。",
    "options": [
@@ -1338,7 +1338,7 @@
   {
    "ref": "tieng-trung:49",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: 我听不＿＿。",
    "options": [
@@ -1365,7 +1365,7 @@
   {
    "ref": "tieng-trung:50",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: 我＿＿一家公司上班。",
    "options": [
@@ -1392,7 +1392,7 @@
   {
    "ref": "tieng-trung:51",
    "topic": "HSK2",
-   "lesson": null,
+   "lesson": "Bài 3: Mẫu câu HSK2",
    "difficulty": "MEDIUM",
    "content": "Chọn từ điền vào chỗ trống: ＿＿很累，但是我很开心。",
    "options": [
@@ -1419,7 +1419,7 @@
   {
    "ref": "tieng-trung:52",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Câu「我不吃辣的。」có nghĩa là gì?",
    "options": [
@@ -1446,7 +1446,7 @@
   {
    "ref": "tieng-trung:53",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Tôi có thể thử không?”",
    "options": [
@@ -1473,7 +1473,7 @@
   {
    "ref": "tieng-trung:54",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Câu「可以刷卡吗？」có nghĩa là gì?",
    "options": [
@@ -1500,7 +1500,7 @@
   {
    "ref": "tieng-trung:55",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Câu「一直往前走，然后往左拐。」có nghĩa là gì?",
    "options": [
@@ -1527,7 +1527,7 @@
   {
    "ref": "tieng-trung:56",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Tôi đi tàu điện ngầm đến công ty.”",
    "options": [
@@ -1554,7 +1554,7 @@
   {
    "ref": "tieng-trung:57",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Câu「明天有考试，我得好好复习。」có nghĩa là gì?",
    "options": [
@@ -1581,7 +1581,7 @@
   {
    "ref": "tieng-trung:58",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Cuộc họp hôm nay mấy giờ bắt đầu?”",
    "options": [
@@ -1608,7 +1608,7 @@
   {
    "ref": "tieng-trung:59",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Câu「我喜欢听音乐和看电影。」có nghĩa là gì?",
    "options": [
@@ -1635,7 +1635,7 @@
   {
    "ref": "tieng-trung:60",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Cuối tuần chúng ta cùng đi leo núi nhé.”",
    "options": [
@@ -1662,7 +1662,7 @@
   {
    "ref": "tieng-trung:61",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Bên ngoài mưa rồi, đừng quên mang ô.”",
    "options": [
@@ -1689,7 +1689,7 @@
   {
    "ref": "tieng-trung:62",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn câu tiếng Trung có nghĩa là: “Nếu ngày mai không mưa, chúng ta sẽ đi công viên.”",
    "options": [
@@ -1716,7 +1716,7 @@
   {
    "ref": "tieng-trung:63",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn từ điền vào chỗ trống: 如果明天不下雨，我们＿＿去公园。",
    "options": [
@@ -1743,7 +1743,7 @@
   {
    "ref": "tieng-trung:64",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn từ điền vào chỗ trống: 外面下雨了，别忘了＿＿伞。",
    "options": [
@@ -1770,7 +1770,7 @@
   {
    "ref": "tieng-trung:65",
    "topic": "HSK3",
-   "lesson": null,
+   "lesson": "Bài 4: Mẫu câu HSK3",
    "difficulty": "HARD",
    "content": "Chọn từ điền vào chỗ trống: 周末我们一起去＿＿山吧。",
    "options": [

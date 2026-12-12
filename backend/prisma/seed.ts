@@ -359,22 +359,240 @@ const WEB_QUESTIONS: SeedQuestion[] = [
     [0],
     '',
   ],
+  [
+    'HTTP',
+    SINGLE,
+    EASY,
+    'Khi bạn gõ một địa chỉ web, trình duyệt gửi gì tới máy chủ?',
+    ['Một HTTP request', 'Một file CSS', 'Một email', 'Một thẻ HTML'],
+    [0],
+    'Trình duyệt gửi HTTP request, máy chủ trả về HTML, CSS, JavaScript.',
+  ],
+  [
+    'HTTP',
+    SINGLE,
+    EASY,
+    'Trên một trang web, JavaScript đảm nhận phần nào?',
+    [
+      'Tương tác',
+      'Cấu trúc nội dung',
+      'Trình bày màu sắc, bố cục',
+      'Lưu trữ cơ sở dữ liệu',
+    ],
+    [0],
+    'HTML: cấu trúc, CSS: trình bày, JavaScript: tương tác.',
+  ],
 ];
 
-async function seedDemoQuestions(createdById: string) {
+/** Chủ đề → bài học chứa kiến thức đó (câu hỏi ôn tập cuối bài) */
+const WEB_LESSONS: Record<string, string> = {
+  HTTP: 'Web hoạt động như thế nào?',
+  HTML: 'Video mẫu: trình phát bài giảng',
+  CSS: 'Bộ chọn và hộp (box model)',
+};
+
+const JS_QUESTIONS: SeedQuestion[] = [
+  [
+    'Biến',
+    SINGLE,
+    EASY,
+    'Từ khóa nào khai báo biến không được gán lại giá trị?',
+    ['const', 'let', 'var', 'static'],
+    [0],
+    'const không cho gán lại; let cho phép gán lại.',
+  ],
+  [
+    'Biến',
+    SINGLE,
+    EASY,
+    'typeof 42 trả về gì?',
+    ["'number'", "'integer'", "'string'", "'float'"],
+    [0],
+    'JavaScript dùng chung kiểu number cho số nguyên và số thực.',
+  ],
+  [
+    'Biến',
+    TRUE_FALSE,
+    EASY,
+    'Sau let score = 0; score += 10; thì score bằng 10.',
+    ['Đúng', 'Sai'],
+    [0],
+    'score += 10 nghĩa là score = score + 10.',
+  ],
+  [
+    'Biến',
+    MULTIPLE,
+    MEDIUM,
+    'Những giá trị nào là falsy (coi như false trong if)?',
+    ['0', "''", 'null', "'false'"],
+    [0, 1, 2],
+    "'false' là chuỗi khác rỗng nên vẫn là truthy.",
+  ],
+  [
+    'Biến',
+    SINGLE,
+    HARD,
+    "Kết quả của '5' + 3 là gì?",
+    ["'53'", '8', 'NaN', 'Báo lỗi'],
+    [0],
+    'Có một vế là chuỗi thì + nối chuỗi.',
+  ],
+  [
+    'Hàm',
+    SINGLE,
+    EASY,
+    'Với const add = (a, b) => a + b; thì add(2, 3) trả về gì?',
+    ['5', '23', 'undefined', 'Báo lỗi'],
+    [0],
+    'Hàm mũi tên một dòng tự trả về giá trị biểu thức a + b.',
+  ],
+  [
+    'Hàm',
+    TRUE_FALSE,
+    EASY,
+    'Hàm không có lệnh return thì trả về undefined.',
+    ['Đúng', 'Sai'],
+    [0],
+    '',
+  ],
+  [
+    'Hàm',
+    SINGLE,
+    MEDIUM,
+    'Dòng nào khai báo đúng một hàm mũi tên (arrow function)?',
+    [
+      'const f = (x) => x * 2',
+      'function => f(x)',
+      'const f = function => x * 2',
+      'arrow f(x) { }',
+    ],
+    [0],
+    '',
+  ],
+  [
+    'Hàm',
+    MULTIPLE,
+    MEDIUM,
+    'Những cách nào khai báo được hàm trong JavaScript?',
+    [
+      'function f() {}',
+      'const f = function () {}',
+      'const f = () => {}',
+      'def f():',
+    ],
+    [0, 1, 2],
+    'def là cú pháp của Python.',
+  ],
+  [
+    'Hàm',
+    SINGLE,
+    HARD,
+    'Với function f(a, b = 2) { return a + b } thì f(1) trả về gì?',
+    ['3', 'NaN', '1', 'undefined'],
+    [0],
+    'Không truyền b thì b nhận giá trị mặc định 2.',
+  ],
+  [
+    'DOM',
+    SINGLE,
+    EASY,
+    "document.querySelector('h1') trả về gì?",
+    [
+      'Phần tử h1 đầu tiên trong trang',
+      'Tất cả phần tử h1',
+      'Chữ bên trong thẻ h1',
+      'Số lượng thẻ h1',
+    ],
+    [0],
+    'Muốn lấy tất cả thì dùng querySelectorAll.',
+  ],
+  [
+    'DOM',
+    SINGLE,
+    EASY,
+    'Thuộc tính nào đổi chữ bên trong một phần tử?',
+    ['textContent', 'innerStyle', 'src', 'href'],
+    [0],
+    '',
+  ],
+  [
+    'DOM',
+    TRUE_FALSE,
+    MEDIUM,
+    'querySelector không tìm thấy phần tử nào thì trả về null.',
+    ['Đúng', 'Sai'],
+    [0],
+    '',
+  ],
+  [
+    'DOM',
+    SINGLE,
+    MEDIUM,
+    'Cách nào gắn xử lý sự kiện click cho một nút?',
+    [
+      "button.addEventListener('click', fn)",
+      "button.on('click', fn)",
+      'button.click = fn()',
+      "button.listen('click', fn)",
+    ],
+    [0],
+    '',
+  ],
+  [
+    'DOM',
+    MULTIPLE,
+    HARD,
+    'Những hàm nào dùng để chọn phần tử trong DOM?',
+    [
+      'document.getElementById',
+      'document.querySelector',
+      'document.querySelectorAll',
+      'document.selectElement',
+    ],
+    [0, 1, 2],
+    'document.selectElement không tồn tại.',
+  ],
+];
+
+const JS_LESSONS: Record<string, string> = {
+  Biến: 'Biến và kiểu dữ liệu',
+  Hàm: 'Hàm',
+  DOM: 'Thao tác DOM',
+};
+
+/**
+ * Ngân hàng câu hỏi mẫu, mỗi câu gắn với bài học để làm câu hỏi ôn tập cuối bài.
+ * Câu đã có (cùng nội dung) thì chỉ gắn bài nếu đang trống, không ghi đè chỉnh sửa của giảng viên.
+ */
+async function seedQuestions(
+  slug: string,
+  questions: SeedQuestion[],
+  lessonOfTopic: Record<string, string>,
+  createdById: string,
+) {
   const course = await prisma.course.findUnique({
-    where: { slug: 'nhap-mon-lap-trinh-web' },
-    select: { id: true, _count: { select: { questions: true } } },
+    where: { slug },
+    select: {
+      id: true,
+      chapters: { select: { lessons: { select: { id: true, title: true } } } },
+    },
   });
-  if (!course || course._count.questions > 0) return;
+  if (!course) return;
+  const lessonIds = new Map(
+    course.chapters.flatMap((c) => c.lessons).map((l) => [l.title, l.id]),
+  );
 
   const topicIds = new Map<string, string>();
-  for (const name of new Set(WEB_QUESTIONS.map((q) => q[0]))) {
-    const topic = await prisma.topic.create({
-      data: { courseId: course.id, name },
-    });
+  for (const name of new Set(questions.map((q) => q[0]))) {
+    const topic =
+      (await prisma.topic.findFirst({
+        where: { courseId: course.id, name },
+      })) ??
+      (await prisma.topic.create({ data: { courseId: course.id, name } }));
     topicIds.set(name, topic.id);
   }
+
+  let created = 0;
   for (const [
     topic,
     type,
@@ -383,11 +601,25 @@ async function seedDemoQuestions(createdById: string) {
     options,
     correct,
     explanation,
-  ] of WEB_QUESTIONS) {
+  ] of questions) {
+    const lessonId = lessonIds.get(lessonOfTopic[topic]) ?? null;
+    const existing = await prisma.question.findFirst({
+      where: { courseId: course.id, ownerId: null, content },
+      select: { id: true, lessonId: true },
+    });
+    if (existing) {
+      if (!existing.lessonId && lessonId)
+        await prisma.question.update({
+          where: { id: existing.id },
+          data: { lessonId },
+        });
+      continue;
+    }
     await prisma.question.create({
       data: {
         courseId: course.id,
         topicId: topicIds.get(topic)!,
+        lessonId,
         createdById,
         type,
         difficulty,
@@ -402,8 +634,9 @@ async function seedDemoQuestions(createdById: string) {
         },
       },
     });
+    created++;
   }
-  console.log(`Ngân hàng câu hỏi mẫu: ${WEB_QUESTIONS.length} câu`);
+  if (created) console.log(`Câu hỏi mẫu ${slug}: thêm ${created} câu`);
 }
 
 /** Đề thi thử mẫu: 6 câu trong 10 phút, đủ câu trong kho mẫu ở trên. */
@@ -724,11 +957,29 @@ async function main() {
     Role.INSTRUCTOR,
   );
   console.log('Giảng viên mẫu: gv@hton.local');
+  // Giảng viên của nhóm. Mật khẩu mặc định giống giảng viên mẫu; máy đã có tài khoản thì giữ nguyên mật khẩu cũ
+  await upsertUser(
+    'nhi1512@gmail.com',
+    'Giangvien@123',
+    'Ngô Thị Tuyết Nhi',
+    Role.INSTRUCTOR,
+  );
   await seedSiteSettings();
   await seedDemoCourse(instructor.id);
   await seedJsCourse(instructor.id);
   await seedDemoPath(instructor.id);
-  await seedDemoQuestions(instructor.id);
+  await seedQuestions(
+    'nhap-mon-lap-trinh-web',
+    WEB_QUESTIONS,
+    WEB_LESSONS,
+    instructor.id,
+  );
+  await seedQuestions(
+    'javascript-co-ban',
+    JS_QUESTIONS,
+    JS_LESSONS,
+    instructor.id,
+  );
   await seedDemoBlueprint();
 
   const student = await upsertUser(
