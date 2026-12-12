@@ -35,7 +35,7 @@ Chạy trên cụm production ở máy cá nhân ([trien-khai.md, mục 3b](trie
 | # | Thời lượng | Vai trò | Làm gì | Điều cần chỉ ra |
 |---|---|---|---|---|
 | 1 | 1′ | Học viên | Đăng nhập, mở khóa "Nhập môn lập trình Web", bấm **Ghi danh miễn phí** | Danh mục khóa học, lộ trình |
-| 2 | 1′ | Học viên | Học bài đầu, **Đánh dấu đã hoàn thành**, **Bài tiếp →** | Tiến độ học lưu theo bài |
+| 2 | 1′ | Học viên | Học bài đầu (đọc hết bài tự tích hoàn thành), **Bài tiếp →** | Tiến độ học lưu theo bài |
 | 3 | 2′ | Học viên | Vào **Ôn tập và thi thử**, **Bắt đầu ôn tập**, chọn đáp án, bấm **Kiểm tra** từng câu, **Kết thúc ôn tập** | Chấm ngay từng câu; nút **✦ AI giải thích** |
 | 4 | 1′ | Học viên | Mở **Năng lực của tôi** và **Sổ tay câu sai**. Quay lại trang ôn tập, thấy **Ôn N câu theo điểm yếu** | Thống kê theo chủ đề, gợi ý ôn theo điểm yếu |
 | 5 | 1′ | Giảng viên | **Soạn khóa học** → khóa → **Kỳ thi** → "Thi giữa kỳ (mẫu)" → **Màn giám thị** | Chấm xanh "Đang cập nhật trực tiếp" (WebSocket) |

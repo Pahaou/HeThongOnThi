@@ -5,8 +5,10 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
 } from '@nestjs/common';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { RegisterDto } from '../auth/dto/register.dto';
 import { Role } from '../generated/prisma/client';
 import { UpdateStatusDto } from './dto/update-status.dto';
 import { UsersService } from './users.service';
@@ -19,6 +21,12 @@ export class UsersController {
   @Get()
   findAll() {
     return this.users.findAll();
+  }
+
+  /** Cấp tài khoản giảng viên: chỉ admin, dùng được ngay */
+  @Post()
+  createInstructor(@Body() dto: RegisterDto) {
+    return this.users.createInstructor(dto);
   }
 
   @Patch(':id/status')

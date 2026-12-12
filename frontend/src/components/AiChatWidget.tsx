@@ -4,7 +4,7 @@ import { useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { api, apiStream } from '../lib/api'
 import { Send, Square, Trash, X } from 'lucide-react'
-import { Dolphin } from './Dolphin'
+import { Mascot } from './Mascot'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -303,7 +303,7 @@ export function AiChatWidget() {
         aria-label={open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI'}
         onClick={() => setOpen((v) => !v)}
       >
-        <Dolphin size={34} className="fab-dolphin" />
+        <Mascot size={34} className="fab-dolphin" />
         <span>{open ? 'Đóng' : 'Hỏi trợ lý AI'}</span>
       </button>
     </>

@@ -58,8 +58,7 @@ export class AuthController {
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.auth.register(dto);
-    return 'pending' in result ? result : this.respond(result, res);
+    return this.respond(await this.auth.register(dto), res);
   }
 
   @Public()
@@ -108,9 +107,10 @@ export class AuthController {
   }
 
   private respond(result: AuthResult, res: Response) {
+    // Không ghi nhớ thì không đặt expires: cookie phiên, đóng trình duyệt là mất
     res.cookie(REFRESH_COOKIE, result.refreshToken, {
       ...this.cookieBase,
-      expires: result.refreshExpiresAt,
+      ...(result.remember && { expires: result.refreshExpiresAt }),
     });
     return { accessToken: result.accessToken, user: result.user };
   }

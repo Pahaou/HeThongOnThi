@@ -17,7 +17,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
     setError(null)
     setSubmitting(true)
     try {
-      await login(String(form.get('email')), String(form.get('password')))
+      await login(String(form.get('email')), String(form.get('password')), form.get('remember') === 'on')
       onSuccess()
     } catch (err) {
       setError(
@@ -67,6 +67,11 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </span>
+      </label>
+
+      <label className="login-remember">
+        <input type="checkbox" name="remember" defaultChecked />
+        Ghi nhớ đăng nhập
       </label>
 
       {error && (

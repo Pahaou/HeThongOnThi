@@ -31,6 +31,11 @@ export class StartTopicPracticeDto {
   @ArrayMaxSize(50)
   topicIds?: string[];
 
+  /** Câu hỏi ôn tập cuối bài: chỉ lấy câu gắn với bài học này */
+  @IsOptional()
+  @IsUUID()
+  lessonId?: string;
+
   @IsOptional()
   @IsEnum(Difficulty)
   difficulty?: Difficulty;

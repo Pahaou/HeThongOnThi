@@ -19,7 +19,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | Giảng viên | Quản lý khóa học, câu hỏi, kỳ thi; giám thị; duyệt câu hỏi AI |
 | Admin | Duyệt giảng viên, ngưng và mở lại tài khoản; xem, ẩn/hiện, xóa khóa học và lộ trình |
 
-Vai trò chọn lúc đăng ký (học viên hoặc giảng viên) và không đổi được; không ai tự đăng ký làm admin. Tài khoản có trạng thái `PENDING`, `ACTIVE` hoặc `DISABLED` ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)): học viên đăng ký xong dùng ngay, giảng viên chờ admin duyệt, tài khoản bị ngưng không đăng nhập được (403 `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`). Hệ thống không có chức năng xóa tài khoản.
+Tự đăng ký chỉ tạo được tài khoản học viên; tài khoản giảng viên do admin cấp. Vai trò không đổi được; không ai tự đăng ký làm admin. Tài khoản có trạng thái `PENDING`, `ACTIVE` hoặc `DISABLED` ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)): học viên đăng ký xong và giảng viên được admin cấp đều dùng ngay; `PENDING` chỉ còn ở tài khoản giảng viên tự đăng ký từ trước khi bỏ chức năng này, tài khoản bị ngưng không đăng nhập được (403 `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`). Hệ thống không có chức năng xóa tài khoản.
 
 ### Quyền theo vai trò
 Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện chỉ ẩn menu theo.

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { CourseOutline } from '../components/CourseOutline'
 import { ProgressBar } from '../components/ProgressBar'
 import { VideoPlayer } from '../components/VideoPlayer'
@@ -11,7 +11,12 @@ import {
   type LessonDetail,
   type LessonProgress,
 } from '../lib/courses'
-import { ArrowLeft, ArrowRight, Check, CircleCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleCheck, ListChecks } from 'lucide-react'
+
+// Bài đọc: tự hoàn thành khi cuộn tới cuối bài và đã mở bài ít nhất chừng này
+const MIN_READ_MS = 10_000
+// Số câu tối đa mỗi lần ôn tập cuối bài
+const REVIEW_COUNT = 10
 
 export function LessonPage() {
   const { slug = '', lessonId = '' } = useParams()
@@ -19,7 +24,9 @@ export function LessonPage() {
   const [lesson, setLesson] = useState<LessonDetail | null>(null)
   const [completed, setCompleted] = useState<Set<string>>(new Set())
   const [error, setError] = useState<{ status?: number; message: string } | null>(null)
-  const [saving, setSaving] = useState(false)
+  const endRef = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
+  const [startingReview, setStartingReview] = useState(false)
 
   useEffect(() => {
     api<CourseDetail>(`/courses/${slug}`)
@@ -66,6 +73,29 @@ export function LessonPage() {
     [enrolled, lessonId],
   )
 
+  // Bài đọc (không có video): cuộn tới cuối bài là tự đánh dấu hoàn thành
+  const autoRead = enrolled && lesson?.id === lessonId && !(lesson.type === 'VIDEO' && lesson.videoUrl)
+  const alreadyDone = completed.has(lessonId)
+  useEffect(() => {
+    const end = endRef.current
+    if (!autoRead || alreadyDone || !end) return
+    const openedAt = Date.now()
+    let timer: number | undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearTimeout(timer)
+      if (!entry.isIntersecting) return
+      timer = window.setTimeout(() => {
+        observer.disconnect()
+        void saveProgress({ completed: true }).catch(() => {})
+      }, Math.max(0, openedAt + MIN_READ_MS - Date.now()))
+    })
+    observer.observe(end)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(timer)
+    }
+  }, [autoRead, alreadyDone, saveProgress])
+
   const ordered = useMemo(() => course?.chapters.flatMap((c) => c.lessons) ?? [], [course])
 
   if (error?.status === 403) {
@@ -88,14 +118,21 @@ export function LessonPage() {
   const isDone = completed.has(lessonId)
   const percent = ordered.length ? Math.round((completed.size / ordered.length) * 100) : 0
 
-  async function toggleDone() {
-    setSaving(true)
+  async function startReview() {
+    setStartingReview(true)
     try {
-      await saveProgress({ completed: !isDone })
+      const attempt = await api<{ id: string }>('/practice/topic', {
+        method: 'POST',
+        body: JSON.stringify({
+          courseId: course!.id,
+          lessonId,
+          count: Math.min(lesson!.reviewCount, REVIEW_COUNT),
+        }),
+      })
+      navigate(`/practice/${attempt.id}`)
     } catch (e) {
       setError({ message: (e as Error).message })
-    } finally {
-      setSaving(false)
+      setStartingReview(false)
     }
   }
 
@@ -149,19 +186,33 @@ export function LessonPage() {
         )}
 
         {enrolled && (
-          <div className="complete-box">
-            <button
-              className={isDone ? 'secondary' : 'ok'}
-              onClick={() => void toggleDone()}
-              disabled={saving}
-            >
-              {isDone ? (
-                <>
-                  <Check size={16} /> Đã hoàn thành (bấm để bỏ)
-                </>
-              ) : (
-                <><CircleCheck size={18} aria-hidden="true" /> Đánh dấu đã hoàn thành</>
-              )}
+          <div className="complete-box" ref={endRef} role="status">
+            {isDone ? (
+              <span className="complete-done">
+                <CircleCheck size={18} aria-hidden="true" /> Đã hoàn thành bài này
+              </span>
+            ) : (
+              <span className="muted small">
+                {autoRead
+                  ? 'Đọc hết bài, bài sẽ tự được đánh dấu hoàn thành.'
+                  : 'Xem hết video, bài sẽ tự được đánh dấu hoàn thành.'}
+              </span>
+            )}
+          </div>
+        )}
+
+        {enrolled && lesson.reviewCount > 0 && (
+          <div className="lesson-review">
+            <ListChecks size={28} aria-hidden="true" />
+            <div>
+              <h2>Câu hỏi ôn tập</h2>
+              <p className="muted small">
+                Làm {Math.min(lesson.reviewCount, REVIEW_COUNT)} câu để ôn lại kiến thức vừa học, có
+                giải thích ngay sau mỗi câu.
+              </p>
+            </div>
+            <button className="ok" onClick={() => void startReview()} disabled={startingReview}>
+              {startingReview ? 'Đang tạo...' : 'Làm bài ôn tập'}
             </button>
           </div>
         )}

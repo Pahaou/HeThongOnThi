@@ -206,6 +206,41 @@ describe('Practice & mock exam (e2e)', () => {
     });
   });
 
+  it('câu hỏi ôn tập cuối bài: chỉ lấy câu gắn với bài đó', async () => {
+    const lesson = await prisma.lesson.create({
+      data: {
+        type: 'READING',
+        title: 'Bài 1',
+        position: 0,
+        chapter: { create: { courseId, title: 'Chương 1', position: 0 } },
+      },
+    });
+    await prisma.question.updateMany({
+      where: { courseId, topicId: topicB },
+      data: { lessonId: lesson.id },
+    });
+
+    const detail = await http()
+      .get(`/api/lessons/${lesson.id}`)
+      .set(as(student))
+      .expect(200);
+    expect((detail.body as { reviewCount: number }).reviewCount).toBe(2);
+
+    const res = await startTopic({ lessonId: lesson.id, count: 10 }).expect(
+      201,
+    );
+    const attempt = res.body as Attempt;
+    expect(attempt.questions).toHaveLength(2);
+    const ids = attempt.questions.map((q) => q.questionId);
+    const linked = await prisma.question.count({
+      where: { id: { in: ids }, lessonId: lesson.id },
+    });
+    expect(linked).toBe(2);
+
+    // Bài học của khóa khác không dùng được
+    await startTopic({ lessonId: randomUUID(), count: 2 }).expect(400);
+  });
+
   it('ôn tập: không lộ đáp án trước khi trả lời, trả lời xong thấy giải thích', async () => {
     const res = await startTopic({ topicIds: [topicA], count: 3 }).expect(201);
     const attempt = res.body as Attempt;

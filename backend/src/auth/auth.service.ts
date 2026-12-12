@@ -14,7 +14,7 @@ import { JwtPayload } from './auth.types';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
-const BCRYPT_ROUNDS = 10;
+export const BCRYPT_ROUNDS = 10;
 // Hash giả để so sánh khi email không tồn tại, giúp thời gian phản hồi
 // giống nhau và không lộ email nào đã đăng ký.
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', BCRYPT_ROUNDS);
@@ -25,8 +25,13 @@ export interface AuthResult {
   accessToken: string;
   refreshToken: string;
   refreshExpiresAt: Date;
+  /** false: cookie phiên, đóng trình duyệt là mất */
+  remember: boolean;
   user: PublicUser;
 }
+
+/** Phiên không ghi nhớ: token ở DB cũng hết hạn sau 1 ngày, phòng khi trình duyệt khôi phục cookie phiên */
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function toPublicUser(user: User): PublicUser {
   const { passwordHash: _passwordHash, ...rest } = user;
@@ -46,26 +51,24 @@ export class AuthService {
     private readonly jwt: JwtService,
     config: ConfigService,
   ) {
-    const days = Number(config.get('JWT_REFRESH_TTL_DAYS') ?? 7);
+    const days = Number(config.get('JWT_REFRESH_TTL_DAYS') ?? 30);
     this.refreshTtlMs = days * 24 * 60 * 60 * 1000;
   }
 
-  async register(dto: RegisterDto): Promise<AuthResult | { pending: true }> {
+  async register(dto: RegisterDto): Promise<AuthResult> {
     const email = dto.email.toLowerCase();
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('Email đã được sử dụng');
 
-    const instructor = dto.role === 'INSTRUCTOR';
     const user = await this.prisma.user.create({
       data: {
         email,
         fullName: dto.fullName.trim(),
         passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
-        role: instructor ? Role.INSTRUCTOR : Role.STUDENT,
-        status: instructor ? UserStatus.PENDING : UserStatus.ACTIVE,
+        role: Role.STUDENT,
+        status: UserStatus.ACTIVE,
       },
     });
-    if (instructor) return { pending: true };
     return this.issueTokens(user, randomUUID());
   }
 
@@ -96,7 +99,7 @@ export class AuthService {
           'Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại.',
       });
     }
-    return this.issueTokens(user, randomUUID());
+    return this.issueTokens(user, randomUUID(), dto.remember ?? true);
   }
 
   /**
@@ -133,7 +136,7 @@ export class AuthService {
       throw new UnauthorizedException('Phiên đăng nhập không hợp lệ');
     }
 
-    return this.issueTokens(stored.user, stored.familyId);
+    return this.issueTokens(stored.user, stored.familyId, stored.remember);
   }
 
   async logout(refreshToken: string | undefined): Promise<void> {
@@ -157,14 +160,20 @@ export class AuthService {
     });
   }
 
-  private async issueTokens(user: User, familyId: string): Promise<AuthResult> {
+  private async issueTokens(
+    user: User,
+    familyId: string,
+    remember = true,
+  ): Promise<AuthResult> {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
       role: user.role,
     };
     const refreshToken = randomBytes(48).toString('base64url');
-    const refreshExpiresAt = new Date(Date.now() + this.refreshTtlMs);
+    const refreshExpiresAt = new Date(
+      Date.now() + (remember ? this.refreshTtlMs : SESSION_TTL_MS),
+    );
 
     await this.prisma.$transaction([
       this.prisma.refreshToken.create({
@@ -173,6 +182,7 @@ export class AuthService {
           familyId,
           tokenHash: hashToken(refreshToken),
           expiresAt: refreshExpiresAt,
+          remember,
         },
       }),
       this.prisma.user.update({
@@ -185,6 +195,7 @@ export class AuthService {
       accessToken: await this.jwt.signAsync(payload),
       refreshToken,
       refreshExpiresAt,
+      remember,
       user: toPublicUser(user),
     };
   }

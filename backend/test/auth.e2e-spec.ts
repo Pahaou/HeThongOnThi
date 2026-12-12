@@ -140,6 +140,29 @@ describe('Auth (e2e)', () => {
     await http().post('/api/auth/refresh').set('Cookie', second).expect(401);
   });
 
+  it('ghi nhớ đăng nhập: có tick thì cookie bền, không tick thì cookie phiên kể cả sau refresh', async () => {
+    const email = newEmail();
+    await register(email);
+    const login = (remember: boolean) =>
+      http()
+        .post('/api/auth/login')
+        .send({ email, password: PASSWORD, remember })
+        .expect(200);
+    const rawCookie = (res: request.Response) =>
+      setCookies(res).find((c) => c.startsWith('refresh_token='))!;
+
+    expect(rawCookie(await login(true))).toMatch(/Expires=/);
+
+    const session = await login(false);
+    expect(rawCookie(session)).not.toMatch(/Expires=|Max-Age=/);
+    // Token xoay vòng giữ nguyên lựa chọn "không ghi nhớ"
+    const rotated = await http()
+      .post('/api/auth/refresh')
+      .set('Cookie', refreshCookie(session))
+      .expect(200);
+    expect(rawCookie(rotated)).not.toMatch(/Expires=|Max-Age=/);
+  });
+
   it('logout thu hồi refresh token', async () => {
     const { res } = await register();
     const cookie = refreshCookie(res);
@@ -186,24 +209,35 @@ describe('Auth (e2e)', () => {
       .expect(404);
   });
 
-  it('giảng viên đăng ký thì chờ duyệt, admin duyệt xong mới đăng nhập được', async () => {
+  it('không tự đăng ký giảng viên được; admin cấp tài khoản giảng viên dùng được ngay', async () => {
     const email = newEmail();
-    const res = await http()
+    await http()
       .post('/api/auth/register')
       .send({ email, password: PASSWORD, fullName: 'GV', role: 'INSTRUCTOR' })
-      .expect(201);
-    expect(res.body).toEqual({ pending: true });
-    expect(setCookies(res)).toEqual([]);
+      .expect(400);
 
-    const login = () =>
-      http().post('/api/auth/login').send({ email, password: PASSWORD });
-    const denied = await login().expect(403);
-    expect(denied.body).toMatchObject({ code: 'ACCOUNT_PENDING' });
+    const { body: student } = await register();
+    const create = (auth: string) =>
+      http()
+        .post('/api/users')
+        .set('Authorization', auth)
+        .send({ email, password: PASSWORD, fullName: 'GV' });
+    await create(`Bearer ${student.accessToken}`).expect(403);
 
     const { auth } = await makeAdmin();
-    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-    await setStatus(auth, user.id, true).expect(200);
-    const ok = await login().expect(200);
+    const created = await create(auth).expect(201);
+    expect(created.body).toMatchObject({
+      email,
+      role: 'INSTRUCTOR',
+      status: 'ACTIVE',
+    });
+    expect(created.body).not.toHaveProperty('passwordHash');
+    await create(auth).expect(409);
+
+    const ok = await http()
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(200);
     expect((ok.body as AuthBody).user.role).toBe('INSTRUCTOR');
   });
 

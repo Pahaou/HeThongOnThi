@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { BookOpen, Sparkles, Timer, Trophy, type LucideIcon } from 'lucide-react'
-import { Dolphin } from '../Dolphin'
+import { Mascot } from '../Mascot'
+import { SiteLogo } from '../Logo'
 
 // Hình minh họa: một cột phiếu trả lời mà mỗi câu là một chặng học, các chặng đã qua được tô kín
 const STEPS = [
@@ -35,13 +36,13 @@ export function AuthHero({ variant }: { variant: keyof typeof COPY }) {
   const copy = COPY[variant]
   return (
     <section className="auth-hero">
-      <Link to="/" className="auth-brand" aria-label="HTON, trang chủ">
-        HT<span className="brand-bubble" aria-hidden="true" />N
+      <Link to="/" className="auth-brand" aria-label="QuizAce, trang chủ">
+        <SiteLogo size={44} />
       </Link>
 
       <div className="auth-art-wrap">
         {/* Cá heo nhảy lên khỏi mặt phiếu, kèm vài bong bóng */}
-        <Dolphin size={170} className="auth-dolphin" />
+        <Mascot size={170} className="auth-dolphin" />
         <span className="auth-bubbles" aria-hidden="true">
           <i />
           <i />

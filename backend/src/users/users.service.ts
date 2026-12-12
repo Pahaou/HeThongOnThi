@@ -1,3 +1,4 @@
+import * as bcrypt from 'bcryptjs';
 import {
   BadRequestException,
   ConflictException,
@@ -11,7 +12,8 @@ import {
 } from '../generated/prisma/client';
 import { SYNC_GRACE_MS } from '../exams/exam-rules';
 import { PrismaService } from '../prisma/prisma.service';
-import { toPublicUser } from '../auth/auth.service';
+import { BCRYPT_ROUNDS, toPublicUser } from '../auth/auth.service';
+import { RegisterDto } from '../auth/dto/register.dto';
 
 @Injectable()
 export class UsersService {
@@ -22,6 +24,22 @@ export class UsersService {
       orderBy: { createdAt: 'desc' },
     });
     return users.map(toPublicUser);
+  }
+
+  async createInstructor(dto: RegisterDto) {
+    const email = dto.email.toLowerCase();
+    const exists = await this.prisma.user.findUnique({ where: { email } });
+    if (exists) throw new ConflictException('Email đã được sử dụng');
+    const user = await this.prisma.user.create({
+      data: {
+        email,
+        fullName: dto.fullName.trim(),
+        passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
+        role: Role.INSTRUCTOR,
+        status: UserStatus.ACTIVE,
+      },
+    });
+    return toPublicUser(user);
   }
 
   // shortcut: access token đã phát còn dùng được tối đa 15 phút (JWT_ACCESS_TTL);

@@ -96,6 +96,8 @@ export interface LessonDetail {
   attachments: AttachmentInfo[]
   chapter: { id: string; title: string; course: { id: string; slug: string; title: string } }
   progress: LessonProgress | null
+  /** Số câu hỏi ôn tập gắn với bài này */
+  reviewCount: number
 }
 
 // Dữ liệu cho trang soạn khóa học

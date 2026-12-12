@@ -3,7 +3,7 @@
 | Hạng mục | Cách làm | Kiểm chứng |
 |---|---|---|
 | Xác thực | JWT 15 phút giữ trong bộ nhớ; refresh token ngẫu nhiên trong cookie `httpOnly`, `SameSite=Strict`, `Path=/api/auth`, DB chỉ lưu SHA-256; xoay vòng, dùng lại token cũ thì thu hồi cả chuỗi | e2e auth |
-| Trạng thái tài khoản | Giảng viên mới chờ admin duyệt; đăng nhập tài khoản chờ duyệt hoặc bị ngưng trả 403 sau khi kiểm mật khẩu, nên không dò được email nào bị ngưng; làm mới phiên cũng bị từ chối. Ngưng thu hồi mọi refresh token, nhưng access token đã phát còn dùng được tối đa 15 phút ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)) | e2e auth, roles |
+| Trạng thái tài khoản | Chỉ tự đăng ký được học viên, tài khoản giảng viên do admin cấp; đăng nhập tài khoản chờ duyệt hoặc bị ngưng trả 403 sau khi kiểm mật khẩu, nên không dò được email nào bị ngưng; làm mới phiên cũng bị từ chối. Ngưng thu hồi mọi refresh token, nhưng access token đã phát còn dùng được tối đa 15 phút ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)) | e2e auth, roles |
 | Token giả mạo | Sửa payload hoặc `alg: none` bị từ chối | e2e security |
 | Phân quyền | Mọi API mặc định cần đăng nhập; `@Roles` theo vai trò; kiểm tra chủ khóa học ở từng thao tác; admin chỉ xem, ẩn/hiện, xóa khóa học và lộ trình, không soạn, không thi ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)) | e2e security (14 API quản lý, học viên đều nhận 403) và e2e từng module |
 | Không lộ đáp án | Ôn tập: đáp án chỉ gửi khi câu đã chấm; thi thử: sau khi nộp; thi chính thức: không bao giờ gửi, đề đóng băng ở server | e2e kiểm tra JSON không có `isCorrect` |

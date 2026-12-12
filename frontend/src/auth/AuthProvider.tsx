@@ -5,7 +5,6 @@ import {
   setAccessToken,
   setSessionExpiredHandler,
   type AuthResponse,
-  type Role,
   type User,
 } from '../lib/api'
 import { AuthContext, type AuthState } from './auth-context'
@@ -30,11 +29,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, remember: boolean) => {
       applyAuth(
         await api<AuthResponse>('/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ email, password, remember }),
         }),
       )
     },
@@ -42,14 +41,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const register = useCallback(
-    async (email: string, password: string, fullName: string, role: Extract<Role, 'STUDENT' | 'INSTRUCTOR'>) => {
-      const data = await api<AuthResponse | { pending: true }>('/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({ email, password, fullName, role }),
-      })
-      if ('pending' in data) return { pending: true }
-      applyAuth(data)
-      return { pending: false }
+    async (email: string, password: string, fullName: string) => {
+      applyAuth(
+        await api<AuthResponse>('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ email, password, fullName }),
+        }),
+      )
     },
     [applyAuth],
   )

@@ -16,7 +16,7 @@ Khách mở trang chủ `/` thấy phần giới thiệu, kèm nút **Đăng ký
 
 ![Trang chủ cho khách](img/trang-chu.png)
 
-Ở trang **Đăng ký**, mục **Bạn là** chọn **Học viên** hoặc **Giảng viên**. Học viên đăng ký xong dùng ngay. Giảng viên phải chờ quản trị viên duyệt (xem mục [Quản trị](#quản-trị)); trong lúc chờ, đăng nhập sẽ báo tài khoản đang chờ duyệt. Vai trò không đổi được sau khi đăng ký.
+Trang **Đăng ký** chỉ tạo tài khoản học viên, đăng ký xong dùng ngay. Giảng viên không tự đăng ký được: quản trị viên cấp tài khoản rồi gửi email và mật khẩu cho giảng viên (xem mục [Quản trị](#quản-trị)). Vai trò không đổi được.
 
 ### Tìm và ghi danh khóa học
 Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đăng nhập) liệt kê các khóa đã xuất bản. Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.
@@ -24,7 +24,7 @@ Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đ�
 ![Danh mục khóa học](img/hv-danh-muc.png)
 
 ### Học bài
-Bài học có thể là bài đọc, video hoặc tệp đính kèm. Học xong bấm **Đánh dấu đã hoàn thành** rồi **Bài tiếp →**. Tiến độ được lưu theo từng bài.
+Bài học có thể là bài đọc, video hoặc tệp đính kèm. Bài đọc tự được đánh dấu hoàn thành khi cuộn tới cuối bài (mở bài ít nhất 10 giây), bài video khi xem gần hết (90%). Cuối bài có khung **Câu hỏi ôn tập** (tối đa 10 câu lấy từ các câu giảng viên gắn với bài đó, có giải thích ngay sau mỗi câu); bài chưa có câu gắn thì không hiện khung này. Sau đó bấm **Bài tiếp →**. Tiến độ được lưu theo từng bài.
 
 ![Bài học](img/hv-bai-hoc.png)
 
@@ -157,14 +157,23 @@ Khi thí sinh mất kết nối hoặc gặp sự cố, vào trang chi tiết k�
 
 ## Quản trị
 
-Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học** và **Quản lý lộ trình**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
+Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học**, **Quản lý lộ trình** và **Giao diện**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
 
-### Duyệt giảng viên, ngưng và mở lại tài khoản
-Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản. Cột **Trạng thái** có nút gạt cho học viên và giảng viên (tài khoản quản trị không có nút).
+### Giao diện: logo, khẩu hiệu, banner
+Trang **Giao diện** (`/admin/site`):
+- **Logo:** bấm **Tải logo lên** (PNG, JPG, WEBP hoặc GIF, tối đa 5 MB; không nhận SVG). **Dùng logo mặc định** để quay về logo QuizAce.
+- **Khẩu hiệu:** chữ hiện cạnh logo ở đầu trang (ẩn trên màn hình hẹp); để trống thì không hiện.
+- **Banner:** **Thêm banner** (chọn được nhiều ảnh, tối đa 10), nhập link khi bấm (`/courses` hoặc `https://...`), dùng mũi tên để đổi thứ tự. Banner trượt ở đầu trang chủ và trang Khóa học, tự chuyển sau 5 giây.
+- Bấm **Lưu thay đổi** thì mới áp dụng; ảnh cũ bị thay hoặc xóa được dọn khỏi đĩa (`UPLOAD_DIR/site`).
+
+### Cấp tài khoản giảng viên, ngưng và mở lại tài khoản
+Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản.
+
+- **Cấp tài khoản giảng viên:** ở đầu trang, nhập họ tên, email và mật khẩu (tối thiểu 8 ký tự) rồi bấm **Cấp tài khoản**. Tài khoản dùng được ngay. Hệ thống không gửi email, bạn tự gửi email và mật khẩu cho giảng viên. Cột **Trạng thái** có nút gạt cho học viên và giảng viên (tài khoản quản trị không có nút).
 
 ![Trang Người dùng của quản trị](img/admin-nguoi-dung.png)
 
-- **Chờ duyệt:** ai đăng ký làm giảng viên có nhãn *Chờ duyệt* và nằm đầu danh sách. Bật nút gạt để duyệt. Trước khi duyệt, người đó đăng nhập sẽ thấy "Tài khoản giảng viên đang chờ quản trị viên duyệt". Hệ thống không gửi email, giảng viên tự đăng nhập lại để biết. Học viên đăng ký xong dùng được ngay, không cần duyệt.
+- **Chờ duyệt:** chỉ còn ở giảng viên tự đăng ký từ trước khi bỏ chức năng này; nhãn *Chờ duyệt* nằm đầu danh sách, bật nút gạt để duyệt.
 - **Ngưng:** tắt nút gạt, xác nhận. Các phiên đăng nhập của người đó bị thu hồi, nên không làm mới được phiên nữa, và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Tab đang mở vẫn dùng được tối đa 15 phút cho tới khi access token hết hạn, hoặc cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
 - **Mở lại:** bật nút gạt, người đó đăng nhập lại bình thường.
 - **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, *Không hoạt động trên 1 năm*, *Không hoạt động trên 2 năm* hoặc *Không hoạt động trên 3 năm* (tính từ lần cấp phiên gần nhất: đăng ký, đăng nhập hoặc làm mới; chưa có phiên nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.

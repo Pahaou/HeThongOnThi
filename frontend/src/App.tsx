@@ -16,6 +16,7 @@ import {
   LogOut,
   Mail,
   Map,
+  Palette,
   Menu,
   PencilLine,
   Route as RouteIcon,
@@ -25,11 +26,13 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { initials, ROLE_LABEL, type User } from './lib/api'
-import { Dolphin } from './components/Dolphin'
+import { SiteLogo } from './components/Logo'
+import { SiteProvider } from './site/SiteProvider'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
 // Trợ lý AI kéo theo react-markdown: tải riêng sau trang chính
 const AiChatWidget = lazy(() => import('./components/AiChatWidget').then((m) => ({ default: m.AiChatWidget })))
+const AdminSitePage = lazy(() => import('./pages/AdminSitePage').then((m) => ({ default: m.AdminSitePage })))
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })))
 const CourseDetailPage = lazy(() =>
   import('./pages/CourseDetailPage').then((m) => ({
@@ -151,9 +154,8 @@ function Header() {
   if (fullScreen) return null
   return (
     <header className="topbar">
-      <Link to="/" className="brand" aria-label="HTON, trang chủ">
-        <Dolphin size={46} className="brand-dolphin" />
-        HT<span className="brand-bubble" aria-hidden="true" />N
+      <Link to="/" className="brand" aria-label="QuizAce, trang chủ">
+        <SiteLogo size={56} slogan />
       </Link>
       <button
         className="menu-toggle"
@@ -181,6 +183,7 @@ function Header() {
             {isAdmin && <NavItem to="/admin/users" icon={Users} color="#0ea5e9" label="Người dùng" />}
             {isAdmin && <NavItem to="/manage" end icon={Library} color="#ff7f50" label="Quản lý khóa học" />}
             {isAdmin && <NavItem to="/manage/paths" icon={Map} color="#14b8a6" label="Quản lý lộ trình" />}
+            {isAdmin && <NavItem to="/admin/site" icon={Palette} color="#e65c00" label="Giao diện" />}
             {user ? (
               <AccountMenu user={user} onLogout={() => void logout()} />
             ) : (
@@ -270,6 +273,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <SiteProvider>
         <Header />
         <Main>
           <Suspense fallback={<p className="muted">Đang tải...</p>}>
@@ -434,6 +438,14 @@ function App() {
                   </RequireAuth>
                 }
               />
+              <Route
+                path="/admin/site"
+                element={
+                  <RequireAuth roles={['ADMIN']}>
+                    <AdminSitePage />
+                  </RequireAuth>
+                }
+              />
               <Route path="*" element={<p className="muted">Không tìm thấy trang.</p>} />
             </Routes>
           </Suspense>
@@ -441,6 +453,7 @@ function App() {
         <Suspense fallback={null}>
           <AiChatWidget />
         </Suspense>
+        </SiteProvider>
       </AuthProvider>
     </BrowserRouter>
   )

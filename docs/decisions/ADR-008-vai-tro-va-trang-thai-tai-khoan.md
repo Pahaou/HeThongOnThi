@@ -44,3 +44,6 @@ Bản đầu cho mọi người đăng ký làm học viên, rồi admin đổi 
 - **Xóa khóa phải được admin duyệt.** `DELETE /manage/courses/:id` chỉ còn cho admin. Giảng viên gửi `POST /manage/courses/:id/delete-request` cho khóa của mình (409 nếu đã có bài thi chính thức); admin duyệt bằng cách xóa khóa, từ chối bằng `DELETE .../delete-request` (giảng viên cũng dùng để rút lại). Trong lúc chờ, khóa vẫn hoạt động. Giảng viên vẫn tự ẩn khóa và tự xóa chương, bài học trong khóa. Lưu ở `courses.delete_requested_at`, migration `20261211150000_course_delete_request`; không lưu lý do từ chối hay lịch sử.
 
 - Mã nguồn kiểm chứng bằng `backend/test/roles.e2e-spec.ts`, `backend/test/course-requests.e2e-spec.ts` và `backend/test/auth.e2e-spec.ts`.
+
+## Cập nhật 2026-12-12
+Bỏ tự đăng ký giảng viên: trang đăng ký chỉ tạo học viên (`POST /api/auth/register` gửi `role` bị 400), admin cấp tài khoản giảng viên qua `POST /api/users`, vào thẳng `ACTIVE`. Trạng thái `PENDING` và luồng duyệt giữ lại cho tài khoản đã tự đăng ký từ trước.

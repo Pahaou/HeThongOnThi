@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma, QuestionStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { canManageCourse, canViewCourse } from './course-access';
 import { ListCoursesQuery } from './dto/course.dto';
@@ -146,8 +146,13 @@ ${r.description}`).includes(needle),
           },
         })
       : null;
+    // Số câu ôn tập cuối bài (câu trong ngân hàng chung gắn với bài này)
+    const reviewCount = await this.prisma.question.count({
+      where: { lessonId, status: QuestionStatus.ACTIVE },
+    });
     return {
       ...lesson,
+      reviewCount,
       progress: progress && {
         positionSec: progress.positionSec,
         completed: progress.completedAt !== null,

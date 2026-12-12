@@ -1,11 +1,12 @@
 import { TitleIcon } from '../components/TitleIcon'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { BannerSlider } from '../components/BannerSlider'
 import { CourseCover } from '../components/CourseCover'
 import { subjectOf } from '../lib/subjects'
 import { Link, useSearchParams } from 'react-router'
-import { api } from '../lib/api'
+import { api, initials } from '../lib/api'
 import { formatDuration, type CourseList } from '../lib/courses'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, GraduationCap, Search } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, Search } from 'lucide-react'
 
 export function CatalogPage() {
   const [params, setParams] = useSearchParams()
@@ -36,6 +37,7 @@ export function CatalogPage() {
 
   return (
     <section>
+      <BannerSlider />
       <div className="page-head">
         <h1>
           <TitleIcon icon={BookOpen} color="#0ea5e9" />
@@ -68,7 +70,10 @@ export function CatalogPage() {
               <div className="course-card-body">
                 <h2>{c.title}</h2>
                 <p className="muted card-teacher">
-                  <GraduationCap size={16} aria-hidden="true" /> {c.instructor.fullName}
+                  <span className="card-avatar" aria-hidden="true">
+                    {initials(c.instructor.fullName)}
+                  </span>
+                  {c.instructor.fullName}
                 </p>
                 <div className="card-foot">
                   <span className="card-meta">
@@ -107,3 +112,4 @@ export function CatalogPage() {
     </section>
   )
 }
+

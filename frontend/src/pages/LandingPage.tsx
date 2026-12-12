@@ -2,6 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { BookOpen, ClipboardCheck, Library, LogIn, Timer, UserPlus } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { BannerSlider } from '../components/BannerSlider'
 import { ExamPreview } from '../landing/ExamPreview'
 
 // three/R3F chỉ nằm trong chunk này, các trang khác không phải tải
@@ -106,6 +107,9 @@ export function LandingPage() {
 
   return (
     <div className="landing">
+      <div className="landing-wrap">
+        <BannerSlider />
+      </div>
       <section className="landing-hero" ref={heroRef}>
         <div className="landing-wrap landing-hero-grid">
           <div className="landing-hero-copy">

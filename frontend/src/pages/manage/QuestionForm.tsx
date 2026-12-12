@@ -222,7 +222,7 @@ export function QuestionForm({
       </label>
 
       <label>
-        Bài học liên quan (không bắt buộc, dùng cho AI giải thích sau này)
+        Bài học liên quan (không bắt buộc): câu sẽ thành câu hỏi ôn tập cuối bài đó
         <select name="lessonId" defaultValue={question?.lesson?.id ?? ''}>
           <option value="">Không gắn</option>
           {lessons.map((l) => (

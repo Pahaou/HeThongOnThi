@@ -39,7 +39,7 @@ services:
       # Một reverse proxy (Caddy) đứng trước: lấy IP thật từ X-Forwarded-For
       TRUST_PROXY: "1"
       UPLOAD_DIR: /app/uploads
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hton.local}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin123@gmail.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?đặt ADMIN_PASSWORD}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}

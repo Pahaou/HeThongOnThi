@@ -120,12 +120,22 @@ export class PracticeService {
     if (topics && topics.length !== dto.topicIds!.length) {
       throw new BadRequestException('Có chủ đề không thuộc khóa học này');
     }
+    const lesson = dto.lessonId
+      ? await this.prisma.lesson.findFirst({
+          where: { id: dto.lessonId, chapter: { courseId: dto.courseId } },
+          select: { id: true, title: true },
+        })
+      : null;
+    if (dto.lessonId && !lesson) {
+      throw new BadRequestException('Bài học không thuộc khóa học này');
+    }
 
     const pool = await this.prisma.question.findMany({
       where: {
         courseId: dto.courseId,
         status: QuestionStatus.ACTIVE,
         topicId: topics ? { in: topics.map((t) => t.id) } : undefined,
+        lessonId: lesson?.id,
         difficulty: dto.difficulty,
       },
       select: { id: true },
@@ -137,9 +147,11 @@ export class PracticeService {
       pool.map((q) => q.id),
       dto.count,
     );
-    const title = topics
-      ? `Ôn tập: ${topics.map((t) => t.name).join(', ')}`
-      : 'Ôn tập: tất cả chủ đề';
+    const title = lesson
+      ? `Ôn tập bài: ${lesson.title}`
+      : topics
+        ? `Ôn tập: ${topics.map((t) => t.name).join(', ')}`
+        : 'Ôn tập: tất cả chủ đề';
     const id = await this.createAttempt(user.sub, dto.courseId, questionIds, {
       mode: PracticeMode.TOPIC,
       title,

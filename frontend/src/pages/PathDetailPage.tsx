@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/auth-context'
-import { Dolphin } from '../components/Dolphin'
+import { Mascot } from '../components/Mascot'
 import { PathBanner } from '../components/PathBanner'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
@@ -82,7 +82,7 @@ export function PathDetailPage() {
               <div className="card path-step-card">
                 {i === here && (
                   <span className="here-tag">
-                    <Dolphin size={30} /> Bạn đang ở đây
+                    <Mascot size={30} /> Bạn đang ở đây
                   </span>
                 )}
                 <span className="step-sticker" aria-hidden="true">

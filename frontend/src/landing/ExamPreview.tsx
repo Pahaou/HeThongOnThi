@@ -12,7 +12,7 @@ const FLAGGED = new Set([7, 12])
 /** Phòng thi dựng bằng HTML và lớp CSS thật của ExamTakePage; chỉ để xem, không bấm được. */
 export function ExamPreview() {
   return (
-    <div className="app-frame" role="img" aria-label="Giao diện phòng thi của HTON: câu hỏi, 4 phương án, đồng hồ và bảng chọn câu">
+    <div className="app-frame" role="img" aria-label="Giao diện phòng thi của QuizAce: câu hỏi, 4 phương án, đồng hồ và bảng chọn câu">
       <div className="app-frame-bar" aria-hidden="true">
         <span />
         <span />

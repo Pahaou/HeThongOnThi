@@ -668,12 +668,12 @@ async function seedAiDemo(instructorId: string, studentId: string) {
 
 async function main() {
   const adminEmail = (
-    process.env.ADMIN_EMAIL ?? 'admin@hton.local'
+    process.env.ADMIN_EMAIL ?? 'admin123@gmail.com'
   ).toLowerCase();
   await upsertUser(
     adminEmail,
-    process.env.ADMIN_PASSWORD ?? 'Admin@123',
-    'Admin HTON',
+    process.env.ADMIN_PASSWORD ?? 'Admin123',
+    'Admin',
     Role.ADMIN,
   );
   console.log(`Admin: ${adminEmail}`);

@@ -1,6 +1,6 @@
 import { TitleIcon } from '../components/TitleIcon'
-import { Users } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { UserPlus, Users } from 'lucide-react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api, ROLE_LABEL, type User } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
 import { formatDateTime } from '../lib/practice'
@@ -31,6 +31,8 @@ export function AdminUsersPage() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
   const [busy, setBusy] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
     api<User[]>('/users')
@@ -63,12 +65,74 @@ export function AdminUsersPage() {
     }
   }
 
+  // Giảng viên không tự đăng ký được: admin cấp tài khoản rồi gửi email + mật khẩu cho họ
+  async function createInstructor(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formEl = e.currentTarget
+    const form = new FormData(formEl)
+    setError(null)
+    setNotice(null)
+    setCreating(true)
+    try {
+      const created = await api<User>('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: String(form.get('fullName')),
+          email: String(form.get('email')),
+          password: String(form.get('password')),
+        }),
+      })
+      setUsers((list) => (list ? [created, ...list] : list))
+      setNotice(`Đã cấp tài khoản giảng viên ${created.email}. Hãy gửi email và mật khẩu cho giảng viên.`)
+      formEl.reset()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setCreating(false)
+    }
+  }
+
   return (
     <section className="card">
       <h1>
           <TitleIcon icon={Users} color="#0ea5e9" />
           Người dùng
         </h1>
+      <h2>Cấp tài khoản giảng viên</h2>
+      <form className="row" onSubmit={(e) => void createInstructor(e)}>
+        <label className="grow">
+          Họ và tên
+          <input name="fullName" autoComplete="off" required maxLength={100} />
+        </label>
+        <label className="grow">
+          Email
+          <input name="email" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={254} />
+        </label>
+        <label className="grow">
+          Mật khẩu (tối thiểu 8 ký tự)
+          {/* Ô hiện chữ để admin chép gửi giảng viên: tắt tự viết hoa/sửa chính tả, kẻo mật khẩu lưu khác cái admin thấy mình gõ */}
+          <input
+            name="password"
+            type="text"
+            autoComplete="new-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            minLength={8}
+            maxLength={72}
+          />
+        </label>
+        <button type="submit" disabled={creating} aria-busy={creating}>
+          <UserPlus size={18} aria-hidden="true" />
+          {creating ? 'Đang tạo...' : 'Cấp tài khoản'}
+        </button>
+      </form>
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
       {error && (
         <p className="error" role="alert" ref={scrollToError}>
           {error}

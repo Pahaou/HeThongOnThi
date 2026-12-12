@@ -62,6 +62,9 @@ model RefreshToken {
   tokenHash String    @unique @map("token_hash")
   expiresAt DateTime  @map("expires_at") @db.Timestamptz
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  // "Ghi nhớ đăng nhập": true thì cookie bền và sống lâu; false thì cookie phiên, hết hạn sớm.
+  // Lưu ở đây để token xoay vòng giữ nguyên lựa chọn của lần đăng nhập.
+  remember  Boolean   @default(true)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -755,4 +758,17 @@ model AiReport {
 
   @@unique([kind, subjectId, userId])
   @@map("ai_reports")
+}
+
+/// Cấu hình giao diện do admin chỉnh: logo, khẩu hiệu, banner trang chủ. Chỉ có một dòng (id = 1).
+model SiteSetting {
+  id        Int      @id @default(1)
+  /// Tên file logo trong UPLOAD_DIR/site; null thì dùng logo mặc định
+  logoKey   String?  @map("logo_key")
+  slogan    String   @default("")
+  /// [{ image: tên file, link: string | null }], theo thứ tự hiển thị
+  banners   Json     @default("[]")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("site_settings")
 }

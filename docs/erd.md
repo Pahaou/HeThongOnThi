@@ -338,7 +338,7 @@ erDiagram
 - `attempt_events` dùng `bigint` vì đây là bảng ghi nhiều nhất khi load test.
 
 ## Trạng thái tài khoản (xem ADR-008)
-- `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký vào thẳng `ACTIVE`; giảng viên đăng ký vào `PENDING`. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.
+- `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký và giảng viên do admin cấp đều vào thẳng `ACTIVE`; `PENDING` chỉ còn ở giảng viên tự đăng ký trước khi bỏ chức năng này. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.
 - `users.last_active_at` cập nhật mỗi lần cấp phiên (học viên đăng ký xong, đăng nhập, làm mới phiên). Migration điền giá trị đầu từ phiên gần nhất trong `refresh_tokens`; người chưa có phiên nào thì `null` và trang Người dùng tính từ `created_at`.
 - Vai trò (`role`) không đổi sau khi tạo; không có API đổi vai trò.
 

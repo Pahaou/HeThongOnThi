@@ -1,4 +1,4 @@
-import { Dolphin } from './Dolphin'
+import { Mascot } from './Mascot'
 
 /** Banner trang trí: mỗi khóa là một "đảo" đánh số trên đường đi, cá heo ở điểm xuất phát, cờ ở đích. */
 export function PathBanner({ count }: { count: number }) {
@@ -33,7 +33,7 @@ export function PathBanner({ count }: { count: number }) {
         <path d={`M${last.x + 10} ${last.y - 40} L${last.x + 30} ${last.y - 33} L${last.x + 10} ${last.y - 26} Z`} className="pb-flag" />
         <path d="M0 98 C60 86 120 108 200 96 C280 84 340 106 400 94 V120 H0 Z" className="pb-wave" />
       </svg>
-      <Dolphin size={64} className="pb-dolphin" />
+      <Mascot size={64} className="pb-dolphin" />
     </div>
   )
 }

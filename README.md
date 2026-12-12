@@ -30,7 +30,7 @@ Tài khoản do seed tạo:
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | `admin@hton.local` | `Admin@123` (đổi trong `backend/.env`) |
+| Admin (tên hiển thị "Admin") | `admin123@gmail.com` | `Admin123` (đổi trong `backend/.env`) |
 | Giảng viên | `gv@hton.local` | `Giangvien@123` |
 | Giảng viên CNTT | `gv2@hton.local` | `Giangvien@123` (chỉ có sau `npm run seed:dataset`, xem mục Dữ liệu) |
 | Học viên | `hv@hton.local` | `Hocvien@123` |
@@ -49,9 +49,10 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 ## Xác thực
 - Access token JWT 15 phút, gửi qua header `Authorization: Bearer`. Frontend chỉ giữ trong bộ nhớ.
 - Refresh token ngẫu nhiên trong cookie `httpOnly`, `SameSite=Strict`, `Path=/api/auth`; DB chỉ lưu SHA-256.
+- Ô **Ghi nhớ đăng nhập**: có tick thì cookie giữ 30 ngày (`JWT_REFRESH_TTL_DAYS`), không tick thì là cookie phiên, đóng trình duyệt là phải đăng nhập lại (token ở DB cũng hết hạn sau 1 ngày).
 - Mỗi lần refresh sẽ xoay vòng token. Dùng lại token đã thu hồi thì toàn bộ chuỗi phiên bị thu hồi.
 - Mọi API mặc định cần đăng nhập; route công khai gắn `@Public()`, giới hạn vai trò bằng `@Roles(...)`.
-- Tài khoản có trạng thái `PENDING`, `ACTIVE`, `DISABLED`: giảng viên mới đăng ký chờ admin duyệt, học viên dùng được ngay; tài khoản chưa hoạt động đăng nhập bị 403. Bảng quyền ba vai trò ở [dac-ta.md](docs/dac-ta.md#quyền-theo-vai-trò), lý do ở [ADR-008](docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md).
+- Tài khoản có trạng thái `PENDING`, `ACTIVE`, `DISABLED`: tự đăng ký chỉ tạo được tài khoản học viên (dùng được ngay), tài khoản giảng viên do admin cấp ở trang Người dùng (`POST /api/users`); tài khoản chưa hoạt động đăng nhập bị 403. Bảng quyền ba vai trò ở [dac-ta.md](docs/dac-ta.md#quyền-theo-vai-trò), lý do ở [ADR-008](docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md).
 - Rate limit: 10 lần/phút cho đăng ký và đăng nhập, 300 lần/phút cho các API khác.
 
 ## Tài liệu

@@ -1,11 +1,4 @@
-import {
-  IsEmail,
-  IsIn,
-  IsOptional,
-  IsString,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -22,8 +15,5 @@ export class RegisterDto {
   @MaxLength(100)
   fullName!: string;
 
-  // Không cho tự chọn ADMIN khi đăng ký
-  @IsOptional()
-  @IsIn(['STUDENT', 'INSTRUCTOR'])
-  role?: 'STUDENT' | 'INSTRUCTOR';
+  // Không có trường role: tự đăng ký luôn là học viên, tài khoản giảng viên do admin cấp
 }

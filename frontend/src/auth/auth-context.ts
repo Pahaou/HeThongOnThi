@@ -1,16 +1,12 @@
 import { createContext, useContext } from 'react'
-import type { Role, User } from '../lib/api'
+import type { User } from '../lib/api'
 
 export interface AuthState {
   user: User | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
-  register: (
-    email: string,
-    password: string,
-    fullName: string,
-    role: Extract<Role, 'STUDENT' | 'INSTRUCTOR'>,
-  ) => Promise<{ pending: boolean }>
+  login: (email: string, password: string, remember: boolean) => Promise<void>
+  /** Luôn tạo tài khoản học viên; tài khoản giảng viên do admin cấp */
+  register: (email: string, password: string, fullName: string) => Promise<void>
   logout: () => Promise<void>
 }
 
