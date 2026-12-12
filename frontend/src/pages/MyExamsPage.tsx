@@ -1,8 +1,10 @@
+import { TitleIcon } from '../components/TitleIcon'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../lib/api'
 import { STATE_LABEL, type MyExam } from '../lib/exams'
 import { formatDateTime } from '../lib/practice'
+import { ClipboardCheck, Play } from 'lucide-react'
 
 export function MyExamsPage() {
   const navigate = useNavigate()
@@ -30,7 +32,10 @@ export function MyExamsPage() {
   return (
     <section className="stack">
       <div className="page-head">
-        <h1>Kỳ thi của tôi</h1>
+        <h1>
+          <TitleIcon icon={ClipboardCheck} color="#ff7f50" />
+          Kỳ thi của tôi
+        </h1>
       </div>
       {error && <p className="error">{error}</p>}
       {!exams && !error && <p className="muted">Đang tải...</p>}
@@ -53,7 +58,7 @@ export function MyExamsPage() {
           </div>
           <div className="exam-card-action">
             {(e.state === 'OPEN' || e.state === 'IN_PROGRESS') && (
-              <button onClick={() => enter(e)}>{e.state === 'OPEN' ? 'Vào thi' : 'Làm tiếp'}</button>
+              <button className="ok" onClick={() => enter(e)}><Play size={18} aria-hidden="true" />{e.state === 'OPEN' ? 'Vào thi' : 'Làm tiếp'}</button>
             )}
             {e.state === 'SUBMITTED' &&
               (e.score !== null ? (

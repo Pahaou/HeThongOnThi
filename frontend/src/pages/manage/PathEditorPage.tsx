@@ -1,8 +1,9 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { CourseList, ManageCourseRow, ManagePath } from '../../lib/courses'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Ban, Eye, EyeOff, Plus, Rocket, Route, Save, Trash } from 'lucide-react'
 
 interface CourseOption {
   id: string
@@ -121,13 +122,14 @@ export function PathEditorPage() {
           <p className="muted small">
             <Link to="/manage/paths"><ArrowLeft size={16} /> Quản lý lộ trình</Link>
           </p>
-          <h1>{path.title}</h1>
+          <h1>
+          <TitleIcon icon={Route} color="#14b8a6" />
+          {path.title}
+        </h1>
         </div>
         <div className="row">
-          <Link className="button secondary" to={`/paths/${path.slug}`}>
-            Xem như học viên
-          </Link>
-          <button onClick={togglePublish}>{path.published ? 'Chuyển về nháp' : 'Công bố'}</button>
+          <Link className="button secondary" to={`/paths/${path.slug}`}><Eye size={18} aria-hidden="true" /> Xem như học viên</Link>
+          <button className={path.published ? 'secondary' : 'ok'} onClick={togglePublish}>{path.published ? <><EyeOff size={18} aria-hidden="true" /> Chuyển về nháp</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}</button>
         </div>
       </div>
 
@@ -145,7 +147,7 @@ export function PathEditorPage() {
           <textarea name="description" defaultValue={path.description} rows={4} maxLength={5000} />
         </label>
         <div className="row">
-          <button type="submit">Lưu thông tin</button>
+          <button type="submit" className="ok"><Save size={18} aria-hidden="true" /> Lưu thông tin</button>
           <span className={path.published ? 'badge ok' : 'badge'}>
             {path.published ? 'Đã công bố' : 'Bản nháp'}
           </span>
@@ -164,23 +166,17 @@ export function PathEditorPage() {
                 {!course.published && <span className="badge"> Bản nháp</span>}
               </span>
               <div className="row tight">
-                <button className="icon" title="Lên" disabled={i === 0} onClick={() => move(i, -1)}>
-                  ↑
-                </button>
+                <button className="icon" title="Lên" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={18} aria-hidden="true" /></button>
                 <button
                   className="icon"
                   title="Xuống"
                   disabled={i === path.courses.length - 1}
                   onClick={() => move(i, 1)}
-                >
-                  ↓
-                </button>
+                ><ArrowDown size={18} aria-hidden="true" /></button>
                 <button
                   className="link danger"
                   onClick={() => void saveCourses(courseIds.filter((cid) => cid !== course.id))}
-                >
-                  Bỏ khỏi lộ trình
-                </button>
+                ><Ban size={18} aria-hidden="true" /> Bỏ khỏi lộ trình</button>
               </div>
             </li>
           ))}
@@ -199,7 +195,7 @@ export function PathEditorPage() {
                 </option>
               ))}
             </select>
-            <button type="submit">Thêm vào lộ trình</button>
+            <button type="submit" className="ok"><Plus size={18} aria-hidden="true" /> Thêm vào lộ trình</button>
           </form>
         ) : (
           <p className="muted small">Không còn khóa học nào để thêm.</p>
@@ -212,9 +208,7 @@ export function PathEditorPage() {
       <div className="card danger-zone">
         <h2>Xóa lộ trình</h2>
         <p className="muted">Chỉ xóa lộ trình, các khóa học bên trong vẫn giữ nguyên.</p>
-        <button className="danger" onClick={onDelete}>
-          Xóa lộ trình
-        </button>
+        <button className="danger" onClick={onDelete}><Trash size={18} aria-hidden="true" /> Xóa lộ trình</button>
       </div>
     </section>
   )

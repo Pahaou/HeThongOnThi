@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
 import { AuthProvider } from './auth/AuthProvider'
@@ -6,8 +6,26 @@ import { RequireAuth } from './auth/RequireAuth'
 import { CatalogPage } from './pages/CatalogPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
-import { ChevronDown, Menu, X } from 'lucide-react'
-import { ROLE_LABEL, type User } from './lib/api'
+import {
+  BookOpen,
+  ChevronDown,
+  ClipboardCheck,
+  GraduationCap,
+  Library,
+  LogIn,
+  LogOut,
+  Mail,
+  Map,
+  Menu,
+  PencilLine,
+  Route as RouteIcon,
+  UserPlus,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
+import { initials, ROLE_LABEL, type User } from './lib/api'
+import { Dolphin } from './components/Dolphin'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
 // Trợ lý AI kéo theo react-markdown: tải riêng sau trang chính
@@ -134,6 +152,7 @@ function Header() {
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="HTON, trang chủ">
+        <Dolphin size={46} className="brand-dolphin" />
         HT<span className="brand-bubble" aria-hidden="true" />N
       </Link>
       <button
@@ -147,37 +166,46 @@ function Header() {
       </button>
       <nav id="main-nav" className={open ? 'open' : undefined}>
         {/* Admin chỉ quản lý người dùng, khóa học và lộ trình nên không có menu học tập */}
-        {!isAdmin && (
-          <NavLink to="/courses" end>
-            Khóa học
-          </NavLink>
-        )}
-        {!isAdmin && <NavLink to="/paths">Lộ trình</NavLink>}
+        {!isAdmin && <NavItem to="/courses" end icon={BookOpen} color="#0ea5e9" label="Khóa học" />}
+        {!isAdmin && <NavItem to="/paths" icon={RouteIcon} color="#14b8a6" label="Lộ trình" />}
         {/* Nhóm phụ thuộc đăng nhập: chỉ vẽ khi đã biết phiên, ở mép phải, để link cố định không bị đẩy đi */}
         {!loading && (
           <div className="nav-account">
-            {user && !isAdmin && <NavLink to="/my-courses">Khóa học của tôi</NavLink>}
-            {user?.role === 'STUDENT' && <NavLink to="/exams">Kỳ thi</NavLink>}
-            {user?.role === 'INSTRUCTOR' && <NavLink to="/manage">Soạn khóa học</NavLink>}
-            {isAdmin && <NavLink to="/admin/users">Người dùng</NavLink>}
-            {isAdmin && (
-              <NavLink to="/manage" end>
-                Quản lý khóa học
-              </NavLink>
+            {user && !isAdmin && (
+              <NavItem to="/my-courses" icon={GraduationCap} color="#a78bfa" label="Khóa học của tôi" />
             )}
-            {isAdmin && <NavLink to="/manage/paths">Quản lý lộ trình</NavLink>}
+            {user?.role === 'STUDENT' && <NavItem to="/exams" icon={ClipboardCheck} color="#ff7f50" label="Kỳ thi" />}
+            {user?.role === 'INSTRUCTOR' && (
+              <NavItem to="/manage" icon={PencilLine} color="#ff7f50" label="Soạn khóa học" />
+            )}
+            {isAdmin && <NavItem to="/admin/users" icon={Users} color="#0ea5e9" label="Người dùng" />}
+            {isAdmin && <NavItem to="/manage" end icon={Library} color="#ff7f50" label="Quản lý khóa học" />}
+            {isAdmin && <NavItem to="/manage/paths" icon={Map} color="#14b8a6" label="Quản lý lộ trình" />}
             {user ? (
               <AccountMenu user={user} onLogout={() => void logout()} />
             ) : (
               <>
-                <NavLink to="/login">Đăng nhập</NavLink>
-                <NavLink to="/register">Đăng ký</NavLink>
+                <NavItem to="/login" icon={LogIn} color="#0ea5e9" label="Đăng nhập" />
+                <Link to="/register" className="button nav-cta">
+                  <UserPlus size={18} aria-hidden="true" /> Đăng ký
+                </Link>
               </>
             )}
           </div>
         )}
       </nav>
     </header>
+  )
+}
+
+// Mục menu: icon màu riêng; đang chọn thì thành viên thuốc tô màu đó
+function NavItem(props: { to: string; end?: boolean; icon: LucideIcon; color: string; label: string }) {
+  const Icon = props.icon
+  return (
+    <NavLink to={props.to} end={props.end} className="nav-item" style={{ '--nav-c': props.color } as CSSProperties}>
+      <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
+      {props.label}
+    </NavLink>
   )
 }
 
@@ -208,15 +236,29 @@ function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
         aria-controls="account-pop"
         onClick={() => setOpen((v) => !v)}
       >
-        {user.fullName} <ChevronDown size={16} aria-hidden="true" />
+        <span className={`avatar role-${user.role.toLowerCase()}`} aria-hidden="true">
+          {initials(user.fullName)}
+        </span>
+        <span className="account-name">{user.fullName}</span>
+        <ChevronDown size={18} strokeWidth={2.5} className="chevron" aria-hidden="true" />
       </button>
       {open && (
         <div id="account-pop" className="account-pop">
-          <strong>{user.fullName}</strong>
-          <span className="muted">{user.email}</span>
-          <span className="muted">Vai trò: {ROLE_LABEL[user.role]}</span>
-          <button className="link" onClick={onLogout}>
-            Đăng xuất
+          <div className="account-head">
+            <span className={`avatar lg role-${user.role.toLowerCase()}`} aria-hidden="true">
+              {initials(user.fullName)}
+            </span>
+            <div>
+              <strong>{user.fullName}</strong>
+              <span className={`role-chip role-${user.role.toLowerCase()}`}>{ROLE_LABEL[user.role]}</span>
+            </div>
+          </div>
+          <div className="account-row">
+            <Mail size={18} aria-hidden="true" />
+            <span>{user.email}</span>
+          </div>
+          <button className="account-logout" onClick={onLogout}>
+            <LogOut size={18} strokeWidth={2.5} aria-hidden="true" /> Đăng xuất
           </button>
         </div>
       )}

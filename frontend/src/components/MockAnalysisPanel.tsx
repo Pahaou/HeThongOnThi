@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../lib/api'
+import { Sparkles } from 'lucide-react'
 
 interface Analysis {
   courseSlug: string
@@ -40,7 +41,7 @@ export function MockAnalysisPanel({ attemptId }: { attemptId: string }) {
       <div className="chapter-head">
         <h2>✦ Nhận xét và kế hoạch ôn 7 ngày</h2>
         {!data && (
-          <button className="secondary" onClick={() => void load()} disabled={busy}>
+          <button className="ai" onClick={() => void load()} disabled={busy}><Sparkles size={18} aria-hidden="true" />
             {busy ? 'AI đang phân tích...' : 'Phân tích bằng AI'}
           </button>
         )}

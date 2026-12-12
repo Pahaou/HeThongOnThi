@@ -54,3 +54,11 @@ export function filledBubbles(slug: string): boolean[] {
   // Mỗi hàng tô đúng một ô, như một câu trắc nghiệm đã chọn
   return Array.from({ length: 20 }, (_, i) => (h >>> ((Math.floor(i / 4) * 2) % 30)) % 4 === i % 4)
 }
+
+/** Màu biển cho lộ trình, chọn ổn định theo slug */
+const PATH_COLORS = ['#0ea5e9', '#14b8a6', '#8b5cf6', '#ff7f50', '#3b82f6']
+export function pathColor(slug: string): string {
+  let h = 0
+  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return PATH_COLORS[h % PATH_COLORS.length]
+}

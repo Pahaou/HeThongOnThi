@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../lib/api'
+import { Sparkles } from 'lucide-react'
 
 interface ExamSummary {
   stats: {
@@ -43,7 +44,7 @@ export function ExamSummaryPanel({ examId }: { examId: string }) {
     <div className="card stack">
       <div className="chapter-head">
         <h2>✦ Tóm tắt kết quả lớp</h2>
-        <button className="secondary" onClick={() => void load()} disabled={busy}>
+        <button className="ai" onClick={() => void load()} disabled={busy}><Sparkles size={18} aria-hidden="true" />
           {busy ? 'Đang tổng hợp...' : data ? 'Tải lại' : 'Tóm tắt bằng AI'}
         </button>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../lib/api'
+import { Sparkles } from 'lucide-react'
 
 interface ExplainResult {
   source: 'AI' | 'FALLBACK'
@@ -41,8 +42,8 @@ export function AiExplainButton({ questionId }: { questionId: string }) {
   }
   return (
     <div>
-      <button className="secondary" onClick={() => void load()} disabled={loading}>
-        {loading ? 'AI đang giải thích...' : '✦ AI giải thích'}
+      <button className="ai" onClick={() => void load()} disabled={loading}>
+        {loading ? 'AI đang giải thích...' : <><Sparkles size={18} aria-hidden="true" /> AI giải thích</>}
       </button>
       {error && <p className="error small">{error}</p>}
     </div>

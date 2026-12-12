@@ -1,3 +1,5 @@
+import { TitleIcon } from '../components/TitleIcon'
+import { Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { api, ROLE_LABEL, type User } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
@@ -63,7 +65,10 @@ export function AdminUsersPage() {
 
   return (
     <section className="card">
-      <h1>Người dùng</h1>
+      <h1>
+          <TitleIcon icon={Users} color="#0ea5e9" />
+          Người dùng
+        </h1>
       {error && (
         <p className="error" role="alert" ref={scrollToError}>
           {error}

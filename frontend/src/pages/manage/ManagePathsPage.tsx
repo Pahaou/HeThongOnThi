@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { TitleIcon } from '../../components/TitleIcon'
+import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
 import type { ManagePathRow } from '../../lib/courses'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, EyeOff, Library, Map, Plus, Rocket, Trash } from 'lucide-react'
 
 export function ManagePathsPage() {
   const { user } = useAuth()
@@ -73,16 +74,19 @@ export function ManagePathsPage() {
   return (
     <section className="stack">
       <div className="page-head">
-        <h1>Quản lý lộ trình</h1>
-        <Link to="/manage">Quản lý khóa học <ArrowRight size={16} /></Link>
+        <h1>
+          <TitleIcon icon={Map} color="#14b8a6" />
+          Quản lý lộ trình
+        </h1>
+        <Link to="/manage" className="button secondary" style={{ '--ic': '#ff7f50' } as CSSProperties}>
+          <Library size={18} aria-hidden="true" /> Quản lý khóa học <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </div>
 
       {!isAdmin && (
         <form className="card inline-form" onSubmit={onCreate}>
           <input name="title" placeholder="Tên lộ trình mới, vd. Frontend cơ bản" required maxLength={200} />
-          <button type="submit" disabled={creating}>
-            Tạo lộ trình
-          </button>
+          <button type="submit" className="ok" disabled={creating}><Plus size={18} aria-hidden="true" /> Tạo lộ trình</button>
         </form>
       )}
 
@@ -115,12 +119,10 @@ export function ManagePathsPage() {
                   {isAdmin && (
                     <td>
                       <div className="row">
-                        <button type="button" className="secondary" disabled={busy === p.id} aria-label={`${p.published ? 'Ẩn' : 'Công bố'} ${p.title}`} onClick={() => void setPublished(p)}>
-                          {p.published ? 'Ẩn' : 'Công bố'}
+                        <button type="button" className="secondary" disabled={busy === p.id} aria-label={`${p.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>} ${p.title}`} onClick={() => void setPublished(p)}>
+                          {p.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}
                         </button>
-                        <button type="button" className="danger" disabled={busy === p.id} aria-label={`Xóa ${p.title}`} onClick={() => void remove(p)}>
-                          Xóa
-                        </button>
+                        <button type="button" className="danger" disabled={busy === p.id} aria-label={`Xóa ${p.title}`} onClick={() => void remove(p)}><Trash size={16} aria-hidden="true" /> Xóa</button>
                       </div>
                     </td>
                   )}

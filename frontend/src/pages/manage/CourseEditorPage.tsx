@@ -1,9 +1,10 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
 import { LessonEditor, type LessonInput } from './LessonEditor'
-import { ArrowLeft, CirclePlay, FileText } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, EyeOff, FileText, ListChecks, Pencil, PencilLine, Plus, Rocket, Save, Trash } from 'lucide-react'
 
 /** Đổi chỗ phần tử i với i+delta, trả về danh sách id theo thứ tự mới. */
 function moved<T extends { id: string }>(items: T[], i: number, delta: number): string[] {
@@ -154,19 +155,16 @@ export function CourseEditorPage() {
           <p className="muted small">
             <Link to="/manage"><ArrowLeft size={16} /> Quản lý khóa học</Link>
           </p>
-          <h1>{course.title}</h1>
+          <h1>
+          <TitleIcon icon={PencilLine} color="#ff7f50" />
+          {course.title}
+        </h1>
         </div>
         <div className="row">
-          <Link className="button secondary" to={`/manage/courses/${course.id}/questions`}>
-            Ngân hàng câu hỏi
-          </Link>
-          <Link className="button secondary" to={`/manage/courses/${course.id}/exams`}>
-            Kỳ thi
-          </Link>
-          <Link className="button secondary" to={`/courses/${course.slug}`}>
-            Xem như học viên
-          </Link>
-          <button onClick={togglePublish}>{course.published ? 'Chuyển về nháp' : 'Công bố'}</button>
+          <Link className="button secondary" to={`/manage/courses/${course.id}/questions`}><ListChecks size={18} aria-hidden="true" /> Ngân hàng câu hỏi</Link>
+          <Link className="button secondary" to={`/manage/courses/${course.id}/exams`}><ClipboardList size={18} aria-hidden="true" /> Kỳ thi</Link>
+          <Link className="button secondary" to={`/courses/${course.slug}`}><Eye size={18} aria-hidden="true" /> Xem như học viên</Link>
+          <button className={course.published ? 'secondary' : 'ok'} onClick={togglePublish}>{course.published ? <><EyeOff size={18} aria-hidden="true" /> Chuyển về nháp</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}</button>
         </div>
       </div>
 
@@ -188,7 +186,7 @@ export function CourseEditorPage() {
           <input name="thumbnailUrl" type="url" defaultValue={course.thumbnailUrl ?? ''} />
         </label>
         <div className="row">
-          <button type="submit">Lưu thông tin</button>
+          <button type="submit" className="ok"><Save size={18} aria-hidden="true" /> Lưu thông tin</button>
           <span className={course.published ? 'badge ok' : 'badge'}>
             {course.published ? 'Đã công bố' : 'Bản nháp'}
           </span>
@@ -206,23 +204,15 @@ export function CourseEditorPage() {
                 Chương {ci + 1}. {ch.title}
               </strong>
               <div className="row tight">
-                <button className="icon" title="Lên" disabled={ci === 0} onClick={() => moveChapter(ci, -1)}>
-                  ↑
-                </button>
+                <button className="icon" title="Lên" disabled={ci === 0} onClick={() => moveChapter(ci, -1)}><ArrowUp size={18} aria-hidden="true" /></button>
                 <button
                   className="icon"
                   title="Xuống"
                   disabled={ci === course.chapters.length - 1}
                   onClick={() => moveChapter(ci, 1)}
-                >
-                  ↓
-                </button>
-                <button className="link" onClick={() => renameChapter(ch)}>
-                  Đổi tên
-                </button>
-                <button className="link danger" onClick={() => deleteChapter(ch)}>
-                  Xóa
-                </button>
+                ><ArrowDown size={18} aria-hidden="true" /></button>
+                <button className="link" onClick={() => renameChapter(ch)}><Pencil size={16} aria-hidden="true" /> Đổi tên</button>
+                <button className="link danger" onClick={() => deleteChapter(ch)}><Trash size={16} aria-hidden="true" /> Xóa</button>
               </div>
             </div>
 
@@ -248,23 +238,15 @@ export function CourseEditorPage() {
                         )}
                       </span>
                       <div className="row tight">
-                        <button className="icon" title="Lên" disabled={li === 0} onClick={() => moveLesson(ch, li, -1)}>
-                          ↑
-                        </button>
+                        <button className="icon" title="Lên" disabled={li === 0} onClick={() => moveLesson(ch, li, -1)}><ArrowUp size={18} aria-hidden="true" /></button>
                         <button
                           className="icon"
                           title="Xuống"
                           disabled={li === ch.lessons.length - 1}
                           onClick={() => moveLesson(ch, li, 1)}
-                        >
-                          ↓
-                        </button>
-                        <button className="link" onClick={() => setEditing(l.id)}>
-                          Sửa
-                        </button>
-                        <button className="link danger" onClick={() => deleteLesson(l.id, l.title)}>
-                          Xóa
-                        </button>
+                        ><ArrowDown size={18} aria-hidden="true" /></button>
+                        <button className="link" onClick={() => setEditing(l.id)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
+                        <button className="link danger" onClick={() => deleteLesson(l.id, l.title)}><Trash size={16} aria-hidden="true" /> Xóa</button>
                       </div>
                     </div>
                   )}
@@ -275,8 +257,7 @@ export function CourseEditorPage() {
             {editing === `new:${ch.id}` ? (
               <LessonEditor onSave={(input) => createLesson(ch.id, input)} onCancel={() => setEditing(null)} />
             ) : (
-              <button className="secondary" onClick={() => setEditing(`new:${ch.id}`)}>
-                + Thêm bài học
+              <button className="secondary" onClick={() => setEditing(`new:${ch.id}`)}><Plus size={18} aria-hidden="true" /> Thêm bài học
               </button>
             )}
           </div>
@@ -284,7 +265,7 @@ export function CourseEditorPage() {
 
         <form className="inline-form" onSubmit={addChapter}>
           <input name="title" placeholder="Tên chương mới" maxLength={200} required />
-          <button type="submit">Thêm chương</button>
+          <button type="submit" className="ok"><Plus size={18} aria-hidden="true" /> Thêm chương</button>
         </form>
       </div>
 
@@ -295,7 +276,7 @@ export function CourseEditorPage() {
             ? 'Đã gửi yêu cầu xóa, đang chờ admin duyệt. Khóa học vẫn hoạt động bình thường cho đến khi được duyệt.'
             : 'Khóa học cùng toàn bộ chương, bài học và tài liệu sẽ bị xóa vĩnh viễn sau khi admin duyệt.'}
         </p>
-        <button className={course.deleteRequestedAt ? 'secondary' : 'danger'} onClick={toggleDeleteRequest}>
+        <button className={course.deleteRequestedAt ? 'secondary' : 'danger'} onClick={toggleDeleteRequest}><Trash size={18} aria-hidden="true" />
           {course.deleteRequestedAt ? 'Rút yêu cầu xóa' : 'Gửi yêu cầu xóa'}
         </button>
       </div>

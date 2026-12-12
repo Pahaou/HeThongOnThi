@@ -11,7 +11,7 @@ import {
   type QuestionType,
   type Topic,
 } from '../../lib/questions'
-import { X } from 'lucide-react'
+import { Plus, Save, X } from 'lucide-react'
 
 const TF_OPTIONS = ['Đúng', 'Sai']
 
@@ -209,8 +209,7 @@ export function QuestionForm({
                 type="button"
                 className="secondary"
                 onClick={() => setOptions((list) => [...list, { content: '', isCorrect: false }])}
-              >
-                + Thêm phương án
+              ><Plus size={18} aria-hidden="true" /> Thêm phương án
               </button>
             )}
           </>
@@ -236,12 +235,10 @@ export function QuestionForm({
 
       {error && <p className="error">{error}</p>}
       <div className="row">
-        <button type="submit" disabled={saving}>
+        <button type="submit" className="ok" disabled={saving}><Save size={18} aria-hidden="true" />
           {saving ? 'Đang lưu...' : 'Lưu câu hỏi'}
         </button>
-        <button type="button" className="secondary" onClick={onCancel}>
-          Hủy
-        </button>
+        <button type="button" className="secondary" onClick={onCancel}><X size={18} aria-hidden="true" /> Hủy</button>
       </div>
     </form>
   )

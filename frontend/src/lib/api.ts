@@ -2,6 +2,16 @@ export type Role = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
 
 export const ROLE_LABEL: Record<Role, string> = { STUDENT: 'Học viên', INSTRUCTOR: 'Giảng viên', ADMIN: 'Quản trị' }
 
+// Chữ cái avatar: 2 chữ đầu của 2 từ cuối họ tên ("Nguyễn Văn An" → "VA")
+export const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'DISABLED'
 
 export interface User {

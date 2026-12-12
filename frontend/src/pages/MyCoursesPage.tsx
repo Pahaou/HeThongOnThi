@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { TitleIcon } from '../components/TitleIcon'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { CourseCover } from '../components/CourseCover'
+import { subjectOf } from '../lib/subjects'
 import { Link } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import type { MyCourse } from '../lib/courses'
+import { GraduationCap, Library, Play } from 'lucide-react'
 
 export function MyCoursesPage() {
   const [courses, setCourses] = useState<MyCourse[] | null>(null)
@@ -18,7 +21,10 @@ export function MyCoursesPage() {
   return (
     <section>
       <div className="page-head">
-        <h1>Khóa học của tôi</h1>
+        <h1>
+          <TitleIcon icon={GraduationCap} color="#a78bfa" />
+          Khóa học của tôi
+        </h1>
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -27,9 +33,7 @@ export function MyCoursesPage() {
         <div className="card stack">
           <p className="muted">Bạn chưa ghi danh khóa học nào.</p>
           <div>
-            <Link className="button" to="/courses">
-              Xem danh mục khóa học
-            </Link>
+            <Link className="button" to="/courses"><Library size={18} aria-hidden="true" /> Xem danh mục khóa học</Link>
           </div>
         </div>
       )}
@@ -39,7 +43,7 @@ export function MyCoursesPage() {
           {courses.map((c) => {
             const to = c.lastLessonId ? `/learn/${c.slug}/${c.lastLessonId}` : `/courses/${c.slug}`
             return (
-              <div key={c.id} className="course-card">
+              <div key={c.id} className="course-card" style={{ '--c': subjectOf(c.slug).color } as CSSProperties}>
                 <Link to={`/courses/${c.slug}`} className="thumb">
                   {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
                 </Link>
@@ -55,7 +59,7 @@ export function MyCoursesPage() {
                     label={`${c.completedLessons}/${c.totalLessons} bài`}
                   />
                   <div>
-                    <Link className="button" to={to}>
+                    <Link className="button ok" to={to}><Play size={18} aria-hidden="true" />
                       {c.progressPercent === 100 ? 'Xem lại' : c.lastLessonId ? 'Học tiếp' : 'Bắt đầu học'}
                     </Link>
                   </div>

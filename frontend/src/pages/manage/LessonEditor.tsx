@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import Markdown from 'react-markdown'
 import { api } from '../../lib/api'
 import { formatSize, type AttachmentInfo, type LessonType, type ManageLesson } from '../../lib/courses'
+import { Save, Trash, Upload, X } from 'lucide-react'
 
 export interface LessonInput {
   type: LessonType
@@ -146,9 +147,7 @@ export function LessonEditor({
             {lesson.attachments.map((a) => (
               <li key={a.id}>
                 {a.fileName} <span className="muted small">({formatSize(a.size)})</span>{' '}
-                <button type="button" className="link danger" onClick={() => void onRemoveAttachment(a.id)}>
-                  Xóa
-                </button>
+                <button type="button" className="link danger" onClick={() => void onRemoveAttachment(a.id)}><Trash size={16} aria-hidden="true" /> Xóa</button>
               </li>
             ))}
           </ul>
@@ -158,7 +157,7 @@ export function LessonEditor({
               type="file"
               accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.zip,.png,.jpg,.jpeg,.gif,.webp"
             />
-            <button type="button" className="secondary" disabled={uploading} onClick={() => void onUpload()}>
+            <button type="button" className="secondary" disabled={uploading} onClick={() => void onUpload()}><Upload size={18} aria-hidden="true" />
               {uploading ? 'Đang tải lên...' : 'Tải lên'}
             </button>
           </div>
@@ -168,12 +167,10 @@ export function LessonEditor({
 
       {error && <p className="error">{error}</p>}
       <div className="row">
-        <button type="submit" disabled={saving}>
+        <button type="submit" className="ok" disabled={saving}><Save size={18} aria-hidden="true" />
           {saving ? 'Đang lưu...' : 'Lưu bài học'}
         </button>
-        <button type="button" className="secondary" onClick={onCancel}>
-          Hủy
-        </button>
+        <button type="button" className="secondary" onClick={onCancel}><X size={18} aria-hidden="true" /> Hủy</button>
       </div>
     </form>
   )

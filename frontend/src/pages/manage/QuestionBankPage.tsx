@@ -1,3 +1,4 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api } from '../../lib/api'
@@ -16,7 +17,7 @@ import {
 import { AiGeneratePanel } from './AiGeneratePanel'
 import { ImportPanel } from './ImportPanel'
 import { QuestionForm } from './QuestionForm'
-import { ArrowLeft, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Ban, Check, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, FileSpreadsheet, ListChecks, Pencil, Plus, Search, Sparkles, Trash, TriangleAlert } from 'lucide-react'
 
 export function QuestionBankPage() {
   const { id: courseId = '' } = useParams()
@@ -268,26 +269,26 @@ export function QuestionBankPage() {
           <p className="muted small">
             <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> {course?.title ?? 'Khóa học'}</Link>
           </p>
-          <h1>Ngân hàng câu hỏi</h1>
+          <h1>
+          <TitleIcon icon={ListChecks} color="#0ea5e9" />
+          Ngân hàng câu hỏi
+        </h1>
         </div>
         <div className="row">
-          <Link className="button secondary" to={`/manage/courses/${courseId}/blueprints`}>
-            Đề thi thử
-          </Link>
-          <button className="secondary" onClick={() => setShowAi((v) => !v)} disabled={topics.length === 0}>
-            {showAi ? 'Đóng AI' : '✦ Tạo bằng AI'}
+          <Link className="button secondary" to={`/manage/courses/${courseId}/blueprints`}><ClipboardList size={18} aria-hidden="true" /> Đề thi thử</Link>
+          <button className="ai" onClick={() => setShowAi((v) => !v)} disabled={topics.length === 0}>
+            {showAi ? 'Đóng AI' : <><Sparkles size={18} aria-hidden="true" /> Tạo bằng AI</>}
           </button>
-          <button className="secondary" onClick={() => void aiReview()} disabled={reviewing}>
-            {reviewing ? 'AI đang rà soát...' : '✦ AI rà soát'}
+          <button className="ai" onClick={() => void aiReview()} disabled={reviewing}>
+            {reviewing ? 'AI đang rà soát...' : <><Sparkles size={18} aria-hidden="true" /> AI rà soát</>}
           </button>
-          <button className="secondary" onClick={() => void aiFill()} disabled={filling}>
-            {filling ? 'AI đang viết...' : '✦ AI viết giải thích'}
+          <button className="ai" onClick={() => void aiFill()} disabled={filling}>
+            {filling ? 'AI đang viết...' : <><Sparkles size={18} aria-hidden="true" /> AI viết giải thích</>}
           </button>
-          <button className="secondary" onClick={() => setShowImport((v) => !v)}>
+          <button className="secondary" onClick={() => setShowImport((v) => !v)}><FileSpreadsheet size={18} aria-hidden="true" />
             {showImport ? 'Đóng nhập Excel' : 'Nhập từ Excel'}
           </button>
-          <button onClick={() => setEditing('new')} disabled={topics.length === 0}>
-            + Thêm câu hỏi
+          <button className="ok" onClick={() => setEditing('new')} disabled={topics.length === 0}><Plus size={18} aria-hidden="true" /> Thêm câu hỏi
           </button>
         </div>
       </div>
@@ -328,19 +329,15 @@ export function QuestionBankPage() {
                   <span className="muted small">{t.questionCount}</span>
                 </button>
                 <span className="topic-actions">
-                  <button className="link small" aria-label={`Sửa chủ đề ${t.name}`} onClick={() => void renameTopic(t)}>
-                    Sửa
-                  </button>
-                  <button className="link danger small" aria-label={`Xóa chủ đề ${t.name}`} onClick={() => void deleteTopic(t)}>
-                    Xóa
-                  </button>
+                  <button className="link small" aria-label={`Sửa chủ đề ${t.name}`} onClick={() => void renameTopic(t)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
+                  <button className="link danger small" aria-label={`Xóa chủ đề ${t.name}`} onClick={() => void deleteTopic(t)}><Trash size={16} aria-hidden="true" /> Xóa</button>
                 </span>
               </li>
             ))}
           </ul>
           <form className="inline-form" onSubmit={addTopic}>
             <input name="name" placeholder="Chủ đề mới" maxLength={100} required />
-            <button type="submit">Thêm</button>
+            <button type="submit" className="ok"><Plus size={18} aria-hidden="true" /> Thêm</button>
           </form>
           {topics.length === 0 && (
             <p className="muted small">Tạo chủ đề trước khi thêm câu hỏi, hoặc nhập từ Excel.</p>
@@ -388,7 +385,7 @@ export function QuestionBankPage() {
               }}
             >
               <input name="q" type="search" placeholder="Tìm trong nội dung..." defaultValue={q} key={q} />
-              <button type="submit">Tìm</button>
+              <button type="submit" className="info"><Search size={18} aria-hidden="true" /> Tìm</button>
             </form>
           </div>
 
@@ -418,12 +415,10 @@ export function QuestionBankPage() {
               </button>
               {selected.size > 0 && (
                 <>
-                  <button onClick={() => void bulk('APPROVE')} disabled={bulkBusy}>
+                  <button className="ok" onClick={() => void bulk('APPROVE')} disabled={bulkBusy}><CheckCheck size={18} aria-hidden="true" />
                     Duyệt {selected.size} câu
                   </button>
-                  <button className="secondary" onClick={() => void bulk('REJECT')} disabled={bulkBusy}>
-                    Loại
-                  </button>
+                  <button className="secondary" onClick={() => void bulk('REJECT')} disabled={bulkBusy}><Ban size={18} aria-hidden="true" /> Loại</button>
                   <button className="link small" onClick={() => setSelected(new Set())}>
                     Bỏ chọn
                   </button>
@@ -502,9 +497,7 @@ export function QuestionBankPage() {
                       <strong>Giải thích AI đề xuất (chưa dùng):</strong> {question.suggestedExplanation}
                     </p>
                     <div className="row tight">
-                      <button className="small" onClick={() => void resolveSuggestion(question, true)}>
-                        Dùng
-                      </button>
+                      <button className="ok small" onClick={() => void resolveSuggestion(question, true)}><Check size={16} aria-hidden="true" /> Dùng</button>
                       <button className="link small" onClick={() => void resolveSuggestion(question, false)}>
                         Bỏ
                       </button>
@@ -519,15 +512,11 @@ export function QuestionBankPage() {
                 )}
                 <div className="row tight">
                   {question.status === 'DRAFT' && (
-                    <button onClick={() => void approve(question)}>Duyệt</button>
+                    <button className="ok" onClick={() => void approve(question)}><Check size={18} aria-hidden="true" /> Duyệt</button>
                   )}
-                  <button className="secondary" onClick={() => setEditing(question.id)}>
-                    Sửa
-                  </button>
+                  <button className="secondary" onClick={() => setEditing(question.id)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
                   {/* Tách xa nút Sửa để khó bấm nhầm */}
-                  <button className="secondary delete-action" onClick={() => void deleteQuestion(question)}>
-                    Xóa
-                  </button>
+                  <button className="secondary delete-action" onClick={() => void deleteQuestion(question)}><Trash size={16} aria-hidden="true" /> Xóa</button>
                 </div>
               </article>
             ),
@@ -535,15 +524,11 @@ export function QuestionBankPage() {
 
           {totalPages > 1 && (
             <nav className="pager">
-              <button disabled={page <= 1} onClick={() => setFilter('page', String(page - 1))}>
-                Trước
-              </button>
+              <button className="secondary" disabled={page <= 1} onClick={() => setFilter('page', String(page - 1))}><ChevronLeft size={18} aria-hidden="true" /> Trước</button>
               <span>
                 Trang {page}/{totalPages}
               </span>
-              <button disabled={page >= totalPages} onClick={() => setFilter('page', String(page + 1))}>
-                Sau
-              </button>
+              <button className="secondary" disabled={page >= totalPages} onClick={() => setFilter('page', String(page + 1))}>Sau <ChevronRight size={18} aria-hidden="true" /></button>
             </nav>
           )}
         </div>

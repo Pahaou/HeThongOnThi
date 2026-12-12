@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/auth-context'
+import { Dolphin } from '../components/Dolphin'
+import { PathBanner } from '../components/PathBanner'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import type { PathDetail } from '../lib/courses'
-import { Check } from 'lucide-react'
+import { pathColor, subjectOf } from '../lib/subjects'
+import { BookOpen, Check, Eye, FileText, GraduationCap, Library, Play, RotateCcw, Trophy } from 'lucide-react'
 
 export function PathDetailPage() {
   const { slug = '' } = useParams()
@@ -23,17 +26,29 @@ export function PathDetailPage() {
   if (error) return <p className="error">{error}</p>
   if (!path) return <p className="muted">Đang tải...</p>
 
+  // Chặng hiện tại: khóa đầu tiên chưa học xong (chỉ khi đã đăng nhập, có tiến độ)
+  const here = path.progressPercent !== null ? path.courses.findIndex((c) => c.progressPercent < 100) : -1
+  const allDone = path.progressPercent === 100
+
   return (
-    <section className="stack">
-      <div className="card stack">
+    <section className="stack" style={{ '--c': pathColor(path.slug) } as CSSProperties}>
+      <div className="card stack path-hero">
+        <PathBanner count={path.courses.length} />
         <div>
           {!path.published && <p className="badge">Bản nháp, chỉ bạn thấy</p>}
           <h1>{path.title}</h1>
-          <p className="muted">Biên soạn: {path.createdBy.fullName}</p>
           {path.description && <p className="pre-line">{path.description}</p>}
-          <p className="muted small">
-            {path.courses.length} khóa học · {path.totalLessons} bài học
-          </p>
+          <div className="path-stats">
+            <span>
+              <Library size={16} aria-hidden="true" /> {path.courses.length} khóa học
+            </span>
+            <span>
+              <FileText size={16} aria-hidden="true" /> {path.totalLessons} bài học
+            </span>
+            <span>
+              <GraduationCap size={16} aria-hidden="true" /> Biên soạn: {path.createdBy.fullName}
+            </span>
+          </div>
         </div>
         {path.progressPercent !== null && (
           <ProgressBar
@@ -52,32 +67,69 @@ export function PathDetailPage() {
       </div>
 
       <ol className="path-steps">
-        {path.courses.map((c, i) => (
-          <li key={c.id} className="card path-step">
-            <span className={c.progressPercent === 100 ? 'step-no done' : 'step-no'}>
-              {c.progressPercent === 100 ? <Check size={16} /> : i + 1}
-            </span>
-            <div className="path-step-body">
-              <h2>
-                <Link to={`/courses/${c.slug}`}>{c.title}</Link>
-                {!c.published && <span className="badge"> Bản nháp</span>}
-              </h2>
-              <p className="muted small">
-                {c.instructor.fullName} · {c.totalLessons} bài học
-              </p>
-              {c.description && <p className="muted clamp-3">{c.description}</p>}
-              {c.enrolled && (
-                <ProgressBar
-                  percent={c.progressPercent}
-                  label={`${c.completedLessons}/${c.totalLessons} bài`}
-                />
-              )}
-            </div>
-            <Link className={c.enrolled ? 'button' : 'button secondary'} to={`/courses/${c.slug}`}>
-              {c.progressPercent === 100 ? 'Xem lại' : c.enrolled ? 'Học tiếp' : 'Xem khóa học'}
-            </Link>
-          </li>
-        ))}
+        {path.courses.map((c, i) => {
+          const { color, icon: Icon } = subjectOf(c.slug)
+          const done = c.progressPercent === 100
+          return (
+            <li
+              key={c.id}
+              className={['path-step', done && 'done', i === here && 'here'].filter(Boolean).join(' ')}
+              style={{ '--s': color } as CSSProperties}
+            >
+              <span className="step-node">
+                {done ? <Check size={22} strokeWidth={3} aria-label="Đã học xong" /> : i + 1}
+              </span>
+              <div className="card path-step-card">
+                {i === here && (
+                  <span className="here-tag">
+                    <Dolphin size={30} /> Bạn đang ở đây
+                  </span>
+                )}
+                <span className="step-sticker" aria-hidden="true">
+                  <Icon size={28} strokeWidth={2.4} />
+                </span>
+                <div className="path-step-body">
+                  <h2>
+                    <Link to={`/courses/${c.slug}`}>{c.title}</Link>
+                    {!c.published && <span className="badge"> Bản nháp</span>}
+                  </h2>
+                  <p className="card-meta">
+                    <GraduationCap size={15} aria-hidden="true" /> {c.instructor.fullName}
+                    <BookOpen size={15} aria-hidden="true" /> {c.totalLessons} bài học
+                  </p>
+                  {c.description && <p className="muted clamp-3">{c.description}</p>}
+                  {c.enrolled && (
+                    <ProgressBar percent={c.progressPercent} label={`${c.completedLessons}/${c.totalLessons} bài`} />
+                  )}
+                </div>
+                <Link
+                  className={done || !c.enrolled ? 'button secondary' : 'button ok'}
+                  to={`/courses/${c.slug}`}
+                >
+                  {done ? (
+                    <>
+                      <RotateCcw size={18} aria-hidden="true" /> Xem lại
+                    </>
+                  ) : c.enrolled ? (
+                    <>
+                      <Play size={18} aria-hidden="true" /> Học tiếp
+                    </>
+                  ) : (
+                    <>
+                      <Eye size={18} aria-hidden="true" /> Xem khóa học
+                    </>
+                  )}
+                </Link>
+              </div>
+            </li>
+          )
+        })}
+        <li className={allDone ? 'path-finish done' : 'path-finish'}>
+          <span className="step-node">
+            <Trophy size={24} strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <strong>{allDone ? 'Bạn đã về đích! 🎉' : `Về đích: hoàn thành cả ${path.courses.length} khóa`}</strong>
+        </li>
       </ol>
     </section>
   )

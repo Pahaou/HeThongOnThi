@@ -1,10 +1,11 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { io, type Socket } from 'socket.io-client'
 import { api, getAccessToken, refreshSession } from '../../lib/api'
 import type { ManageExam } from '../../lib/exams'
 import { formatClock } from '../../lib/practice'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Monitor } from 'lucide-react'
 
 type Verdict = 'VALID' | 'SUSPICIOUS' | 'VIOLATION'
 
@@ -154,7 +155,10 @@ export function ProctorPage() {
           <p className="muted small">
             <Link to={`/manage/exams/${id}`}><ArrowLeft size={16} /> Chi tiết kỳ thi</Link>
           </p>
-          <h1>Giám thị: {exam?.title ?? '...'}</h1>
+          <h1>
+          <TitleIcon icon={Monitor} color="#e5484d" />
+          Giám thị: {exam?.title ?? '...'}
+        </h1>
         </div>
         <span className={connected ? 'badge ok' : 'badge wrong'} aria-live="polite">
           {connected ? '● Đang cập nhật trực tiếp' : '○ Mất kết nối, đang thử lại...'}

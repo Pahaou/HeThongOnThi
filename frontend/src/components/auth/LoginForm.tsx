@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { ApiError } from '../../lib/api'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const { login } = useAuth()
@@ -30,20 +30,27 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form className="login-form" onSubmit={onSubmit}>
-      <h1>Đăng nhập</h1>
+      <div className="login-head">
+        <h1>Đăng nhập</h1>
+        <p>Chào mừng trở lại! 👋</p>
+      </div>
 
       <label className="login-field">
         <span>
           Email <span className="req">*</span>
         </span>
-        <input name="email" type="email" autoComplete="email" required />
+        <span className="login-input">
+          <Mail size={18} aria-hidden="true" />
+          <input name="email" type="email" autoComplete="email" placeholder="ban@vidu.com" required />
+        </span>
       </label>
 
       <label className="login-field">
         <span>
           Mật khẩu <span className="req">*</span>
         </span>
-        <span className="login-password">
+        <span className="login-password login-input">
+          <Lock size={18} aria-hidden="true" />
           <input
             name="password"
             type={showPassword ? 'text' : 'password'}

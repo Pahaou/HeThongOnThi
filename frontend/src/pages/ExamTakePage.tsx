@@ -6,7 +6,7 @@ import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
 import { clearFlags, loadFlags, saveFlags } from '../lib/flags'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { Flag } from 'lucide-react'
+import { ArrowLeft, Check, Flag, Maximize, Play, Send } from 'lucide-react'
 import { isFlagKey, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, pickCurrent, shouldHandleExamKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
 import { LETTERS } from '../lib/questions'
@@ -315,9 +315,7 @@ export function ExamTakePage() {
       <div className="card stack">
         <p className="error">{error}</p>
         <div>
-          <Link className="button secondary" to="/exams">
-            Về danh sách kỳ thi
-          </Link>
+          <Link className="button secondary" to="/exams"><ArrowLeft size={18} aria-hidden="true" /> Về danh sách kỳ thi</Link>
         </div>
       </div>
     )
@@ -352,9 +350,7 @@ export function ExamTakePage() {
           )}
         </div>
         <div>
-          <Link className="button secondary" to="/exams">
-            Về danh sách kỳ thi
-          </Link>
+          <Link className="button secondary" to="/exams"><ArrowLeft size={18} aria-hidden="true" /> Về danh sách kỳ thi</Link>
         </div>
       </section>
     )
@@ -423,15 +419,13 @@ export function ExamTakePage() {
             <strong>{guard.warning}</strong>
             {guard.violations > 0 && ` (đã ghi nhận ${guard.violations} lần)`}
           </p>
-          <button className="secondary" onClick={guard.dismissWarning}>
-            Đã hiểu
-          </button>
+          <button className="secondary" onClick={guard.dismissWarning}><Check size={18} aria-hidden="true" /> Đã hiểu</button>
         </div>
       )}
       {!guard.fullscreen && !sessionLost && (
         <div className="card banner" role="status">
           <p>Hãy làm bài ở chế độ toàn màn hình. Rời trang, chuyển cửa sổ hay copy/paste đều được ghi lại.</p>
-          <button onClick={guard.enterFullscreen}>Vào toàn màn hình</button>
+          <button onClick={guard.enterFullscreen}><Maximize size={18} aria-hidden="true" /> Vào toàn màn hình</button>
         </div>
       )}
       {sessionLost && (
@@ -439,9 +433,7 @@ export function ExamTakePage() {
           <p>
             <strong>Bài thi đang được mở ở thiết bị hoặc tab khác.</strong> Tab này tạm dừng ghi bài để hai nơi không ghi đè nhau.
           </p>
-          <button onClick={() => void start().then(() => flush()).catch((e: Error) => setError(e.message))}>
-            Tiếp tục làm ở đây
-          </button>
+          <button onClick={() => void start().then(() => flush()).catch((e: Error) => setError(e.message))}><Play size={18} aria-hidden="true" /> Tiếp tục làm ở đây</button>
         </div>
       )}
       {offline && !sessionLost && (
@@ -470,7 +462,7 @@ export function ExamTakePage() {
             ⏱ {formatClock(remaining)}
           </span>
         )}
-        <button onClick={confirmSubmit} disabled={submitting || sessionLost}>
+        <button className="ok" onClick={confirmSubmit} disabled={submitting || sessionLost}><Send size={18} aria-hidden="true" />
           Nộp bài
         </button>
       </div>

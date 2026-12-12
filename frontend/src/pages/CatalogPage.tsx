@@ -1,8 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { TitleIcon } from '../components/TitleIcon'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { CourseCover } from '../components/CourseCover'
+import { subjectOf } from '../lib/subjects'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../lib/api'
 import { formatDuration, type CourseList } from '../lib/courses'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, GraduationCap, Search } from 'lucide-react'
 
 export function CatalogPage() {
   const [params, setParams] = useSearchParams()
@@ -34,10 +37,13 @@ export function CatalogPage() {
   return (
     <section>
       <div className="page-head">
-        <h1>Khóa học</h1>
+        <h1>
+          <TitleIcon icon={BookOpen} color="#0ea5e9" />
+          Khóa học
+        </h1>
         <form className="search" onSubmit={onSearch}>
           <input name="q" type="search" placeholder="Tìm khóa học..." defaultValue={q} key={q} />
-          <button type="submit">Tìm</button>
+          <button type="submit" className="info"><Search size={18} aria-hidden="true" /> Tìm</button>
         </form>
       </div>
 
@@ -50,17 +56,33 @@ export function CatalogPage() {
       {data && data.items.length > 0 && (
         <div className="course-grid">
           {data.items.map((c) => (
-            <Link key={c.id} to={`/courses/${c.slug}`} className="course-card">
+            <Link
+              key={c.id}
+              to={`/courses/${c.slug}`}
+              className="course-card"
+              style={{ '--c': subjectOf(c.slug).color } as CSSProperties}
+            >
               <div className="thumb">
                 {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
               </div>
               <div className="course-card-body">
                 <h2>{c.title}</h2>
-                <p className="muted">{c.instructor.fullName}</p>
-                <p className="muted small">
-                  {c.lessonCount} bài học
-                  {c.totalDurationSec > 0 && ` · ${formatDuration(c.totalDurationSec)}`}
+                <p className="muted card-teacher">
+                  <GraduationCap size={16} aria-hidden="true" /> {c.instructor.fullName}
                 </p>
+                <div className="card-foot">
+                  <span className="card-meta">
+                    <BookOpen size={15} aria-hidden="true" /> {c.lessonCount} bài
+                    {c.totalDurationSec > 0 && (
+                      <>
+                        <Clock size={15} aria-hidden="true" /> {formatDuration(c.totalDurationSec)}
+                      </>
+                    )}
+                  </span>
+                  <span className="card-go" aria-hidden="true">
+                    Vào học <ArrowRight size={15} />
+                  </span>
+                </div>
               </div>
             </Link>
           ))}
@@ -72,18 +94,14 @@ export function CatalogPage() {
           <button
             disabled={page <= 1}
             onClick={() => setParams({ ...(q && { q }), page: String(page - 1) })}
-          >
-            Trước
-          </button>
+          ><ChevronLeft size={18} aria-hidden="true" /> Trước</button>
           <span>
             Trang {page}/{totalPages}
           </span>
           <button
             disabled={page >= totalPages}
             onClick={() => setParams({ ...(q && { q }), page: String(page + 1) })}
-          >
-            Sau
-          </button>
+          >Sau <ChevronRight size={18} aria-hidden="true" /></button>
         </nav>
       )}
     </section>

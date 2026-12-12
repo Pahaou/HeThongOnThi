@@ -1,3 +1,4 @@
+import { TitleIcon } from '../components/TitleIcon'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { AccuracyBars } from '../components/AccuracyBars'
@@ -6,7 +7,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import { LEVEL_LABEL, type Attempt, type CourseStats } from '../lib/practice'
 import { DIFFICULTY_LABEL } from '../lib/questions'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChartColumn, NotebookPen, Play, Target } from 'lucide-react'
 
 export function StatsPage() {
   const { slug = '' } = useParams()
@@ -52,21 +53,20 @@ export function StatsPage() {
           <p className="muted small">
             <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
-          <h1>Năng lực của tôi</h1>
+          <h1>
+          <TitleIcon icon={ChartColumn} color="#0ea5e9" />
+          Năng lực của tôi
+        </h1>
           <p className="muted small">{course.title}</p>
         </div>
-        <Link className="button secondary" to={`/courses/${course.slug}/wrong`}>
-          Sổ tay câu sai
-        </Link>
+        <Link className="button secondary" to={`/courses/${course.slug}/wrong`}><NotebookPen size={18} aria-hidden="true" /> Sổ tay câu sai</Link>
       </div>
 
       {total.answered === 0 ? (
         <div className="card stack">
           <p className="muted">Bạn chưa làm câu nào. Ôn tập hoặc thi thử để xem năng lực theo từng chủ đề.</p>
           <div>
-            <Link className="button" to={`/courses/${course.slug}/practice`}>
-              Bắt đầu ôn tập
-            </Link>
+            <Link className="button ok" to={`/courses/${course.slug}/practice`}><Play size={18} aria-hidden="true" /> Bắt đầu ôn tập</Link>
           </div>
         </div>
       ) : (
@@ -103,9 +103,7 @@ export function StatsPage() {
                         đúng {t.correct}/{t.answered} câu ({Math.round((t.accuracy ?? 0) * 100)}%)
                       </span>
                     </span>
-                    <button className="secondary" disabled={starting} onClick={() => void practiceTopic(t.id)}>
-                      Ôn 10 câu chủ đề này
-                    </button>
+                    <button className="secondary" disabled={starting} onClick={() => void practiceTopic(t.id)}><Target size={16} aria-hidden="true" /> Ôn 10 câu chủ đề này</button>
                   </li>
                 ))}
               </ul>

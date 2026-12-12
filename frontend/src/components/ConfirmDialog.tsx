@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { X } from 'lucide-react'
 
 type Props = {
   open: boolean
@@ -39,9 +40,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, onCo
       <p>{message}</p>
       <p className="muted small">Bấm «Hủy» để quay lại bài làm</p>
       <div className="confirm-dialog-actions">
-        <button ref={cancelRef} type="button" className="secondary" onClick={onCancel}>
-          Hủy
-        </button>
+        <button ref={cancelRef} type="button" className="secondary" onClick={onCancel}><X size={18} aria-hidden="true" /> Hủy</button>
         <button type="button" onClick={onConfirm}>
           {confirmLabel}
         </button>

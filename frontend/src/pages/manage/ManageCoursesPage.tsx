@@ -1,10 +1,12 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { InstructorCombo } from '../../components/InstructorCombo'
+import { TitleIcon } from '../../components/TitleIcon'
+import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api, type User } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
 import type { CourseRequest, CourseRequestStatus, ManageCourseRow } from '../../lib/courses'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Ban, Check, EyeOff, Library, Map, Plus, Rocket, Send, Trash } from 'lucide-react'
 
 const instructorLabel = (u: User) => `${u.fullName} (${u.email})`
 
@@ -191,32 +193,21 @@ export function ManageCoursesPage() {
   return (
     <section className="stack">
       <div className="page-head">
-        <h1>Quản lý khóa học</h1>
-        <Link to="/manage/paths">Quản lý lộ trình <ArrowRight size={16} /></Link>
+        <h1>
+          <TitleIcon icon={Library} color="#ff7f50" />
+          Quản lý khóa học
+        </h1>
+        <Link to="/manage/paths" className="button secondary" style={{ '--ic': '#14b8a6' } as CSSProperties}>
+          <Map size={18} aria-hidden="true" /> Quản lý lộ trình <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </div>
 
       <form className="card inline-form" onSubmit={onCreate}>
         <input name="title" aria-label="Tên khóa học mới" placeholder="Tên khóa học mới" required maxLength={200} />
         {isAdmin && (
-          <>
-            <input
-              name="instructor"
-              list="instructor-options"
-              aria-label="Giảng viên phụ trách"
-              placeholder="Gõ tên hoặc email giảng viên"
-              required
-              autoComplete="off"
-            />
-            <datalist id="instructor-options">
-              {instructors.map((u) => (
-                <option key={u.id} value={instructorLabel(u)} />
-              ))}
-            </datalist>
-          </>
+          <InstructorCombo instructors={instructors} label={instructorLabel} />
         )}
-        <button type="submit" disabled={creating}>
-          Tạo khóa học
-        </button>
+        <button type="submit" className="ok" disabled={creating}><Plus size={18} aria-hidden="true" /> Tạo khóa học</button>
       </form>
       {isAdmin && instructors.length === 0 && (
         <p className="muted">Chưa có giảng viên nào đang hoạt động để giao khóa học.</p>
@@ -241,9 +232,7 @@ export function ManageCoursesPage() {
             <textarea name="note" defaultValue={failed.message} maxLength={2000} rows={3} />
           </label>
           <div className="row">
-            <button type="submit" disabled={creating}>
-              Gửi yêu cầu cho admin
-            </button>
+            <button type="submit" className="ok" disabled={creating}><Send size={18} aria-hidden="true" /> Gửi yêu cầu cho admin</button>
             <button type="button" className="secondary" onClick={() => setFailed(null)}>
               Bỏ qua
             </button>
@@ -285,12 +274,8 @@ export function ManageCoursesPage() {
                     <td>
                       {r.status === 'PENDING' && (
                         <div className="row">
-                          <button type="button" disabled={busy === r.id} aria-label={`Duyệt ${r.title}`} onClick={() => void decide(r, true)}>
-                            Duyệt
-                          </button>
-                          <button type="button" className="danger" disabled={busy === r.id} aria-label={`Từ chối ${r.title}`} onClick={() => void decide(r, false)}>
-                            Từ chối
-                          </button>
+                          <button type="button" className="ok" disabled={busy === r.id} aria-label={`Duyệt ${r.title}`} onClick={() => void decide(r, true)}><Check size={18} aria-hidden="true" /> Duyệt</button>
+                          <button type="button" className="danger" disabled={busy === r.id} aria-label={`Từ chối ${r.title}`} onClick={() => void decide(r, false)}><Ban size={18} aria-hidden="true" /> Từ chối</button>
                         </div>
                       )}
                     </td>
@@ -328,16 +313,14 @@ export function ManageCoursesPage() {
                   {isAdmin && (
                     <td>
                       <div className="row">
-                        <button type="button" className="secondary" disabled={busy === c.id} aria-label={`${c.published ? 'Ẩn' : 'Công bố'} ${c.title}`} onClick={() => void setPublished(c)}>
-                          {c.published ? 'Ẩn' : 'Công bố'}
+                        <button type="button" className="secondary" disabled={busy === c.id} aria-label={`${c.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>} ${c.title}`} onClick={() => void setPublished(c)}>
+                          {c.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}
                         </button>
-                        <button type="button" className="danger" disabled={busy === c.id} aria-label={`${c.deleteRequestedAt ? 'Duyệt xóa' : 'Xóa'} ${c.title}`} onClick={() => void remove(c)}>
+                        <button type="button" className="danger" disabled={busy === c.id} aria-label={`${c.deleteRequestedAt ? 'Duyệt xóa' : 'Xóa'} ${c.title}`} onClick={() => void remove(c)}><Trash size={16} aria-hidden="true" />
                           {c.deleteRequestedAt ? 'Duyệt xóa' : 'Xóa'}
                         </button>
                         {c.deleteRequestedAt && (
-                          <button type="button" className="secondary" disabled={busy === c.id} aria-label={`Từ chối xóa ${c.title}`} onClick={() => void rejectDelete(c)}>
-                            Từ chối xóa
-                          </button>
+                          <button type="button" className="secondary" disabled={busy === c.id} aria-label={`Từ chối xóa ${c.title}`} onClick={() => void rejectDelete(c)}><Ban size={18} aria-hidden="true" /> Từ chối xóa</button>
                         )}
                       </div>
                     </td>

@@ -7,6 +7,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import { formatDuration, type CourseDetail } from '../lib/courses'
 import { subjectOf } from '../lib/subjects'
+import { BookOpen, GraduationCap, LogIn, Play, Target } from 'lucide-react'
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams()
@@ -60,26 +61,22 @@ export function CourseDetailPage() {
   if (lessons.length > 0) {
     if (!user) {
       action = (
-        <Link className="button" to="/login" state={{ from: `/courses/${course.slug}` }}>
-          Đăng nhập để ghi danh
-        </Link>
+        <Link className="button ok" to="/login" state={{ from: `/courses/${course.slug}` }}><LogIn size={18} aria-hidden="true" /> Đăng nhập để ghi danh</Link>
       )
     } else if (user.role === 'ADMIN') {
       // Admin chỉ xem nội dung, không ghi danh hay học
       action = (
-        <Link className="button" to={`/learn/${course.slug}/${lessons[0].id}`}>
-          Xem nội dung
-        </Link>
+        <Link className="button ok" to={`/learn/${course.slug}/${lessons[0].id}`}><BookOpen size={18} aria-hidden="true" /> Xem nội dung</Link>
       )
     } else if (enrollment || course.canManage) {
       action = (
-        <Link className="button" to={`/learn/${course.slug}/${resume.id}`}>
+        <Link className="button ok" to={`/learn/${course.slug}/${resume.id}`}><Play size={18} aria-hidden="true" />
           {enrollment && enrollment.lastLessonId ? 'Học tiếp' : 'Vào học'}
         </Link>
       )
     } else {
       action = (
-        <button onClick={() => void enroll()} disabled={enrolling}>
+        <button className="ok" onClick={() => void enroll()} disabled={enrolling}><GraduationCap size={18} aria-hidden="true" />
           {enrolling ? 'Đang ghi danh...' : 'Ghi danh miễn phí'}
         </button>
       )
@@ -110,9 +107,7 @@ export function CourseDetailPage() {
           <div className="row">
             {action}
             {(enrollment || course.canManage) && (
-              <Link className="button secondary" to={`/courses/${course.slug}/practice`}>
-                Ôn tập và thi thử
-              </Link>
+              <Link className="button secondary" to={`/courses/${course.slug}/practice`}><Target size={18} aria-hidden="true" /> Ôn tập và thi thử</Link>
             )}
           </div>
         )}

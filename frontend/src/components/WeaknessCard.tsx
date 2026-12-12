@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../lib/api'
 import type { Attempt } from '../lib/practice'
+import { Target } from 'lucide-react'
 
 interface Recommendation {
   weakTopics: { id: string; name: string; accuracy: number | null; level: string; answered: number }[]
@@ -44,7 +45,7 @@ export function WeaknessCard({ courseId }: { courseId: string }) {
         </div>
         <p className="muted">Đang phân tích điểm yếu...</p>
         <div>
-          <button disabled>Ôn theo điểm yếu</button>
+          <button className="ok" disabled><Target size={18} aria-hidden="true" /> Ôn theo điểm yếu</button>
         </div>
       </div>
     )
@@ -65,7 +66,7 @@ export function WeaknessCard({ courseId }: { courseId: string }) {
         </p>
       )}
       <div>
-        <button onClick={() => void start()} disabled={starting || rec.questionCount === 0}>
+        <button className="ok" onClick={() => void start()} disabled={starting || rec.questionCount === 0}><Target size={18} aria-hidden="true" />
           {rec.questionCount > 0 ? `Ôn ${rec.questionCount} câu theo điểm yếu` : 'Chưa có câu để ôn theo điểm yếu'}
         </button>
       </div>

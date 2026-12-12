@@ -12,7 +12,7 @@ import {
   type TopicAnswerResult,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check, RotateCcw, Send } from 'lucide-react'
 
 /** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai và hiện giải thích. */
 function QuestionCard({
@@ -227,9 +227,7 @@ export function PracticePage() {
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu
             </p>
             <p className="muted small">Xem lại từng câu bên dưới, câu sai có đáp án đúng và giải thích.</p>
-            <Link className="button" to={`/courses/${attempt.course.slug}/practice`}>
-              Làm bài khác
-            </Link>
+            <Link className="button ok" to={`/courses/${attempt.course.slug}/practice`}><RotateCcw size={18} aria-hidden="true" /> Làm bài khác</Link>
           </div>
         </div>
       )}
@@ -252,7 +250,7 @@ export function PracticePage() {
           {remaining !== null && (
             <span className={remaining < 60 ? 'clock urgent' : 'clock'}>⏱ {formatClock(remaining)}</span>
           )}
-          <button onClick={confirmSubmit} disabled={busy === 'submit'}>
+          <button className="ok" onClick={confirmSubmit} disabled={busy === 'submit'}><Send size={18} aria-hidden="true" />
             {isMock ? 'Nộp bài' : 'Kết thúc ôn tập'}
           </button>
         </div>
@@ -283,11 +281,10 @@ export function PracticePage() {
               !isMock && !locked ? (
                 <div>
                   <button
+                    className="ok"
                     onClick={() => void check(q)}
                     disabled={q.selectedOptionIds.length === 0 || busy === q.questionId}
-                  >
-                    Kiểm tra
-                  </button>
+                  ><Check size={18} aria-hidden="true" /> Kiểm tra</button>
                 </div>
               ) : undefined
             }

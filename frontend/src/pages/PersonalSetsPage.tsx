@@ -1,10 +1,11 @@
+import { TitleIcon } from '../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import type { Attempt, PracticeOptions } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS, type Difficulty, type QuestionType } from '../lib/questions'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Eye, Play, Sparkles, Trash } from 'lucide-react'
 
 interface SetSummary {
   id: string
@@ -109,7 +110,10 @@ export function PersonalSetsPage() {
           <p className="muted small">
             <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập {course.title}</Link>
           </p>
-          <h1>✦ Bộ câu của tôi</h1>
+          <h1>
+          <TitleIcon icon={Sparkles} color="#1c7079" />
+          Bộ câu của tôi
+        </h1>
           <p className="muted small">
             Câu do AI soạn riêng cho bạn, <strong>chưa được giảng viên kiểm duyệt</strong>: chỉ bạn thấy, không tính vào
             điểm hay thống kê năng lực. Thấy câu sai thì bấm "Báo câu sai"; thấy câu hay thì đề xuất cho giảng viên.
@@ -169,7 +173,7 @@ export function PersonalSetsPage() {
           <textarea name="text" rows={5} maxLength={20000} required placeholder="Dán nội dung cần ôn..." />
         )}
         <div>
-          <button type="submit" disabled={busy || options.topics.length === 0}>
+          <button type="submit" className="ai" disabled={busy || options.topics.length === 0}><Sparkles size={18} aria-hidden="true" />
             {busy ? 'AI đang soạn...' : 'Soạn bằng AI'}
           </button>
         </div>
@@ -187,18 +191,15 @@ export function PersonalSetsPage() {
               </p>
             </div>
             <div className="row tight">
-              <button
-                disabled={busy || s.questionCount === 0}
+              <button className="ok" disabled={busy || s.questionCount === 0}
                 onClick={() =>
                   void run(
                     () => api<Attempt>(`/ai/personal-sets/${s.id}/practice`, { method: 'POST' }),
                     (a) => navigate(`/practice/${a.id}`),
                   )
                 }
-              >
-                Ôn bộ này
-              </button>
-              <button className="secondary" onClick={() => void (open?.id === s.id ? setOpen(null) : openSet(s.id))}>
+              ><Play size={18} aria-hidden="true" /> Ôn bộ này</button>
+              <button className="secondary" onClick={() => void (open?.id === s.id ? setOpen(null) : openSet(s.id))}><Eye size={18} aria-hidden="true" />
                 {open?.id === s.id ? 'Ẩn câu' : 'Xem câu'}
               </button>
               <button
@@ -213,9 +214,7 @@ export function PersonalSetsPage() {
                     },
                   )
                 }}
-              >
-                Xóa
-              </button>
+              ><Trash size={16} aria-hidden="true" /> Xóa</button>
             </div>
           </div>
           {open?.id === s.id &&

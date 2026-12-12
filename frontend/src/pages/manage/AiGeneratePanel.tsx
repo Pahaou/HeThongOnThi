@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../../lib/api'
 import { DIFFICULTY_LABEL, TYPE_LABEL, type QuestionType, type Topic } from '../../lib/questions'
+import { Sparkles } from 'lucide-react'
 
 interface LessonRef {
   id: string
@@ -145,7 +146,7 @@ export function AiGeneratePanel({
       {error && <p className="error">{error}</p>}
       {message && <p className="notice">{message}</p>}
       <div>
-        <button type="submit" disabled={busy || topics.length === 0}>
+        <button type="submit" className="ai" disabled={busy || topics.length === 0}><Sparkles size={18} aria-hidden="true" />
           {busy ? 'AI đang soạn câu hỏi (có thể mất 1-2 phút)...' : 'Tạo câu hỏi'}
         </button>
       </div>

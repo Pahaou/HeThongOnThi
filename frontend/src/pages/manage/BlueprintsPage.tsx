@@ -1,9 +1,10 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { BlueprintRule, ManageBlueprint } from '../../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty, type Topic } from '../../lib/questions'
-import { ArrowLeft, X } from 'lucide-react'
+import { ArrowLeft, Check, ClipboardList, EyeOff, Pencil, Plus, Rocket, Save, Sparkles, Trash, X } from 'lucide-react'
 
 /** Ma trận AI đề xuất, đã được server kiểm tra; giảng viên sửa rồi tự lưu */
 interface Suggestion {
@@ -88,7 +89,7 @@ function AiBlueprintPanel({ courseId, onUse }: { courseId: string; onUse: (s: Su
           Phút
           <input name="minutes" type="number" min={5} max={180} defaultValue={45} required />
         </label>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="ai" disabled={busy}><Sparkles size={18} aria-hidden="true" />
           {busy ? 'Đang xử lý...' : 'Đề xuất'}
         </button>
       </form>
@@ -121,7 +122,7 @@ function AiBlueprintPanel({ courseId, onUse }: { courseId: string; onUse: (s: Su
                       {r.available >= r.count ? (
                         <span className="badge ok">Đủ</span>
                       ) : (
-                        <button className="secondary small" disabled={busy} onClick={() => void fillGap(r)}>
+                        <button className="secondary small" disabled={busy} onClick={() => void fillGap(r)}><Sparkles size={16} aria-hidden="true" />
                           Thiếu {r.count - r.available} · Sinh bù bằng AI
                         </button>
                       )}
@@ -132,7 +133,7 @@ function AiBlueprintPanel({ courseId, onUse }: { courseId: string; onUse: (s: Su
             </table>
           </div>
           <div>
-            <button onClick={() => onUse(suggestion)}>Dùng ma trận này</button>
+            <button className="ok" onClick={() => onUse(suggestion)}><Check size={18} aria-hidden="true" /> Dùng ma trận này</button>
           </div>
         </>
       )}
@@ -251,8 +252,7 @@ function BlueprintForm({
             type="button"
             className="secondary"
             onClick={() => setRules((list) => [...list, { topicId: topics[0]?.id ?? '', difficulty: 'MEDIUM', count: 5 }])}
-          >
-            + Thêm dòng
+          ><Plus size={18} aria-hidden="true" /> Thêm dòng
           </button>
         </div>
       </fieldset>
@@ -260,12 +260,10 @@ function BlueprintForm({
 
       {error && <p className="error">{error}</p>}
       <div className="row">
-        <button type="submit" disabled={saving}>
+        <button type="submit" className="ok" disabled={saving}><Save size={18} aria-hidden="true" />
           {saving ? 'Đang lưu...' : 'Lưu đề'}
         </button>
-        <button type="button" className="secondary" onClick={onCancel}>
-          Hủy
-        </button>
+        <button type="button" className="secondary" onClick={onCancel}><X size={18} aria-hidden="true" /> Hủy</button>
       </div>
     </form>
   )
@@ -325,21 +323,23 @@ export function BlueprintsPage() {
             <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> Khóa học</Link> ·{' '}
             <Link to={`/manage/courses/${courseId}/questions`}>Ngân hàng câu hỏi</Link>
           </p>
-          <h1>Đề thi thử</h1>
+          <h1>
+          <TitleIcon icon={ClipboardList} color="#a78bfa" />
+          Đề thi thử
+        </h1>
         </div>
         <div className="row">
-          <button className="secondary" onClick={() => setShowAi((v) => !v)} disabled={topics.length === 0}>
-            {showAi ? 'Đóng AI' : '✦ AI đề xuất ma trận'}
+          <button className="ai" onClick={() => setShowAi((v) => !v)} disabled={topics.length === 0}>
+            {showAi ? 'Đóng AI' : <><Sparkles size={18} aria-hidden="true" /> AI đề xuất ma trận</>}
           </button>
           <button
+            className="ok"
             onClick={() => {
               setInitial(undefined)
               setEditing('new')
             }}
             disabled={topics.length === 0}
-          >
-            + Tạo đề
-          </button>
+          ><Plus size={18} aria-hidden="true" /> Tạo đề</button>
         </div>
       </div>
       {showAi && (
@@ -421,6 +421,7 @@ export function BlueprintsPage() {
             </div>
             <div className="row tight">
               <button
+                className={b.published ? 'secondary' : 'ok'}
                 onClick={() =>
                   void run(() =>
                     api(`/manage/blueprints/${b.id}/publish`, {
@@ -430,11 +431,9 @@ export function BlueprintsPage() {
                   )
                 }
               >
-                {b.published ? 'Chuyển về nháp' : 'Công bố'}
+                {b.published ? <><EyeOff size={18} aria-hidden="true" /> Chuyển về nháp</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}
               </button>
-              <button className="link" onClick={() => setEditing(b.id)}>
-                Sửa
-              </button>
+              <button className="link" onClick={() => setEditing(b.id)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
               <button
                 className="link danger"
                 onClick={() => {
@@ -442,9 +441,7 @@ export function BlueprintsPage() {
                     void run(() => api(`/manage/blueprints/${b.id}`, { method: 'DELETE' }))
                   }
                 }}
-              >
-                Xóa
-              </button>
+              ><Trash size={16} aria-hidden="true" /> Xóa</button>
             </div>
           </article>
         ),

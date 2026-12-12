@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { BookOpen, ClipboardCheck, Timer } from 'lucide-react'
+import { BookOpen, ClipboardCheck, Library, LogIn, Timer, UserPlus } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ExamPreview } from '../landing/ExamPreview'
@@ -115,12 +115,8 @@ export function LandingPage() {
               tự gửi khi có mạng lại.
             </motion.p>
             <motion.div className="landing-actions" {...enter(0.13, 12)}>
-              <Link className="button" to="/register">
-                Đăng ký miễn phí
-              </Link>
-              <Link className="button secondary" to="/login">
-                Đăng nhập
-              </Link>
+              <Link className="button ok" to="/register"><UserPlus size={18} aria-hidden="true" /> Đăng ký miễn phí</Link>
+              <Link className="button secondary" to="/login"><LogIn size={18} aria-hidden="true" /> Đăng nhập</Link>
             </motion.div>
           </div>
           <motion.div className="landing-hero-visual" style={reduced ? undefined : { opacity: sceneOpacity }}>
@@ -187,9 +183,7 @@ export function LandingPage() {
       <section className="landing-section landing-close">
         <div className="landing-wrap">
           <h2>Chọn một khóa học và bắt đầu ôn</h2>
-          <Link className="button" to="/courses">
-            Xem thư viện khóa học
-          </Link>
+          <Link className="button" to="/courses"><Library size={18} aria-hidden="true" /> Xem thư viện khóa học</Link>
         </div>
       </section>
     </div>

@@ -1,9 +1,10 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { toLocalInput, type ManageExamRow } from '../../lib/exams'
 import { formatDateTime, type ManageBlueprint } from '../../lib/practice'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ClipboardCheck, Plus, X } from 'lucide-react'
 
 export function ManageExamsPage() {
   const { id: courseId = '' } = useParams()
@@ -64,10 +65,13 @@ export function ManageExamsPage() {
           <p className="muted small">
             <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> Khóa học</Link>
           </p>
-          <h1>Kỳ thi chính thức</h1>
+          <h1>
+          <TitleIcon icon={ClipboardCheck} color="#ff7f50" />
+          Kỳ thi chính thức
+        </h1>
         </div>
-        <button onClick={() => setCreating((v) => !v)} disabled={blueprints.length === 0}>
-          {creating ? 'Đóng' : '+ Tạo kỳ thi'}
+        <button className={creating ? 'secondary' : 'ok'} onClick={() => setCreating((v) => !v)} disabled={blueprints.length === 0}>
+          {creating ? <><X size={18} aria-hidden="true" /> Đóng</> : <><Plus size={18} aria-hidden="true" /> Tạo kỳ thi</>}
         </button>
       </div>
       {error && <p className="error">{error}</p>}
@@ -119,7 +123,7 @@ export function ManageExamsPage() {
             đóng đề.
           </p>
           <div>
-            <button type="submit">Tạo kỳ thi</button>
+            <button type="submit" className="ok"><Plus size={18} aria-hidden="true" /> Tạo kỳ thi</button>
           </div>
         </form>
       )}

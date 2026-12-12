@@ -1,3 +1,4 @@
+import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
@@ -12,7 +13,7 @@ import {
 import { formatDateTime } from '../../lib/practice'
 import { DIFFICULTY_LABEL } from '../../lib/questions'
 import { ExamSummaryPanel } from './ExamSummaryPanel'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ClipboardCheck, EyeOff, Monitor, Rocket, Save, Timer, Trash, UserMinus, UserPlus } from 'lucide-react'
 
 function attemptStatus(r: ExamResultRow): string {
   if (!r.attempt) return 'Chưa vào thi'
@@ -131,18 +132,18 @@ export function ExamDetailPage() {
           <p className="muted small">
             <Link to={`/manage/courses/${exam.courseId}/exams`}><ArrowLeft size={16} /> Kỳ thi của khóa</Link>
           </p>
-          <h1>{exam.title}</h1>
+          <h1>
+          <TitleIcon icon={ClipboardCheck} color="#ff7f50" />
+          {exam.title}
+        </h1>
           <p className="muted small">
             {formatDateTime(exam.opensAt)} → {formatDateTime(exam.closesAt)} · {Math.round(exam.durationSec / 60)} phút
           </p>
         </div>
         <div className="row">
-          <Link className="button secondary" to={`/manage/exams/${id}/proctor`}>
-            Màn giám thị
-          </Link>
+          <Link className="button secondary" to={`/manage/exams/${id}/proctor`}><Monitor size={18} aria-hidden="true" /> Màn giám thị</Link>
           <span className={published ? 'badge ok' : 'badge'}>{published ? 'Đã công bố' : 'Bản nháp'}</span>
-          <button
-            disabled={published && started}
+          <button className={published ? 'secondary' : 'ok'} disabled={published && started}
             onClick={() =>
               void run(
                 () => api(`/manage/exams/${id}/publish`, { method: 'PATCH', body: JSON.stringify({ published: !published }) }),
@@ -150,7 +151,7 @@ export function ExamDetailPage() {
               )
             }
           >
-            {published ? 'Hủy công bố' : 'Công bố'}
+            {published ? <><EyeOff size={18} aria-hidden="true" /> Hủy công bố</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}
           </button>
         </div>
       </div>
@@ -206,7 +207,7 @@ export function ExamDetailPage() {
           thứ tự phương án
         </label>
         <div className="row">
-          <button type="submit">Lưu</button>
+          <button type="submit" className="ok"><Save size={18} aria-hidden="true" /> Lưu</button>
           {!started && (
             <button
               type="button"
@@ -218,9 +219,7 @@ export function ExamDetailPage() {
                     .catch((err: Error) => setError(err.message))
                 }
               }}
-            >
-              Xóa kỳ thi
-            </button>
+            ><Trash size={18} aria-hidden="true" /> Xóa kỳ thi</button>
           )}
         </div>
       </form>
@@ -259,7 +258,7 @@ export function ExamDetailPage() {
             <textarea name="emails" rows={3} placeholder={'hv1@truong.edu.vn\nhv2@truong.edu.vn'} />
           </label>
           <div>
-            <button type="submit">Thêm thí sinh</button>
+            <button type="submit" className="ok"><UserPlus size={18} aria-hidden="true" /> Thêm thí sinh</button>
           </div>
         </form>
         {addResult && (
@@ -332,9 +331,7 @@ export function ExamDetailPage() {
                           </button>
                         )}
                         {r.attempt?.status === 'IN_PROGRESS' && (
-                          <button className="link" onClick={() => extend(r)}>
-                            Gia hạn
-                          </button>
+                          <button className="link" onClick={() => extend(r)}><Timer size={16} aria-hidden="true" /> Gia hạn</button>
                         )}
                         {!r.attempt && (
                           <button
@@ -344,9 +341,7 @@ export function ExamDetailPage() {
                                 void run(() => api(`/manage/exams/${id}/candidates/${r.id}`, { method: 'DELETE' }))
                               }
                             }}
-                          >
-                            Bỏ
-                          </button>
+                          ><UserMinus size={16} aria-hidden="true" /> Bỏ</button>
                         )}
                       </div>
                     </td>

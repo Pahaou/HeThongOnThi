@@ -11,7 +11,7 @@ import {
   type LessonDetail,
   type LessonProgress,
 } from '../lib/courses'
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CircleCheck } from 'lucide-react'
 
 export function LessonPage() {
   const { slug = '', lessonId = '' } = useParams()
@@ -74,9 +74,7 @@ export function LessonPage() {
         <h1>Bạn chưa ghi danh khóa học này</h1>
         <p className="muted">Ghi danh để xem bài học và lưu tiến độ.</p>
         <div>
-          <Link className="button" to={`/courses/${slug}`}>
-            Tới trang khóa học
-          </Link>
+          <Link className="button" to={`/courses/${slug}`}><ArrowLeft size={18} aria-hidden="true" /> Tới trang khóa học</Link>
         </div>
       </div>
     )
@@ -153,7 +151,7 @@ export function LessonPage() {
         {enrolled && (
           <div className="complete-box">
             <button
-              className={isDone ? 'secondary' : undefined}
+              className={isDone ? 'secondary' : 'ok'}
               onClick={() => void toggleDone()}
               disabled={saving}
             >
@@ -162,7 +160,7 @@ export function LessonPage() {
                   <Check size={16} /> Đã hoàn thành (bấm để bỏ)
                 </>
               ) : (
-                'Đánh dấu đã hoàn thành'
+                <><CircleCheck size={18} aria-hidden="true" /> Đánh dấu đã hoàn thành</>
               )}
             </button>
           </div>
@@ -177,7 +175,7 @@ export function LessonPage() {
             <span />
           )}
           {next && (
-            <Link className="button" to={`/learn/${slug}/${next.id}`}>
+            <Link className="button ok" to={`/learn/${slug}/${next.id}`}>
               Bài tiếp <ArrowRight size={16} />
             </Link>
           )}

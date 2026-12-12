@@ -3,7 +3,8 @@ import Markdown from 'react-markdown'
 import { useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { api, apiStream } from '../lib/api'
-import { Sparkles, X } from 'lucide-react'
+import { Send, Square, Trash, X } from 'lucide-react'
+import { Dolphin } from './Dolphin'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -220,9 +221,7 @@ export function AiChatWidget() {
                       className="link danger small"
                       aria-label={`Xóa cuộc trò chuyện ${c.title}`}
                       onClick={() => void deleteConversation(c.id)}
-                    >
-                      Xóa
-                    </button>
+                    ><Trash size={16} aria-hidden="true" /> Xóa</button>
                   </div>
                 ))}
               </div>
@@ -288,13 +287,9 @@ export function AiChatWidget() {
               onKeyDown={onKeyDown}
             />
             {busy ? (
-              <button type="button" className="secondary" onClick={() => abortRef.current?.abort()}>
-                Dừng
-              </button>
+              <button type="button" className="secondary" onClick={() => abortRef.current?.abort()}><Square size={18} aria-hidden="true" /> Dừng</button>
             ) : (
-              <button type="submit" disabled={!input.trim()}>
-                Gửi
-              </button>
+              <button type="submit" className="ai" disabled={!input.trim()}><Send size={18} aria-hidden="true" /> Gửi</button>
             )}
           </form>
           <p className="ai-chat-note muted">AI có thể sai, hãy kiểm tra lại với tài liệu chính thức.</p>
@@ -308,7 +303,7 @@ export function AiChatWidget() {
         aria-label={open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI'}
         onClick={() => setOpen((v) => !v)}
       >
-        <Sparkles size={20} />
+        <Dolphin size={34} className="fab-dolphin" />
         <span>{open ? 'Đóng' : 'Hỏi trợ lý AI'}</span>
       </button>
     </>

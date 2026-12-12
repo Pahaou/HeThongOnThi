@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { api, downloadFile } from '../../lib/api'
 import type { ImportResult } from '../../lib/questions'
+import { Download, Upload } from 'lucide-react'
 
 export function ImportPanel({ courseId, onImported }: { courseId: string; onImported: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null)
@@ -46,9 +47,7 @@ export function ImportPanel({ courseId, onImported }: { courseId: string; onImpo
                 setError(e.message),
               )
             }
-          >
-            file mẫu
-          </button>{' '}
+          ><Download size={16} aria-hidden="true" /> file mẫu</button>{' '}
           và điền câu hỏi theo hướng dẫn trong file.
         </li>
         <li>Chủ đề chưa có sẽ được tạo tự động.</li>
@@ -56,7 +55,7 @@ export function ImportPanel({ courseId, onImported }: { courseId: string; onImpo
       </ol>
       <div className="row">
         <input ref={fileRef} type="file" accept=".xlsx" />
-        <button onClick={() => void onUpload()} disabled={uploading}>
+        <button className="ok" onClick={() => void onUpload()} disabled={uploading}><Upload size={18} aria-hidden="true" />
           {uploading ? 'Đang nhập...' : 'Nhập câu hỏi'}
         </button>
       </div>

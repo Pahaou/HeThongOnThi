@@ -1,3 +1,4 @@
+import { TitleIcon } from '../components/TitleIcon'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { WeaknessCard } from '../components/WeaknessCard'
@@ -11,7 +12,7 @@ import {
   type PracticeOptions,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/questions'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChartColumn, NotebookPen, Play, Sparkles, Target, Timer } from 'lucide-react'
 
 export function PracticeHomePage() {
   const { slug = '' } = useParams()
@@ -43,9 +44,7 @@ export function PracticeHomePage() {
       <div className="card stack">
         <p className="error">{error}</p>
         <div>
-          <Link className="button secondary" to={`/courses/${slug}`}>
-            Về trang khóa học
-          </Link>
+          <Link className="button secondary" to={`/courses/${slug}`}><ArrowLeft size={18} aria-hidden="true" /> Về trang khóa học</Link>
         </div>
       </div>
     )
@@ -98,18 +97,15 @@ export function PracticeHomePage() {
           <p className="muted small">
             <Link to={`/courses/${course.slug}`}><ArrowLeft size={16} /> {course.title}</Link>
           </p>
-          <h1>Ôn tập và thi thử</h1>
+          <h1>
+          <TitleIcon icon={Target} color="#e5484d" />
+          Ôn tập và thi thử
+        </h1>
         </div>
         <div className="row">
-          <Link className="button secondary" to={`/courses/${course.slug}/personal`}>
-            ✦ Bộ câu của tôi (AI)
-          </Link>
-          <Link className="button secondary" to={`/courses/${course.slug}/stats`}>
-            Năng lực của tôi
-          </Link>
-          <Link className="button secondary" to={`/courses/${course.slug}/wrong`}>
-            Sổ tay câu sai
-          </Link>
+          <Link className="button secondary" to={`/courses/${course.slug}/personal`}><Sparkles size={18} aria-hidden="true" /> Bộ câu của tôi (AI)</Link>
+          <Link className="button secondary" to={`/courses/${course.slug}/stats`}><ChartColumn size={18} aria-hidden="true" /> Năng lực của tôi</Link>
+          <Link className="button secondary" to={`/courses/${course.slug}/wrong`}><NotebookPen size={18} aria-hidden="true" /> Sổ tay câu sai</Link>
         </div>
       </div>
       {error && <p className="error">{error}</p>}
@@ -155,9 +151,7 @@ export function PracticeHomePage() {
               </div>
               <p className="muted small">Hiện có {available} câu phù hợp.</p>
               <div>
-                <button type="submit" disabled={starting || available === 0}>
-                  Bắt đầu ôn tập
-                </button>
+                <button type="submit" className="ok" disabled={starting || available === 0}><Play size={18} aria-hidden="true" /> Bắt đầu ôn tập</button>
               </div>
             </>
           )}
@@ -178,15 +172,14 @@ export function PracticeHomePage() {
                 </p>
               </div>
               <button
+                className="ok"
                 disabled={starting}
                 onClick={() => {
                   if (confirm(`Bắt đầu "${b.title}"? Đồng hồ sẽ chạy ngay khi vào bài.`)) {
                     void start('/practice/mock', { blueprintId: b.id })
                   }
                 }}
-              >
-                Bắt đầu thi
-              </button>
+              ><Timer size={18} aria-hidden="true" /> Bắt đầu thi</button>
             </div>
           ))}
         </div>
@@ -228,9 +221,7 @@ export function PracticeHomePage() {
           điểm thi thử)
         </label>
         <div className="row">
-          <button type="submit" disabled={starting}>
-            Tạo đề bằng AI
-          </button>
+          <button type="submit" className="ai" disabled={starting}><Sparkles size={18} aria-hidden="true" /> Tạo đề bằng AI</button>
           <button
             type="button"
             className="secondary"
@@ -240,9 +231,7 @@ export function PracticeHomePage() {
                 void start('/ai/mock/weakness', { courseId: course.id })
               }
             }}
-          >
-            Tạo đề theo điểm yếu của tôi
-          </button>
+          ><Target size={18} aria-hidden="true" /> Tạo đề theo điểm yếu của tôi</button>
         </div>
       </form>
 
