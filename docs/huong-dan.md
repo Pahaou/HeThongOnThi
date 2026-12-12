@@ -165,6 +165,7 @@ Trang **Giao diện** (`/admin/site`):
 - **Khẩu hiệu:** chữ hiện cạnh logo ở đầu trang (ẩn trên màn hình hẹp); để trống thì không hiện.
 - **Banner:** **Thêm banner** (chọn được nhiều ảnh, tối đa 10), nhập link khi bấm (`/courses` hoặc `https://...`), dùng mũi tên để đổi thứ tự. Banner trượt ở đầu trang chủ và trang Khóa học, tự chuyển sau 5 giây.
 - Bấm **Lưu thay đổi** thì mới áp dụng; ảnh cũ bị thay hoặc xóa được dọn khỏi đĩa (`UPLOAD_DIR/site`).
+- Máy mới cài: `npx prisma db seed` đặt sẵn logo, khẩu hiệu và 4 banner mẫu (ảnh gốc ở `backend/prisma/seed-assets/site`). Đã chỉnh ở trang này rồi thì seed không ghi đè.
 
 ### Cấp tài khoản giảng viên, ngưng và mở lại tài khoản
 Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản.

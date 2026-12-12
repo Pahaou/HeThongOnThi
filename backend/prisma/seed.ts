@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
+import { copyFile, mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import {
   Difficulty,
   LessonType,
@@ -666,6 +669,42 @@ async function seedAiDemo(instructorId: string, studentId: string) {
   );
 }
 
+/**
+ * Logo, khẩu hiệu, banner mặc định cho máy mới. Đã có cấu hình (admin chỉnh ở
+ * trang Giao diện) thì giữ nguyên. Ảnh chép vào UPLOAD_DIR/site như ảnh admin tải lên.
+ */
+async function seedSiteSettings() {
+  if (await prisma.siteSetting.findUnique({ where: { id: 1 } })) return;
+  const assets = resolve('prisma/seed-assets/site');
+  const dir = resolve(process.env.UPLOAD_DIR ?? 'uploads', 'site');
+  await mkdir(dir, { recursive: true });
+  const install = async (file: string) => {
+    const name = `${randomUUID()}.png`;
+    await copyFile(resolve(assets, file), resolve(dir, name));
+    return name;
+  };
+  const banners = [
+    ['banner-1-khoa-hoc.png', '/courses'],
+    ['banner-2-lo-trinh.png', '/paths'],
+    ['banner-3-thi-thu.png', '/register'],
+    ['banner-4-tro-ly-ai.png', '/courses'],
+  ];
+  await prisma.siteSetting.create({
+    data: {
+      id: 1,
+      logoKey: await install('logo.png'),
+      slogan: 'Luyện đề chăm, thi đỗ dễ',
+      banners: await Promise.all(
+        banners.map(async ([file, link]) => ({
+          image: await install(file),
+          link,
+        })),
+      ),
+    },
+  });
+  console.log('Giao diện mẫu: logo, khẩu hiệu, 4 banner');
+}
+
 async function main() {
   const adminEmail = (
     process.env.ADMIN_EMAIL ?? 'admin123@gmail.com'
@@ -685,6 +724,7 @@ async function main() {
     Role.INSTRUCTOR,
   );
   console.log('Giảng viên mẫu: gv@hton.local');
+  await seedSiteSettings();
   await seedDemoCourse(instructor.id);
   await seedJsCourse(instructor.id);
   await seedDemoPath(instructor.id);

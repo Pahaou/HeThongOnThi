@@ -2,6 +2,9 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -22,6 +25,8 @@ describe('Site settings (e2e)', () => {
   const emails: string[] = [];
   // Test chạy trên DB dev: giữ lại cấu hình giao diện đang có để trả về sau
   let saved: Prisma.SiteSettingGetPayload<object> | null;
+  // Thư mục tạm: lưu/xóa ảnh trong test không được đụng tới ảnh thật trong uploads/
+  const uploadDir = mkdtempSync(join(tmpdir(), 'hton-site-'));
   const http = () => request(app.getHttpServer());
 
   const login = async (role: Role) => {
@@ -48,6 +53,7 @@ describe('Site settings (e2e)', () => {
       .attach('file', buf, name);
 
   beforeAll(async () => {
+    process.env.UPLOAD_DIR = uploadDir;
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -66,6 +72,7 @@ describe('Site settings (e2e)', () => {
       });
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     await app.close();
+    rmSync(uploadDir, { recursive: true, force: true });
   });
 
   it('ai cũng xem được; chỉ admin tải ảnh và lưu', async () => {
