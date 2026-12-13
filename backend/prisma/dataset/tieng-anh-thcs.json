@@ -1,0 +1,993 @@
+{
+ "slug": "tieng-anh-thcs",
+ "title": "Tiếng Anh THCS (lớp 6–9)",
+ "description": "Ôn ngữ pháp tiếng Anh cấp 2 theo từng lớp: các thì, so sánh, câu điều kiện, câu bị động, câu tường thuật và câu ước.",
+ "level": "THCS",
+ "chapters": [
+  {
+   "title": "Lớp 6",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Thì hiện tại đơn và hiện tại tiếp diễn",
+     "content": "## 1. Hiện tại đơn (Present simple)\n- Dùng cho thói quen, sự thật: \"She **goes** to school every day.\"\n- Chủ ngữ ngôi thứ ba số ít (he, she, it) thì động từ thêm **-s/-es**.\n- Phủ định và nghi vấn dùng **do/does**: \"He **doesn't like** milk.\" – \"**Does** your brother like football?\"\n- Động từ *to be*: I **am**, he/she/it **is**, we/you/they **are**.\n- Dấu hiệu: every day, usually, often, on Mondays...\n\n## 2. Hiện tại tiếp diễn (Present continuous)\n- Dùng cho hành động đang xảy ra: **am/is/are + V-ing**.\n- Dấu hiệu: now, at the moment, **Look!**, **Listen!**, today (khác với thói quen).\n- Ví dụ: \"My mother usually **cooks** breakfast at 6 a.m., but today she **is cooking** it at 7.\"",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 7",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Thì quá khứ đơn và so sánh",
+     "content": "## 1. Quá khứ đơn (Past simple)\n- Hành động đã xảy ra và kết thúc trong quá khứ: yesterday, last night, last Sunday, ago...\n- Động từ có quy tắc thêm **-ed**: visit → **visited**. Bất quy tắc: go → **went**, see → saw.\n- Phủ định và nghi vấn dùng **did** + động từ nguyên mẫu: \"She **didn't go** to the cinema.\" – \"**Did** you watch TV last night?\"\n\n## 2. So sánh\n- **So sánh hơn:** tính từ ngắn thêm **-er** (big → bigger); tính từ dài dùng **more** (more difficult).\n- **So sánh nhất:** **the** + tính từ ngắn **-est** (the tallest); **the most** + tính từ dài.\n- **So sánh bằng:** **as** + tính từ nguyên mẫu + **as**: \"My bag is as heavy as yours.\"",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 8",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+     "content": "## 1. Hiện tại hoàn thành (Present perfect)\n- Cấu trúc: **have/has + V3 (quá khứ phân từ)**: see → seen.\n- Dùng cho trải nghiệm, hành động kéo dài tới hiện tại, vừa mới xảy ra:\n  - \"I have **seen** this film twice.\" – \"**Have** you ever been to Da Nang?\"\n  - \"I have **just** finished my homework.\"\n- **since** + mốc thời gian (since 2015); **for** + khoảng thời gian (for ten years).\n- Không dùng với mốc quá khứ xác định như *yesterday* (dùng quá khứ đơn).\n\n## 2. Câu điều kiện loại 1\n- Điều có thể xảy ra ở hiện tại hoặc tương lai:\n  **If + hiện tại đơn, S + will + V**: \"If it **rains**, we **will stay** at home.\"\n- **Unless** = if... not: \"Unless you hurry, you **will miss** the bus.\"",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 9",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Câu bị động, câu tường thuật và câu ước",
+     "content": "## 1. Câu bị động (Passive voice)\n- Cấu trúc: **be + V3**, thì của câu nằm ở động từ *be*:\n  - Hiện tại đơn: English **is spoken** all over the world.\n  - Quá khứ đơn: This house **was built** in 1990.\n  - Tương lai: The letter **will be written** by Nam tomorrow.\n  - Hiện tại tiếp diễn: A new bridge **is being built**.\n\n## 2. Câu tường thuật (Reported speech)\n- Lùi thì: hiện tại đơn → quá khứ đơn.\n  - She said, \"I am tired.\" → She said that she **was** tired.\n- Câu hỏi tường thuật dùng trật tự câu kể: \"Where do you live?\" → He asked me where I **lived**.\n\n## 3. Câu ước ở hiện tại (wish)\n- **S + wish + S + quá khứ đơn** (to be thường dùng **were**): I wish I **were** taller.\n- Ước có khả năng: I wish I **could** swim.",
+     "durationSec": 600
+    }
+   ]
+  }
+ ],
+ "topics": [
+  "Lớp 6",
+  "Lớp 7",
+  "Lớp 8",
+  "Lớp 9"
+ ],
+ "questions": [
+  {
+   "ref": "tieng-anh-thcs:1",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "EASY",
+   "content": "She ___ to school every day.",
+   "options": [
+    {
+     "content": "goes",
+     "isCorrect": true
+    },
+    {
+     "content": "go",
+     "isCorrect": false
+    },
+    {
+     "content": "is going",
+     "isCorrect": false
+    },
+    {
+     "content": "going",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Thói quen (every day), chủ ngữ \"she\" nên dùng \"goes\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:2",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "EASY",
+   "content": "Look! The children ___ in the garden.",
+   "options": [
+    {
+     "content": "are playing",
+     "isCorrect": true
+    },
+    {
+     "content": "play",
+     "isCorrect": false
+    },
+    {
+     "content": "plays",
+     "isCorrect": false
+    },
+    {
+     "content": "played",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Look!\" báo hiệu hành động đang xảy ra.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:3",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "EASY",
+   "content": "I ___ a student.",
+   "options": [
+    {
+     "content": "am",
+     "isCorrect": true
+    },
+    {
+     "content": "is",
+     "isCorrect": false
+    },
+    {
+     "content": "are",
+     "isCorrect": false
+    },
+    {
+     "content": "be",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Chủ ngữ \"I\" đi với \"am\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:4",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "MEDIUM",
+   "content": "___ your brother like football?",
+   "options": [
+    {
+     "content": "Does",
+     "isCorrect": true
+    },
+    {
+     "content": "Do",
+     "isCorrect": false
+    },
+    {
+     "content": "Is",
+     "isCorrect": false
+    },
+    {
+     "content": "Are",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Chủ ngữ \"your brother\" là ngôi thứ ba số ít.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:5",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "MEDIUM",
+   "content": "We ___ English on Mondays and Fridays.",
+   "options": [
+    {
+     "content": "have",
+     "isCorrect": true
+    },
+    {
+     "content": "has",
+     "isCorrect": false
+    },
+    {
+     "content": "are having",
+     "isCorrect": false
+    },
+    {
+     "content": "having",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Lịch học lặp lại, chủ ngữ \"we\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:6",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "MEDIUM",
+   "content": "Listen! Someone ___ at the door.",
+   "options": [
+    {
+     "content": "is knocking",
+     "isCorrect": true
+    },
+    {
+     "content": "knocks",
+     "isCorrect": false
+    },
+    {
+     "content": "knock",
+     "isCorrect": false
+    },
+    {
+     "content": "knocked",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Listen!\" báo hiệu hành động đang xảy ra.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:7",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "HARD",
+   "content": "Chọn câu đúng.",
+   "options": [
+    {
+     "content": "He doesn't like milk.",
+     "isCorrect": true
+    },
+    {
+     "content": "He don't like milk.",
+     "isCorrect": false
+    },
+    {
+     "content": "He doesn't likes milk.",
+     "isCorrect": false
+    },
+    {
+     "content": "He not like milk.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Sau \"doesn't\" dùng động từ nguyên mẫu.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:8",
+   "topic": "Lớp 6",
+   "lesson": "Thì hiện tại đơn và hiện tại tiếp diễn",
+   "difficulty": "HARD",
+   "content": "My mother usually ___ breakfast at 6 a.m., but today she ___ it at 7.",
+   "options": [
+    {
+     "content": "cooks / is cooking",
+     "isCorrect": true
+    },
+    {
+     "content": "is cooking / cooks",
+     "isCorrect": false
+    },
+    {
+     "content": "cook / cooks",
+     "isCorrect": false
+    },
+    {
+     "content": "cooks / cooks",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"usually\" là thói quen (hiện tại đơn); \"today\" khác thói quen (hiện tại tiếp diễn).",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:9",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "EASY",
+   "content": "Yesterday I ___ my grandparents.",
+   "options": [
+    {
+     "content": "visited",
+     "isCorrect": true
+    },
+    {
+     "content": "visit",
+     "isCorrect": false
+    },
+    {
+     "content": "visits",
+     "isCorrect": false
+    },
+    {
+     "content": "am visiting",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Yesterday\" dùng quá khứ đơn.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:10",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "EASY",
+   "content": "The past form of 'go' is ___.",
+   "options": [
+    {
+     "content": "went",
+     "isCorrect": true
+    },
+    {
+     "content": "goed",
+     "isCorrect": false
+    },
+    {
+     "content": "gone",
+     "isCorrect": false
+    },
+    {
+     "content": "going",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"go\" là động từ bất quy tắc: go – went – gone.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:11",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "EASY",
+   "content": "An elephant is ___ than a dog.",
+   "options": [
+    {
+     "content": "bigger",
+     "isCorrect": true
+    },
+    {
+     "content": "big",
+     "isCorrect": false
+    },
+    {
+     "content": "biggest",
+     "isCorrect": false
+    },
+    {
+     "content": "more big",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "So sánh hơn của tính từ ngắn \"big\" là \"bigger\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:12",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "MEDIUM",
+   "content": "___ you watch TV last night?",
+   "options": [
+    {
+     "content": "Did",
+     "isCorrect": true
+    },
+    {
+     "content": "Do",
+     "isCorrect": false
+    },
+    {
+     "content": "Were",
+     "isCorrect": false
+    },
+    {
+     "content": "Are",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"last night\" là quá khứ, câu hỏi dùng \"Did\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:13",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "MEDIUM",
+   "content": "Mai is the ___ student in my class.",
+   "options": [
+    {
+     "content": "tallest",
+     "isCorrect": true
+    },
+    {
+     "content": "taller",
+     "isCorrect": false
+    },
+    {
+     "content": "tall",
+     "isCorrect": false
+    },
+    {
+     "content": "most tall",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "So sánh nhất với \"the\" + tính từ ngắn thêm -est.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:14",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "MEDIUM",
+   "content": "This exercise is ___ than that one.",
+   "options": [
+    {
+     "content": "more difficult",
+     "isCorrect": true
+    },
+    {
+     "content": "difficulter",
+     "isCorrect": false
+    },
+    {
+     "content": "most difficult",
+     "isCorrect": false
+    },
+    {
+     "content": "difficult",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"difficult\" là tính từ dài nên dùng \"more\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:15",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "HARD",
+   "content": "She ___ to the cinema last Sunday.",
+   "options": [
+    {
+     "content": "didn't go",
+     "isCorrect": true
+    },
+    {
+     "content": "didn't went",
+     "isCorrect": false
+    },
+    {
+     "content": "not went",
+     "isCorrect": false
+    },
+    {
+     "content": "doesn't go",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Sau \"didn't\" dùng động từ nguyên mẫu.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:16",
+   "topic": "Lớp 7",
+   "lesson": "Thì quá khứ đơn và so sánh",
+   "difficulty": "HARD",
+   "content": "My bag is as ___ as yours.",
+   "options": [
+    {
+     "content": "heavy",
+     "isCorrect": true
+    },
+    {
+     "content": "heavier",
+     "isCorrect": false
+    },
+    {
+     "content": "heaviest",
+     "isCorrect": false
+    },
+    {
+     "content": "more heavy",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "So sánh bằng: as + tính từ nguyên mẫu + as.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:17",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "EASY",
+   "content": "I have ___ this film twice.",
+   "options": [
+    {
+     "content": "seen",
+     "isCorrect": true
+    },
+    {
+     "content": "saw",
+     "isCorrect": false
+    },
+    {
+     "content": "see",
+     "isCorrect": false
+    },
+    {
+     "content": "seeing",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hiện tại hoàn thành: have + V3 (seen).",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:18",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "EASY",
+   "content": "If it rains, we ___ at home.",
+   "options": [
+    {
+     "content": "will stay",
+     "isCorrect": true
+    },
+    {
+     "content": "stayed",
+     "isCorrect": false
+    },
+    {
+     "content": "would stay",
+     "isCorrect": false
+    },
+    {
+     "content": "staying",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Câu điều kiện loại 1: If + hiện tại đơn, will + V.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:19",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "EASY",
+   "content": "She has lived here ___ 2015.",
+   "options": [
+    {
+     "content": "since",
+     "isCorrect": true
+    },
+    {
+     "content": "for",
+     "isCorrect": false
+    },
+    {
+     "content": "in",
+     "isCorrect": false
+    },
+    {
+     "content": "at",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"2015\" là mốc thời gian nên dùng \"since\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:20",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "MEDIUM",
+   "content": "They have known each other ___ ten years.",
+   "options": [
+    {
+     "content": "for",
+     "isCorrect": true
+    },
+    {
+     "content": "since",
+     "isCorrect": false
+    },
+    {
+     "content": "in",
+     "isCorrect": false
+    },
+    {
+     "content": "ago",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"ten years\" là khoảng thời gian nên dùng \"for\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:21",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "MEDIUM",
+   "content": "If you ___ hard, you will pass the exam.",
+   "options": [
+    {
+     "content": "study",
+     "isCorrect": true
+    },
+    {
+     "content": "will study",
+     "isCorrect": false
+    },
+    {
+     "content": "studied",
+     "isCorrect": false
+    },
+    {
+     "content": "studying",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Mệnh đề \"if\" của loại 1 dùng hiện tại đơn.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:22",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "MEDIUM",
+   "content": "___ you ever been to Da Nang?",
+   "options": [
+    {
+     "content": "Have",
+     "isCorrect": true
+    },
+    {
+     "content": "Did",
+     "isCorrect": false
+    },
+    {
+     "content": "Has",
+     "isCorrect": false
+    },
+    {
+     "content": "Are",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hỏi về trải nghiệm với \"ever\": Have you ever + V3?",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:23",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "HARD",
+   "content": "Chọn câu đúng.",
+   "options": [
+    {
+     "content": "I have just finished my homework.",
+     "isCorrect": true
+    },
+    {
+     "content": "I just have finished my homework yesterday.",
+     "isCorrect": false
+    },
+    {
+     "content": "I have finished my homework yesterday.",
+     "isCorrect": false
+    },
+    {
+     "content": "I finish my homework since 7 p.m.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hiện tại hoàn thành không đi với \"yesterday\"; \"just\" đứng giữa have và V3.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:24",
+   "topic": "Lớp 8",
+   "lesson": "Thì hiện tại hoàn thành và câu điều kiện loại 1",
+   "difficulty": "HARD",
+   "content": "Unless you hurry, you ___ the bus.",
+   "options": [
+    {
+     "content": "will miss",
+     "isCorrect": true
+    },
+    {
+     "content": "miss",
+     "isCorrect": false
+    },
+    {
+     "content": "missed",
+     "isCorrect": false
+    },
+    {
+     "content": "would miss",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Unless\" = \"if... not\", vẫn là câu điều kiện loại 1.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:25",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "EASY",
+   "content": "This house ___ in 1990.",
+   "options": [
+    {
+     "content": "was built",
+     "isCorrect": true
+    },
+    {
+     "content": "built",
+     "isCorrect": false
+    },
+    {
+     "content": "is building",
+     "isCorrect": false
+    },
+    {
+     "content": "builds",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Ngôi nhà được xây (bị động), mốc 1990 nên dùng quá khứ.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:26",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "EASY",
+   "content": "I wish I ___ taller.",
+   "options": [
+    {
+     "content": "were",
+     "isCorrect": true
+    },
+    {
+     "content": "am",
+     "isCorrect": false
+    },
+    {
+     "content": "will be",
+     "isCorrect": false
+    },
+    {
+     "content": "being",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Câu ước ở hiện tại dùng quá khứ, to be thường dùng \"were\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:27",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "EASY",
+   "content": "English ___ all over the world.",
+   "options": [
+    {
+     "content": "is spoken",
+     "isCorrect": true
+    },
+    {
+     "content": "speaks",
+     "isCorrect": false
+    },
+    {
+     "content": "is speaking",
+     "isCorrect": false
+    },
+    {
+     "content": "spoke",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Tiếng Anh được nói (bị động, hiện tại đơn).",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:28",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "MEDIUM",
+   "content": "She said, 'I am tired.' → She said that she ___ tired.",
+   "options": [
+    {
+     "content": "was",
+     "isCorrect": true
+    },
+    {
+     "content": "is",
+     "isCorrect": false
+    },
+    {
+     "content": "were",
+     "isCorrect": false
+    },
+    {
+     "content": "has been",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Lùi thì: am → was.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:29",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "MEDIUM",
+   "content": "He asked me, 'Where do you live?' → He asked me where I ___.",
+   "options": [
+    {
+     "content": "lived",
+     "isCorrect": true
+    },
+    {
+     "content": "live",
+     "isCorrect": false
+    },
+    {
+     "content": "do live",
+     "isCorrect": false
+    },
+    {
+     "content": "did live",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Lùi thì và dùng trật tự câu kể, không đảo trợ động từ.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:30",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "MEDIUM",
+   "content": "The letter ___ by Nam tomorrow.",
+   "options": [
+    {
+     "content": "will be written",
+     "isCorrect": true
+    },
+    {
+     "content": "will write",
+     "isCorrect": false
+    },
+    {
+     "content": "is written",
+     "isCorrect": false
+    },
+    {
+     "content": "wrote",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"tomorrow\": bị động tương lai will be + V3.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:31",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "HARD",
+   "content": "I wish I ___ swim.",
+   "options": [
+    {
+     "content": "could",
+     "isCorrect": true
+    },
+    {
+     "content": "can",
+     "isCorrect": false
+    },
+    {
+     "content": "will",
+     "isCorrect": false
+    },
+    {
+     "content": "am able",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Ước điều không có thật ở hiện tại: can → could.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "tieng-anh-thcs:32",
+   "topic": "Lớp 9",
+   "lesson": "Câu bị động, câu tường thuật và câu ước",
+   "difficulty": "HARD",
+   "content": "Chọn câu bị động đúng của: 'They are building a new bridge.'",
+   "options": [
+    {
+     "content": "A new bridge is being built.",
+     "isCorrect": true
+    },
+    {
+     "content": "A new bridge is built.",
+     "isCorrect": false
+    },
+    {
+     "content": "A new bridge was being built.",
+     "isCorrect": false
+    },
+    {
+     "content": "A new bridge has built.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hiện tại tiếp diễn bị động: am/is/are + being + V3.",
+   "source": "Giảng viên"
+  }
+ ],
+ "blueprints": [
+  {
+   "title": "Ôn nhanh: Tiếng Anh THCS (lớp 6–9)",
+   "durationSec": 1200,
+   "rules": [
+    {
+     "topic": "Lớp 6",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 6",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 6",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "HARD",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "exams": []
+}

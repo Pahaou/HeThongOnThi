@@ -14,6 +14,7 @@ import { formatDateTime } from '../../lib/practice'
 import { DIFFICULTY_LABEL } from '../../lib/questions'
 import { ExamSummaryPanel } from './ExamSummaryPanel'
 import { ArrowLeft, ClipboardCheck, EyeOff, Monitor, Rocket, Save, Timer, Trash, UserMinus, UserPlus } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 function attemptStatus(r: ExamResultRow): string {
   if (!r.attempt) return 'Chưa vào thi'
@@ -212,8 +213,8 @@ export function ExamDetailPage() {
             <button
               type="button"
               className="danger"
-              onClick={() => {
-                if (confirm(`Xóa kỳ thi "${exam.title}"?`)) {
+              onClick={async () => {
+                if (await askConfirm(`Xóa kỳ thi "${exam.title}"?`)) {
                   void api(`/manage/exams/${id}`, { method: 'DELETE' })
                     .then(() => navigate(`/manage/courses/${exam.courseId}/exams`))
                     .catch((err: Error) => setError(err.message))
@@ -336,8 +337,8 @@ export function ExamDetailPage() {
                         {!r.attempt && (
                           <button
                             className="link danger"
-                            onClick={() => {
-                              if (confirm(`Bỏ ${r.user.email} khỏi kỳ thi?`)) {
+                            onClick={async () => {
+                              if (await askConfirm(`Bỏ ${r.user.email} khỏi kỳ thi?`)) {
                                 void run(() => api(`/manage/exams/${id}/candidates/${r.id}`, { method: 'DELETE' }))
                               }
                             }}

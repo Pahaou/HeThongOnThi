@@ -129,7 +129,10 @@ export function LessonPage() {
           count: Math.min(lesson!.reviewCount, REVIEW_COUNT),
         }),
       })
-      navigate(`/practice/${attempt.id}`)
+      // Ghi bài nguồn và bài kế lên URL để trang kết quả dẫn học tiếp (tải lại trang vẫn còn)
+      const qs = new URLSearchParams({ from: lessonId })
+      if (next) qs.set('next', next.id)
+      navigate(`/practice/${attempt.id}?${qs}`)
     } catch (e) {
       setError({ message: (e as Error).message })
       setStartingReview(false)

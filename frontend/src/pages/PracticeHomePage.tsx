@@ -13,6 +13,7 @@ import {
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/questions'
 import { ArrowLeft, ChartColumn, NotebookPen, Play, Sparkles, Target, Timer } from 'lucide-react'
+import { askConfirm } from '../lib/dialog'
 
 export function PracticeHomePage() {
   const { slug = '' } = useParams()
@@ -174,8 +175,8 @@ export function PracticeHomePage() {
               <button
                 className="ok"
                 disabled={starting}
-                onClick={() => {
-                  if (confirm(`Bắt đầu "${b.title}"? Đồng hồ sẽ chạy ngay khi vào bài.`)) {
+                onClick={async () => {
+                  if (await askConfirm(`Bắt đầu "${b.title}"? Đồng hồ sẽ chạy ngay khi vào bài.`)) {
                     void start('/practice/mock', { blueprintId: b.id })
                   }
                 }}
@@ -190,10 +191,10 @@ export function PracticeHomePage() {
 
       <form
         className="card stack"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault()
           const form = new FormData(e.currentTarget)
-          if (!confirm('AI sẽ tạo đề và đồng hồ chạy ngay khi vào bài. Tiếp tục?')) return
+          if (!await askConfirm('AI sẽ tạo đề và đồng hồ chạy ngay khi vào bài. Tiếp tục?')) return
           void start('/ai/mock', {
             courseId: course.id,
             request: String(form.get('request')),
@@ -226,8 +227,8 @@ export function PracticeHomePage() {
             type="button"
             className="secondary"
             disabled={starting}
-            onClick={() => {
-              if (confirm('Tạo đề 20 câu, 30 phút từ các chủ đề bạn làm yếu nhất? Đồng hồ chạy ngay khi vào bài.')) {
+            onClick={async () => {
+              if (await askConfirm('Tạo đề 20 câu, 30 phút từ các chủ đề bạn làm yếu nhất? Đồng hồ chạy ngay khi vào bài.')) {
                 void start('/ai/mock/weakness', { courseId: course.id })
               }
             }}

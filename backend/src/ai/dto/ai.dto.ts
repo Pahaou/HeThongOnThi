@@ -53,6 +53,20 @@ export class GenerateQuestionsDto {
   types?: QuestionType[];
 }
 
+/** Soạn nháp nội dung một bài học; tài liệu tham khảo (file) gửi kèm nếu có */
+export class DraftLessonDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  title!: string;
+
+  /** Yêu cầu thêm của giảng viên: ý chính, độ dài, ví dụ cần có... */
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+}
+
 /** Rà soát các câu chỉ định, hoặc tự chọn tối đa 20 câu chờ duyệt/nhập từ Excel chưa rà */
 export class ReviewQuestionsDto {
   @IsOptional()

@@ -11,6 +11,7 @@ import { canManageCourse } from '../courses/course-access';
 import {
   AiCallStatus,
   AiFeature,
+  CourseLevel,
   QuestionSource,
   QuestionType,
   QuestionStatus,
@@ -25,6 +26,7 @@ import { normalizeContent } from '../questions/normalize';
 import { validateOptions } from '../questions/question-rules';
 import {
   AI_CLIENT,
+  CHAT_AI_CLIENT,
   type AiClient,
   AiInvalidOutputError,
   AiUnavailableError,
@@ -33,6 +35,7 @@ import {
 import * as tasks from './ai-tasks';
 import { AiUsageService } from './ai-usage.service';
 import {
+  DraftLessonDto,
   FillGapDto,
   GenerateQuestionsDto,
   ReviewQuestionsDto,
@@ -59,6 +62,8 @@ export class AiService {
     private readonly stats: StatsService,
     private readonly practice: PracticeService,
     @Inject(AI_CLIENT) private readonly ai: AiClient,
+    // Ollama khi CHAT_PROVIDER=ollama, còn lại trùng `ai`
+    @Inject(CHAT_AI_CLIENT) private readonly localAi: AiClient,
     private readonly usage: AiUsageService,
   ) {}
 
@@ -100,29 +105,19 @@ export class AiService {
       throw new BadRequestException('Bài học không thuộc khóa học này');
     }
 
-    let text: string | undefined;
-    let pdfBase64: string | undefined;
-    if (file) {
-      if (file.originalname.toLowerCase().endsWith('.pdf')) {
-        pdfBase64 = file.buffer.toString('base64');
-      } else {
-        text = file.buffer.toString('utf8');
-      }
-    } else if (lesson) {
-      text = `${lesson.title}\n\n${lesson.content}`;
-    } else if (dto.text?.trim()) {
-      text = dto.text;
-    }
+    // Ưu tiên file tải lên, rồi đến nội dung bài học, cuối cùng là văn bản dán vào
+    const { pdfBase64, text: fileText } = readSource(file);
+    const text = file
+      ? fileText
+      : lesson
+        ? `${lesson.title}\n\n${lesson.content}`
+        : dto.text;
     if (!pdfBase64 && !text?.trim()) {
       throw new BadRequestException(
         'Cần tài liệu: tải file, chọn bài học hoặc dán nội dung',
       );
     }
-    if (text && text.length > MAX_SOURCE_CHARS) {
-      throw new BadRequestException(
-        `Tài liệu dài quá ${MAX_SOURCE_CHARS.toLocaleString('vi-VN')} ký tự, hãy chia nhỏ`,
-      );
-    }
+    assertSourceSize(text);
 
     await this.usage.assertQuota(actor.sub, AiFeature.GENERATE_QUESTIONS);
     // Few-shot: vài câu đã duyệt cùng chủ đề làm mẫu (ngân hàng chung, không lấy câu cá nhân)
@@ -229,6 +224,79 @@ export class AiService {
       skipped: result.rejected + result.items.length - valid.length,
       duplicates: valid.length - fresh.length,
     };
+  }
+
+  // ---------- 1a. Soạn nháp nội dung bài học ----------
+
+  /**
+   * AI viết nháp nội dung bài đọc (Markdown) theo tiêu đề bài, dàn bài khóa và
+   * tài liệu tải lên nếu có. Không lưu gì: giảng viên xem, sửa rồi tự lưu bài.
+   */
+  async draftLesson(
+    actor: JwtPayload,
+    courseId: string,
+    dto: DraftLessonDto,
+    file?: Express.Multer.File,
+  ) {
+    const course = await this.assertManage(actor, courseId);
+    const { text, pdfBase64 } = readSource(file);
+    assertSourceSize(text);
+    const chapters = await this.prisma.chapter.findMany({
+      where: { courseId },
+      orderBy: { position: 'asc' },
+      select: {
+        title: true,
+        lessons: { orderBy: { position: 'asc' }, select: { title: true } },
+      },
+    });
+
+    await this.usage.assertQuota(actor.sub, AiFeature.DRAFT_LESSON);
+    let result;
+    try {
+      // Chưa có key Gemini thì soạn bằng AI chạy trên máy (nếu đã cấu hình)
+      const ai = this.ai.available ? this.ai : this.localAi;
+      result = await tasks.draftLesson(ai, {
+        courseTitle: course.title,
+        level: course.level ? LEVEL_TEXT[course.level] : '',
+        outline: chapters.map((c) => ({
+          chapter: c.title,
+          lessons: c.lessons.map((l) => l.title),
+        })),
+        title: dto.title,
+        notes: dto.notes,
+        text,
+        pdfBase64,
+      });
+    } catch (e) {
+      await this.usage.log(
+        actor.sub,
+        AiFeature.DRAFT_LESSON,
+        AiCallStatus.FAILED,
+        undefined,
+        e,
+      );
+      if (e instanceof AiUnavailableError) {
+        throw new ServiceUnavailableException(
+          `${e.message}. Bạn vẫn có thể tự soạn nội dung bài hoặc thử lại sau.`,
+        );
+      }
+      throw e;
+    }
+    await this.usage.log(
+      actor.sub,
+      AiFeature.DRAFT_LESSON,
+      AiCallStatus.SUCCESS,
+      result.usage,
+    );
+    // Mô hình hay bọc cả bài trong ```markdown ... ```: bỏ khung đó để xem trước hiển thị đúng.
+    let content = result.text.trim();
+    const fence = /^```(?:markdown|md)?[ \t]*\n/i;
+    if (fence.test(content)) {
+      content = content.replace(fence, '').replace(/(\n```\s*)+$/, '');
+      // Lỡ xóa dấu đóng của khối code cuối bài thì trả lại
+      if ((content.match(/^```/gm) ?? []).length % 2) content += '\n```';
+    }
+    return { content: content.trim() };
   }
 
   // ---------- 1b. AI rà soát câu hỏi (FR-23) ----------
@@ -812,6 +880,30 @@ export class AiService {
       fastModel: this.ai.fastModel,
       webSearch: this.ai.webSearch,
     };
+  }
+}
+
+const LEVEL_TEXT: Record<CourseLevel, string> = {
+  THCS: 'Trung học cơ sở (lớp 6–9)',
+  THPT: 'Trung học phổ thông (lớp 10–12)',
+};
+
+/** Tài liệu tải lên: PDF gửi thẳng cho AI, file chữ (.txt/.md) đọc thành văn bản */
+function readSource(file?: Express.Multer.File): {
+  text?: string;
+  pdfBase64?: string;
+} {
+  if (!file) return {};
+  return file.originalname.toLowerCase().endsWith('.pdf')
+    ? { pdfBase64: file.buffer.toString('base64') }
+    : { text: file.buffer.toString('utf8') };
+}
+
+function assertSourceSize(text?: string) {
+  if (text && text.length > MAX_SOURCE_CHARS) {
+    throw new BadRequestException(
+      `Tài liệu dài quá ${MAX_SOURCE_CHARS.toLocaleString('vi-VN')} ký tự, hãy chia nhỏ`,
+    );
   }
 }
 

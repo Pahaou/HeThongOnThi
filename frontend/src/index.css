@@ -24,6 +24,8 @@
   --subject-chemistry: #0e7490;
   --subject-cs: #4f46e5;
   --subject-network: #0f766e;
+  --subject-math: #be123c;
+  --subject-literature: #a21caf;
   --error: #c62828;
   --error-shade: #8e1c1c;
   /* Màu trạng thái: nền nhạt + chữ đậm cho huy hiệu, màu đậm cho viền/chấm */
@@ -726,7 +728,7 @@ button.icon {
   padding: 16px;
 }
 
-.course-card-body h2 {
+.course-card-body :is(h2, h3) {
   font-size: 1.1rem;
   margin: 0 0 6px;
 }
@@ -2438,6 +2440,46 @@ label.choice {
 }
 .flag-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
 
+/* Hộp thoại thay confirm()/prompt() (lib/dialog.tsx): giữa màn hình, chữ canh giữa */
+.ask-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 28px 24px 22px;
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgb(15 23 42 / 0.25);
+}
+.ask-dialog-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.ask-dialog.danger .ask-dialog-icon {
+  color: #dc2626;
+  background: #fee2e2;
+}
+.ask-dialog p {
+  margin: 0 0 20px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.ask-dialog textarea {
+  width: 100%;
+  margin: -8px 0 20px;
+  text-align: left;
+}
+.ask-dialog .confirm-dialog-actions {
+  justify-content: center;
+}
+.ask-dialog .confirm-dialog-actions button {
+  min-width: 112px;
+}
+
 /* Hủy là mặc định khi mở hộp thoại: luôn thấy vòng focus */
 .confirm-dialog-actions .secondary:focus {
   outline: 2px solid var(--primary);
@@ -4043,7 +4085,7 @@ button.ai,
   flex-direction: column;
   gap: 6px;
 }
-.course-card-body h2 {
+.course-card-body :is(h2, h3) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -4610,4 +4652,352 @@ button.ai,
   align-items: center;
   gap: 12px;
   margin-top: 24px;
+}
+
+/* Thẻ khóa học: số bài giảng, số câu hỏi */
+.card-stats {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted, #555);
+  font-size: 0.92rem;
+}
+.card-stats li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-stats b {
+  color: #1565c0;
+  font-weight: 700;
+}
+.card-stats .stat-lesson {
+  color: #e53935;
+}
+.card-stats .stat-question {
+  color: #1e88e5;
+}
+
+/* Trang Khóa học: mỗi cấp học một mục */
+.level-section {
+  margin-top: 28px;
+}
+.level-title {
+  scroll-margin-top: 16px;
+  margin: 0 0 16px;
+  padding-left: 14px;
+  border-left: 5px solid var(--c);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* Hộp mời đăng ký cho khách (SignupPopup.tsx) */
+.signup-popup {
+  width: min(600px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgb(13 44 84 / 0.3);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+}
+.signup-popup::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+@starting-style {
+  .signup-popup[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.signup-popup-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 36px 32px 28px;
+}
+.signup-popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #555);
+}
+.signup-popup-close:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+.signup-popup-bell {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: #fff3e0;
+  color: #f57c00;
+  animation: signup-bell 1.6s ease-in-out infinite;
+  transform-origin: 50% 10%;
+}
+@keyframes signup-bell {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(-14deg); }
+  20%, 40% { transform: rotate(14deg); }
+}
+.signup-popup-body {
+  flex: 1;
+  text-align: center;
+}
+.signup-popup-body h2 {
+  margin: 0 0 18px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.signup-popup-free {
+  color: #e65c00;
+  font-weight: 800;
+}
+.signup-popup-cta {
+  display: inline-block;
+  min-width: 180px;
+  padding: 10px 28px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.signup-popup-body p {
+  margin: 12px 0 0;
+}
+@media (max-width: 520px) {
+  .signup-popup-inner {
+    flex-direction: column;
+    gap: 12px;
+    padding: 32px 20px 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-popup { transition-property: opacity; }
+  .signup-popup-bell { animation: none; }
+}
+
+/* Soạn bài học: AI soạn nháp (LessonEditor.tsx) */
+.tabs .ai-draft-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 4px;
+  font-size: 0.9rem;
+}
+.ai-draft {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2, #f6f8ff);
+}
+
+/* Chân trang luôn ở đáy màn hình, kể cả trang ngắn */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+#root > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* Menu "Khóa học" thả xuống (CoursesMenu.tsx): trái cấp học, phải các khóa */
+.courses-menu {
+  position: relative;
+}
+.courses-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  width: min(760px, calc(100vw - 48px));
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 18px 48px rgb(15 23 42 / 0.18);
+  animation: courses-pop-in 160ms var(--ease-out);
+}
+/* Cầu nối vô hình qua khe 8px để rê chuột xuống bảng không bị đóng */
+.courses-pop::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+@keyframes courses-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.courses-pop ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.courses-pop-levels {
+  padding: 12px 0 !important;
+  background: #f3f8fc;
+  border-right: 2px solid var(--border);
+  border-radius: calc(var(--radius) - 2px) 0 0 calc(var(--radius) - 2px);
+}
+.courses-pop-levels button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.courses-pop-levels button.active {
+  border-left-color: var(--c);
+  background: var(--surface);
+  color: var(--c);
+}
+.courses-pop-list {
+  padding: 18px 22px;
+}
+.courses-pop-head {
+  margin: 0 0 12px;
+  color: var(--c);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.courses-pop-list ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+.courses-pop-list li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.courses-pop-list li a svg {
+  flex: none;
+  color: var(--c);
+}
+.courses-pop-list li a:hover,
+.courses-pop-list li a:focus-visible {
+  background: #eef6fc;
+}
+.courses-pop-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .courses-pop {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .courses-pop {
+    animation: none;
+  }
+}
+
+/* Chân trang chung (SiteFooter.tsx) */
+.site-footer {
+  margin-top: 48px;
+  padding: 40px clamp(16px, 4vw, 48px) 20px;
+  border-top: 2px solid var(--border);
+  background: var(--surface);
+}
+.site-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.site-footer-brand .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.site-footer-brand p {
+  max-width: 420px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.site-footer h2 {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+}
+.site-footer ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer nav a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.site-footer nav a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.site-footer-bottom {
+  max-width: 1280px;
+  margin: 32px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .site-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-footer-brand {
+    grid-column: 1 / -1;
+  }
 }

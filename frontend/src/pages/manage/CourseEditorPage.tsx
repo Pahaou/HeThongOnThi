@@ -5,6 +5,7 @@ import { api } from '../../lib/api'
 import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
 import { LessonEditor, type LessonInput } from './LessonEditor'
 import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, EyeOff, FileText, ListChecks, Pencil, PencilLine, Plus, Rocket, Save, Trash } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 /** Đổi chỗ phần tử i với i+delta, trả về danh sách id theo thứ tự mới. */
 function moved<T extends { id: string }>(items: T[], i: number, delta: number): string[] {
@@ -57,6 +58,7 @@ export function CourseEditorPage() {
             title: String(form.get('title')).trim(),
             description: String(form.get('description')),
             thumbnailUrl: thumbnailUrl || null,
+            level: form.get('level') || null,
           }),
         }),
       'Đã lưu thông tin khóa học',
@@ -74,9 +76,9 @@ export function CourseEditorPage() {
     )
   }
 
-  function toggleDeleteRequest() {
+  async function toggleDeleteRequest() {
     const pending = !!course!.deleteRequestedAt
-    if (!pending && !confirm(`Gửi yêu cầu xóa khóa học "${course!.title}" cùng toàn bộ chương, bài học và tài liệu?`)) return
+    if (!pending && !await askConfirm(`Gửi yêu cầu xóa khóa học "${course!.title}" cùng toàn bộ chương, bài học và tài liệu?`)) return
     void run(
       () => api(`/manage/courses/${course!.id}/delete-request`, { method: pending ? 'DELETE' : 'POST' }),
       pending ? 'Đã rút yêu cầu xóa' : 'Đã gửi yêu cầu xóa. Khóa học chỉ bị xóa khi admin duyệt.',
@@ -105,8 +107,8 @@ export function CourseEditorPage() {
     )
   }
 
-  function deleteChapter(ch: ManageChapter) {
-    if (!confirm(`Xóa chương "${ch.title}" và ${ch.lessons.length} bài học bên trong?`)) return
+  async function deleteChapter(ch: ManageChapter) {
+    if (!await askConfirm(`Xóa chương "${ch.title}" và ${ch.lessons.length} bài học bên trong?`)) return
     void run(() => api(`/manage/chapters/${ch.id}`, { method: 'DELETE' }))
   }
 
@@ -143,8 +145,8 @@ export function CourseEditorPage() {
     await load()
   }
 
-  function deleteLesson(lessonId: string, title: string) {
-    if (!confirm(`Xóa bài học "${title}"?`)) return
+  async function deleteLesson(lessonId: string, title: string) {
+    if (!await askConfirm(`Xóa bài học "${title}"?`)) return
     void run(() => api(`/manage/lessons/${lessonId}`, { method: 'DELETE' }))
   }
 
@@ -180,6 +182,14 @@ export function CourseEditorPage() {
         <label>
           Mô tả
           <textarea name="description" defaultValue={course.description} rows={4} maxLength={5000} />
+        </label>
+        <label>
+          Cấp học
+          <select name="level" defaultValue={course.level ?? ''}>
+            <option value="THCS">Trung học cơ sở (lớp 6–9)</option>
+            <option value="THPT">Trung học phổ thông (lớp 10–12)</option>
+            <option value="">Khóa khác</option>
+          </select>
         </label>
         <label>
           Link ảnh bìa (không bắt buộc)
@@ -221,6 +231,7 @@ export function CourseEditorPage() {
                 <li key={l.id}>
                   {editing === l.id ? (
                     <LessonEditor
+                      courseId={course.id}
                       lesson={l}
                       onSave={(input) => updateLesson(l.id, input)}
                       onCancel={() => setEditing(null)}
@@ -255,7 +266,7 @@ export function CourseEditorPage() {
             </ol>
 
             {editing === `new:${ch.id}` ? (
-              <LessonEditor onSave={(input) => createLesson(ch.id, input)} onCancel={() => setEditing(null)} />
+              <LessonEditor courseId={course.id} onSave={(input) => createLesson(ch.id, input)} onCancel={() => setEditing(null)} />
             ) : (
               <button className="secondary" onClick={() => setEditing(`new:${ch.id}`)}><Plus size={18} aria-hidden="true" /> Thêm bài học
               </button>

@@ -2,7 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import Markdown from 'react-markdown'
 import { api } from '../../lib/api'
 import { formatSize, type AttachmentInfo, type LessonType, type ManageLesson } from '../../lib/courses'
-import { Save, Trash, Upload, X } from 'lucide-react'
+import { Save, Sparkles, Trash, Upload, X } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 export interface LessonInput {
   type: LessonType
@@ -14,11 +15,13 @@ export interface LessonInput {
 
 /** Form tạo/sửa bài học. Tài liệu đính kèm chỉ có khi bài đã tồn tại. */
 export function LessonEditor({
+  courseId,
   lesson,
   onSave,
   onCancel,
   onAttachmentsChange,
 }: {
+  courseId: string
   lesson?: ManageLesson
   onSave: (input: LessonInput) => Promise<void>
   onCancel: () => void
@@ -31,6 +34,41 @@ export function LessonEditor({
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const [aiOpen, setAiOpen] = useState(false)
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiNotice, setAiNotice] = useState<string | null>(null)
+  const aiNotesRef = useRef<HTMLTextAreaElement>(null)
+  const aiFileRef = useRef<HTMLInputElement>(null)
+
+  async function onAiDraft() {
+    const title = titleRef.current?.value.trim() ?? ''
+    if (!title) return setError('Nhập tiêu đề bài trước khi nhờ AI soạn')
+    if (content.trim() && !await askConfirm('Thay nội dung đang có bằng bản nháp của AI?')) return
+    const body = new FormData()
+    body.append('title', title)
+    const notes = aiNotesRef.current?.value.trim()
+    if (notes) body.append('notes', notes)
+    const file = aiFileRef.current?.files?.[0]
+    if (file) body.append('file', file)
+    setAiBusy(true)
+    setError(null)
+    setAiNotice(null)
+    try {
+      const res = await api<{ content: string }>(`/manage/courses/${courseId}/ai/draft-lesson`, {
+        method: 'POST',
+        body,
+      })
+      setContent(res.content)
+      setPreview(true)
+      setAiOpen(false)
+      setAiNotice('Đây là bản nháp do AI viết: đọc kỹ, sửa chỗ chưa đúng rồi mới bấm Lưu bài học.')
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setAiBusy(false)
+    }
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -74,7 +112,7 @@ export function LessonEditor({
   }
 
   async function onRemoveAttachment(id: string) {
-    if (!lesson || !confirm('Xóa tài liệu này?')) return
+    if (!lesson || !await askConfirm('Xóa tài liệu này?')) return
     try {
       await api<void>(`/manage/attachments/${id}`, { method: 'DELETE' })
       onAttachmentsChange?.(lesson.attachments.filter((a) => a.id !== id))
@@ -95,7 +133,7 @@ export function LessonEditor({
         </label>
         <label className="grow">
           Tiêu đề
-          <input name="title" defaultValue={lesson?.title} required maxLength={200} />
+          <input ref={titleRef} name="title" defaultValue={lesson?.title} required maxLength={200} />
         </label>
         <label>
           Thời lượng (phút)
@@ -130,7 +168,38 @@ export function LessonEditor({
           <button type="button" className={preview ? 'tab active' : 'tab'} onClick={() => setPreview(true)}>
             Xem trước
           </button>
+          <button
+            type="button"
+            className="ai ai-draft-toggle"
+            aria-expanded={aiOpen}
+            onClick={() => setAiOpen((v) => !v)}
+          >
+            <Sparkles size={16} aria-hidden="true" /> AI soạn nháp
+          </button>
         </div>
+        {aiOpen && (
+          <div className="ai-draft">
+            <label>
+              Yêu cầu thêm (không bắt buộc)
+              <textarea
+                ref={aiNotesRef}
+                rows={2}
+                maxLength={2000}
+                placeholder="Ví dụ: có 3 ví dụ có lời giải, nhấn mạnh lỗi học sinh hay mắc"
+              />
+            </label>
+            <label>
+              Tài liệu tham khảo (không bắt buộc: PDF, .txt, .md, tối đa 10MB)
+              <input ref={aiFileRef} type="file" accept=".pdf,.txt,.md" />
+            </label>
+            <div className="row">
+              <button type="button" className="ai" disabled={aiBusy} onClick={() => void onAiDraft()}>
+                <Sparkles size={16} aria-hidden="true" /> {aiBusy ? 'AI đang soạn (có thể mất 1 phút)...' : 'Soạn nháp theo tiêu đề bài'}
+              </button>
+            </div>
+          </div>
+        )}
+        {aiNotice && <p className="notice">{aiNotice}</p>}
         {preview ? (
           <div className="markdown preview">
             {content ? <Markdown>{content}</Markdown> : <p className="muted">Chưa có nội dung.</p>}

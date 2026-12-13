@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { CourseList, ManageCourseRow, ManagePath } from '../../lib/courses'
 import { ArrowDown, ArrowLeft, ArrowUp, Ban, Eye, EyeOff, Plus, Rocket, Route, Save, Trash } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 interface CourseOption {
   id: string
@@ -108,8 +109,8 @@ export function PathEditorPage() {
     )
   }
 
-  function onDelete() {
-    if (!confirm(`Xóa lộ trình "${path!.title}"? Các khóa học bên trong không bị xóa.`)) return
+  async function onDelete() {
+    if (!await askConfirm(`Xóa lộ trình "${path!.title}"? Các khóa học bên trong không bị xóa.`)) return
     void api(`/manage/paths/${path!.id}`, { method: 'DELETE' })
       .then(() => navigate('/manage/paths'))
       .catch((e: Error) => setError(e.message))

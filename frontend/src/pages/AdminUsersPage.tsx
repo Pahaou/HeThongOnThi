@@ -5,6 +5,7 @@ import { api, ROLE_LABEL, type User } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
 import { formatDateTime } from '../lib/practice'
 import { inactiveYears } from '../lib/user-activity'
+import { askConfirm } from '../lib/dialog'
 
 const FILTERS = [
   { value: 'all', label: 'Tất cả' },
@@ -49,7 +50,7 @@ export function AdminUsersPage() {
   }, [users, filter])
 
   async function setActive(u: User, active: boolean) {
-    if (!active && !window.confirm(`Ngưng tài khoản ${u.email}? Người này sẽ bị đăng xuất và không đăng nhập được.`)) return
+    if (!active && !await askConfirm(`Ngưng tài khoản ${u.email}? Người này sẽ bị đăng xuất và không đăng nhập được.`)) return
     setError(null)
     setBusy(u.id)
     try {

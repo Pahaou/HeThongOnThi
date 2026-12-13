@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
 import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
 import { ScoreRing } from '../components/ScoreRing'
@@ -12,7 +12,8 @@ import {
   type TopicAnswerResult,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
-import { ArrowLeft, Check, RotateCcw, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, RotateCcw, Send } from 'lucide-react'
+import { askConfirm } from '../lib/dialog'
 
 /** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai và hiện giải thích. */
 function QuestionCard({
@@ -96,6 +97,8 @@ function QuestionCard({
 
 export function PracticePage() {
   const { id = '' } = useParams()
+  // Ôn tập cuối bài học: ?from=<bài vừa học>&next=<bài kế> (LessonPage gắn vào)
+  const [params] = useSearchParams()
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -150,6 +153,10 @@ export function PracticePage() {
 
   if (error && !attempt) return <p className="error">{error}</p>
   if (!attempt) return <p className="muted">Đang tải...</p>
+  const lessonUrl = (lessonId: string | null) =>
+    lessonId && `/learn/${attempt.course.slug}/${encodeURIComponent(lessonId)}`
+  const fromLesson = lessonUrl(params.get('from'))
+  const nextLesson = lessonUrl(params.get('next'))
 
   const done = !!attempt.submittedAt
   const isMock = attempt.mode === 'MOCK'
@@ -202,10 +209,10 @@ export function PracticePage() {
     }
   }
 
-  function confirmSubmit() {
+  async function confirmSubmit() {
     const left = attempt!.totalCount - answeredCount
     const msg = left > 0 ? `Còn ${left} câu chưa trả lời. Vẫn nộp bài?` : 'Nộp bài?'
-    if (confirm(msg)) void submit()
+    if (await askConfirm(msg)) void submit()
   }
 
   return (
@@ -213,7 +220,11 @@ export function PracticePage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            <Link to={`/courses/${attempt.course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
+            {fromLesson ? (
+              <Link to={fromLesson}><ArrowLeft size={16} /> Quay lại bài học</Link>
+            ) : (
+              <Link to={`/courses/${attempt.course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
+            )}
           </p>
           <h1>{attempt.title}</h1>
         </div>
@@ -227,7 +238,24 @@ export function PracticePage() {
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu
             </p>
             <p className="muted small">Xem lại từng câu bên dưới, câu sai có đáp án đúng và giải thích.</p>
-            <Link className="button ok" to={`/courses/${attempt.course.slug}/practice`}><RotateCcw size={18} aria-hidden="true" /> Làm bài khác</Link>
+            {fromLesson ? (
+              <div className="row">
+                {nextLesson ? (
+                  <Link className="button ok" to={nextLesson}>
+                    Học bài tiếp theo <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Link className="button ok" to={`/courses/${attempt.course.slug}`}>
+                    Hoàn thành khóa, về trang khóa học <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                )}
+                <Link className="button secondary" to={fromLesson}>
+                  <RotateCcw size={18} aria-hidden="true" /> Xem lại bài vừa học
+                </Link>
+              </div>
+            ) : (
+              <Link className="button ok" to={`/courses/${attempt.course.slug}/practice`}><RotateCcw size={18} aria-hidden="true" /> Làm bài khác</Link>
+            )}
           </div>
         </div>
       )}

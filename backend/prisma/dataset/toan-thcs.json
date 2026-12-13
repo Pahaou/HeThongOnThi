@@ -1,0 +1,993 @@
+{
+ "slug": "toan-thcs",
+ "title": "Toán THCS (lớp 6–9)",
+ "description": "Ôn kiến thức Toán cấp 2 theo từng lớp: số học, đại số, hình học, chuẩn bị cho kỳ thi vào lớp 10.",
+ "level": "THCS",
+ "chapters": [
+  {
+   "title": "Lớp 6",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Số tự nhiên, phân số và số nguyên",
+     "content": "Bài này ôn lại các kiến thức số học trọng tâm của lớp 6.\n\n## 1. Số nguyên tố, ước và bội\n- **Số nguyên tố** là số tự nhiên lớn hơn 1, chỉ có hai ước là 1 và chính nó: 2, 3, 5, 7, 11, 13, 17...\n- Số 0 và số 1 **không** phải là số nguyên tố.\n- **ƯCLN** (ước chung lớn nhất) và **BCNN** (bội chung nhỏ nhất): phân tích ra thừa số nguyên tố.\n  - ƯCLN lấy các thừa số **chung** với số mũ **nhỏ nhất**: 12 = 2²·3, 18 = 2·3² nên ƯCLN(12, 18) = 2·3 = 6.\n  - BCNN lấy **mọi** thừa số với số mũ **lớn nhất**: BCNN(4, 6) = 2²·3 = 12.\n- Số chia hết cho cả 2 và 5 là số có chữ số tận cùng là 0.\n\n## 2. Phân số\n- Rút gọn: chia cả tử và mẫu cho ƯCLN của chúng: 15/20 = 3/4.\n- Cộng hai phân số khác mẫu: quy đồng rồi cộng tử: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.\n\n## 3. Số nguyên và thứ tự thực hiện phép tính\n- Cộng hai số nguyên khác dấu: lấy hiệu hai giá trị tuyệt đối, đặt dấu của số có giá trị tuyệt đối lớn hơn: (−7) + 12 = 5.\n- Thứ tự: ngoặc → lũy thừa → nhân, chia → cộng, trừ (từ trái sang phải): 20 − 4·3 + 2 = 20 − 12 + 2 = 10.",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 7",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Số hữu tỉ, tỉ lệ thức và tam giác",
+     "content": "## 1. Số hữu tỉ\n- Số hữu tỉ viết được dưới dạng a/b với a, b nguyên, b ≠ 0. Ví dụ: −3/4, 0, 2/5, 1,5.\n- Lũy thừa của phân số: (a/b)ⁿ = aⁿ/bⁿ, ví dụ (2/3)² = 4/9.\n\n## 2. Tỉ lệ thức\n- Tỉ lệ thức a/b = c/d (b, d ≠ 0) thì **a·d = b·c** (tích trung tỉ bằng tích ngoại tỉ).\n- Tìm x trong x/4 = 3/6: x = 4·3/6 = 2.\n\n## 3. Đại lượng tỉ lệ thuận, tỉ lệ nghịch\n- **Tỉ lệ thuận:** y = k·x. Khi x = 2 thì y = 6 nên k = 3.\n- **Tỉ lệ nghịch:** x·y = a (không đổi). Khi x = 3 thì y = 8 nên a = 24.\n\n## 4. Tam giác\n- Tổng ba góc trong một tam giác bằng **180°**.\n- Tam giác có góc A = 60°, góc B = 70° thì góc C = 180° − 60° − 70° = 50°.",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 8",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+     "content": "## 1. Bảy hằng đẳng thức đáng nhớ (thường dùng nhất)\n- (a + b)² = a² + 2ab + b²\n- (a − b)² = a² − 2ab + b²\n- a² − b² = (a − b)(a + b)\n- (a + b)³ = a³ + 3a²b + 3ab² + b³\n\nVí dụ: (x − 3)² = x² − 6x + 9; x² − 16 = (x − 4)(x + 4).\n\n**Tính nhanh:** 101² − 99² = (101 − 99)(101 + 99) = 2·200 = 400.\n\n## 2. Định lí Pythagore\n- Trong tam giác vuông, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông: **c² = a² + b²**.\n- Hai cạnh góc vuông 3 cm và 4 cm thì cạnh huyền = √(9 + 16) = 5 cm.\n- **Đảo lại:** tam giác có ba cạnh 6, 8, 10 là tam giác vuông vì 6² + 8² = 36 + 64 = 100 = 10².",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 9",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+     "content": "## 1. Căn bậc hai\n- √49 = 7 (căn bậc hai số học luôn không âm).\n- Đưa thừa số ra ngoài dấu căn: √12 = √(4·3) = 2√3.\n\n## 2. Hàm số bậc nhất y = ax + b (a ≠ 0)\n- Ví dụ: y = 2x + 1. Các hàm y = x² + 1, y = 1/x, y = √x **không** phải hàm số bậc nhất.\n- **a** là hệ số góc: đường thẳng y = −3x + 5 có hệ số góc −3.\n\n## 3. Phương trình bậc hai ax² + bx + c = 0 (a ≠ 0)\n- Biệt thức **Δ = b² − 4ac**.\n  - Δ > 0: hai nghiệm phân biệt x = (−b ± √Δ)/(2a).\n  - Δ = 0: nghiệm kép. Δ < 0: vô nghiệm.\n- Ví dụ: x² − 5x + 6 = 0 có Δ = 25 − 24 = 1, hai nghiệm x = 2 và x = 3.\n- Phương trình x² = 9 có hai nghiệm x = 3 và x = −3.\n- x² + 2x + m = 0 có nghiệm kép khi Δ = 4 − 4m = 0, tức m = 1.",
+     "durationSec": 600
+    }
+   ]
+  }
+ ],
+ "topics": [
+  "Lớp 6",
+  "Lớp 7",
+  "Lớp 8",
+  "Lớp 9"
+ ],
+ "questions": [
+  {
+   "ref": "toan-thcs:1",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "EASY",
+   "content": "Số nào sau đây là số nguyên tố?",
+   "options": [
+    {
+     "content": "17",
+     "isCorrect": true
+    },
+    {
+     "content": "21",
+     "isCorrect": false
+    },
+    {
+     "content": "27",
+     "isCorrect": false
+    },
+    {
+     "content": "1",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "17 chỉ có hai ước là 1 và 17; 21 = 3·7, 27 = 3³; 1 không phải số nguyên tố.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:2",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "EASY",
+   "content": "ƯCLN(12, 18) bằng bao nhiêu?",
+   "options": [
+    {
+     "content": "6",
+     "isCorrect": true
+    },
+    {
+     "content": "3",
+     "isCorrect": false
+    },
+    {
+     "content": "36",
+     "isCorrect": false
+    },
+    {
+     "content": "2",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "12 = 2²·3, 18 = 2·3², ƯCLN = 2·3 = 6.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:3",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "EASY",
+   "content": "Phân số 15/20 rút gọn đến tối giản là?",
+   "options": [
+    {
+     "content": "3/4",
+     "isCorrect": true
+    },
+    {
+     "content": "5/4",
+     "isCorrect": false
+    },
+    {
+     "content": "3/5",
+     "isCorrect": false
+    },
+    {
+     "content": "1/4",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Chia cả tử và mẫu cho ƯCLN(15, 20) = 5.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:4",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "MEDIUM",
+   "content": "BCNN(4, 6) bằng bao nhiêu?",
+   "options": [
+    {
+     "content": "12",
+     "isCorrect": true
+    },
+    {
+     "content": "24",
+     "isCorrect": false
+    },
+    {
+     "content": "2",
+     "isCorrect": false
+    },
+    {
+     "content": "10",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "4 = 2², 6 = 2·3, BCNN = 2²·3 = 12.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:5",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "MEDIUM",
+   "content": "Kết quả của (−7) + 12 là?",
+   "options": [
+    {
+     "content": "5",
+     "isCorrect": true
+    },
+    {
+     "content": "−5",
+     "isCorrect": false
+    },
+    {
+     "content": "19",
+     "isCorrect": false
+    },
+    {
+     "content": "−19",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hai số khác dấu: 12 − 7 = 5, mang dấu của 12.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:6",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "MEDIUM",
+   "content": "1/2 + 1/3 bằng?",
+   "options": [
+    {
+     "content": "5/6",
+     "isCorrect": true
+    },
+    {
+     "content": "2/5",
+     "isCorrect": false
+    },
+    {
+     "content": "1/5",
+     "isCorrect": false
+    },
+    {
+     "content": "2/6",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Quy đồng mẫu 6: 3/6 + 2/6 = 5/6.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:7",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "HARD",
+   "content": "Giá trị của biểu thức 20 − 4 · 3 + 2 là?",
+   "options": [
+    {
+     "content": "10",
+     "isCorrect": true
+    },
+    {
+     "content": "50",
+     "isCorrect": false
+    },
+    {
+     "content": "6",
+     "isCorrect": false
+    },
+    {
+     "content": "14",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Nhân trước: 4·3 = 12; rồi trừ, cộng từ trái sang phải: 20 − 12 + 2 = 10.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:8",
+   "topic": "Lớp 6",
+   "lesson": "Số tự nhiên, phân số và số nguyên",
+   "difficulty": "HARD",
+   "content": "Từ 1 đến 50 có bao nhiêu số chia hết cho cả 2 và 5?",
+   "options": [
+    {
+     "content": "5",
+     "isCorrect": true
+    },
+    {
+     "content": "10",
+     "isCorrect": false
+    },
+    {
+     "content": "4",
+     "isCorrect": false
+    },
+    {
+     "content": "25",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Số chia hết cho cả 2 và 5 tận cùng là 0: 10, 20, 30, 40, 50.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:9",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "EASY",
+   "content": "Số nào sau đây là số hữu tỉ âm?",
+   "options": [
+    {
+     "content": "−3/4",
+     "isCorrect": true
+    },
+    {
+     "content": "0",
+     "isCorrect": false
+    },
+    {
+     "content": "2/5",
+     "isCorrect": false
+    },
+    {
+     "content": "1,5",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "−3/4 nhỏ hơn 0; số 0 không âm cũng không dương.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:10",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "EASY",
+   "content": "Tổng ba góc trong một tam giác bằng?",
+   "options": [
+    {
+     "content": "180°",
+     "isCorrect": true
+    },
+    {
+     "content": "90°",
+     "isCorrect": false
+    },
+    {
+     "content": "360°",
+     "isCorrect": false
+    },
+    {
+     "content": "270°",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:11",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "EASY",
+   "content": "Từ tỉ lệ thức a/b = c/d (b, d ≠ 0) suy ra đẳng thức nào?",
+   "options": [
+    {
+     "content": "a·d = b·c",
+     "isCorrect": true
+    },
+    {
+     "content": "a·c = b·d",
+     "isCorrect": false
+    },
+    {
+     "content": "a + d = b + c",
+     "isCorrect": false
+    },
+    {
+     "content": "a·b = c·d",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Trong tỉ lệ thức, tích ngoại tỉ bằng tích trung tỉ.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:12",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "MEDIUM",
+   "content": "Tìm x biết x/4 = 3/6.",
+   "options": [
+    {
+     "content": "2",
+     "isCorrect": true
+    },
+    {
+     "content": "8",
+     "isCorrect": false
+    },
+    {
+     "content": "1/2",
+     "isCorrect": false
+    },
+    {
+     "content": "4,5",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "x = 4·3/6 = 2.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:13",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "MEDIUM",
+   "content": "Tam giác ABC có góc A = 60°, góc B = 70°. Góc C bằng?",
+   "options": [
+    {
+     "content": "50°",
+     "isCorrect": true
+    },
+    {
+     "content": "60°",
+     "isCorrect": false
+    },
+    {
+     "content": "70°",
+     "isCorrect": false
+    },
+    {
+     "content": "130°",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "C = 180° − 60° − 70° = 50°.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:14",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "MEDIUM",
+   "content": "(2/3)² bằng?",
+   "options": [
+    {
+     "content": "4/9",
+     "isCorrect": true
+    },
+    {
+     "content": "4/6",
+     "isCorrect": false
+    },
+    {
+     "content": "2/9",
+     "isCorrect": false
+    },
+    {
+     "content": "4/3",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Bình phương cả tử và mẫu: 2²/3² = 4/9.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:15",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "HARD",
+   "content": "Hai đại lượng x và y tỉ lệ thuận, khi x = 2 thì y = 6. Khi x = 5 thì y bằng?",
+   "options": [
+    {
+     "content": "15",
+     "isCorrect": true
+    },
+    {
+     "content": "10",
+     "isCorrect": false
+    },
+    {
+     "content": "30",
+     "isCorrect": false
+    },
+    {
+     "content": "2,4",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "y = k·x với k = 6/2 = 3, nên y = 3·5 = 15.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:16",
+   "topic": "Lớp 7",
+   "lesson": "Số hữu tỉ, tỉ lệ thức và tam giác",
+   "difficulty": "HARD",
+   "content": "Hai đại lượng x và y tỉ lệ nghịch, khi x = 3 thì y = 8. Khi x = 6 thì y bằng?",
+   "options": [
+    {
+     "content": "4",
+     "isCorrect": true
+    },
+    {
+     "content": "16",
+     "isCorrect": false
+    },
+    {
+     "content": "2",
+     "isCorrect": false
+    },
+    {
+     "content": "12",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "x·y = 3·8 = 24, nên y = 24/6 = 4.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:17",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "EASY",
+   "content": "(a + b)² bằng?",
+   "options": [
+    {
+     "content": "a² + 2ab + b²",
+     "isCorrect": true
+    },
+    {
+     "content": "a² + b²",
+     "isCorrect": false
+    },
+    {
+     "content": "a² + ab + b²",
+     "isCorrect": false
+    },
+    {
+     "content": "a² − 2ab + b²",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:18",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "EASY",
+   "content": "a² − b² bằng?",
+   "options": [
+    {
+     "content": "(a − b)(a + b)",
+     "isCorrect": true
+    },
+    {
+     "content": "(a − b)²",
+     "isCorrect": false
+    },
+    {
+     "content": "(a + b)²",
+     "isCorrect": false
+    },
+    {
+     "content": "a(a − b)",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:19",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "EASY",
+   "content": "Tam giác vuông có hai cạnh góc vuông dài 3 cm và 4 cm. Cạnh huyền dài bao nhiêu?",
+   "options": [
+    {
+     "content": "5 cm",
+     "isCorrect": true
+    },
+    {
+     "content": "7 cm",
+     "isCorrect": false
+    },
+    {
+     "content": "25 cm",
+     "isCorrect": false
+    },
+    {
+     "content": "6 cm",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Cạnh huyền = √(3² + 4²) = √25 = 5 cm.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:20",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "MEDIUM",
+   "content": "Khai triển (x − 3)².",
+   "options": [
+    {
+     "content": "x² − 6x + 9",
+     "isCorrect": true
+    },
+    {
+     "content": "x² − 9",
+     "isCorrect": false
+    },
+    {
+     "content": "x² + 6x + 9",
+     "isCorrect": false
+    },
+    {
+     "content": "x² − 3x + 9",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "(a − b)² = a² − 2ab + b² với a = x, b = 3.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:21",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "MEDIUM",
+   "content": "Phân tích x² − 16 thành nhân tử.",
+   "options": [
+    {
+     "content": "(x − 4)(x + 4)",
+     "isCorrect": true
+    },
+    {
+     "content": "(x − 4)²",
+     "isCorrect": false
+    },
+    {
+     "content": "(x − 8)(x + 8)",
+     "isCorrect": false
+    },
+    {
+     "content": "x(x − 16)",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "x² − 16 = x² − 4².",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:22",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "MEDIUM",
+   "content": "Bộ ba độ dài nào là ba cạnh của một tam giác vuông?",
+   "options": [
+    {
+     "content": "6, 8, 10",
+     "isCorrect": true
+    },
+    {
+     "content": "4, 5, 6",
+     "isCorrect": false
+    },
+    {
+     "content": "2, 3, 4",
+     "isCorrect": false
+    },
+    {
+     "content": "5, 6, 7",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "6² + 8² = 100 = 10², theo định lí Pythagore đảo.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:23",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "HARD",
+   "content": "Tính nhanh 101² − 99².",
+   "options": [
+    {
+     "content": "400",
+     "isCorrect": true
+    },
+    {
+     "content": "200",
+     "isCorrect": false
+    },
+    {
+     "content": "4",
+     "isCorrect": false
+    },
+    {
+     "content": "2",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "(101 − 99)(101 + 99) = 2·200 = 400.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:24",
+   "topic": "Lớp 8",
+   "lesson": "Hằng đẳng thức đáng nhớ và định lí Pythagore",
+   "difficulty": "HARD",
+   "content": "(a + b)³ bằng?",
+   "options": [
+    {
+     "content": "a³ + 3a²b + 3ab² + b³",
+     "isCorrect": true
+    },
+    {
+     "content": "a³ + b³",
+     "isCorrect": false
+    },
+    {
+     "content": "a³ + 3ab + b³",
+     "isCorrect": false
+    },
+    {
+     "content": "a³ + a²b + ab² + b³",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:25",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "EASY",
+   "content": "√49 bằng?",
+   "options": [
+    {
+     "content": "7",
+     "isCorrect": true
+    },
+    {
+     "content": "−7",
+     "isCorrect": false
+    },
+    {
+     "content": "49",
+     "isCorrect": false
+    },
+    {
+     "content": "24,5",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Căn bậc hai số học của 49 là 7 vì 7² = 49 và 7 ≥ 0.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:26",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "EASY",
+   "content": "Hàm số nào là hàm số bậc nhất?",
+   "options": [
+    {
+     "content": "y = 2x + 1",
+     "isCorrect": true
+    },
+    {
+     "content": "y = x² + 1",
+     "isCorrect": false
+    },
+    {
+     "content": "y = 1/x",
+     "isCorrect": false
+    },
+    {
+     "content": "y = √x",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hàm số bậc nhất có dạng y = ax + b với a ≠ 0.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:27",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "EASY",
+   "content": "Phương trình x² = 9 có nghiệm là?",
+   "options": [
+    {
+     "content": "x = 3 hoặc x = −3",
+     "isCorrect": true
+    },
+    {
+     "content": "x = 3",
+     "isCorrect": false
+    },
+    {
+     "content": "x = 9",
+     "isCorrect": false
+    },
+    {
+     "content": "Vô nghiệm",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "3² = 9 và (−3)² = 9.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:28",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "MEDIUM",
+   "content": "Hệ số góc của đường thẳng y = −3x + 5 là?",
+   "options": [
+    {
+     "content": "−3",
+     "isCorrect": true
+    },
+    {
+     "content": "5",
+     "isCorrect": false
+    },
+    {
+     "content": "3",
+     "isCorrect": false
+    },
+    {
+     "content": "−5",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Với y = ax + b, hệ số góc là a.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:29",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "MEDIUM",
+   "content": "Biệt thức Δ của phương trình x² − 5x + 6 = 0 bằng?",
+   "options": [
+    {
+     "content": "1",
+     "isCorrect": true
+    },
+    {
+     "content": "49",
+     "isCorrect": false
+    },
+    {
+     "content": "−1",
+     "isCorrect": false
+    },
+    {
+     "content": "11",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Δ = b² − 4ac = 25 − 24 = 1.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:30",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "MEDIUM",
+   "content": "√12 rút gọn được kết quả nào?",
+   "options": [
+    {
+     "content": "2√3",
+     "isCorrect": true
+    },
+    {
+     "content": "3√2",
+     "isCorrect": false
+    },
+    {
+     "content": "4√3",
+     "isCorrect": false
+    },
+    {
+     "content": "6",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "√12 = √(4·3) = 2√3.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:31",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "HARD",
+   "content": "Phương trình x² − 5x + 6 = 0 có hai nghiệm là?",
+   "options": [
+    {
+     "content": "2 và 3",
+     "isCorrect": true
+    },
+    {
+     "content": "−2 và −3",
+     "isCorrect": false
+    },
+    {
+     "content": "1 và 6",
+     "isCorrect": false
+    },
+    {
+     "content": "−1 và −6",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Δ = 1, x = (5 ± 1)/2 nên x = 3 hoặc x = 2.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "toan-thcs:32",
+   "topic": "Lớp 9",
+   "lesson": "Căn bậc hai, hàm số bậc nhất và phương trình bậc hai",
+   "difficulty": "HARD",
+   "content": "Phương trình x² + 2x + m = 0 có nghiệm kép khi m bằng?",
+   "options": [
+    {
+     "content": "1",
+     "isCorrect": true
+    },
+    {
+     "content": "−1",
+     "isCorrect": false
+    },
+    {
+     "content": "2",
+     "isCorrect": false
+    },
+    {
+     "content": "4",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Δ = 4 − 4m = 0 khi m = 1.",
+   "source": "Giảng viên"
+  }
+ ],
+ "blueprints": [
+  {
+   "title": "Ôn nhanh: Toán THCS (lớp 6–9)",
+   "durationSec": 1200,
+   "rules": [
+    {
+     "topic": "Lớp 6",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 6",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 6",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "HARD",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "exams": []
+}

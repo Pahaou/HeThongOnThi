@@ -53,11 +53,6 @@ export class OllamaAiClient implements AiClient {
   }
 
   async completeJson(req: AiRequest, schema: z.ZodType) {
-    if (req.pdfBase64) {
-      throw new AiUnavailableError(
-        'AI chạy trên máy chưa đọc được PDF: hãy chọn bài học hoặc dán nội dung',
-      );
-    }
     // `format` ép model trả JSON theo schema (tạo từ chính schema Zod)
     const res = await this.complete(req, z.toJSONSchema(schema));
     try {
@@ -130,6 +125,12 @@ export class OllamaAiClient implements AiClient {
     req: AiRequest,
     format?: object,
   ): Promise<{ text: string; usage: AiUsageInfo }> {
+    // Ollama không nhận PDF: báo lỗi thay vì lặng lẽ bỏ tài liệu
+    if (req.pdfBase64) {
+      throw new AiUnavailableError(
+        'AI chạy trên máy chưa đọc được PDF: hãy dùng file .txt/.md, chọn bài học hoặc dán nội dung',
+      );
+    }
     // Model nhỏ đôi khi lặp chữ không dừng: chặn số token thay vì chờ tới hết giờ
     const maxTokens = Math.min(req.maxTokens, req.tier === 'main' ? 6000 : 800);
     const res = await this.post(

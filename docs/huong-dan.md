@@ -19,7 +19,7 @@ Khách mở trang chủ `/` thấy phần giới thiệu, kèm nút **Đăng ký
 Trang **Đăng ký** chỉ tạo tài khoản học viên, đăng ký xong dùng ngay. Giảng viên không tự đăng ký được: quản trị viên cấp tài khoản rồi gửi email và mật khẩu cho giảng viên (xem mục [Quản trị](#quản-trị)). Vai trò không đổi được.
 
 ### Tìm và ghi danh khóa học
-Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đăng nhập) liệt kê các khóa đã xuất bản. Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.
+Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đăng nhập) liệt kê các khóa đã xuất bản, chia thành hai mục **Trung học phổ thông** và **Trung học cơ sở** (khóa không thuộc cấp nào nằm ở mục **Khóa học khác** cuối trang). Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.
 
 ![Danh mục khóa học](img/hv-danh-muc.png)
 
@@ -89,7 +89,7 @@ Nộp đề thi thử xong, bấm **Phân tích bằng AI** để có nhận xé
 Menu **Soạn khóa học** chứa các khóa của bạn; bạn không thấy hay sửa được khóa của giảng viên khác. Giảng viên vẫn ghi danh và ôn tập khóa của người khác như học viên, nhưng không có menu **Kỳ thi**: thi chính thức chỉ dành cho học viên, nên email giảng viên không thêm được làm thí sinh.
 
 ### Soạn khóa học
-Tạo khóa, sửa thông tin chung, thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. Khóa chỉ hiện với học viên khi đã xuất bản. **Chuyển về nháp** để ẩn khóa.
+Tạo khóa, sửa thông tin chung (trong đó **Cấp học**: THCS, THPT hoặc khóa khác, quyết định khóa nằm ở mục nào trên trang Khóa học), thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. **✦ AI soạn nháp** (cạnh tab Nội dung): nhập tiêu đề bài, thêm yêu cầu hoặc tài liệu tham khảo (PDF, .txt, .md) nếu muốn, AI viết nháp nội dung bài vào ô Nội dung; nháp chưa được lưu, đọc và sửa xong mới bấm **Lưu bài học** (mặc định 10 lượt/24 giờ, đổi bằng `AI_LIMIT_DRAFT_LESSON`). Khóa chỉ hiện với học viên khi đã xuất bản. **Chuyển về nháp** để ẩn khóa.
 
 ![Soạn khóa học](img/gv-soan-khoa-hoc.png)
 

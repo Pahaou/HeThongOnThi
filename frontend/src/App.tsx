@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
+import { SignupPopup } from './components/SignupPopup'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
 import { CatalogPage } from './pages/CatalogPage'
@@ -27,6 +28,9 @@ import {
 } from 'lucide-react'
 import { initials, ROLE_LABEL, type User } from './lib/api'
 import { SiteLogo } from './components/Logo'
+import { CoursesMenu } from './components/CoursesMenu'
+import { SiteFooter } from './components/SiteFooter'
+import { isAuthPage } from './lib/routes'
 import { SiteProvider } from './site/SiteProvider'
 
 // Trang ngoài luồng xem khóa học tải khi cần, để gói JS ban đầu nhỏ
@@ -111,8 +115,7 @@ const WrongNotebookPage = lazy(() =>
 
 // Trang đăng nhập/đăng ký tự vẽ bố cục toàn màn hình, không dùng header/khung chung
 function useFullScreenPage() {
-  const { pathname } = useLocation()
-  return pathname === '/login' || pathname === '/register'
+  return isAuthPage(useLocation().pathname)
 }
 
 function Main({ children }: { children: ReactNode }) {
@@ -168,7 +171,11 @@ function Header() {
       </button>
       <nav id="main-nav" className={open ? 'open' : undefined}>
         {/* Admin chỉ quản lý người dùng, khóa học và lộ trình nên không có menu học tập */}
-        {!isAdmin && <NavItem to="/courses" end icon={BookOpen} color="#0ea5e9" label="Khóa học" />}
+        {!isAdmin && (
+          <CoursesMenu>
+            <NavItem to="/courses" end icon={BookOpen} color="#0ea5e9" label="Khóa học" />
+          </CoursesMenu>
+        )}
         {!isAdmin && <NavItem to="/paths" icon={RouteIcon} color="#14b8a6" label="Lộ trình" />}
         {/* Nhóm phụ thuộc đăng nhập: chỉ vẽ khi đã biết phiên, ở mép phải, để link cố định không bị đẩy đi */}
         {!loading && (
@@ -450,9 +457,11 @@ function App() {
             </Routes>
           </Suspense>
         </Main>
+        <SiteFooter />
         <Suspense fallback={null}>
           <AiChatWidget />
         </Suspense>
+        <SignupPopup />
         </SiteProvider>
       </AuthProvider>
     </BrowserRouter>

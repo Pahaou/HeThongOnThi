@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -10,7 +11,9 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
+import { CourseLevel } from '../../generated/prisma/client';
 
 export class CreateCourseDto {
   @IsString()
@@ -26,6 +29,10 @@ export class CreateCourseDto {
   @IsOptional()
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   thumbnailUrl?: string;
+
+  @IsOptional()
+  @IsEnum(CourseLevel)
+  level?: CourseLevel;
 
   /** Chỉ admin gửi: giảng viên phụ trách, khóa đứng tên người này. */
   @IsOptional()
@@ -73,6 +80,11 @@ export class UpdateCourseDto {
   @IsOptional()
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   thumbnailUrl?: string | null;
+
+  /** null = khóa khác, không thuộc cấp học nào */
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsEnum(CourseLevel)
+  level?: CourseLevel | null;
 
   @IsOptional()
   @IsBoolean()
