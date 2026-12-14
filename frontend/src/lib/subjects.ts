@@ -1,6 +1,7 @@
 import {
   Atom,
   BookOpen,
+  Calculator,
   Code2,
   Dna,
   FlaskConical,
@@ -8,6 +9,7 @@ import {
   Landmark,
   Languages,
   Network,
+  PenLine,
   Scale,
   type LucideIcon,
 } from 'lucide-react'
@@ -29,6 +31,9 @@ const BY_SLUG: Record<string, Subject> = {
   'vat-ly-thpt': { color: 'var(--subject-physics)', icon: Atom, label: 'Vật lý' },
   'hoa-hoc-thpt': { color: 'var(--subject-chemistry)', icon: FlaskConical, label: 'Hóa học' },
   'nhap-mon-khoa-hoc-may-tinh': { color: 'var(--subject-cs)', icon: Code2, label: 'Khoa học máy tính' },
+  'toan-thcs': { color: 'var(--subject-math)', icon: Calculator, label: 'Toán' },
+  'ngu-van-thcs': { color: 'var(--subject-literature)', icon: PenLine, label: 'Ngữ văn' },
+  'tieng-anh-thcs': { color: 'var(--subject-english)', icon: Languages, label: 'Tiếng Anh' },
   'tieng-trung': { color: 'var(--subject-history)', icon: Languages, label: 'Tiếng Trung' },
   'nhap-mon-lap-trinh-web': { color: 'var(--subject-cs)', icon: Code2, label: 'Lập trình Web' },
   'javascript-co-ban': { color: 'var(--subject-chemistry)', icon: Code2, label: 'JavaScript' },
@@ -42,6 +47,9 @@ const FALLBACK = [
   'var(--subject-history)',
   'var(--subject-english)',
 ]
+
+/** Tên môn ngắn ("Hóa học") nếu biết môn của khóa, không thì tên khóa đầy đủ */
+export const subjectName = (slug: string, title: string) => BY_SLUG[slug]?.label ?? title
 
 /** Màu và biểu tượng của khóa: theo môn nếu biết, không thì chọn ổn định theo slug. */
 export function subjectOf(slug: string): Subject {

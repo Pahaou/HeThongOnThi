@@ -6,6 +6,7 @@ import { api } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
 import type { ManagePathRow } from '../../lib/courses'
 import { ArrowRight, EyeOff, Library, Map, Plus, Rocket, Trash } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 export function ManagePathsPage() {
   const { user } = useAuth()
@@ -58,7 +59,7 @@ export function ManagePathsPage() {
   }
 
   async function remove(p: ManagePathRow) {
-    if (!window.confirm(`Xóa lộ trình "${p.title}"? Các khóa học trong lộ trình vẫn giữ nguyên.`)) return
+    if (!await askConfirm(`Xóa lộ trình "${p.title}"? Các khóa học trong lộ trình vẫn giữ nguyên.`)) return
     setError(null)
     setBusy(p.id)
     try {

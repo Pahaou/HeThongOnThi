@@ -6,6 +6,7 @@ import type { CourseDetail } from '../lib/courses'
 import type { Attempt, PracticeOptions } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS, type Difficulty, type QuestionType } from '../lib/questions'
 import { ArrowLeft, Eye, Play, Sparkles, Trash } from 'lucide-react'
+import { askConfirm } from '../lib/dialog'
 
 interface SetSummary {
   id: string
@@ -204,8 +205,8 @@ export function PersonalSetsPage() {
               </button>
               <button
                 className="link danger small"
-                onClick={() => {
-                  if (!confirm(`Xóa bộ "${s.title}"?`)) return
+                onClick={async () => {
+                  if (!await askConfirm(`Xóa bộ "${s.title}"?`)) return
                   void run(
                     () => api(`/ai/personal-sets/${s.id}`, { method: 'DELETE' }),
                     async () => {

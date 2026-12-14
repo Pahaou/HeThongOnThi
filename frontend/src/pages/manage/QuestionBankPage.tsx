@@ -18,6 +18,7 @@ import { AiGeneratePanel } from './AiGeneratePanel'
 import { ImportPanel } from './ImportPanel'
 import { QuestionForm } from './QuestionForm'
 import { ArrowLeft, Ban, Check, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, FileSpreadsheet, ListChecks, Pencil, Plus, Search, Sparkles, Trash, TriangleAlert } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 export function QuestionBankPage() {
   const { id: courseId = '' } = useParams()
@@ -117,7 +118,7 @@ export function QuestionBankPage() {
   }
 
   async function deleteTopic(t: Topic) {
-    if (!confirm(`Xóa chủ đề "${t.name}"?`)) return
+    if (!await askConfirm(`Xóa chủ đề "${t.name}"?`)) return
     try {
       await api(`/manage/topics/${t.id}`, { method: 'DELETE' })
       if (topicId === t.id) setFilter('topic', '')
@@ -179,7 +180,7 @@ export function QuestionBankPage() {
   }
 
   async function bulk(action: 'APPROVE' | 'REJECT') {
-    if (action === 'REJECT' && !confirm(`Loại ${selected.size} câu (chuyển vào lưu trữ)?`)) return
+    if (action === 'REJECT' && !await askConfirm(`Loại ${selected.size} câu (chuyển vào lưu trữ)?`)) return
     setBulkBusy(true)
     setError(null)
     setNotice(null)
@@ -249,7 +250,7 @@ export function QuestionBankPage() {
   }
 
   async function deleteQuestion(question: Question) {
-    if (!confirm('Xóa câu hỏi này?')) return
+    if (!await askConfirm('Xóa câu hỏi này?')) return
     try {
       await api(`/manage/questions/${question.id}`, { method: 'DELETE' })
       await reloadAll()

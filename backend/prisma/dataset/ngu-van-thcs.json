@@ -1,0 +1,993 @@
+{
+ "slug": "ngu-van-thcs",
+ "title": "Ngữ văn THCS (lớp 6–9)",
+ "description": "Ôn tiếng Việt và văn học cấp 2 theo từng lớp: từ loại, biện pháp tu từ, kiểu câu, thể thơ và tác phẩm tiêu biểu.",
+ "level": "THCS",
+ "chapters": [
+  {
+   "title": "Lớp 6",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+     "content": "## 1. Cấu tạo từ\n- **Từ đơn:** chỉ có một tiếng: nhà, cây, học.\n- **Từ phức:** có hai tiếng trở lên, gồm:\n  - **Từ ghép:** các tiếng có quan hệ về nghĩa: bàn ghế, nhà cửa, học sinh.\n  - **Từ láy:** các tiếng lặp lại âm hoặc vần: lấp lánh, xinh xắn, lom khom, lênh khênh.\n\n## 2. Biện pháp so sánh\n- Đối chiếu sự vật này với sự vật khác có nét tương đồng, thường có từ **như, giống như, tựa, bao nhiêu… bấy nhiêu**.\n- Ví dụ: \"Trẻ em **như** búp trên cành\", \"Mặt trời đỏ **như** quả cầu lửa\".\n\n## 3. Biện pháp nhân hóa\n- Gán cho sự vật đặc điểm, hoạt động của con người: \"Ông trời mặc áo giáp đen ra trận\".\n\n## 4. Truyện dân gian và phương thức biểu đạt\n- **Truyền thuyết** kể về nhân vật, sự kiện lịch sử có yếu tố kì ảo: *Thánh Gióng*.\n- **Tự sự** là kể lại chuỗi sự việc có nhân vật, diễn biến từ đầu đến cuối.",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 7",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+     "content": "## 1. Phó từ\n- Phó từ đi kèm động từ, tính từ để bổ sung ý nghĩa:\n  - Thời gian: **đã, đang, sẽ** (\"Em **đã** làm xong bài tập\").\n  - Mức độ: **rất, khá, lắm** (\"Lan **rất** chăm chỉ\").\n  - Phủ định: **không, chưa, chẳng**.\n\n## 2. Nói quá và nói giảm nói tránh\n- **Nói quá** phóng đại quy mô, tính chất sự vật để nhấn mạnh: \"Lỗ mũi mười tám gánh lông\".\n- **Nói giảm nói tránh** dùng cách diễn đạt tế nhị để tránh cảm giác đau buồn: \"Bác **đã đi** rồi sao, Bác ơi!\" (Tố Hữu).\n\n## 3. Từ Hán Việt\n- Từ mượn tiếng Hán, đọc theo âm Việt: **giang sơn** (sông núi), quốc gia, phụ mẫu.\n\n## 4. Tục ngữ và văn nghị luận\n- \"Có công mài sắt, có ngày nên kim\": kiên trì, nhẫn nại thì sẽ thành công.\n- \"Uống nước nhớ nguồn\": lòng biết ơn.\n- **Văn nghị luận** thuyết phục người đọc bằng **lí lẽ và bằng chứng**.",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 8",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Các kiểu câu và thơ Đường luật",
+     "content": "## 1. Kiểu câu chia theo mục đích nói\n- **Câu nghi vấn:** dùng để hỏi, cuối câu có dấu chấm hỏi: \"Bạn đã ăn cơm chưa?\"\n- **Câu cầu khiến:** ra lệnh, yêu cầu, đề nghị: \"**Hãy** đóng cửa lại!\"\n- **Câu cảm thán:** bộc lộ cảm xúc: \"**Ôi**, cảnh đẹp **quá**!\"\n- **Câu trần thuật:** kể, tả, thông báo, nhận định.\n- **Câu phủ định** có từ phủ định: \"Tôi **không** đi chơi.\"\n- **Câu hỏi tu từ:** hình thức là câu hỏi nhưng dùng để khẳng định, bộc lộ cảm xúc: \"Ai mà chẳng muốn được khen?\" (nghĩa là ai cũng muốn).\n\n## 2. Thơ Đường luật\n- **Thất ngôn bát cú:** 8 câu, mỗi câu 7 chữ; bố cục **đề – thực – luận – kết**.\n- **Thất ngôn tứ tuyệt:** 4 câu, mỗi câu 7 chữ; bố cục thường là **khai – thừa – chuyển – hợp**.",
+     "durationSec": 600
+    }
+   ]
+  },
+  {
+   "title": "Lớp 9",
+   "lessons": [
+    {
+     "type": "READING",
+     "title": "Thành phần biệt lập và Truyện Kiều",
+     "content": "## 1. Thành phần biệt lập\nKhông tham gia diễn đạt nghĩa sự việc của câu:\n- **Tình thái:** thể hiện cách nhìn của người nói: **chắc chắn, có lẽ, hình như**.\n- **Cảm thán:** bộc lộ tâm lí: **ôi, chao ôi, trời ơi**.\n- **Gọi – đáp:** tạo lập hoặc duy trì cuộc thoại: **này, thưa, vâng**.\n- **Phụ chú:** bổ sung chi tiết, thường đặt giữa hai dấu gạch ngang, hai dấu phẩy hoặc trong ngoặc đơn: \"Lan **– bạn thân của tôi –** học rất giỏi.\"\n\n## 2. Truyện Kiều (Nguyễn Du)\n- Tác giả: **Nguyễn Du**; viết bằng chữ Nôm, thể thơ **lục bát**.\n- Nghệ thuật tả người theo **bút pháp ước lệ tượng trưng**: \"Làn thu thủy, nét xuân sơn\" (mắt trong như nước mùa thu, lông mày đẹp như dáng núi mùa xuân).\n\n## 3. Nghị luận về một hiện tượng đời sống\nNêu hiện tượng → phân tích nguyên nhân → tác hại hoặc ý nghĩa → đề xuất giải pháp.",
+     "durationSec": 600
+    }
+   ]
+  }
+ ],
+ "topics": [
+  "Lớp 6",
+  "Lớp 7",
+  "Lớp 8",
+  "Lớp 9"
+ ],
+ "questions": [
+  {
+   "ref": "ngu-van-thcs:1",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "EASY",
+   "content": "Từ nào là từ đơn?",
+   "options": [
+    {
+     "content": "nhà",
+     "isCorrect": true
+    },
+    {
+     "content": "nhà cửa",
+     "isCorrect": false
+    },
+    {
+     "content": "xinh xắn",
+     "isCorrect": false
+    },
+    {
+     "content": "học sinh",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Từ đơn chỉ gồm một tiếng.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:2",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "EASY",
+   "content": "Từ \"lấp lánh\" thuộc loại từ nào?",
+   "options": [
+    {
+     "content": "Từ láy",
+     "isCorrect": true
+    },
+    {
+     "content": "Từ đơn",
+     "isCorrect": false
+    },
+    {
+     "content": "Từ ghép",
+     "isCorrect": false
+    },
+    {
+     "content": "Thành ngữ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hai tiếng lặp lại âm đầu \"l\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:3",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "EASY",
+   "content": "Câu \"Mặt trời đỏ như quả cầu lửa\" dùng biện pháp tu từ nào?",
+   "options": [
+    {
+     "content": "So sánh",
+     "isCorrect": true
+    },
+    {
+     "content": "Nhân hóa",
+     "isCorrect": false
+    },
+    {
+     "content": "Ẩn dụ",
+     "isCorrect": false
+    },
+    {
+     "content": "Hoán dụ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Có từ so sánh \"như\" đối chiếu mặt trời với quả cầu lửa.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:4",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "MEDIUM",
+   "content": "Từ nào là từ ghép?",
+   "options": [
+    {
+     "content": "bàn ghế",
+     "isCorrect": true
+    },
+    {
+     "content": "lom khom",
+     "isCorrect": false
+    },
+    {
+     "content": "ầm ầm",
+     "isCorrect": false
+    },
+    {
+     "content": "lênh khênh",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Hai tiếng \"bàn\", \"ghế\" đều có nghĩa và quan hệ về nghĩa.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:5",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "MEDIUM",
+   "content": "Trong câu \"Trẻ em như búp trên cành\", từ ngữ chỉ ý so sánh là?",
+   "options": [
+    {
+     "content": "như",
+     "isCorrect": true
+    },
+    {
+     "content": "trẻ em",
+     "isCorrect": false
+    },
+    {
+     "content": "búp",
+     "isCorrect": false
+    },
+    {
+     "content": "trên cành",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:6",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "MEDIUM",
+   "content": "Truyện \"Thánh Gióng\" thuộc thể loại nào?",
+   "options": [
+    {
+     "content": "Truyền thuyết",
+     "isCorrect": true
+    },
+    {
+     "content": "Cổ tích",
+     "isCorrect": false
+    },
+    {
+     "content": "Truyện ngụ ngôn",
+     "isCorrect": false
+    },
+    {
+     "content": "Truyện cười",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Truyện kể về nhân vật gắn với lịch sử chống giặc, có yếu tố kì ảo.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:7",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "HARD",
+   "content": "Câu nào sử dụng biện pháp nhân hóa?",
+   "options": [
+    {
+     "content": "Ông trời mặc áo giáp đen ra trận.",
+     "isCorrect": true
+    },
+    {
+     "content": "Mặt trăng tròn như cái đĩa.",
+     "isCorrect": false
+    },
+    {
+     "content": "Hoa nở rất đẹp.",
+     "isCorrect": false
+    },
+    {
+     "content": "Bạn ấy học rất giỏi.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Ông trời được gọi và hoạt động như con người (mặc áo giáp, ra trận).",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:8",
+   "topic": "Lớp 6",
+   "lesson": "Từ đơn, từ phức và biện pháp so sánh, nhân hóa",
+   "difficulty": "HARD",
+   "content": "Văn bản kể lại một chuỗi sự việc có nhân vật, diễn biến từ đầu đến cuối dùng phương thức biểu đạt chính nào?",
+   "options": [
+    {
+     "content": "Tự sự",
+     "isCorrect": true
+    },
+    {
+     "content": "Miêu tả",
+     "isCorrect": false
+    },
+    {
+     "content": "Biểu cảm",
+     "isCorrect": false
+    },
+    {
+     "content": "Nghị luận",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:9",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "EASY",
+   "content": "Từ \"đã\" trong câu \"Em đã làm xong bài tập\" thuộc từ loại nào?",
+   "options": [
+    {
+     "content": "Phó từ",
+     "isCorrect": true
+    },
+    {
+     "content": "Danh từ",
+     "isCorrect": false
+    },
+    {
+     "content": "Tính từ",
+     "isCorrect": false
+    },
+    {
+     "content": "Quan hệ từ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Đã\" đi kèm động từ \"làm\", chỉ thời gian.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:10",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "EASY",
+   "content": "Câu \"Lỗ mũi mười tám gánh lông\" dùng biện pháp tu từ nào?",
+   "options": [
+    {
+     "content": "Nói quá",
+     "isCorrect": true
+    },
+    {
+     "content": "Nói giảm nói tránh",
+     "isCorrect": false
+    },
+    {
+     "content": "Điệp ngữ",
+     "isCorrect": false
+    },
+    {
+     "content": "Liệt kê",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Phóng đại số lông mũi để gây cười, nhấn mạnh.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:11",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "EASY",
+   "content": "Tục ngữ \"Có công mài sắt, có ngày nên kim\" khuyên con người điều gì?",
+   "options": [
+    {
+     "content": "Kiên trì, nhẫn nại thì sẽ thành công",
+     "isCorrect": true
+    },
+    {
+     "content": "Phải biết tiết kiệm",
+     "isCorrect": false
+    },
+    {
+     "content": "Nên học nghề rèn sắt",
+     "isCorrect": false
+    },
+    {
+     "content": "Nên sống hòa thuận với hàng xóm",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:12",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "MEDIUM",
+   "content": "Văn bản nghị luận chủ yếu dùng gì để thuyết phục người đọc?",
+   "options": [
+    {
+     "content": "Lí lẽ và bằng chứng",
+     "isCorrect": true
+    },
+    {
+     "content": "Lời kể về nhân vật",
+     "isCorrect": false
+    },
+    {
+     "content": "Hình ảnh miêu tả",
+     "isCorrect": false
+    },
+    {
+     "content": "Vần và nhịp của câu thơ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:13",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "MEDIUM",
+   "content": "Câu nào dùng biện pháp nói giảm nói tránh?",
+   "options": [
+    {
+     "content": "Bác đã đi rồi sao, Bác ơi!",
+     "isCorrect": true
+    },
+    {
+     "content": "Trời mưa to quá.",
+     "isCorrect": false
+    },
+    {
+     "content": "Em rất thích đọc sách.",
+     "isCorrect": false
+    },
+    {
+     "content": "Anh ấy chạy nhanh như gió.",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Đã đi\" thay cho \"đã mất\" để giảm cảm giác đau buồn.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:14",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "MEDIUM",
+   "content": "Từ nào là từ Hán Việt?",
+   "options": [
+    {
+     "content": "giang sơn",
+     "isCorrect": true
+    },
+    {
+     "content": "sông núi",
+     "isCorrect": false
+    },
+    {
+     "content": "nhà cửa",
+     "isCorrect": false
+    },
+    {
+     "content": "ruộng đồng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Giang\" là sông, \"sơn\" là núi (gốc Hán).",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:15",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "HARD",
+   "content": "Trong câu \"Lan rất chăm chỉ\", từ \"rất\" bổ sung ý nghĩa gì cho \"chăm chỉ\"?",
+   "options": [
+    {
+     "content": "Mức độ",
+     "isCorrect": true
+    },
+    {
+     "content": "Thời gian",
+     "isCorrect": false
+    },
+    {
+     "content": "Phủ định",
+     "isCorrect": false
+    },
+    {
+     "content": "Số lượng",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:16",
+   "topic": "Lớp 7",
+   "lesson": "Phó từ, biện pháp nói quá và văn bản nghị luận",
+   "difficulty": "HARD",
+   "content": "Tục ngữ \"Uống nước nhớ nguồn\" thể hiện truyền thống nào?",
+   "options": [
+    {
+     "content": "Biết ơn",
+     "isCorrect": true
+    },
+    {
+     "content": "Cần cù",
+     "isCorrect": false
+    },
+    {
+     "content": "Tiết kiệm",
+     "isCorrect": false
+    },
+    {
+     "content": "Hiếu học",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:17",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "EASY",
+   "content": "Câu \"Bạn đã ăn cơm chưa?\" là kiểu câu gì?",
+   "options": [
+    {
+     "content": "Câu nghi vấn",
+     "isCorrect": true
+    },
+    {
+     "content": "Câu cầu khiến",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu cảm thán",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu trần thuật",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:18",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "EASY",
+   "content": "Câu \"Hãy đóng cửa lại!\" là kiểu câu gì?",
+   "options": [
+    {
+     "content": "Câu cầu khiến",
+     "isCorrect": true
+    },
+    {
+     "content": "Câu nghi vấn",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu cảm thán",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu trần thuật",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Có từ \"hãy\", dùng để yêu cầu.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:19",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "EASY",
+   "content": "Thơ thất ngôn bát cú Đường luật có mấy câu, mỗi câu mấy chữ?",
+   "options": [
+    {
+     "content": "8 câu, mỗi câu 7 chữ",
+     "isCorrect": true
+    },
+    {
+     "content": "4 câu, mỗi câu 7 chữ",
+     "isCorrect": false
+    },
+    {
+     "content": "8 câu, mỗi câu 5 chữ",
+     "isCorrect": false
+    },
+    {
+     "content": "6 câu, mỗi câu 8 chữ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Thất ngôn\" là bảy chữ, \"bát cú\" là tám câu.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:20",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "MEDIUM",
+   "content": "Câu \"Ôi, cảnh đẹp quá!\" là kiểu câu gì?",
+   "options": [
+    {
+     "content": "Câu cảm thán",
+     "isCorrect": true
+    },
+    {
+     "content": "Câu nghi vấn",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu cầu khiến",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu trần thuật",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:21",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "MEDIUM",
+   "content": "Thơ tứ tuyệt có mấy câu?",
+   "options": [
+    {
+     "content": "4",
+     "isCorrect": true
+    },
+    {
+     "content": "8",
+     "isCorrect": false
+    },
+    {
+     "content": "6",
+     "isCorrect": false
+    },
+    {
+     "content": "2",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "\"Tứ\" là bốn.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:22",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "MEDIUM",
+   "content": "Câu \"Tôi không đi chơi.\" là câu gì?",
+   "options": [
+    {
+     "content": "Câu phủ định",
+     "isCorrect": true
+    },
+    {
+     "content": "Câu cảm thán",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu nghi vấn",
+     "isCorrect": false
+    },
+    {
+     "content": "Câu cầu khiến",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Có từ phủ định \"không\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:23",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "HARD",
+   "content": "Câu \"Ai mà chẳng muốn được khen?\" được dùng chủ yếu để làm gì?",
+   "options": [
+    {
+     "content": "Khẳng định ai cũng muốn được khen",
+     "isCorrect": true
+    },
+    {
+     "content": "Hỏi để biết thông tin",
+     "isCorrect": false
+    },
+    {
+     "content": "Ra lệnh cho người nghe",
+     "isCorrect": false
+    },
+    {
+     "content": "Bộc lộ sự sợ hãi",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Đây là câu hỏi tu từ, không cần câu trả lời.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:24",
+   "topic": "Lớp 8",
+   "lesson": "Các kiểu câu và thơ Đường luật",
+   "difficulty": "HARD",
+   "content": "Bài thơ thất ngôn bát cú Đường luật thường có bố cục nào?",
+   "options": [
+    {
+     "content": "Đề, thực, luận, kết",
+     "isCorrect": true
+    },
+    {
+     "content": "Mở bài, thân bài, kết bài",
+     "isCorrect": false
+    },
+    {
+     "content": "Khai, thừa, chuyển, hợp",
+     "isCorrect": false
+    },
+    {
+     "content": "Mở đầu, diễn biến, kết thúc",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Khai – thừa – chuyển – hợp là bố cục thường gặp của thơ tứ tuyệt.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:25",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "EASY",
+   "content": "\"Truyện Kiều\" là tác phẩm của ai?",
+   "options": [
+    {
+     "content": "Nguyễn Du",
+     "isCorrect": true
+    },
+    {
+     "content": "Nguyễn Trãi",
+     "isCorrect": false
+    },
+    {
+     "content": "Hồ Xuân Hương",
+     "isCorrect": false
+    },
+    {
+     "content": "Nguyễn Đình Chiểu",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:26",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "EASY",
+   "content": "\"Truyện Kiều\" được viết bằng thể thơ nào?",
+   "options": [
+    {
+     "content": "Lục bát",
+     "isCorrect": true
+    },
+    {
+     "content": "Song thất lục bát",
+     "isCorrect": false
+    },
+    {
+     "content": "Thất ngôn bát cú",
+     "isCorrect": false
+    },
+    {
+     "content": "Thơ tự do",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:27",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "EASY",
+   "content": "Trong câu \"Chắc chắn ngày mai trời sẽ mưa\", \"chắc chắn\" là thành phần gì?",
+   "options": [
+    {
+     "content": "Tình thái",
+     "isCorrect": true
+    },
+    {
+     "content": "Cảm thán",
+     "isCorrect": false
+    },
+    {
+     "content": "Gọi – đáp",
+     "isCorrect": false
+    },
+    {
+     "content": "Phụ chú",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Thể hiện độ tin cậy của người nói về sự việc.",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:28",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "MEDIUM",
+   "content": "Trong câu \"Ôi, hôm nay trời đẹp quá!\", từ \"Ôi\" là thành phần gì?",
+   "options": [
+    {
+     "content": "Cảm thán",
+     "isCorrect": true
+    },
+    {
+     "content": "Tình thái",
+     "isCorrect": false
+    },
+    {
+     "content": "Gọi – đáp",
+     "isCorrect": false
+    },
+    {
+     "content": "Phụ chú",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:29",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "MEDIUM",
+   "content": "Trong câu \"Lan – bạn thân của tôi – học rất giỏi\", phần đặt giữa hai dấu gạch ngang là thành phần gì?",
+   "options": [
+    {
+     "content": "Phụ chú",
+     "isCorrect": true
+    },
+    {
+     "content": "Tình thái",
+     "isCorrect": false
+    },
+    {
+     "content": "Cảm thán",
+     "isCorrect": false
+    },
+    {
+     "content": "Gọi – đáp",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Bổ sung thông tin cho \"Lan\".",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:30",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "MEDIUM",
+   "content": "Trong câu \"Này, bạn có đi học không?\", từ \"Này\" là thành phần gì?",
+   "options": [
+    {
+     "content": "Gọi – đáp",
+     "isCorrect": true
+    },
+    {
+     "content": "Cảm thán",
+     "isCorrect": false
+    },
+    {
+     "content": "Tình thái",
+     "isCorrect": false
+    },
+    {
+     "content": "Phụ chú",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:31",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "HARD",
+   "content": "Bài văn nghị luận về một hiện tượng đời sống cần có những nội dung nào?",
+   "options": [
+    {
+     "content": "Nêu hiện tượng, phân tích nguyên nhân, tác hại hoặc ý nghĩa và đề xuất giải pháp",
+     "isCorrect": true
+    },
+    {
+     "content": "Chỉ kể lại hiện tượng thật chi tiết",
+     "isCorrect": false
+    },
+    {
+     "content": "Chỉ nêu cảm xúc của người viết",
+     "isCorrect": false
+    },
+    {
+     "content": "Chỉ miêu tả ngoại hình nhân vật",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "Giảng viên"
+  },
+  {
+   "ref": "ngu-van-thcs:32",
+   "topic": "Lớp 9",
+   "lesson": "Thành phần biệt lập và Truyện Kiều",
+   "difficulty": "HARD",
+   "content": "Câu thơ \"Làn thu thủy, nét xuân sơn\" tả vẻ đẹp Thúy Kiều bằng bút pháp nghệ thuật nào?",
+   "options": [
+    {
+     "content": "Ước lệ tượng trưng",
+     "isCorrect": true
+    },
+    {
+     "content": "Nói giảm nói tránh",
+     "isCorrect": false
+    },
+    {
+     "content": "Liệt kê",
+     "isCorrect": false
+    },
+    {
+     "content": "Điệp từ",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "Lấy vẻ đẹp thiên nhiên (nước mùa thu, núi mùa xuân) làm chuẩn để gợi tả đôi mắt, lông mày.",
+   "source": "Giảng viên"
+  }
+ ],
+ "blueprints": [
+  {
+   "title": "Ôn nhanh: Ngữ văn THCS (lớp 6–9)",
+   "durationSec": 1200,
+   "rules": [
+    {
+     "topic": "Lớp 6",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 6",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 6",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 7",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 8",
+     "difficulty": "HARD",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "EASY",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "MEDIUM",
+     "count": 1
+    },
+    {
+     "topic": "Lớp 9",
+     "difficulty": "HARD",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "exams": []
+}

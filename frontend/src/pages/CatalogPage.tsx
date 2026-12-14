@@ -3,10 +3,13 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { BannerSlider } from '../components/BannerSlider'
 import { CourseCover } from '../components/CourseCover'
 import { subjectOf } from '../lib/subjects'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { api, initials } from '../lib/api'
-import { formatDuration, type CourseList } from '../lib/courses'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, Search } from 'lucide-react'
+import { LEVEL_SECTIONS, levelAnchor, type CourseList, type CourseSummary } from '../lib/courses'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CirclePlay, Search } from 'lucide-react'
+
+// shortcut: lấy tối đa 50 khóa mỗi trang rồi chia mục trên trình duyệt; nhiều hơn thì mỗi mục gọi API riêng theo cấp.
+const PAGE_SIZE = 50
 
 export function CatalogPage() {
   const [params, setParams] = useSearchParams()
@@ -14,9 +17,10 @@ export function CatalogPage() {
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [data, setData] = useState<CourseList | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { hash } = useLocation()
 
   useEffect(() => {
-    const qs = new URLSearchParams({ page: String(page) })
+    const qs = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
     if (q) qs.set('q', q)
     let cancelled = false
     api<CourseList>(`/courses?${qs}`)
@@ -26,6 +30,11 @@ export function CatalogPage() {
       cancelled = true
     }
   }, [q, page])
+
+  // Link /courses#level-THCS (menu, chân trang): cuộn tới mục khi danh sách đã hiện
+  useEffect(() => {
+    if (data && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [data, hash])
 
   function onSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -55,44 +64,24 @@ export function CatalogPage() {
         <p className="muted">{q ? `Không có khóa học nào khớp "${q}".` : 'Chưa có khóa học nào.'}</p>
       )}
 
-      {data && data.items.length > 0 && (
-        <div className="course-grid">
-          {data.items.map((c) => (
-            <Link
-              key={c.id}
-              to={`/courses/${c.slug}`}
-              className="course-card"
-              style={{ '--c': subjectOf(c.slug).color } as CSSProperties}
-            >
-              <div className="thumb">
-                {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
-              </div>
-              <div className="course-card-body">
-                <h2>{c.title}</h2>
-                <p className="muted card-teacher">
-                  <span className="card-avatar" aria-hidden="true">
-                    {initials(c.instructor.fullName)}
-                  </span>
-                  {c.instructor.fullName}
-                </p>
-                <div className="card-foot">
-                  <span className="card-meta">
-                    <BookOpen size={15} aria-hidden="true" /> {c.lessonCount} bài
-                    {c.totalDurationSec > 0 && (
-                      <>
-                        <Clock size={15} aria-hidden="true" /> {formatDuration(c.totalDurationSec)}
-                      </>
-                    )}
-                  </span>
-                  <span className="card-go" aria-hidden="true">
-                    Vào học <ArrowRight size={15} />
-                  </span>
+      {data &&
+        LEVEL_SECTIONS.map(({ level, title, color }) => {
+          const items = data.items.filter((c) => c.level === level)
+          return (
+            items.length > 0 && (
+              <section key={title} className="level-section" aria-labelledby={levelAnchor(level)}>
+                <h2 id={levelAnchor(level)} className="level-title" style={{ '--c': color } as CSSProperties}>
+                  {title}
+                </h2>
+                <div className="course-grid">
+                  {items.map((c) => (
+                    <CourseCard key={c.id} course={c} />
+                  ))}
                 </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
+              </section>
+            )
+          )
+        })}
 
       {totalPages > 1 && (
         <nav className="pager">
@@ -113,3 +102,41 @@ export function CatalogPage() {
   )
 }
 
+
+function CourseCard({ course: c }: { course: CourseSummary }) {
+  return (
+    <Link
+      to={`/courses/${c.slug}`}
+      className="course-card"
+      style={{ '--c': subjectOf(c.slug).color } as CSSProperties}
+    >
+      <div className="thumb">
+        {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
+      </div>
+      <div className="course-card-body">
+        <h3>{c.title}</h3>
+        <p className="muted card-teacher">
+          <span className="card-avatar" aria-hidden="true">
+            {initials(c.instructor.fullName)}
+          </span>
+          {c.instructor.fullName}
+        </p>
+        <div className="card-foot">
+          <ul className="card-stats">
+            <li>
+              <CirclePlay size={17} className="stat-lesson" aria-hidden="true" />
+              <b>{c.lessonCount.toLocaleString('vi-VN')}</b> Bài giảng
+            </li>
+            <li>
+              <CircleHelp size={17} className="stat-question" aria-hidden="true" />
+              <b>{c.questionCount.toLocaleString('vi-VN')}</b> Câu hỏi
+            </li>
+          </ul>
+          <span className="card-go" aria-hidden="true">
+            Vào học <ArrowRight size={15} />
+          </span>
+        </div>
+      </div>
+    </Link>
+  )
+}

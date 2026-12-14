@@ -45,6 +45,14 @@ ${r.description}`).includes(needle),
           chapters: {
             select: { lessons: { select: { durationSec: true } } },
           },
+          // Câu hỏi trong ngân hàng chung đang dùng, không tính câu cá nhân của học viên
+          _count: {
+            select: {
+              questions: {
+                where: { status: QuestionStatus.ACTIVE, ownerId: null },
+              },
+            },
+          },
         },
       }),
     ]);
@@ -53,11 +61,12 @@ ${r.description}`).includes(needle),
       total,
       page: query.page,
       pageSize: query.pageSize,
-      items: courses.map(({ chapters, ...course }) => {
+      items: courses.map(({ chapters, _count, ...course }) => {
         const lessons = chapters.flatMap((c) => c.lessons);
         return {
           ...course,
           lessonCount: lessons.length,
+          questionCount: _count.questions,
           totalDurationSec: lessons.reduce((s, l) => s + l.durationSec, 0),
         };
       }),

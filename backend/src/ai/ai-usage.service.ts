@@ -36,6 +36,7 @@ export const AI_FEATURES: Record<
   },
   MOCK_CONFIG: { env: 'AI_LIMIT_MOCK', limit: 10, tier: 'fast' },
   MOCK_ANALYSIS: { env: 'AI_LIMIT_MOCK_ANALYSIS', limit: 10, tier: 'fast' },
+  DRAFT_LESSON: { env: 'AI_LIMIT_DRAFT_LESSON', limit: 10, tier: 'main' },
 };
 
 /** Đếm lượt và ghi nhật ký `ai_usages` cho mọi tính năng AI. */

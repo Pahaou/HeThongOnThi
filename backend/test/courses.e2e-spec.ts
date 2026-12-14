@@ -127,6 +127,21 @@ describe('Courses (e2e)', () => {
     expect(a.published).toBe(false);
   });
 
+  it('đặt cấp học cho khóa: chỉ nhận THCS, THPT hoặc null', async () => {
+    const course = await createCourse('Toán 9 e2e');
+    const patch = (level: unknown) =>
+      http()
+        .patch(`/api/manage/courses/${course.id}`)
+        .set(as(instructor))
+        .send({ level });
+
+    const res = await patch('THCS').expect(200);
+    expect((res.body as { level: string }).level).toBe('THCS');
+    await patch('DAI_HOC').expect(400);
+    const cleared = await patch(null).expect(200);
+    expect((cleared.body as { level: null }).level).toBeNull();
+  });
+
   it('học viên không được dùng API quản lý', async () => {
     await http().get('/api/manage/courses').set(as(student)).expect(403);
     await http()

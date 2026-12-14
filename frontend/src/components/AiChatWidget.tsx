@@ -5,6 +5,7 @@ import { useAuth } from '../auth/auth-context'
 import { api, apiStream } from '../lib/api'
 import { Send, Square, Trash, X } from 'lucide-react'
 import { Mascot } from './Mascot'
+import { askConfirm } from '../lib/dialog'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -166,7 +167,7 @@ export function AiChatWidget() {
   }
 
   async function deleteConversation(id: string) {
-    if (!confirm('Xóa cuộc trò chuyện này?')) return
+    if (!await askConfirm('Xóa cuộc trò chuyện này?')) return
     try {
       await api(`/ai/chats/${id}`, { method: 'DELETE' })
       if (id === conversationId) newChat()

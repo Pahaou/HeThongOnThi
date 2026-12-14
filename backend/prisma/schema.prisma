@@ -73,6 +73,12 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+// Cấp học của khóa: trang Khóa học chia mục theo cấp; null = khóa khác (CNTT, ngoại ngữ...)
+enum CourseLevel {
+  THCS
+  THPT
+}
+
 enum LessonType {
   VIDEO
   READING
@@ -86,6 +92,7 @@ model Course {
   description       String               @default("")
   thumbnailUrl      String?              @map("thumbnail_url")
   published         Boolean              @default(false)
+  level             CourseLevel?
   // Có giá trị: giảng viên đã xin xóa, chờ admin duyệt
   deleteRequestedAt DateTime?            @map("delete_requested_at") @db.Timestamptz
   createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz
@@ -621,6 +628,8 @@ enum AiFeature {
   PERSONAL_QUESTIONS
   MOCK_CONFIG
   MOCK_ANALYSIS
+  // Soạn nháp nội dung bài học cho giảng viên
+  DRAFT_LESSON
 }
 
 enum AiCallStatus {

@@ -70,7 +70,7 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 
 ## Dữ liệu
 ### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`, đã nằm trong `npx prisma db seed`)
-Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, thêm khóa Tiếng Trung HSK1–HSK3 đứng riêng (4 bài đọc, 65 câu), cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT và khóa Tiếng Trung), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 10 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
+Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, thêm khóa Tiếng Trung HSK1–HSK3 đứng riêng (4 bài đọc, 65 câu) và 3 khóa cấp 2 soạn tay: Toán, Ngữ văn, Tiếng Anh THCS (lớp 6–9, mỗi lớp 1 bài đọc và 8 câu ôn tập, mỗi khóa 1 đề ôn nhanh 12 câu), cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT và khóa Tiếng Trung), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 10 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
 ```bash
 cd backend

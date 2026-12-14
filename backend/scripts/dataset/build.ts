@@ -56,6 +56,8 @@ export interface DatasetCourse {
   slug: string;
   title: string;
   description: string;
+  /** Cấp học; bỏ trống thì khóa *-thpt là THPT, còn lại là khóa khác */
+  level?: 'THCS' | 'THPT';
   chapters: { title: string; lessons: DatasetLesson[] }[];
   topics: string[];
   questions: DatasetQuestion[];
@@ -72,7 +74,9 @@ interface VideoEntry {
 }
 
 function client(): AiClient {
-  const config = { get: (k: string) => process.env[k] } as unknown as ConfigService;
+  const config = {
+    get: (k: string) => process.env[k],
+  } as unknown as ConfigService;
   const ai = new GeminiAiClient(config);
   // Không dừng: câu đã có trong cache vẫn dựng được, câu mới vào "Tổng hợp"
   if (!ai.available) console.warn('AI chưa được bật (thiếu GEMINI_API_KEY?)');
@@ -84,7 +88,9 @@ function cellsOf(questions: DatasetQuestion[], topics: string[]): Cell[] {
     DIFFICULTIES.map((difficulty) => ({
       topic,
       difficulty,
-      available: questions.filter((q) => q.topic === topic && q.difficulty === difficulty).length,
+      available: questions.filter(
+        (q) => q.topic === topic && q.difficulty === difficulty,
+      ).length,
     })),
   );
 }
@@ -93,7 +99,8 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
   console.log(`\n# ${plan.title}`);
   const raw = plan.load();
   const rawPerExam = new Map<string, number>();
-  for (const r of raw) if (r.exam) rawPerExam.set(r.exam, (rawPerExam.get(r.exam) ?? 0) + 1);
+  for (const r of raw)
+    if (r.exam) rawPerExam.set(r.exam, (rawPerExam.get(r.exam) ?? 0) + 1);
 
   // 1. Làm sạch, bỏ trùng (so nội dung + phương án đã chuẩn hóa)
   const dropped: Record<string, number> = {};
@@ -106,7 +113,10 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
       continue;
     }
     const key = normalizeContent(
-      `${c.value.content}|${c.value.options.map((o) => o.content).sort().join('|')}`,
+      `${c.value.content}|${c.value.options
+        .map((o) => o.content)
+        .sort()
+        .join('|')}`,
     );
     if (seen.has(key)) {
       dropped['Trùng'] = (dropped['Trùng'] ?? 0) + 1;
@@ -118,11 +128,17 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
 
   // 2. AI phân loại chương và độ khó
   const chapterTitles = plan.chapters.map((c) => c.title);
-  const { map: cls, degenerate } = await classifyCourse(ai, plan.slug, chapterTitles, clean);
+  const { map: cls, degenerate } = await classifyCourse(
+    ai,
+    plan.slug,
+    chapterTitles,
+    clean,
+  );
 
   // 3. Bài đọc Wikipedia (một bài mỗi chương) + video người dùng tự điền
   const videos = existsSync(VIDEOS)
-    ? ((JSON.parse(readFileSync(VIDEOS, 'utf8')) as { videos?: VideoEntry[] }).videos ?? [])
+    ? ((JSON.parse(readFileSync(VIDEOS, 'utf8')) as { videos?: VideoEntry[] })
+        .videos ?? [])
     : [];
   const chapters: DatasetCourse['chapters'] = [];
   const lessonOf = new Map<number, string>();
@@ -130,28 +146,47 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
     const lessons: DatasetLesson[] = [];
     const wiki = await wikiLesson(ch.wiki);
     if (wiki) {
-      lessons.push({ type: 'READING', title: wiki.title, content: wiki.content });
+      lessons.push({
+        type: 'READING',
+        title: wiki.title,
+        content: wiki.content,
+      });
       lessonOf.set(i + 1, wiki.title);
     } else {
-      report.push(`- Chương "${ch.title}": không có bài Wikipedia phù hợp, bỏ bài đọc`);
+      report.push(
+        `- Chương "${ch.title}": không có bài Wikipedia phù hợp, bỏ bài đọc`,
+      );
     }
-    for (const v of videos.filter((x) => x.course === plan.slug && x.chapter === ch.title)) {
-      lessons.push({ type: 'VIDEO', title: v.title, content: '', videoUrl: v.url, durationSec: v.durationSec ?? 0 });
+    for (const v of videos.filter(
+      (x) => x.course === plan.slug && x.chapter === ch.title,
+    )) {
+      lessons.push({
+        type: 'VIDEO',
+        title: v.title,
+        content: '',
+        videoUrl: v.url,
+        durationSec: v.durationSec ?? 0,
+      });
     }
     chapters.push({ title: ch.title, lessons });
   }
 
   // 4. Đề thật đủ câu thì giữ thành chủ đề riêng để làm kỳ thi
   const keptPerExam = new Map<string, number>();
-  for (const q of clean) if (q.exam) keptPerExam.set(q.exam, (keptPerExam.get(q.exam) ?? 0) + 1);
+  for (const q of clean)
+    if (q.exam) keptPerExam.set(q.exam, (keptPerExam.get(q.exam) ?? 0) + 1);
   const realExams = [...keptPerExam]
-    .filter(([exam, n]) => n >= EXAM_MIN_RATIO * (rawPerExam.get(exam) ?? Infinity))
+    .filter(
+      ([exam, n]) => n >= EXAM_MIN_RATIO * (rawPerExam.get(exam) ?? Infinity),
+    )
     .map(([exam]) => exam)
     .sort();
 
   const questions: DatasetQuestion[] = clean.map((q) => {
     const c = cls.get(q.ref)!;
-    const chapterTopic = c.chapter ? chapterTitles[c.chapter - 1] : GENERAL_TOPIC;
+    const chapterTopic = c.chapter
+      ? chapterTitles[c.chapter - 1]
+      : GENERAL_TOPIC;
     return {
       ref: q.ref,
       topic: q.exam && realExams.includes(q.exam) ? q.exam : chapterTopic,
@@ -167,21 +202,41 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
   // Mỗi chương luôn là một chủ đề cùng tên (kể cả khi chưa có câu); "Tổng hợp" chỉ khi có câu
   const topics = [
     ...chapterTitles,
-    ...(questions.some((q) => q.topic === GENERAL_TOPIC) ? [GENERAL_TOPIC] : []),
+    ...(questions.some((q) => q.topic === GENERAL_TOPIC)
+      ? [GENERAL_TOPIC]
+      : []),
     ...realExams,
   ];
 
   // 5. Đề ôn: mỗi ô ≤ 50% số câu của ô, chỉ trên chủ đề ôn (không lấy câu của đề thật)
   const cells = cellsOf(questions, practiceTopics);
   const blueprints = [
-    { title: `Ôn nhanh: ${plan.title}`, durationSec: 20 * 60, rules: allocate(cells, 15) },
-    { title: `Thi thử: ${plan.title}`, durationSec: 60 * 60, rules: allocate(cells, 40) },
+    {
+      title: `Ôn nhanh: ${plan.title}`,
+      durationSec: 20 * 60,
+      rules: allocate(cells, 15),
+    },
+    {
+      title: `Thi thử: ${plan.title}`,
+      durationSec: 60 * 60,
+      rules: allocate(cells, 40),
+    },
   ];
   const mockRules = blueprints[1].rules;
   const subject = plan.title.split(' (')[0];
   const exams: DatasetExam[] = [
-    { title: `Kỳ thi chính thức: ${plan.title}`, durationSec: 60 * 60, kind: 'OPEN', rules: mockRules },
-    { title: `Kỳ thi đã kết thúc (mẫu): ${plan.title}`, durationSec: 60 * 60, kind: 'CLOSED', rules: mockRules },
+    {
+      title: `Kỳ thi chính thức: ${plan.title}`,
+      durationSec: 60 * 60,
+      kind: 'OPEN',
+      rules: mockRules,
+    },
+    {
+      title: `Kỳ thi đã kết thúc (mẫu): ${plan.title}`,
+      durationSec: 60 * 60,
+      kind: 'CLOSED',
+      rules: mockRules,
+    },
     ...realExams.map((exam) => {
       const kept = keptPerExam.get(exam)!;
       const total = rawPerExam.get(exam)!;
@@ -193,7 +248,11 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
         // Lấy hết câu còn giữ của đề (mọi độ khó)
         rules: cellsOf(questions, [exam])
           .filter((c) => c.available > 0)
-          .map((c) => ({ topic: c.topic, difficulty: c.difficulty, count: c.available })),
+          .map((c) => ({
+            topic: c.topic,
+            difficulty: c.difficulty,
+            count: c.available,
+          })),
       };
     }),
   ];
@@ -208,7 +267,10 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
     blueprints,
     exams,
   };
-  writeFileSync(join(OUT, `${plan.slug}.json`), JSON.stringify(course, null, 1));
+  writeFileSync(
+    join(OUT, `${plan.slug}.json`),
+    JSON.stringify(course, null, 1),
+  );
 
   // Báo cáo
   const byAi = [...cls.values()].filter((c) => c.byAi).length;
@@ -216,7 +278,11 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
   const withLesson = questions.filter((q) => q.lesson).length;
   report.push(
     `\n## ${plan.title} (\`${plan.slug}\`)`,
-    `- Câu thô ${raw.length}, giữ **${questions.length}**, bỏ: ${Object.entries(dropped).map(([k, v]) => `${k} ${v}`).join(', ') || 'không'}`,
+    `- Câu thô ${raw.length}, giữ **${questions.length}**, bỏ: ${
+      Object.entries(dropped)
+        .map(([k, v]) => `${k} ${v}`)
+        .join(', ') || 'không'
+    }`,
     `- AI phân loại: ${byAi}/${clean.length} câu có kết quả (${degenerate} lô bị loại vì lặp mẫu); ${clean.length - general - questions.filter((q) => realExams.includes(q.topic)).length} câu vào chương, ${general} câu vào "${GENERAL_TOPIC}"; ${withLesson} câu gắn bài học`,
     `- Bài học: ${chapters.reduce((n, c) => n + c.lessons.length, 0)} (${chapters.length} chương); đề ôn: ${blueprints.map((b) => `${b.title} ${b.rules.reduce((n, r) => n + r.count, 0)} câu`).join(', ')}`,
     `- Kỳ thi: ${exams.length} (${realExams.length} đề thật: ${realExams.join('; ') || 'không'})`,
@@ -243,7 +309,12 @@ async function main() {
     join(OUT, 'index.json'),
     // Chỉ các khóa đã có file (build một khóa thì khóa khác có thể chưa dựng)
     JSON.stringify(
-      { path: PATH, courses: COURSES.map((c) => c.slug).filter((s) => existsSync(join(OUT, `${s}.json`))) },
+      {
+        path: PATH,
+        courses: COURSES.map((c) => c.slug).filter((s) =>
+          existsSync(join(OUT, `${s}.json`)),
+        ),
+      },
       null,
       1,
     ),

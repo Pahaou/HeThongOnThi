@@ -14,6 +14,7 @@ import * as bcrypt from 'bcryptjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  CourseLevel,
   Difficulty,
   LessonType,
   PrismaClient,
@@ -71,14 +72,22 @@ async function seedCourse(
   instructorId: string,
   studentId: string,
 ) {
+  const level =
+    data.level ?? (data.slug.endsWith('-thpt') ? CourseLevel.THPT : null);
   const course = await prisma.course.upsert({
     where: { slug: data.slug },
-    update: { title: data.title, description: data.description, instructorId },
+    update: {
+      title: data.title,
+      description: data.description,
+      instructorId,
+      level,
+    },
     create: {
       slug: data.slug,
       title: data.title,
       description: data.description,
       instructorId,
+      level,
       published: true,
     },
   });
@@ -483,6 +492,10 @@ async function main() {
 
   // Soạn tay, không do build.ts dựng (build ghi lại index.json) và không thuộc lộ trình CNTT/THPT
   await seedCourse(load('tieng-trung'), gv.id, hv.id);
+  // Khóa mẫu cấp 2 (THCS), soạn tay
+  // Trang Khóa học xếp khóa mới tạo lên trước: tạo Anh, Văn rồi Toán để hiện Toán – Văn – Anh
+  for (const slug of ['tieng-anh-thcs', 'ngu-van-thcs', 'toan-thcs'])
+    await seedCourse(load(slug), gv.id, hv.id);
 
   // Lộ trình gom mọi khóa trong index.json
   const path = await prisma.learningPath.upsert({

@@ -7,6 +7,7 @@ import { api, type User } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
 import type { CourseRequest, CourseRequestStatus, ManageCourseRow } from '../../lib/courses'
 import { ArrowRight, Ban, Check, EyeOff, Library, Map, Plus, Rocket, Send, Trash } from 'lucide-react'
+import { askConfirm, askText } from '../../lib/dialog'
 
 const instructorLabel = (u: User) => `${u.fullName} (${u.email})`
 
@@ -125,7 +126,7 @@ export function ManageCoursesPage() {
   async function decide(r: CourseRequest, approve: boolean) {
     let adminNote = ''
     if (!approve) {
-      const reason = window.prompt(`Lý do từ chối yêu cầu "${r.title}" (không bắt buộc):`)
+      const reason = await askText(`Lý do từ chối yêu cầu "${r.title}" (không bắt buộc):`)
       if (reason === null) return
       adminNote = reason
     }
@@ -162,7 +163,7 @@ export function ManageCoursesPage() {
   }
 
   async function remove(c: ManageCourseRow) {
-    if (!window.confirm(`Xóa khóa học "${c.title}"? Học viên sẽ mất quyền truy cập và không khôi phục được.`)) return
+    if (!await askConfirm(`Xóa khóa học "${c.title}"? Học viên sẽ mất quyền truy cập và không khôi phục được.`)) return
     setError(null)
     setBusy(c.id)
     try {
@@ -313,7 +314,7 @@ export function ManageCoursesPage() {
                   {isAdmin && (
                     <td>
                       <div className="row">
-                        <button type="button" className="secondary" disabled={busy === c.id} aria-label={`${c.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>} ${c.title}`} onClick={() => void setPublished(c)}>
+                        <button type="button" className="secondary" disabled={busy === c.id} aria-label={`${c.published ? 'Ẩn' : 'Công bố'} ${c.title}`} onClick={() => void setPublished(c)}>
                           {c.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}
                         </button>
                         <button type="button" className="danger" disabled={busy === c.id} aria-label={`${c.deleteRequestedAt ? 'Duyệt xóa' : 'Xóa'} ${c.title}`} onClick={() => void remove(c)}><Trash size={16} aria-hidden="true" />

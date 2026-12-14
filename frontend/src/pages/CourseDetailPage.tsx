@@ -7,7 +7,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import { formatDuration, type CourseDetail } from '../lib/courses'
 import { subjectOf } from '../lib/subjects'
-import { BookOpen, GraduationCap, LogIn, Play, Target } from 'lucide-react'
+import { ArrowLeft, BookOpen, GraduationCap, LogIn, Play, Target } from 'lucide-react'
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams()
@@ -85,6 +85,9 @@ export function CourseDetailPage() {
 
   return (
     <section className="course-detail" style={{ '--c': subjectOf(course.slug).color } as React.CSSProperties}>
+      <p className="muted small">
+        <Link to="/courses"><ArrowLeft size={16} aria-hidden="true" /> Tất cả khóa học</Link>
+      </p>
       <div className="card stack course-hero">
         <CourseCover slug={course.slug} />
         <div>

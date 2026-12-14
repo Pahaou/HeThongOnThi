@@ -26,6 +26,7 @@ import { Role } from '../generated/prisma/client';
 import { AiService } from './ai.service';
 import {
   ChatDto,
+  DraftLessonDto,
   GenerateQuestionsDto,
   FillGapDto,
   ReviewQuestionsDto,
@@ -39,6 +40,17 @@ const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 // Chặn gọi dồn dập ngoài giới hạn lượt/ngày
 const AI_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 const SOURCE_EXTENSIONS = new Set(['.pdf', '.txt', '.md']);
+// Tài liệu nguồn cho AI: 1 file PDF/txt/md, tối đa 10MB, giữ trong bộ nhớ
+const SOURCE_UPLOAD = FileInterceptor('file', {
+  storage: memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (SOURCE_EXTENSIONS.has(extname(file.originalname).toLowerCase()))
+      cb(null, true);
+    else
+      cb(new BadRequestException('Chỉ nhận file .pdf, .txt hoặc .md'), false);
+  },
+});
 
 // Admin chỉ quản trị, không dùng AI; từng route bên dưới có thể thu hẹp thêm
 @Roles(Role.STUDENT, Role.INSTRUCTOR)
@@ -59,21 +71,7 @@ export class AiController {
 
   @Roles(Role.INSTRUCTOR)
   @Post('manage/courses/:courseId/ai/generate-questions')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
-      fileFilter: (_req, file, cb) => {
-        if (SOURCE_EXTENSIONS.has(extname(file.originalname).toLowerCase()))
-          cb(null, true);
-        else
-          cb(
-            new BadRequestException('Chỉ nhận file .pdf, .txt hoặc .md'),
-            false,
-          );
-      },
-    }),
-  )
+  @UseInterceptors(SOURCE_UPLOAD)
   generate(
     @CurrentUser() actor: JwtPayload,
     @Id('courseId') courseId: string,
@@ -81,6 +79,20 @@ export class AiController {
     @UploadedFile() file: Express.Multer.File | undefined,
   ) {
     return this.ai.generateQuestions(actor, courseId, dto, file);
+  }
+
+  /** Soạn nháp nội dung bài học; trả Markdown, không lưu */
+  @Roles(Role.INSTRUCTOR)
+  @Post('manage/courses/:courseId/ai/draft-lesson')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(SOURCE_UPLOAD)
+  draftLesson(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: DraftLessonDto,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ) {
+    return this.ai.draftLesson(actor, courseId, dto, file);
   }
 
   @Roles(Role.INSTRUCTOR)

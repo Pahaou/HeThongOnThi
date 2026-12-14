@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { STATE_LABEL, type MyExam } from '../lib/exams'
 import { formatDateTime } from '../lib/practice'
 import { ClipboardCheck, Play } from 'lucide-react'
+import { askConfirm } from '../lib/dialog'
 
 export function MyExamsPage() {
   const navigate = useNavigate()
@@ -17,10 +18,10 @@ export function MyExamsPage() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  function enter(exam: MyExam) {
+  async function enter(exam: MyExam) {
     if (
       exam.state === 'OPEN' &&
-      !confirm(
+      !await askConfirm(
         `Bắt đầu "${exam.title}"? Bạn có ${Math.round(exam.durationSec / 60)} phút, đồng hồ chạy ngay khi vào bài và chỉ được làm một lần.`,
       )
     ) {
@@ -58,7 +59,7 @@ export function MyExamsPage() {
           </div>
           <div className="exam-card-action">
             {(e.state === 'OPEN' || e.state === 'IN_PROGRESS') && (
-              <button className="ok" onClick={() => enter(e)}><Play size={18} aria-hidden="true" />{e.state === 'OPEN' ? 'Vào thi' : 'Làm tiếp'}</button>
+              <button className="ok" onClick={() => void enter(e)}><Play size={18} aria-hidden="true" />{e.state === 'OPEN' ? 'Vào thi' : 'Làm tiếp'}</button>
             )}
             {e.state === 'SUBMITTED' &&
               (e.score !== null ? (

@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { AiInvalidOutputError, AiUnavailableError } from './ai-client';
-import { advise, explain, generateQuestions } from './ai-tasks';
+import { advise, draftLesson, explain, generateQuestions } from './ai-tasks';
 import { CHAT_BUDGET_CHARS, fitHistory, OllamaAiClient } from './ollama-client';
 
 const config = (env: Record<string, string>) =>
@@ -135,6 +135,19 @@ describe('OllamaAiClient', () => {
         topicName: 'HTTP',
         difficulty: 'EASY',
         count: 1,
+        pdfBase64: 'JVBERi0=',
+      }),
+    ).rejects.toThrow(/PDF/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('soạn bài kèm PDF cũng báo lỗi, không lặng lẽ bỏ tài liệu', async () => {
+    await expect(
+      draftLesson(client, {
+        courseTitle: 'Toán 9',
+        level: '',
+        outline: [],
+        title: 'Căn bậc hai',
         pdfBase64: 'JVBERi0=',
       }),
     ).rejects.toThrow(/PDF/);

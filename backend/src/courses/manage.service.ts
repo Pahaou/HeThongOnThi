@@ -106,6 +106,7 @@ export class ManageService {
         title: dto.title.trim(),
         description: dto.description ?? '',
         thumbnailUrl: dto.thumbnailUrl,
+        level: dto.level,
         slug: await this.uniqueSlug(dto.title),
       },
     });
@@ -230,6 +231,7 @@ export class ManageService {
         title: dto.title?.trim(),
         description: dto.description,
         thumbnailUrl: dto.thumbnailUrl,
+        level: dto.level,
         published: dto.published,
       },
     });

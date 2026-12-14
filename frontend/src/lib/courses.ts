@@ -1,5 +1,18 @@
 export type LessonType = 'VIDEO' | 'READING'
 
+/** Cấp học; null = khóa khác (CNTT, ngoại ngữ...) */
+export type CourseLevel = 'THCS' | 'THPT'
+
+/** Các mục cấp học theo thứ tự hiển thị (trang Khóa học, menu, chân trang); null = khóa khác */
+export const LEVEL_SECTIONS: { level: CourseLevel | null; title: string; color: string }[] = [
+  { level: 'THPT', title: 'Trung học phổ thông', color: '#1565c0' },
+  { level: 'THCS', title: 'Trung học cơ sở', color: '#2e7d32' },
+  { level: null, title: 'Khóa học khác', color: '#e65c00' },
+]
+
+/** id của mục cấp học trên trang Khóa học, dùng làm #anchor */
+export const levelAnchor = (level: CourseLevel | null) => `level-${level ?? 'khac'}`
+
 export interface InstructorRef {
   id: string
   fullName: string
@@ -12,8 +25,11 @@ export interface CourseSummary {
   description: string
   thumbnailUrl: string | null
   published: boolean
+  level: CourseLevel | null
   instructor: InstructorRef
   lessonCount: number
+  /** Câu hỏi đang dùng trong ngân hàng chung của khóa */
+  questionCount: number
   totalDurationSec: number
 }
 
@@ -126,6 +142,7 @@ export interface ManageCourse {
   description: string
   thumbnailUrl: string | null
   published: boolean
+  level: CourseLevel | null
   deleteRequestedAt: string | null
   instructor: InstructorRef
   chapters: ManageChapter[]

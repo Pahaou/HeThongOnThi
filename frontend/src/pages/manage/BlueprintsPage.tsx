@@ -5,6 +5,7 @@ import { api } from '../../lib/api'
 import type { BlueprintRule, ManageBlueprint } from '../../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty, type Topic } from '../../lib/questions'
 import { ArrowLeft, Check, ClipboardList, EyeOff, Pencil, Plus, Rocket, Save, Sparkles, Trash, X } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
 
 /** Ma trận AI đề xuất, đã được server kiểm tra; giảng viên sửa rồi tự lưu */
 interface Suggestion {
@@ -436,8 +437,8 @@ export function BlueprintsPage() {
               <button className="link" onClick={() => setEditing(b.id)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
               <button
                 className="link danger"
-                onClick={() => {
-                  if (confirm(`Xóa đề "${b.title}"? Lịch sử làm bài của học viên vẫn giữ lại.`)) {
+                onClick={async () => {
+                  if (await askConfirm(`Xóa đề "${b.title}"? Lịch sử làm bài của học viên vẫn giữ lại.`)) {
                     void run(() => api(`/manage/blueprints/${b.id}`, { method: 'DELETE' }))
                   }
                 }}
