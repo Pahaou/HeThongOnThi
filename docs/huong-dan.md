@@ -16,7 +16,9 @@ Khách mở trang chủ `/` thấy phần giới thiệu, kèm nút **Đăng ký
 
 ![Trang chủ cho khách](img/trang-chu.png)
 
-Trang **Đăng ký** chỉ tạo tài khoản học viên, đăng ký xong dùng ngay. Giảng viên không tự đăng ký được: quản trị viên cấp tài khoản rồi gửi email và mật khẩu cho giảng viên (xem mục [Quản trị](#quản-trị)). Vai trò không đổi được.
+Trang **Đăng ký** chỉ tạo tài khoản học viên, đăng ký xong dùng ngay. Giảng viên không tự đăng ký được: quản trị viên cấp tài khoản rồi gửi email và mật khẩu cho giảng viên (xem mục [Quản trị](#quản-trị)). Vai trò không đổi được. Học viên chưa khai lớp sẽ được hỏi **Bạn đang học lớp mấy?** (lớp 6–12) ngay sau khi vào; bấm *Để sau* thì phiên đó không hỏi lại.
+
+Menu tài khoản (bấm vào tên ở góc phải) có **Thông tin cá nhân** (`/account`): sửa họ tên, lớp đang học (học viên) và đổi mật khẩu. Đổi mật khẩu xong, mọi thiết bị khác bị đăng xuất, máy đang dùng vẫn giữ phiên. Email dùng để đăng nhập nên không đổi được.
 
 ### Tìm và ghi danh khóa học
 Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đăng nhập) liệt kê các khóa đã xuất bản, chia thành hai mục **Trung học phổ thông** và **Trung học cơ sở** (khóa không thuộc cấp nào nằm ở mục **Khóa học khác** cuối trang). Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.

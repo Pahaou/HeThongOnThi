@@ -353,4 +353,69 @@ describe('Auth (e2e)', () => {
     });
     expect(user.lastActiveAt).not.toBeNull();
   });
+
+  it('học viên khai lớp 6–12 và sửa họ tên; admin không khai lớp', async () => {
+    const { body } = await register();
+    expect(body.user).toHaveProperty('grade', null);
+    const auth = `Bearer ${body.accessToken}`;
+    const patch = (b: object, a = auth) =>
+      http().patch('/api/auth/me').set('Authorization', a).send(b);
+
+    const res = await patch({ grade: 9, fullName: '  Minh Xuân ' }).expect(200);
+    expect(res.body).toMatchObject({ grade: 9, fullName: 'Minh Xuân' });
+    expect(res.body).not.toHaveProperty('passwordHash');
+    await patch({ grade: 5 }).expect(400);
+    await patch({ grade: 13 }).expect(400);
+    await patch({ role: 'ADMIN' }).expect(400);
+    const me = await http()
+      .get('/api/auth/me')
+      .set('Authorization', auth)
+      .expect(200);
+    expect(me.body).toMatchObject({ grade: 9, role: 'STUDENT' });
+
+    const { auth: adminAuth } = await makeAdmin();
+    await patch({ grade: 10 }, adminAuth).expect(400);
+  });
+
+  it('đổi mật khẩu: sai mật khẩu cũ thì 400; đúng thì đăng xuất thiết bị khác, giữ phiên này', async () => {
+    const email = newEmail();
+    const { res, body } = await register(email);
+    const auth = `Bearer ${body.accessToken}`;
+    const here = refreshCookie(res);
+    const other = refreshCookie(
+      await http()
+        .post('/api/auth/login')
+        .send({ email, password: PASSWORD })
+        .expect(200),
+    );
+    const change = (b: object) =>
+      http()
+        .post('/api/auth/change-password')
+        .set('Authorization', auth)
+        .set('Cookie', here)
+        .send(b);
+
+    await change({
+      currentPassword: 'sai-mat-khau',
+      newPassword: 'MatKhauMoi@1',
+    }).expect(400);
+    await change({ currentPassword: PASSWORD, newPassword: 'ngan' }).expect(
+      400,
+    );
+    await change({
+      currentPassword: PASSWORD,
+      newPassword: 'MatKhauMoi@1',
+    }).expect(204);
+
+    await http().post('/api/auth/refresh').set('Cookie', other).expect(401);
+    await http().post('/api/auth/refresh').set('Cookie', here).expect(200);
+    await http()
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(401);
+    await http()
+      .post('/api/auth/login')
+      .send({ email, password: 'MatKhauMoi@1' })
+      .expect(200);
+  });
 });

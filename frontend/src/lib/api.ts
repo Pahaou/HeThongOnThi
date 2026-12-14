@@ -20,6 +20,8 @@ export interface User {
   fullName: string
   role: Role
   status: UserStatus
+  /** Lớp học viên đang học (6–12); null = chưa khai */
+  grade: number | null
   lastActiveAt: string | null
   createdAt: string
 }

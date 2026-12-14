@@ -8,6 +8,8 @@ export interface AuthState {
   /** Luôn tạo tài khoản học viên; tài khoản giảng viên do admin cấp */
   register: (email: string, password: string, fullName: string) => Promise<void>
   logout: () => Promise<void>
+  /** Cập nhật người dùng đang đăng nhập sau khi sửa thông tin cá nhân */
+  updateUser: (user: User) => void
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

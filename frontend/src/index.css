@@ -5001,3 +5001,65 @@ button.ai,
     grid-column: 1 / -1;
   }
 }
+
+/* Menu tài khoản: link tới trang Thông tin cá nhân */
+.account-link {
+  padding: 6px 0;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.account-link:hover {
+  color: var(--primary);
+}
+
+/* Hộp hỏi lớp sau lần đăng nhập đầu (GradePrompt.tsx) */
+.grade-prompt h2 {
+  margin: 0 0 6px;
+}
+.grade-prompt p.muted {
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+.grade-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.grade-group legend {
+  width: 100%;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.grade-group button {
+  min-width: 0;
+  padding-inline: 14px;
+}
+
+/* Trang Thông tin cá nhân (ProfilePage.tsx) */
+.profile-page {
+  max-width: 720px;
+}
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.profile-head > div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.profile-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}

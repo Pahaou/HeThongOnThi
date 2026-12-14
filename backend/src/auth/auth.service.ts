@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -12,6 +13,7 @@ import { Role, User, UserStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtPayload } from './auth.types';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
 import { RegisterDto } from './dto/register.dto';
 
 export const BCRYPT_ROUNDS = 10;
@@ -145,6 +147,57 @@ export class AuthService {
       where: { tokenHash: hashToken(refreshToken) },
     });
     if (stored) await this.revokeFamily(stored.familyId);
+  }
+
+  async updateProfile(
+    actor: JwtPayload,
+    dto: UpdateProfileDto,
+  ): Promise<PublicUser> {
+    if (dto.grade !== undefined && actor.role !== Role.STUDENT) {
+      throw new BadRequestException('Chỉ học viên mới khai lớp đang học');
+    }
+    const user = await this.prisma.user.update({
+      where: { id: actor.sub },
+      data: { fullName: dto.fullName?.trim(), grade: dto.grade },
+    });
+    return toPublicUser(user);
+  }
+
+  /** Đổi mật khẩu: đăng xuất mọi thiết bị khác, giữ phiên đang dùng. */
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+    refreshToken: string | undefined,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+    if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+      throw new BadRequestException('Mật khẩu hiện tại không đúng');
+    }
+    const current = refreshToken
+      ? await this.prisma.refreshToken.findUnique({
+          where: { tokenHash: hashToken(refreshToken) },
+          select: { familyId: true, userId: true },
+        })
+      : null;
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash: await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS),
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: {
+          userId,
+          revokedAt: null,
+          ...(current?.userId === userId && {
+            familyId: { not: current.familyId },
+          }),
+        },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
   }
 
   async me(userId: string): Promise<PublicUser> {

@@ -10,6 +10,12 @@ export const LEVEL_SECTIONS: { level: CourseLevel | null; title: string; color: 
   { level: null, title: 'Khóa học khác', color: '#e65c00' },
 ]
 
+/** Lớp học viên khai (thông tin cá nhân), nhóm theo cấp */
+export const GRADE_GROUPS = [
+  { title: 'Trung học cơ sở', grades: [6, 7, 8, 9] },
+  { title: 'Trung học phổ thông', grades: [10, 11, 12] },
+]
+
 /** id của mục cấp học trên trang Khóa học, dùng làm #anchor */
 export const levelAnchor = (level: CourseLevel | null) => `level-${level ?? 'khac'}`
 

@@ -29,6 +29,8 @@ model User {
   fullName          String             @map("full_name")
   role              Role               @default(STUDENT)
   status            UserStatus         @default(ACTIVE)
+  // Lớp học viên đang học (6–12); null = chưa khai, web hỏi sau lần đăng nhập đầu
+  grade             Int?               @db.SmallInt
   lastActiveAt      DateTime?          @map("last_active_at") @db.Timestamptz
   createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz
