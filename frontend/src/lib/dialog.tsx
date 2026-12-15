@@ -4,7 +4,7 @@ import { CircleHelp, TriangleAlert } from 'lucide-react'
 
 // Thay confirm()/prompt() của trình duyệt bằng hộp thoại giữa màn hình theo giao diện của web.
 // Câu bắt đầu bằng các từ này là thao tác khó hoàn tác: tô đỏ nút xác nhận.
-const DANGER = /^(Xóa|Ngưng|Loại|Bỏ|Thay|Gửi yêu cầu xóa)/
+const DANGER = /^(Xóa|Đặt lại|Ngưng|Loại|Bỏ|Thay|Gửi yêu cầu xóa)/
 
 type Props = { message: string; input: boolean; onDone: (value: string | null) => void }
 

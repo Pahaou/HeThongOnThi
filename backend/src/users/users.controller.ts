@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -35,5 +37,12 @@ export class UsersController {
     @Body() dto: UpdateStatusDto,
   ) {
     return this.users.setStatus(id, dto.active);
+  }
+
+  /** Người dùng quên mật khẩu: trả mật khẩu tạm đúng một lần, DB chỉ lưu hash */
+  @Post(':id/reset-password')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(@Param('id', ParseUUIDPipe) id: string) {
+    return this.users.resetPassword(id);
   }
 }

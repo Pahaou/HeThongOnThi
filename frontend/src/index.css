@@ -2005,6 +2005,8 @@ label.choice {
 
 .login-links {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   justify-content: space-between;
   font-size: 14px;
 }

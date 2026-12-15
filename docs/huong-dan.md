@@ -181,6 +181,7 @@ Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản.
 - **Chờ duyệt:** chỉ còn ở giảng viên tự đăng ký từ trước khi bỏ chức năng này; nhãn *Chờ duyệt* nằm đầu danh sách, bật nút gạt để duyệt.
 - **Ngưng:** tắt nút gạt, xác nhận. Các phiên đăng nhập của người đó bị thu hồi, nên không làm mới được phiên nữa, và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Tab đang mở vẫn dùng được tối đa 15 phút cho tới khi access token hết hạn, hoặc cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
 - **Mở lại:** bật nút gạt, người đó đăng nhập lại bình thường.
+- **Đặt lại mật khẩu** (khi người dùng quên): bấm nút ở dòng của học viên hoặc giảng viên, xác nhận. Hệ thống hiện một mật khẩu tạm **đúng một lần**; hãy chép gửi cho họ và nhắc đổi ở **Thông tin cá nhân**. Mật khẩu cũ hết hiệu lực ngay, mọi thiết bị của họ phải đăng nhập lại trong tối đa 15 phút. Tài khoản quản trị không có nút này.
 - **Lọc:** ô **Lọc** chọn *Chờ duyệt*, *Đang hoạt động*, *Đã ngưng*, *Không hoạt động trên 1 năm*, *Không hoạt động trên 2 năm* hoặc *Không hoạt động trên 3 năm* (tính từ lần cấp phiên gần nhất: đăng ký, đăng nhập hoặc làm mới; chưa có phiên nào thì tính từ ngày tạo). Cột **Hoạt động cuối** cho biết thời điểm đó.
 
 Không có nút xóa tài khoản và không đổi được vai trò. Muốn người dùng ngừng truy cập thì ngưng tài khoản.

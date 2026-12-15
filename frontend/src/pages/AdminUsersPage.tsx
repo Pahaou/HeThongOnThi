@@ -66,6 +66,21 @@ export function AdminUsersPage() {
     }
   }
 
+  async function resetPassword(u: User) {
+    if (!await askConfirm(`Đặt lại mật khẩu của ${u.email}? Mật khẩu cũ hết hiệu lực và người này bị đăng xuất khỏi mọi thiết bị.`)) return
+    setError(null)
+    setNotice(null)
+    setBusy(u.id)
+    try {
+      const { password } = await api<{ password: string }>(`/users/${u.id}/reset-password`, { method: 'POST' })
+      setNotice(`Mật khẩu tạm của ${u.email}: ${password} – chỉ hiện một lần, hãy chép gửi ngay và nhắc người dùng đổi ở Thông tin cá nhân.`)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   // Giảng viên không tự đăng ký được: admin cấp tài khoản rồi gửi email + mật khẩu cho họ
   async function createInstructor(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -130,7 +145,7 @@ export function AdminUsersPage() {
         </button>
       </form>
       {notice && (
-        <p className="notice" role="status">
+        <p className="notice" role="status" ref={scrollToError}>
           {notice}
         </p>
       )}
@@ -161,6 +176,7 @@ export function AdminUsersPage() {
                   <th>Email</th>
                   <th>Vai trò</th>
                   <th>Hoạt động cuối</th>
+                  <th>Mật khẩu</th>
                 </tr>
               </thead>
               <tbody>
@@ -187,6 +203,19 @@ export function AdminUsersPage() {
                     <td>{u.email}</td>
                     <td>{ROLE_LABEL[u.role]}</td>
                     <td>{u.lastActiveAt ? formatDateTime(u.lastActiveAt) : 'Chưa đăng nhập'}</td>
+                    <td>
+                      {u.role !== 'ADMIN' && (
+                        <button
+                          type="button"
+                          className="secondary small"
+                          aria-label={`Đặt lại mật khẩu ${u.email}`}
+                          disabled={busy === u.id}
+                          onClick={() => void resetPassword(u)}
+                        >
+                          Đặt lại mật khẩu
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

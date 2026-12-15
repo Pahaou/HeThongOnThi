@@ -86,7 +86,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
       </button>
 
       <div className="login-links">
-        <Link to="/forgot-password">Quên mật khẩu?</Link>
+        <span>Quên mật khẩu? Liên hệ quản trị viên</span>
         <Link to="/register">Đăng ký tài khoản</Link>
       </div>
 
