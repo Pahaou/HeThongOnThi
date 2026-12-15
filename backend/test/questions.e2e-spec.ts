@@ -606,4 +606,86 @@ describe('Question bank (e2e)', () => {
       ).toBe(0);
     });
   });
+
+  it('kỳ thi đã công bố, chưa đóng: không cho thao tác làm kho thiếu câu, báo tên kỳ thi', async () => {
+    const topic = await createTopic('Vào đề thi');
+    const other = await createTopic('Chủ đề khác');
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await http()
+        .post(`/api/manage/courses/${courseId}/questions`)
+        .set(as(instructor))
+        .send(single(topic.id))
+        .expect(201);
+      ids.push((res.body as Question).id);
+    }
+    const remove = (id: string) =>
+      http().delete(`/api/manage/questions/${id}`).set(as(instructor));
+    const patch = (id: string, body: object) =>
+      http()
+        .patch(`/api/manage/questions/${id}`)
+        .set(as(instructor))
+        .send(body);
+    const exam = await prisma.exam.create({
+      data: {
+        courseId,
+        createdById: instructor.id,
+        title: 'Cuối kỳ HK1',
+        status: 'PUBLISHED',
+        opensAt: new Date(Date.now() + 3_600_000),
+        closesAt: new Date(Date.now() + 7_200_000),
+        durationSec: 600,
+        rules: {
+          create: { topicId: topic.id, difficulty: 'EASY', count: 2 },
+        },
+      },
+    });
+
+    // Còn dư câu: bỏ bớt được
+    await remove(ids[0]).expect(204);
+
+    const blocked = [
+      () => remove(ids[1]),
+      () => patch(ids[1], { status: 'ARCHIVED' }),
+      () => patch(ids[1], { status: 'DRAFT' }),
+      () => patch(ids[1], { difficulty: 'HARD' }),
+      () => patch(ids[1], { topicId: other.id }),
+    ];
+    for (const call of blocked) {
+      const res = await call().expect(409);
+      expect((res.body as { message: string }).message).toContain(
+        '"Cuối kỳ HK1"',
+      );
+    }
+    expect(
+      await prisma.question.findUniqueOrThrow({ where: { id: ids[1] } }),
+    ).toMatchObject({
+      topicId: topic.id,
+      difficulty: 'EASY',
+      status: 'ACTIVE',
+    });
+    // Sửa nội dung, gửi lại đúng giá trị cũ: không làm giảm kho nên vẫn được
+    await patch(ids[1], {
+      content: 'Thủ đô nước ta?',
+      topicId: topic.id,
+      difficulty: 'EASY',
+      status: 'ACTIVE',
+    }).expect(200);
+
+    // Kỳ thi nháp hoặc đã đóng không giữ câu
+    await prisma.exam.update({
+      where: { id: exam.id },
+      data: { status: 'DRAFT' },
+    });
+    await patch(ids[1], { status: 'ARCHIVED' }).expect(200);
+    await prisma.exam.update({
+      where: { id: exam.id },
+      data: {
+        status: 'PUBLISHED',
+        opensAt: new Date(Date.now() - 7_200_000),
+        closesAt: new Date(Date.now() - 1000),
+      },
+    });
+    await remove(ids[2]).expect(204);
+  });
 });
