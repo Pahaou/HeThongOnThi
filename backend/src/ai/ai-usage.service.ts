@@ -11,7 +11,7 @@ import {
 
 /**
  * Mỗi tính năng: biến môi trường đặt số lượt/24 giờ, số lượt mặc định, loại
- * model (main: Sonnet, fast: Haiku; ADR-006). Một bảng để không sót tính năng mới.
+ * model (main: GEMINI_MODEL, fast: GEMINI_MODEL_FAST; ADR-007). Một bảng để không sót tính năng mới.
  */
 export const AI_FEATURES: Record<
   AiFeature,
