@@ -484,4 +484,103 @@ describe('Practice & mock exam (e2e)', () => {
       [...list.map((a) => a.startedAt)].sort().reverse(),
     );
   });
+
+  it('đang thi chính thức: khóa ôn tập và sổ câu sai (423), nộp xong thì mở lại; thi thử không khóa', async () => {
+    // Bài ôn mở sẵn từ trước giờ thi, có một câu sai trong sổ
+    const open = (await startTopic({ topicIds: [topicA], count: 3 }))
+      .body as Attempt;
+    const [q1, q2] = open.questions;
+    await answer(open.id, q1.questionId, [wrongOf(q1)]).expect(200);
+    const blueprint = await createBlueprint([
+      { topicId: topicA, difficulty: 'EASY', count: 1 },
+    ]);
+    await publish(blueprint).expect(204);
+
+    const calls: [string, () => request.Test][] = [
+      ['ôn chủ đề', () => startTopic({ count: 1 })],
+      [
+        'ôn câu sai',
+        () =>
+          http()
+            .post('/api/practice/wrong')
+            .set(as(student))
+            .send({ courseId, count: 1 }),
+      ],
+      [
+        'thi thử',
+        () =>
+          http()
+            .post('/api/practice/mock')
+            .set(as(student))
+            .send({ blueprintId: blueprint }),
+      ],
+      ['trả lời', () => answer(open.id, q2.questionId, [wrongOf(q2)])],
+      // Hai route này cũng trả đáp án của bài ôn mở sẵn
+      [
+        'xem bài ôn',
+        () => http().get(`/api/practice/${open.id}`).set(as(student)),
+      ],
+      ['nộp bài ôn', () => submit(open.id)],
+      [
+        'sổ câu sai',
+        () =>
+          http()
+            .get(`/api/courses/${courseId}/wrong-questions?all=true`)
+            .set(as(student)),
+      ],
+    ];
+
+    const exam = await prisma.exam.create({
+      data: {
+        courseId,
+        createdById: instructor.id,
+        title: 'Thi chính thức',
+        opensAt: new Date(Date.now() - 60_000),
+        closesAt: new Date(Date.now() + 3_600_000),
+        durationSec: 600,
+        candidates: {
+          create: {
+            userId: student.id,
+            attempt: {
+              create: {
+                deadlineAt: new Date(Date.now() + 600_000),
+                totalCount: 1,
+              },
+            },
+          },
+        },
+      },
+      include: { candidates: { include: { attempt: true } } },
+    });
+    const attemptId = exam.candidates[0].attempt!.id;
+    for (const [name, call] of calls) {
+      const res = await call();
+      expect([name, res.status]).toEqual([name, 423]);
+      expect((res.body as { code: string }).code).toBe('EXAM_IN_PROGRESS');
+      expect(JSON.stringify(res.body)).not.toMatch(
+        /isCorrect|correctOptionIds/,
+      );
+    }
+
+    // Quá hạn mà chưa nộp (bỏ dở) thì không khóa mãi
+    await prisma.examAttempt.update({
+      where: { id: attemptId },
+      data: { deadlineAt: new Date(Date.now() - 1000) },
+    });
+    await http().get(`/api/practice/${open.id}`).set(as(student)).expect(200);
+
+    await prisma.examAttempt.update({
+      where: { id: attemptId },
+      data: {
+        deadlineAt: new Date(Date.now() + 600_000),
+        status: 'SUBMITTED',
+        submittedAt: new Date(),
+      },
+    });
+    // Chạy hết các route: sau lệnh "thi thử" học viên đang làm thi thử mà vẫn không bị khóa
+    for (const [name, call] of calls) {
+      const res = await call();
+      expect([name, res.status < 300]).toEqual([name, true]);
+    }
+  });
 });
