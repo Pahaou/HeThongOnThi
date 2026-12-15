@@ -1,10 +1,13 @@
+import { getQueueToken } from '@nestjs/bullmq';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
+import { Queue } from 'bullmq';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { TOKEN_CLEANUP_QUEUE } from '../src/auth/token-cleanup.processor';
 import { Role } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApp } from '../src/setup-app';
@@ -87,6 +90,21 @@ describe('Auth (e2e)', () => {
         role: 'ADMIN',
       })
       .expect(400);
+  });
+
+  it('hai người đăng ký cùng email cùng lúc: một người được, còn lại 409 chứ không phải 500', async () => {
+    const email = newEmail();
+    const all = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        http()
+          .post('/api/auth/register')
+          .send({ email, password: PASSWORD, fullName: 'Học viên' }),
+      ),
+    );
+    expect(all.map((r) => r.status).sort()).toEqual([201, 409, 409, 409, 409]);
+    expect(
+      (all.find((r) => r.status === 409)!.body as { message: string }).message,
+    ).toBe('Email đã được sử dụng');
   });
 
   it('sai mật khẩu và email không tồn tại trả cùng một lỗi 401', async () => {
@@ -417,5 +435,100 @@ describe('Auth (e2e)', () => {
       .post('/api/auth/login')
       .send({ email, password: 'MatKhauMoi@1' })
       .expect(200);
+  });
+
+  it('admin đặt lại mật khẩu: trả mật khẩu tạm dùng được ngay, mật khẩu và phiên cũ hết hiệu lực', async () => {
+    const email = newEmail();
+    const { res, body: student } = await register(email);
+    const second = await http()
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(200);
+    const { auth, body: admin } = await makeAdmin();
+    const reset = (id: string, a = auth) =>
+      http().post(`/api/users/${id}/reset-password`).set('Authorization', a);
+    const login = (password: string) =>
+      http().post('/api/auth/login').send({ email, password });
+
+    await reset(student.user.id, `Bearer ${student.accessToken}`).expect(403);
+    await reset(randomUUID()).expect(404);
+    // Tài khoản quản trị tự đổi ở trang cá nhân, như quy tắc ngưng tài khoản
+    await reset(admin.user.id).expect(400);
+
+    const first = (await reset(student.user.id).expect(200)).body as {
+      password: string;
+    };
+    expect(Object.keys(first)).toEqual(['password']);
+    expect(first.password.length).toBeGreaterThanOrEqual(12);
+
+    for (const r of [res, second]) {
+      await http()
+        .post('/api/auth/refresh')
+        .set('Cookie', refreshCookie(r))
+        .expect(401);
+    }
+    await login(PASSWORD).expect(401);
+    await login(first.password).expect(200);
+
+    // Mỗi lần một mật khẩu ngẫu nhiên khác; không đọc lại được từ danh sách
+    const next = (await reset(student.user.id).expect(200)).body as {
+      password: string;
+    };
+    expect(next.password).not.toBe(first.password);
+    await login(first.password).expect(401);
+    const list = await http()
+      .get('/api/users')
+      .set('Authorization', auth)
+      .expect(200);
+    expect(JSON.stringify(list.body)).not.toMatch(/password/i);
+  });
+
+  it('dọn refresh token hết hạn quá 7 ngày, lên lịch mỗi ngày một lần', async () => {
+    const { body } = await register();
+    const userId = body.user.id;
+    const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000);
+    const add = async (expiresAt: Date, revokedAt?: Date) =>
+      (
+        await prisma.refreshToken.create({
+          data: {
+            userId,
+            familyId: randomUUID(),
+            tokenHash: randomUUID(),
+            expiresAt,
+            revokedAt,
+          },
+        })
+      ).id;
+    const old = await add(daysAgo(8));
+    const oldRevoked = await add(daysAgo(8), daysAgo(20));
+    const recent = await add(daysAgo(6));
+    // Đã thu hồi nhưng chưa hết hạn: phải giữ để còn phát hiện token cũ bị dùng lại
+    const revoked = await add(daysAgo(-10), daysAgo(9));
+
+    const queue = app.get<Queue>(getQueueToken(TOKEN_CLEANUP_QUEUE));
+    expect(await queue.getJobSchedulers()).toMatchObject([
+      { key: 'cleanup', every: 86_400_000 },
+    ]);
+    await queue.add('cleanup', {}, { removeOnComplete: true });
+
+    const left = async () =>
+      (
+        await prisma.refreshToken.findMany({
+          where: { id: { in: [old, oldRevoked, recent, revoked] } },
+          select: { id: true },
+        })
+      )
+        .map((t) => t.id)
+        .sort();
+    for (let i = 0; i < 40 && (await left()).length > 2; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(await left()).toEqual([recent, revoked].sort());
+    // Phiên đang dùng không bị đụng
+    expect(
+      await prisma.refreshToken.count({
+        where: { userId, expiresAt: { gt: new Date() } },
+      }),
+    ).toBe(2);
   });
 });

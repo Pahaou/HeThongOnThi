@@ -8,7 +8,9 @@ import {
 import { JwtPayload } from '../auth/auth.types';
 import { canManageCourse } from '../courses/course-access';
 import {
+  ExamStatus,
   Prisma,
+  type Question,
   QuestionSource,
   QuestionStatus,
 } from '../generated/prisma/client';
@@ -93,11 +95,11 @@ export class QuestionsService {
         `Chủ đề còn ${count} câu hỏi, hãy chuyển hoặc xóa câu hỏi trước`,
       );
     }
-    // Câu cá nhân của học viên không thuộc ngân hàng: xóa theo chủ đề
+    // Câu cá nhân của học viên không thuộc ngân hàng: xóa theo chủ đề, kèm lượt làm
+    const personal = { topicId, ownerId: { not: null } };
     await this.prisma.$transaction([
-      this.prisma.question.deleteMany({
-        where: { topicId, ownerId: { not: null } },
-      }),
+      this.prisma.practiceAnswer.deleteMany({ where: { question: personal } }),
+      this.prisma.question.deleteMany({ where: personal }),
       this.prisma.topic.delete({ where: { id: topicId } }),
     ]);
   }
@@ -240,6 +242,13 @@ export class QuestionsService {
   async update(actor: JwtPayload, questionId: string, dto: UpdateQuestionDto) {
     const question = await this.assertQuestion(actor, questionId);
     await this.assertRefs(question.courseId, dto.topicId, dto.lessonId);
+    if (
+      (dto.topicId ?? question.topicId) !== question.topicId ||
+      (dto.difficulty ?? question.difficulty) !== question.difficulty ||
+      (dto.status ?? question.status) !== question.status
+    ) {
+      await this.assertExamsStillCovered(question);
+    }
 
     const type = dto.type ?? question.type;
     const options =
@@ -311,8 +320,22 @@ export class QuestionsService {
     return this.get(actor, questionId);
   }
 
+  /** Câu đã có lượt ôn hoặc nằm trong bài thi thì chỉ lưu trữ được, để giữ lịch sử làm bài. */
   async remove(actor: JwtPayload, questionId: string) {
-    await this.assertQuestion(actor, questionId);
+    const question = await this.assertQuestion(actor, questionId);
+    await this.assertExamsStillCovered(question);
+    const [answered, examined] = await Promise.all([
+      this.prisma.practiceAnswer.findFirst({ where: { questionId } }),
+      this.prisma.attemptQuestion.findFirst({ where: { questionId } }),
+    ]);
+    if (answered || examined) {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'QUESTION_IN_USE',
+        message:
+          'Câu hỏi đã có lượt làm bài nên không xóa được. Hãy chuyển sang lưu trữ (ARCHIVED) để không dùng nữa mà vẫn giữ lịch sử.',
+      });
+    }
     await this.prisma.question.delete({ where: { id: questionId } });
   }
 
@@ -423,6 +446,41 @@ export class QuestionsService {
     }
     await this.assertCourse(actor, question.courseId);
     return question;
+  }
+
+  /**
+   * Câu đang dùng sắp rời nhóm chủ đề + độ khó của nó: phần còn lại phải đủ
+   * cho ma trận của mọi kỳ thi đã công bố và chưa đóng, kẻo thí sinh không vào
+   * thi được.
+   * shortcut: hai thao tác đúng cùng lúc có thể cùng qua kiểm tra; khóa dòng
+   * khóa học trong transaction nếu nhiều người cùng sửa một ngân hàng.
+   */
+  private async assertExamsStillCovered(question: Question) {
+    if (question.status !== QuestionStatus.ACTIVE) return;
+    const { id, topicId, difficulty } = question;
+    const left = await this.prisma.question.count({
+      where: {
+        topicId,
+        difficulty,
+        status: QuestionStatus.ACTIVE,
+        id: { not: id },
+      },
+    });
+    const short = await this.prisma.examRule.findMany({
+      where: {
+        topicId,
+        difficulty,
+        count: { gt: left },
+        exam: { status: ExamStatus.PUBLISHED, closesAt: { gt: new Date() } },
+      },
+      select: { count: true, exam: { select: { title: true } } },
+    });
+    if (short.length > 0) {
+      throw new ConflictException(
+        `Không bỏ câu này khỏi nhóm được: kho chỉ còn ${left} câu cùng chủ đề và độ khó, không đủ cho kỳ thi đã công bố ` +
+          short.map((r) => `"${r.exam.title}" (cần ${r.count})`).join(', '),
+      );
+    }
   }
 
   /** Chủ đề và bài học gắn với câu hỏi phải cùng khóa học. */

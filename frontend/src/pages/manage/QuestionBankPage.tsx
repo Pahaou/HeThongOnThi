@@ -1,7 +1,7 @@
 import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { api } from '../../lib/api'
+import { api, ApiError } from '../../lib/api'
 import type { ManageCourse } from '../../lib/courses'
 import {
   DIFFICULTY_LABEL,
@@ -12,6 +12,7 @@ import {
   type Question,
   type QuestionInput,
   type QuestionList,
+  type QuestionStatus,
   type Topic,
 } from '../../lib/questions'
 import { AiGeneratePanel } from './AiGeneratePanel'
@@ -240,9 +241,9 @@ export function QuestionBankPage() {
     }
   }
 
-  async function approve(question: Question) {
+  async function setStatus(question: Question, status: QuestionStatus) {
     try {
-      await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'ACTIVE' }) })
+      await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status }) })
       await reloadAll()
     } catch (err) {
       setError((err as Error).message)
@@ -255,6 +256,11 @@ export function QuestionBankPage() {
       await api(`/manage/questions/${question.id}`, { method: 'DELETE' })
       await reloadAll()
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'QUESTION_IN_USE') {
+        if (await askConfirm('Câu này đã có lượt làm bài nên không xóa được. Chuyển sang lưu trữ để không dùng nữa?'))
+          await setStatus(question, 'ARCHIVED')
+        return
+      }
       setError((err as Error).message)
     }
   }
@@ -513,7 +519,10 @@ export function QuestionBankPage() {
                 )}
                 <div className="row tight">
                   {question.status === 'DRAFT' && (
-                    <button className="ok" onClick={() => void approve(question)}><Check size={18} aria-hidden="true" /> Duyệt</button>
+                    <button className="ok" onClick={() => void setStatus(question, 'ACTIVE')}><Check size={18} aria-hidden="true" /> Duyệt</button>
+                  )}
+                  {question.status === 'ARCHIVED' && (
+                    <button className="secondary" onClick={() => void setStatus(question, 'ACTIVE')}>Dùng lại</button>
                   )}
                   <button className="secondary" onClick={() => setEditing(question.id)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
                   {/* Tách xa nút Sửa để khó bấm nhầm */}

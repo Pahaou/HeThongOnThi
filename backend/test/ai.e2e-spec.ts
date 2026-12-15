@@ -160,6 +160,9 @@ describe('AI features (e2e, AI giả)', () => {
     delete process.env.AI_LIMIT_EXPLAIN;
     delete process.env.AI_LIMIT_ADVICE;
     delete process.env.AI_LIMIT_CHAT;
+    await prisma.practiceAttempt.deleteMany({
+      where: { course: { instructorId: instructor.id } },
+    });
     await prisma.course.deleteMany({ where: { instructorId: instructor.id } });
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     await app.close();
