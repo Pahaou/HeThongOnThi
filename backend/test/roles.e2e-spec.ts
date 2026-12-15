@@ -154,6 +154,9 @@ describe('Quyền theo vai trò (e2e)', () => {
   });
 
   afterAll(async () => {
+    await prisma.practiceAttempt.deleteMany({
+      where: { course: { instructorId: { in: [teacherA.id, teacherB.id] } } },
+    });
     await prisma.course.deleteMany({
       where: { instructorId: { in: [teacherA.id, teacherB.id] } },
     });

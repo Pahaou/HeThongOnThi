@@ -241,10 +241,14 @@ export class ManageService {
     await this.assertCourse(actor, courseId, true);
     const keys = await this.storageKeys({ chapter: { courseId } });
     // Điều kiện nằm trong chính lệnh xóa để không có khoảng hở giữa kiểm tra và xóa
-    const { count } = await this.prisma.course.deleteMany({
-      where: deletable(courseId),
+    await this.prisma.$transaction(async (tx) => {
+      // Lượt ôn phải xóa trước: câu hỏi còn lượt làm thì DB không cho xóa
+      await tx.practiceAttempt.deleteMany({ where: { courseId } });
+      const { count } = await tx.course.deleteMany({
+        where: deletable(courseId),
+      });
+      assertDeletable(count);
     });
-    assertDeletable(count);
     await this.storage.remove(keys);
   }
 

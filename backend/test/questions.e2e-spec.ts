@@ -156,6 +156,11 @@ describe('Question bank (e2e)', () => {
   });
 
   afterAll(async () => {
+    await prisma.practiceAttempt.deleteMany({
+      where: {
+        course: { instructorId: { in: [instructor.id, otherInstructor.id] } },
+      },
+    });
     await prisma.course.deleteMany({
       where: { instructorId: { in: [instructor.id, otherInstructor.id] } },
     });
@@ -481,5 +486,124 @@ describe('Question bank (e2e)', () => {
     expect(await prisma.topic.count({ where: { courseId: course.id } })).toBe(
       0,
     );
+  });
+
+  describe('câu đã dùng', () => {
+    const remove = (id: string) =>
+      http().delete(`/api/manage/questions/${id}`).set(as(instructor));
+    const addQuestion = async (topicId: string) =>
+      (
+        await http()
+          .post(`/api/manage/courses/${courseId}/questions`)
+          .set(as(instructor))
+          .send(single(topicId))
+          .expect(201)
+      ).body as Question;
+    const practised = (questionId: string, cId = courseId) =>
+      prisma.practiceAttempt.create({
+        data: {
+          userId: student.id,
+          courseId: cId,
+          mode: 'TOPIC',
+          title: 'Ôn',
+          totalCount: 1,
+          answers: {
+            create: {
+              questionId,
+              position: 0,
+              optionOrder: [],
+              isCorrect: false,
+              answeredAt: new Date(),
+            },
+          },
+        },
+      });
+
+    it('đã có lượt ôn hoặc nằm trong bài thi: xóa trả 409, gợi ý lưu trữ; lịch sử làm bài còn nguyên', async () => {
+      const topic = await createTopic('Đã dùng');
+      const [answered, examined, unused] = [
+        await addQuestion(topic.id),
+        await addQuestion(topic.id),
+        await addQuestion(topic.id),
+      ];
+      await practised(answered.id);
+      await prisma.exam.create({
+        data: {
+          courseId,
+          createdById: instructor.id,
+          title: 'Đã thi',
+          opensAt: new Date(Date.now() - 7_200_000),
+          closesAt: new Date(Date.now() - 3_600_000),
+          durationSec: 600,
+          candidates: {
+            create: {
+              userId: student.id,
+              attempt: {
+                create: {
+                  status: 'GRADED',
+                  deadlineAt: new Date(Date.now() - 3_600_000),
+                  totalCount: 1,
+                  questions: {
+                    create: {
+                      position: 0,
+                      questionId: examined.id,
+                      snapshot: {},
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      for (const q of [answered, examined]) {
+        const res = await remove(q.id).expect(409);
+        expect(res.body).toMatchObject({ code: 'QUESTION_IN_USE' });
+        expect((res.body as { message: string }).message).toContain('ARCHIVED');
+      }
+      expect(
+        await prisma.practiceAnswer.count({
+          where: { questionId: answered.id },
+        }),
+      ).toBe(1);
+      // Lớp chặn cuối ở DB, kể cả khi code nào đó xóa thẳng
+      await expect(
+        prisma.question.delete({ where: { id: answered.id } }),
+      ).rejects.toMatchObject({ code: 'P2003' });
+
+      await http()
+        .patch(`/api/manage/questions/${answered.id}`)
+        .set(as(instructor))
+        .send({ status: 'ARCHIVED' })
+        .expect(200);
+      await remove(unused.id).expect(204);
+    });
+
+    it('khóa học đã có lượt ôn (chưa có bài thi) admin vẫn xóa được', async () => {
+      const course = await prisma.course.create({
+        data: {
+          slug: `qb-used-${randomUUID()}`,
+          title: 'Đã ôn',
+          instructorId: instructor.id,
+        },
+      });
+      const topic = await createTopic('T', course.id);
+      const q = await http()
+        .post(`/api/manage/courses/${course.id}/questions`)
+        .set(as(instructor))
+        .send(single(topic.id))
+        .expect(201);
+      await practised((q.body as Question).id, course.id);
+
+      const admin = await createUser(Role.ADMIN);
+      await http()
+        .delete(`/api/manage/courses/${course.id}`)
+        .set(as(admin))
+        .expect(204);
+      expect(
+        await prisma.practiceAttempt.count({ where: { courseId: course.id } }),
+      ).toBe(0);
+    });
   });
 });

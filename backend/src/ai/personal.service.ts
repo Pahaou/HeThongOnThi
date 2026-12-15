@@ -200,9 +200,14 @@ export class PersonalService {
   }
 
   async remove(user: JwtPayload, setId: string) {
-    const { count } = await this.prisma.questionSet.deleteMany({
-      where: { id: setId, ownerId: user.sub },
-    });
+    const own = { id: setId, ownerId: user.sub };
+    // Câu cá nhân xóa kèm lượt làm của chính học viên đó
+    const [, { count }] = await this.prisma.$transaction([
+      this.prisma.practiceAnswer.deleteMany({
+        where: { question: { set: own } },
+      }),
+      this.prisma.questionSet.deleteMany({ where: own }),
+    ]);
     if (count === 0) throw new NotFoundException('Không tìm thấy bộ câu');
   }
 

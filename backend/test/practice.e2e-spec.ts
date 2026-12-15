@@ -182,6 +182,9 @@ describe('Practice & mock exam (e2e)', () => {
   });
 
   afterAll(async () => {
+    await prisma.practiceAttempt.deleteMany({
+      where: { course: { instructorId: instructor.id } },
+    });
     await prisma.course.deleteMany({ where: { instructorId: instructor.id } });
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     await app.close();

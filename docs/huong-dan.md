@@ -101,6 +101,8 @@ Mỗi câu thuộc một chủ đề và có độ khó (Dễ, Trung bình, Khó
 - **Nhập từ Excel:** tải **file mẫu**, điền rồi bấm **Nhập câu hỏi**. Nếu có dòng sai thì không câu nào được nhập. Hệ thống liệt kê các dòng lỗi để bạn sửa rồi nhập lại.
 - **✦ Tạo bằng AI:** chọn chủ đề, độ khó, loại câu, số câu và nguồn (bài học trong khóa, tệp .pdf/.txt/.md hoặc nội dung dán vào). AI dùng vài câu đã duyệt cùng chủ đề làm mẫu, tự bỏ câu trùng với ngân hàng, và kèm **đoạn căn cứ** trích từ tài liệu để bạn đối chiếu. Câu do AI tạo ở trạng thái **Chờ duyệt (AI)**. Bạn đọc lại, sửa nếu cần rồi bấm **Duyệt**. Câu chưa duyệt không vào đề. Tệp PDF được gửi thẳng cho Gemini. Dù vậy mọi câu AI sinh đều có thể sai, nên đọc kỹ từng câu trước khi duyệt.
 
+**Xóa và lưu trữ:** câu đã có học viên làm (ôn tập, thi thử hoặc thi chính thức) không xóa được, để giữ lịch sử làm bài. Bấm **Xóa** ở câu đó, hệ thống sẽ hỏi chuyển sang **lưu trữ**: câu không còn vào đề mới. Lọc trạng thái **Lưu trữ** rồi bấm **Dùng lại** để đưa câu trở lại.
+
 ![Ngân hàng câu hỏi](img/gv-ngan-hang.png)
 ![Nhập từ Excel](img/gv-nhap-excel.png)
 ![Tạo câu hỏi bằng AI](img/gv-tao-ai.png)
