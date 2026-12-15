@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { Role, User, UserStatus } from '../generated/prisma/client';
+import { Prisma, Role, User, UserStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtPayload } from './auth.types';
 import { LoginDto } from './dto/login.dto';
@@ -62,15 +62,27 @@ export class AuthService {
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('Email đã được sử dụng');
 
-    const user = await this.prisma.user.create({
-      data: {
-        email,
-        fullName: dto.fullName.trim(),
-        passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
-        role: Role.STUDENT,
-        status: UserStatus.ACTIVE,
-      },
-    });
+    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+    const user = await this.prisma.user
+      .create({
+        data: {
+          email,
+          fullName: dto.fullName.trim(),
+          passwordHash,
+          role: Role.STUDENT,
+          status: UserStatus.ACTIVE,
+        },
+      })
+      .catch((e: unknown) => {
+        // Hai lần đăng ký cùng email cùng lúc đều qua bước kiểm tra ở trên
+        if (
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+          e.code === 'P2002'
+        ) {
+          throw new ConflictException('Email đã được sử dụng');
+        }
+        throw e;
+      });
     return this.issueTokens(user, randomUUID());
   }
 

@@ -89,6 +89,21 @@ describe('Auth (e2e)', () => {
       .expect(400);
   });
 
+  it('hai người đăng ký cùng email cùng lúc: một người được, còn lại 409 chứ không phải 500', async () => {
+    const email = newEmail();
+    const all = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        http()
+          .post('/api/auth/register')
+          .send({ email, password: PASSWORD, fullName: 'Học viên' }),
+      ),
+    );
+    expect(all.map((r) => r.status).sort()).toEqual([201, 409, 409, 409, 409]);
+    expect(
+      (all.find((r) => r.status === 409)!.body as { message: string }).message,
+    ).toBe('Email đã được sử dụng');
+  });
+
   it('sai mật khẩu và email không tồn tại trả cùng một lỗi 401', async () => {
     const email = newEmail();
     await register(email);
