@@ -111,7 +111,7 @@ Script ghi kết quả ra `docs/do-irt/<ngày>-mo-phong.json` (kèm seed). Tài 
 - `LearningPathCourse` thêm cột `unlock_rule` (JSON, null = mở sẵn). V1 chỉ có một loại: `{ "type": "ADAPTIVE_SCORE", "minScore": 6 }`, nghĩa là mở khóa này khi **điểm dự đoán cao nhất** của học viên ở **khóa đứng ngay trước trong lộ trình** đạt từ `minScore` trở lên. Dùng điểm cao nhất, không dùng điểm gần nhất, để một lần làm kém không khóa lại khóa đã mở.
   - Kiểm tra bằng DTO: `minScore` từ 0 đến 10, bước 0,5.
   - Khóa đầu tiên của lộ trình không được đặt luật.
-- Người quản lý lộ trình đặt luật qua `PUT /api/manage/paths/:id/courses/:courseId/unlock-rule` với body `{ minScore }` hoặc `null`. Endpoint mới, không đổi định dạng của `setCourses` đang có.
+- Người quản lý lộ trình đặt luật qua `PUT /api/manage/paths/:id/courses/:courseId/unlock-rule` với body `{ minScore }`; gửi `{ minScore: null }` để bỏ luật. *(Sửa lúc code: body JSON chỉ là `null` bị bộ đọc JSON của Express từ chối.)* Endpoint mới, không đổi định dạng của `setCourses` đang có.
 - **`setCourses` giữ luật theo `courseId`.** Hiện `setCourses` xóa hết rồi tạo lại các dòng; sau khi sửa, luật của khóa còn trong danh sách được giữ nguyên khi đổi thứ tự. Khóa bị chuyển lên vị trí đầu thì bị xóa luật, vì không có khóa trước. Khóa bị bỏ khỏi lộ trình thì mất luật theo dòng của nó.
 - `GET /api/paths/:slug` trả thêm cho mỗi khóa: `locked`, `unlockRule`, `prevBestScore` (điểm dự đoán cao nhất ở khóa trước, nếu có). Trang lộ trình hiện ổ khóa kèm dòng "Cần điểm dự đoán trên ngân hàng câu hỏi của khóa X từ 6 — Kiểm tra ngay".
 

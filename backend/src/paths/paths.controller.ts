@@ -19,6 +19,7 @@ import { Role } from '../generated/prisma/client';
 import {
   CreatePathDto,
   SetPathCoursesDto,
+  UnlockRuleDto,
   UpdatePathDto,
 } from './dto/path.dto';
 import { PathsService } from './paths.service';
@@ -90,5 +91,15 @@ export class ManagePathsController {
     @Body() dto: SetPathCoursesDto,
   ) {
     return this.paths.setCourses(actor, id, dto);
+  }
+
+  @Put(':id/courses/:courseId/unlock-rule')
+  setUnlockRule(
+    @CurrentUser() actor: JwtPayload,
+    @Id() id: string,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Body() dto: UnlockRuleDto,
+  ) {
+    return this.paths.setUnlockRule(actor, id, courseId, dto);
   }
 }
