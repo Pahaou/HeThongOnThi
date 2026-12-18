@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-18",
+  "seed": 1,
+  "students": 1000,
+  "seconds": 31.705,
+  "banks": [
+    {
+      "slug": "hoa-hoc-thpt",
+      "title": "Hóa học (ôn thi THPT)",
+      "questions": 1890,
+      "topics": 8,
+      "results": [
+        {
+          "scenario": "model",
+          "students": 1000,
+          "adaptive": {
+            "mae": 0.698,
+            "rmse": 0.879,
+            "bias": 0.018,
+            "coverage": 0.937,
+            "meanWidth": 3.249,
+            "meanItems": 18.177,
+            "weakTopicHit": 0.943,
+            "weakTopicHitBySize": 0.981
+          },
+          "baseline": {
+            "mae": 0.824,
+            "rmse": 1.041,
+            "bias": 0.026
+          }
+        },
+        {
+          "scenario": "raw",
+          "students": 1000,
+          "adaptive": {
+            "mae": 0.717,
+            "rmse": 0.906,
+            "bias": 0.115,
+            "coverage": 0.921,
+            "meanWidth": 2.972,
+            "meanItems": 18.412,
+            "weakTopicHit": 0.845,
+            "weakTopicHitBySize": 0.982
+          },
+          "baseline": {
+            "mae": 0.797,
+            "rmse": 0.998,
+            "bias": 0.045
+          }
+        },
+        {
+          "scenario": "calibrated",
+          "students": 1000,
+          "adaptive": {
+            "mae": 0.706,
+            "rmse": 0.893,
+            "bias": -0.088,
+            "coverage": 0.92,
+            "meanWidth": 3.047,
+            "meanItems": 17.778,
+            "weakTopicHit": 0.903,
+            "weakTopicHitBySize": 0.986
+          },
+          "baseline": {
+            "mae": 0.808,
+            "rmse": 1.013,
+            "bias": 0.01
+          }
+        }
+      ]
+    },
+    {
+      "slug": "he-thong-may-tinh-mang-bao-mat",
+      "title": "Hệ thống máy tính, mạng và bảo mật",
+      "questions": 172,
+      "topics": 6,
+      "results": [
+        {
+          "scenario": "model",
+          "students": 1000,
+          "adaptive": {
+            "mae": 0.696,
+            "rmse": 0.885,
+            "bias": 0.001,
+            "coverage": 0.939,
+            "meanWidth": 3.332,
+            "meanItems": 18.156,
+            "weakTopicHit": 0.98,
+            "weakTopicHitBySize": 0.991
+          },
+          "baseline": {
+            "mae": 0.808,
+            "rmse": 0.999,
+            "bias": -0.002
+          }
+        },
+        {
+          "scenario": "raw",
+          "students": 1000,
+          "adaptive": {
+            "mae": 0.642,
+            "rmse": 0.813,
+            "bias": 0.017,
+            "coverage": 0.944,
+            "meanWidth": 3.018,
+            "meanItems": 18.324,
+            "weakTopicHit": 0.97,
+            "weakTopicHitBySize": 0.996
+          },
+          "baseline": {
+            "mae": 0.819,
+            "rmse": 1.034,
+            "bias": -0.017
+          }
+        },
+        {
+          "scenario": "calibrated",
+          "students": 1000,
+          "adaptive": {
+            "mae": 0.698,
+            "rmse": 0.893,
+            "bias": -0.117,
+            "coverage": 0.909,
+            "meanWidth": 2.947,
+            "meanItems": 18.059,
+            "weakTopicHit": 0.953,
+            "weakTopicHitBySize": 0.997
+          },
+          "baseline": {
+            "mae": 0.761,
+            "rmse": 0.971,
+            "bias": 0.003
+          }
+        }
+      ]
+    }
+  ]
+}
