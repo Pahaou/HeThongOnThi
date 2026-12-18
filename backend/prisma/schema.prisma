@@ -54,6 +54,7 @@ model User {
   candidacies       ExamCandidate[]
   aiUsages          AiUsage[]
   courseRequests    CourseRequest[]    @relation("CourseRequestBy")
+  orders            Order[]
 
   @@map("users")
 }
@@ -98,6 +99,8 @@ model Course {
   thumbnailUrl      String?              @map("thumbnail_url")
   published         Boolean              @default(false)
   level             CourseLevel?
+  // Giá VND; 0 là miễn phí
+  price             Int                  @default(0)
   // Có giá trị: giảng viên đã xin xóa, chờ admin duyệt
   deleteRequestedAt DateTime?            @map("delete_requested_at") @db.Timestamptz
   createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz
@@ -113,6 +116,7 @@ model Course {
   exams             Exam[]
   questionSets      QuestionSet[]
   requests          CourseRequest[]
+  orders            Order[]
 
   @@index([instructorId])
   @@index([published])
@@ -786,4 +790,32 @@ model SiteSetting {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("site_settings")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+}
+
+/// Đơn mua khóa học qua VNPay. Chỉ IPN có chữ ký hợp lệ mới chuyển sang PAID.
+model Order {
+  id        String      @id @default(uuid()) @db.Uuid
+  // vnp_TxnRef gửi VNPay (7 chữ số ngẫu nhiên, VNPay cấm trùng trong ngày)
+  orderCode Int         @unique @map("order_code")
+  userId    String      @map("user_id") @db.Uuid
+  courseId  String      @map("course_id") @db.Uuid
+  // Chốt lúc tạo đơn, đổi giá khóa sau đó không ảnh hưởng
+  amount    Int
+  status    OrderStatus @default(PENDING)
+  // vnp_TransactionNo VNPay gửi trong IPN
+  reference String?
+  expiresAt DateTime    @map("expires_at") @db.Timestamptz
+  paidAt    DateTime?   @map("paid_at") @db.Timestamptz
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course    Course      @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@index([userId, courseId])
+  @@index([courseId])
+  @@map("orders")
 }

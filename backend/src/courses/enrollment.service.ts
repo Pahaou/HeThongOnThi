@@ -1,10 +1,12 @@
 import {
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
-import { Enrollment } from '../generated/prisma/client';
+import { Enrollment, OrderStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { canManageCourse, canViewCourse } from './course-access';
 import { ProgressDto } from './dto/progress.dto';
@@ -26,12 +28,31 @@ export class EnrollmentService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Ghi danh; gọi lại nhiều lần vẫn chỉ có một bản ghi. */
+  /** Khóa có phí: phải có đơn PAID, trừ người đã ghi danh từ trước */
+  private async assertPaid(userId: string, courseId: string) {
+    const [enrolled, paid] = await Promise.all([
+      this.prisma.enrollment.count({ where: { userId, courseId } }),
+      this.prisma.order.count({
+        where: { userId, courseId, status: OrderStatus.PAID },
+      }),
+    ]);
+    if (!enrolled && !paid) {
+      throw new HttpException(
+        'Khóa học có phí, vui lòng thanh toán trước khi ghi danh',
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
+  }
+
   async enroll(user: JwtPayload, courseId: string) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
     });
     if (!course || (!course.published && !canManageCourse(course, user))) {
       throw new NotFoundException('Không tìm thấy khóa học');
+    }
+    if (course.price > 0 && !canManageCourse(course, user)) {
+      await this.assertPaid(user.sub, courseId);
     }
     const enrollment = await this.prisma.enrollment.upsert({
       where: { userId_courseId: { userId: user.sub, courseId } },

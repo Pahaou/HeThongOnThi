@@ -1,6 +1,6 @@
 # Spec: Đăng nhập Google và bán khóa học qua PayOS — V1
 
-Trạng thái: **đã duyệt** 18/12/2026 (viết 16/12/2026), đã cài đặt trên nhánh `feat/google-login` (phần A) và `feat/payos` (phần B).
+Trạng thái: **đã duyệt** 18/12/2026 (viết 16/12/2026), phần A cài trên nhánh `feat/google-login`. **Phần B đã được thay bằng VNPay sandbox**, xem [vnpay-thay-payos.md](vnpay-thay-payos.md) (nhánh `feat/vnpay`).
 
 | Phần | Phụ trách | Phụ thuộc |
 |---|---|---|
@@ -48,6 +48,8 @@ Hai phần độc lập, làm A trước vì nhỏ hơn. Mỗi phần một migr
 - Tài khoản bị ngưng: 403. Tài khoản chỉ có Google đăng nhập bằng mật khẩu: 401.
 
 ## B. Bán khóa học qua PayOS
+
+> Đã thay bằng VNPay sandbox ngày 18/12/2026 vì PayOS không có môi trường thử ([vnpay-thay-payos.md](vnpay-thay-payos.md)). Phần dưới giữ lại để biết lý do thiết kế đơn hàng.
 
 **Mục tiêu:** học viên trả tiền xong thì được ghi danh; không có cách nào vào khóa có phí khi chưa trả.
 

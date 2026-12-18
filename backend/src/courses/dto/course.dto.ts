@@ -89,6 +89,13 @@ export class UpdateCourseDto {
   @IsOptional()
   @IsBoolean()
   published?: boolean;
+
+  /** VND: 0 là miễn phí, có phí thì 2.000–10.000.000 (giới hạn đặt ra cho khóa học) */
+  @ValidateIf((_, v) => v !== undefined && v !== 0)
+  @IsInt()
+  @Min(2_000)
+  @Max(10_000_000)
+  price?: number;
 }
 
 export class ListCoursesQuery {

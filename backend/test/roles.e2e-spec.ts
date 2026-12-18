@@ -491,7 +491,7 @@ describe('Quyền theo vai trò (e2e)', () => {
           .expect(409)
           .expect((res) => {
             expect((res.body as { message: string }).message).toBe(
-              'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
+              'Khóa học đã có bài thi chính thức hoặc người mua, không thể xóa. Hãy ẩn khóa học.',
             );
           });
         const attempt = await prisma.examAttempt.findUnique({

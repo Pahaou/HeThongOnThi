@@ -5,7 +5,7 @@ import { CourseCover } from '../components/CourseCover'
 import { subjectOf } from '../lib/subjects'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { api, initials } from '../lib/api'
-import { LEVEL_SECTIONS, levelAnchor, type CourseList, type CourseSummary } from '../lib/courses'
+import { formatPrice, LEVEL_SECTIONS, levelAnchor, type CourseList, type CourseSummary } from '../lib/courses'
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CirclePlay, Search } from 'lucide-react'
 
 // shortcut: lấy tối đa 50 khóa mỗi trang rồi chia mục trên trình duyệt; nhiều hơn thì mỗi mục gọi API riêng theo cấp.
@@ -115,6 +115,7 @@ function CourseCard({ course: c }: { course: CourseSummary }) {
       </div>
       <div className="course-card-body">
         <h3>{c.title}</h3>
+        {c.price > 0 && <p className="badge card-price">{formatPrice(c.price)}</p>}
         <p className="muted card-teacher">
           <span className="card-avatar" aria-hidden="true">
             {initials(c.instructor.fullName)}

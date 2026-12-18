@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { CourseCover } from '../components/CourseCover'
 import { CourseOutline } from '../components/CourseOutline'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
-import { formatDuration, type CourseDetail } from '../lib/courses'
+import { formatDuration, formatPrice, type CourseDetail } from '../lib/courses'
 import { subjectOf } from '../lib/subjects'
-import { ArrowLeft, BookOpen, GraduationCap, LogIn, Play, Target } from 'lucide-react'
+import { ArrowLeft, BookOpen, GraduationCap, LogIn, Play, ShoppingCart, Target } from 'lucide-react'
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams()
@@ -16,6 +16,12 @@ export function CourseDetailPage() {
   const [course, setCourse] = useState<CourseDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [enrolling, setEnrolling] = useState(false)
+  // VNPay đưa về ?payment=return kèm vnp_ResponseCode. URL này không được tin để ghi danh,
+  // chỉ dùng để hiện thông báo; kết quả thật do IPN cập nhật ở backend
+  const [params] = useSearchParams()
+  const code = params.get('vnp_ResponseCode')
+  const payment = params.get('payment') === 'return' && code && code !== '00' ? 'failed' : params.get('payment')
+  const [waitedOut, setWaitedOut] = useState(false)
 
   const load = useCallback(
     () =>
@@ -30,6 +36,20 @@ export function CourseDetailPage() {
     if (!loading) void load()
   }, [load, loading, user])
 
+  // Vừa trả tiền xong: IPN có thể đến chậm, hỏi lại tối đa 30 giây
+  const paid = !!course?.enrollment
+  useEffect(() => {
+    if (payment !== 'return' || paid) return
+    const started = Date.now()
+    const timer = setInterval(() => {
+      if (Date.now() - started >= 30_000) {
+        clearInterval(timer)
+        setWaitedOut(true)
+      } else void load()
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [payment, paid, load])
+
   if (error) return <p className="error">{error}</p>
   if (!course) return <p className="muted">Đang tải...</p>
 
@@ -43,6 +63,18 @@ export function CourseDetailPage() {
     lessons.find((l) => l.id === enrollment?.lastLessonId) ??
     lessons.find((l) => !completed.has(l.id)) ??
     lessons[0]
+
+  async function checkout() {
+    setEnrolling(true)
+    setError(null)
+    try {
+      const { checkoutUrl } = await api<{ checkoutUrl: string }>(`/courses/${course!.id}/checkout`, { method: 'POST' })
+      window.location.assign(checkoutUrl)
+    } catch (e) {
+      setError((e as Error).message)
+      setEnrolling(false)
+    }
+  }
 
   async function enroll() {
     setEnrolling(true)
@@ -74,6 +106,12 @@ export function CourseDetailPage() {
           {enrollment && enrollment.lastLessonId ? 'Học tiếp' : 'Vào học'}
         </Link>
       )
+    } else if (course.price > 0) {
+      action = (
+        <button className="ok" onClick={() => void checkout()} disabled={enrolling}><ShoppingCart size={18} aria-hidden="true" />
+          {enrolling ? 'Đang chuyển tới VNPay...' : `Mua khóa học – ${formatPrice(course.price)}`}
+        </button>
+      )
     } else {
       action = (
         <button className="ok" onClick={() => void enroll()} disabled={enrolling}><GraduationCap size={18} aria-hidden="true" />
@@ -92,12 +130,23 @@ export function CourseDetailPage() {
         <CourseCover slug={course.slug} />
         <div>
           {!course.published && <p className="badge">Bản nháp, học viên chưa thấy</p>}
+          {payment === 'failed' && !enrollment && (
+            <p className="notice">{code === '24' ? 'Bạn đã hủy thanh toán.' : 'Thanh toán chưa thành công, bạn có thể thử lại.'}</p>
+          )}
+          {payment === 'return' && !enrollment && (
+            <p className="notice" role="status">
+              {waitedOut
+                ? 'Chưa nhận được xác nhận thanh toán. Nếu đã trả tiền, hãy tải lại trang sau ít phút.'
+                : 'Đang xác nhận thanh toán...'}
+            </p>
+          )}
           <h1>{course.title}</h1>
           <p className="muted">Giảng viên: {course.instructor.fullName}</p>
           {course.description && <p className="pre-line">{course.description}</p>}
           <p className="muted small">
             {course.chapters.length} chương · {lessons.length} bài học
             {total > 0 && ` · ${formatDuration(total)}`}
+            {course.price > 0 && ` · ${formatPrice(course.price)}`}
           </p>
         </div>
         {enrollment && (

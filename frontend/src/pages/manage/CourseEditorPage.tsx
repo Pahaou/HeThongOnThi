@@ -59,6 +59,7 @@ export function CourseEditorPage() {
             description: String(form.get('description')),
             thumbnailUrl: thumbnailUrl || null,
             level: form.get('level') || null,
+            price: Number(form.get('price')),
           }),
         }),
       'Đã lưu thông tin khóa học',
@@ -190,6 +191,10 @@ export function CourseEditorPage() {
             <option value="THPT">Trung học phổ thông (lớp 10–12)</option>
             <option value="">Khóa khác</option>
           </select>
+        </label>
+        <label>
+          Giá (VND, 0 là miễn phí; có phí thì từ 2.000 đến 10.000.000)
+          <input name="price" type="number" min={0} max={10000000} step={1000} defaultValue={course.price} required />
         </label>
         <label>
           Link ảnh bìa (không bắt buộc)
