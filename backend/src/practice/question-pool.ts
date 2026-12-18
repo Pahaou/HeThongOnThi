@@ -1,5 +1,6 @@
-import { QuestionStatus } from '../generated/prisma/client';
+import { QuestionStatus, QuestionType } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { shuffle } from './grading';
 
 /** Khóa nhóm câu hỏi theo chủ đề + độ khó, dùng chung cho đếm và sinh đề. */
 export const poolKey = (topicId: string, difficulty: string) =>
@@ -27,4 +28,38 @@ export async function loadPools(
     pools.set(key, list);
   }
   return pools;
+}
+
+/** Thứ tự phương án của mỗi câu cho một lần làm: xáo trộn, riêng câu đúng/sai giữ "Đúng" rồi "Sai". */
+export async function optionOrders(
+  prisma: PrismaService,
+  questionIds: string[],
+): Promise<Map<string, string[]>> {
+  const options = await prisma.questionOption.findMany({
+    where: { questionId: { in: questionIds } },
+    orderBy: { position: 'asc' },
+    select: {
+      id: true,
+      questionId: true,
+      question: { select: { type: true } },
+    },
+  });
+  const byQuestion = new Map<string, string[]>();
+  const trueFalse = new Set<string>();
+  for (const o of options) {
+    byQuestion.set(o.questionId, [
+      ...(byQuestion.get(o.questionId) ?? []),
+      o.id,
+    ]);
+    if (o.question.type === QuestionType.TRUE_FALSE)
+      trueFalse.add(o.questionId);
+  }
+  return new Map(
+    questionIds.map((id) => [
+      id,
+      trueFalse.has(id)
+        ? (byQuestion.get(id) ?? [])
+        : shuffle(byQuestion.get(id) ?? []),
+    ]),
+  );
 }

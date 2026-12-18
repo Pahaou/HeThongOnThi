@@ -30,7 +30,7 @@ import {
   shuffle,
 } from './grading';
 import { assertLearner } from './learner-access';
-import { loadPools, poolKey } from './question-pool';
+import { loadPools, optionOrders, poolKey } from './question-pool';
 import { StatsService } from './stats.service';
 
 // Cho phép trễ vài giây so với hạn nộp để bù độ trễ mạng
@@ -353,6 +353,7 @@ export class PracticeService {
     selectedOptionIds: string[],
   ) {
     const attempt = await this.loadOwn(user, attemptId);
+    this.rejectAdaptive(attempt);
     if (attempt.submittedAt) throw new ConflictException('Bài đã nộp');
     if (this.isExpired(attempt)) {
       await this.grade(attempt);
@@ -412,6 +413,7 @@ export class PracticeService {
   /** Nộp bài; gọi lại nhiều lần vẫn trả về cùng kết quả. */
   async submit(user: JwtPayload, attemptId: string) {
     const attempt = await this.loadOwn(user, attemptId);
+    this.rejectAdaptive(attempt);
     return this.present(await this.grade(attempt));
   }
 
@@ -450,26 +452,7 @@ export class PracticeService {
       spec?: Prisma.InputJsonValue;
     },
   ): Promise<string> {
-    const options = await this.prisma.questionOption.findMany({
-      where: { questionId: { in: questionIds } },
-      orderBy: { position: 'asc' },
-      select: {
-        id: true,
-        questionId: true,
-        question: { select: { type: true } },
-      },
-    });
-    const byQuestion = new Map<string, string[]>();
-    const trueFalse = new Set<string>();
-    for (const o of options) {
-      byQuestion.set(o.questionId, [
-        ...(byQuestion.get(o.questionId) ?? []),
-        o.id,
-      ]);
-      if (o.question.type === QuestionType.TRUE_FALSE)
-        trueFalse.add(o.questionId);
-    }
-
+    const orders = await optionOrders(this.prisma, questionIds);
     const attempt = await this.prisma.practiceAttempt.create({
       data: {
         ...data,
@@ -480,10 +463,7 @@ export class PracticeService {
           create: questionIds.map((questionId, position) => ({
             questionId,
             position,
-            // Câu đúng/sai giữ nguyên thứ tự "Đúng" rồi "Sai"
-            optionOrder: trueFalse.has(questionId)
-              ? (byQuestion.get(questionId) ?? [])
-              : shuffle(byQuestion.get(questionId) ?? []),
+            optionOrder: orders.get(questionId) ?? [],
           })),
         },
       },
@@ -558,6 +538,15 @@ export class PracticeService {
       );
   }
 
+  /** Bài kiểm tra năng lực chỉ trả lời qua route riêng và tự kết thúc. */
+  private rejectAdaptive(attempt: { mode: PracticeMode }) {
+    if (attempt.mode === PracticeMode.ADAPTIVE) {
+      throw new ConflictException(
+        'Bài kiểm tra năng lực trả lời qua route riêng',
+      );
+    }
+  }
+
   private isExpired(attempt: {
     deadlineAt: Date | null;
     submittedAt: Date | null;
@@ -572,6 +561,10 @@ export class PracticeService {
   /** Dữ liệu trả về client; chỉ kèm đáp án đúng cho câu đã được chấm. */
   private present(attempt: AttemptWithAnswers) {
     const submitted = !!attempt.submittedAt;
+    // Thi thử và kiểm tra năng lực chỉ lộ đúng sai sau khi nộp
+    const hidden =
+      attempt.mode === PracticeMode.MOCK ||
+      attempt.mode === PracticeMode.ADAPTIVE;
     return {
       id: attempt.id,
       mode: attempt.mode,
@@ -582,15 +575,11 @@ export class PracticeService {
       submittedAt: attempt.submittedAt,
       serverNow: new Date(),
       totalCount: attempt.totalCount,
-      correctCount:
-        submitted || attempt.mode !== PracticeMode.MOCK
-          ? attempt.correctCount
-          : null,
+      correctCount: submitted || !hidden ? attempt.correctCount : null,
       score: attempt.score,
       questions: attempt.answers.map((a) => {
         const q = a.question;
-        const revealed =
-          submitted || (attempt.mode !== PracticeMode.MOCK && !!a.answeredAt);
+        const revealed = submitted || (!hidden && !!a.answeredAt);
         const byId = new Map(q.options.map((o) => [o.id, o]));
         return {
           questionId: q.id,

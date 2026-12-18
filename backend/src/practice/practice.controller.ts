@@ -21,7 +21,9 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { BlueprintsService } from './blueprints.service';
+import { AdaptiveService } from './adaptive.service';
 import {
+  AdaptiveAnswerDto,
   AnswerDto,
   BlueprintDto,
   PublishBlueprintDto,
@@ -41,7 +43,36 @@ export class PracticeController {
   constructor(
     private readonly practice: PracticeService,
     private readonly stats: StatsService,
+    private readonly adaptive: AdaptiveService,
   ) {}
+
+  @UseGuards(OfficialExamLockGuard)
+  @Post('courses/:courseId/adaptive')
+  startAdaptive(
+    @CurrentUser() user: JwtPayload,
+    @Id('courseId') courseId: string,
+  ) {
+    return this.adaptive.start(user, courseId);
+  }
+
+  @UseGuards(OfficialExamLockGuard)
+  @Post('practice/:id/adaptive/answer')
+  @HttpCode(HttpStatus.OK)
+  answerAdaptive(
+    @CurrentUser() user: JwtPayload,
+    @Id() id: string,
+    @Body() dto: AdaptiveAnswerDto,
+  ) {
+    return this.adaptive.answer(user, id, dto);
+  }
+
+  @Get('courses/:courseId/adaptive/latest')
+  latestAdaptive(
+    @CurrentUser() user: JwtPayload,
+    @Id('courseId') courseId: string,
+  ) {
+    return this.adaptive.latest(user, courseId);
+  }
 
   @Get('courses/:courseId/stats')
   overview(@CurrentUser() user: JwtPayload, @Id('courseId') courseId: string) {
