@@ -63,11 +63,12 @@ const REQUEST_COURSE_SELECT = {
   title: true,
 } satisfies Prisma.CourseSelect;
 
-/** Khóa đã có bài thi chính thức thì không xóa được. */
+/** Khóa đã có bài thi chính thức hoặc đã có đơn mua (kể cả đơn hết hạn: tiền có thể đến muộn) thì không xóa được. */
 const deletable = (id: string) =>
   ({
     id,
     exams: { none: { candidates: { some: { attempt: { isNot: null } } } } },
+    orders: { none: {} },
   }) satisfies Prisma.CourseWhereInput;
 
 @Injectable()
@@ -233,6 +234,7 @@ export class ManageService {
         thumbnailUrl: dto.thumbnailUrl,
         level: dto.level,
         published: dto.published,
+        price: dto.price,
       },
     });
   }
@@ -498,7 +500,7 @@ export class ManageService {
 function assertDeletable(count: number) {
   if (count === 0) {
     throw new ConflictException(
-      'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
+      'Khóa học đã có bài thi chính thức hoặc người mua, không thể xóa. Hãy ẩn khóa học.',
     );
   }
 }

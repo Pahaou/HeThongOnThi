@@ -32,6 +32,8 @@ export interface CourseSummary {
   thumbnailUrl: string | null
   published: boolean
   level: CourseLevel | null
+  /** VND, 0 là miễn phí */
+  price: number
   instructor: InstructorRef
   lessonCount: number
   /** Câu hỏi đang dùng trong ngân hàng chung của khóa */
@@ -76,6 +78,7 @@ export interface CourseDetail {
   description: string
   thumbnailUrl: string | null
   published: boolean
+  price: number
   instructor: InstructorRef
   chapters: OutlineChapter[]
   canManage: boolean
@@ -149,6 +152,7 @@ export interface ManageCourse {
   thumbnailUrl: string | null
   published: boolean
   level: CourseLevel | null
+  price: number
   deleteRequestedAt: string | null
   instructor: InstructorRef
   chapters: ManageChapter[]
@@ -180,6 +184,8 @@ export interface ManageCourseRow {
   instructor: InstructorRef
   _count: { chapters: number }
 }
+
+export const formatPrice = (vnd: number) => `${vnd.toLocaleString('vi-VN')}đ`
 
 export function formatDuration(totalSec: number): string {
   if (totalSec <= 0) return ''

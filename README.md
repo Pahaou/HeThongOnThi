@@ -57,6 +57,13 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - Rate limit: 10 lần/phút cho đăng ký và đăng nhập, 300 lần/phút cho các API khác.
 - **Đăng nhập Google** (bật khi đặt `GOOGLE_CLIENT_ID`): frontend dùng Google Identity Services, backend `POST /api/auth/google` kiểm ID token và bắt buộc email đã xác minh. Email trùng tài khoản có sẵn thì gắn vào tài khoản đó; với học viên, mật khẩu cũ bị xóa và phiên cũ bị thu hồi.
 
+## Khóa học có phí (VNPay sandbox)
+- Giảng viên đặt giá trong trang sửa khóa học: 0 là miễn phí, có phí từ 2.000 đến 10.000.000 VND.
+- Học viên bấm **Mua khóa học** → `POST /api/courses/:id/checkout` tạo đơn (hết hạn sau 15 phút) và chuyển sang trang thanh toán VNPay. Chỉ IPN `GET /api/payments/vnpay/ipn` có chữ ký HMAC-SHA512 đúng mới ghi danh; trang quay về chỉ hiện thông báo và chờ tối đa 30 giây.
+- Cấu hình: `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`. Đăng ký sandbox miễn phí tại https://sandbox.vnpayment.vn/devreg/ và khai IPN URL `https://<domain>/api/payments/vnpay/ipn` (VNPay yêu cầu HTTPS).
+- Thẻ test (theo trang demo của VNPay sandbox): ngân hàng NCB, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
+- Chạy trên máy thì VNPay không gọi được IPN về localhost: thanh toán xong, giả lập IPN bằng `cd backend && npx ts-node scripts/vnpay-ipn.ts` (đơn chờ mới nhất) hoặc thêm mã đơn.
+
 ## Tài liệu
 - [Hướng dẫn sử dụng (học viên, giảng viên, giám thị, quản trị)](docs/huong-dan.md)
 - [Kịch bản demo](docs/demo.md)

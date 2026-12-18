@@ -17,6 +17,7 @@ import { RolesGuard } from './auth/guards/roles.guard';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { SiteModule } from './site/site.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { SiteModule } from './site/site.module';
     ExamsModule,
     AiModule,
     SiteModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [
