@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
 import { MarkdownContent } from '../components/MarkdownContent'
 import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
@@ -17,7 +17,7 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw, Send } from 'lucide-react'
 import { askConfirm } from '../lib/dialog'
 
 /** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai và hiện giải thích. */
-function QuestionCard({
+export function QuestionCard({
   index,
   question,
   disabled,
@@ -160,6 +160,8 @@ export function PracticePage() {
   const nextLesson = lessonUrl(params.get('next'))
 
   const done = !!attempt.submittedAt
+  // Bài kiểm tra năng lực đang dở chỉ làm tiếp ở trang riêng
+  if (attempt.mode === 'ADAPTIVE' && !done) return <Navigate to={`/courses/${attempt.course.slug}/adaptive`} replace />
   const isMock = attempt.mode === 'MOCK'
   const answeredCount = attempt.questions.filter((q) => (isMock ? q.selectedOptionIds.length > 0 : q.answered)).length
 
@@ -235,6 +237,12 @@ export function PracticePage() {
         <div className="card result-box">
           <ScoreRing score={attempt.score ?? 0} />
           <div>
+            {attempt.mode === 'ADAPTIVE' && (
+              <p>
+                Điểm dự đoán trên ngân hàng câu hỏi của khóa (không phải điểm thi THPT).{' '}
+                <Link to={`/courses/${attempt.course.slug}/adaptive`}>Xem khoảng sai số và chủ đề kéo điểm xuống</Link>
+              </p>
+            )}
             <p>
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu
             </p>

@@ -68,6 +68,11 @@ export class AnswerDto {
   selectedOptionIds!: string[];
 }
 
+export class AdaptiveAnswerDto extends AnswerDto {
+  @IsUUID()
+  questionId!: string;
+}
+
 export class BlueprintRuleDto {
   @IsUUID()
   topicId!: string;
