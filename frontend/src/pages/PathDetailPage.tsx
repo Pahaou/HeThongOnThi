@@ -7,7 +7,8 @@ import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import type { PathDetail } from '../lib/courses'
 import { pathColor, subjectOf } from '../lib/subjects'
-import { BookOpen, Check, Eye, FileText, GraduationCap, Library, Play, RotateCcw, Trophy } from 'lucide-react'
+import { formatScore } from '../lib/practice'
+import { BookOpen, Check, Eye, FileText, Gauge, GraduationCap, Library, Lock, Play, RotateCcw, Trophy } from 'lucide-react'
 
 export function PathDetailPage() {
   const { slug = '' } = useParams()
@@ -102,24 +103,35 @@ export function PathDetailPage() {
                     <ProgressBar percent={c.progressPercent} label={`${c.completedLessons}/${c.totalLessons} bài`} />
                   )}
                 </div>
-                <Link
-                  className={done || !c.enrolled ? 'button secondary' : 'button ok'}
-                  to={`/courses/${c.slug}`}
-                >
-                  {done ? (
-                    <>
-                      <RotateCcw size={18} aria-hidden="true" /> Xem lại
-                    </>
-                  ) : c.enrolled ? (
-                    <>
-                      <Play size={18} aria-hidden="true" /> Học tiếp
-                    </>
-                  ) : (
-                    <>
-                      <Eye size={18} aria-hidden="true" /> Xem khóa học
-                    </>
-                  )}
-                </Link>
+                {c.locked && c.unlockRule && i > 0 ? (
+                  <p className="small path-lock">
+                    <Lock size={16} aria-hidden="true" /> Cần điểm dự đoán trên ngân hàng câu hỏi của khóa{' '}
+                    <strong>{path.courses[i - 1].title}</strong> từ {formatScore(c.unlockRule.minScore)}
+                    {c.prevBestScore !== null && ` (bạn đang có ${formatScore(c.prevBestScore)})`}.{' '}
+                    <Link to={`/courses/${path.courses[i - 1].slug}/adaptive`}>
+                      <Gauge size={16} aria-hidden="true" /> Kiểm tra ngay
+                    </Link>
+                  </p>
+                ) : (
+                  <Link
+                    className={done || !c.enrolled ? 'button secondary' : 'button ok'}
+                    to={`/courses/${c.slug}`}
+                  >
+                    {done ? (
+                      <>
+                        <RotateCcw size={18} aria-hidden="true" /> Xem lại
+                      </>
+                    ) : c.enrolled ? (
+                      <>
+                        <Play size={18} aria-hidden="true" /> Học tiếp
+                      </>
+                    ) : (
+                      <>
+                        <Eye size={18} aria-hidden="true" /> Xem khóa học
+                      </>
+                    )}
+                  </Link>
+                )}
               </div>
             </li>
           )

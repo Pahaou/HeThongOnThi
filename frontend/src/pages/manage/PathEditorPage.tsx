@@ -5,6 +5,9 @@ import { api } from '../../lib/api'
 import type { CourseList, ManageCourseRow, ManagePath } from '../../lib/courses'
 import { ArrowDown, ArrowLeft, ArrowUp, Ban, Eye, EyeOff, Plus, Rocket, Route, Save, Trash } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
+import { formatScore } from '../../lib/practice'
+
+const MIN_SCORES = Array.from({ length: 21 }, (_, i) => i / 2)
 
 interface CourseOption {
   id: string
@@ -68,6 +71,16 @@ export function PathEditorPage() {
         method: 'PUT',
         body: JSON.stringify({ courseIds: ids }),
       }),
+    )
+
+  const saveRule = (courseId: string, value: string) =>
+    run(
+      () =>
+        api(`/manage/paths/${path.id}/courses/${courseId}/unlock-rule`, {
+          method: 'PUT',
+          body: JSON.stringify({ minScore: value === '' ? null : Number(value) }),
+        }),
+      'Đã lưu điều kiện mở khóa',
     )
 
   function move(i: number, delta: number) {
@@ -159,12 +172,30 @@ export function PathEditorPage() {
         <h2>Các khóa học theo thứ tự</h2>
         {path.courses.length === 0 && <p className="muted">Chưa có khóa học nào.</p>}
         <ol className="lesson-list">
-          {path.courses.map(({ course }, i) => (
+          {path.courses.map(({ course, unlockRule }, i) => (
             <li key={course.id} className="lesson-row">
               <span>
                 <strong>{i + 1}.</strong> {course.title}{' '}
                 <span className="muted small">· {course.instructor.fullName}</span>
                 {!course.published && <span className="badge"> Bản nháp</span>}
+                {i > 0 && (
+                  <label className="small muted">
+                    {' '}
+                    · Mở khi điểm dự đoán ở khóa trước từ{' '}
+                    <select
+                      style={{ alignSelf: 'flex-start' }}
+                      value={unlockRule?.minScore ?? ''}
+                      onChange={(e) => void saveRule(course.id, e.target.value)}
+                    >
+                      <option value="">Không khóa</option>
+                      {MIN_SCORES.map((s) => (
+                        <option key={s} value={s}>
+                          {formatScore(s)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </span>
               <div className="row tight">
                 <button className="icon" title="Lên" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={18} aria-hidden="true" /></button>

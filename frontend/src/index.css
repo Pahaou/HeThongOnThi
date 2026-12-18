@@ -4403,6 +4403,12 @@ button.ai,
   }
 }
 
+/* Điều kiện mở khóa thay chỗ nút: giới hạn bề ngang để không ép cột nội dung */
+.path-lock {
+  max-width: 260px;
+  margin: 0;
+}
+
 /* Thẻ khóa: sticker môn | nội dung | nút */
 .path-step-card {
   position: relative;
