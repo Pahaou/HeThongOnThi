@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Patch,
   Post,
   Req,
@@ -16,7 +17,8 @@ import { AuthResult, AuthService } from './auth.service';
 import type { JwtPayload } from './auth.types';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
-import { LoginDto } from './dto/login.dto';
+import { GoogleLoginDto, LoginDto } from './dto/login.dto';
+import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
 import { RegisterDto } from './dto/register.dto';
 
@@ -44,6 +46,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     config: ConfigService,
+    @Inject(GOOGLE_VERIFIER) private readonly verifier: GoogleVerifier,
   ) {
     this.cookieBase = {
       httpOnly: true,
@@ -72,6 +75,24 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     return this.respond(await this.auth.login(dto), res);
+  }
+
+  /** Client ID cho nút Google; null thì frontend ẩn nút */
+  @Public()
+  @Get('google')
+  googleConfig() {
+    return { clientId: this.verifier.clientId };
+  }
+
+  // Giới hạn chung theo IP: token Google không dò được như mật khẩu
+  @Public()
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  async googleLogin(
+    @Body() dto: GoogleLoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.respond(await this.auth.googleLogin(dto), res);
   }
 
   @Public()

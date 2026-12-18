@@ -5,6 +5,8 @@ export interface AuthState {
   user: User | null
   loading: boolean
   login: (email: string, password: string, remember: boolean) => Promise<void>
+  /** credential: ID token Google Identity Services trả về */
+  loginWithGoogle: (credential: string, remember: boolean) => Promise<void>
   /** Luôn tạo tài khoản học viên; tài khoản giảng viên do admin cấp */
   register: (email: string, password: string, fullName: string) => Promise<void>
   logout: () => Promise<void>

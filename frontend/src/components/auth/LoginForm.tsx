@@ -1,11 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { ApiError } from '../../lib/api'
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { GoogleButton } from './GoogleButton'
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
+  const formRef = useRef<HTMLFormElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -28,8 +30,22 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
     }
   }
 
+  async function onGoogle(credential: string) {
+    const remember = formRef.current?.querySelector<HTMLInputElement>('[name=remember]')?.checked ?? true
+    setError(null)
+    setSubmitting(true)
+    try {
+      await loginWithGoogle(credential, remember)
+      onSuccess()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
-    <form className="login-form" onSubmit={onSubmit}>
+    <form className="login-form" onSubmit={onSubmit} ref={formRef}>
       <div className="login-head">
         <h1>Đăng nhập</h1>
         <p>Chào mừng trở lại! 👋</p>
@@ -90,20 +106,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         <Link to="/register">Đăng ký tài khoản</Link>
       </div>
 
-      <div className="login-divider">
-        <span>hoặc</span>
-      </div>
-
-      {/* shortcut: backend chưa có /api/auth/google nên nút bị khóa; bật lại khi có endpoint OAuth */}
-      <button type="button" className="login-google" disabled title="Sắp hỗ trợ">
-        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
-          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
-          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
-          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
-        </svg>
-        Đăng nhập với Google
-      </button>
+      <GoogleButton onCredential={(c) => void onGoogle(c)} />
     </form>
   )
 }

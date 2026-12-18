@@ -1,4 +1,4 @@
-# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI; 08/12/2026: vai trò và trạng thái tài khoản)
+# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI; 08/12/2026: vai trò và trạng thái tài khoản; 18/12/2026: đăng nhập Google)
 
 Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án chuyên ngành Công nghệ phần mềm, 14 tuần, một người thực hiện.
 
@@ -8,6 +8,8 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 **Lý do mở rộng phạm vi AI (12/2026):** bản đầu giới hạn đúng 3 tính năng AI để giữ an toàn tiến độ. Đến 01/12 các FR-01..FR-20 và NFR-01..06 đã xong, cụm production đã chạy thật (tag `v1.0`), và có AI miễn phí để demo (khi đó là Ollama chạy trên máy; từ ADR-007 là gói miễn phí của Gemini API). Đề tài là hệ thống học tập *tích hợp AI*, nên phần thời gian còn lại dùng để đưa AI vào luồng làm việc thật của cả giảng viên lẫn học viên. Mọi tính năng mới vẫn theo ADR-005 (luôn có dự phòng) và ADR-006 (phân quyền dữ liệu AI), nên không đụng tới phần lõi thi cử.
 
 **Tùy chọn (làm nếu còn thời gian):** giám sát qua camera.
+
+**Thêm 12/2026** ([spec](specs/google-va-payos.md)): đăng nhập bằng Google (FR-33).
 
 **Ngoài phạm vi:** thanh toán, ứng dụng di động, livestream.
 
@@ -74,6 +76,7 @@ Ghi chú: khóa học đã có bài thi chính thức không xóa được (409)
 | FR-30 | Phân tích sau thi thử từ số liệu thật, kèm kế hoạch ôn 7 ngày gắn với bài học và đề có trong hệ thống | Học viên | 7 |
 | FR-31 | *(mở rộng)* Tóm tắt bài học và tạo flashcard từ bài học | Học viên | 7 |
 | FR-32 | *(mở rộng)* Hỏi đáp trong bài học: trả lời chỉ dựa trên nội dung khóa học, kèm trích dẫn đoạn bài | Học viên | 7 |
+| FR-33 | Đăng nhập bằng Google (Google Identity Services); email Google phải đã xác minh; email trùng tài khoản có sẵn thì gắn vào tài khoản đó | Tất cả | 8 |
 
 ## 4. Yêu cầu phi chức năng
 | Mã | Yêu cầu | Cách kiểm chứng |

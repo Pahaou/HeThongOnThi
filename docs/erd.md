@@ -47,7 +47,8 @@ erDiagram
     users {
         uuid id PK
         string email UK
-        string password_hash
+        string password_hash "null: tài khoản chỉ đăng nhập bằng Google"
+        string google_id UK "sub của Google, gắn khi đăng nhập Google lần đầu"
         string full_name
         enum role "STUDENT | INSTRUCTOR | ADMIN"
         enum status "PENDING | ACTIVE | DISABLED"

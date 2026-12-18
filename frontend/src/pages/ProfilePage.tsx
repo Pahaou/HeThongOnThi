@@ -116,34 +116,40 @@ export function ProfilePage() {
         </div>
       </form>
 
-      <form className="card stack" onSubmit={onChangePassword}>
-        <h2>
-          <KeyRound size={20} aria-hidden="true" /> Đổi mật khẩu
-        </h2>
-        <label>
-          Mật khẩu hiện tại
-          <input name="currentPassword" type="password" autoComplete="current-password" required maxLength={72} />
-        </label>
-        <label>
-          Mật khẩu mới (ít nhất 8 ký tự)
-          <input name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
-        </label>
-        <label>
-          Nhập lại mật khẩu mới
-          <input name="confirm" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
-        </label>
-        {pwError && (
-          <p className="error" role="alert">
-            {pwError}
-          </p>
-        )}
-        {pwNotice && <p className="notice">{pwNotice}</p>}
-        <div>
-          <button type="submit" disabled={pwBusy}>
-            <KeyRound size={18} aria-hidden="true" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
-          </button>
-        </div>
-      </form>
+      {user?.googleOnly ? (
+        <p className="card muted">
+          Bạn đăng nhập bằng Google nên tài khoản chưa có mật khẩu. Cần mật khẩu thì nhờ quản trị viên đặt lại.
+        </p>
+      ) : (
+        <form className="card stack" onSubmit={onChangePassword}>
+          <h2>
+            <KeyRound size={20} aria-hidden="true" /> Đổi mật khẩu
+          </h2>
+          <label>
+            Mật khẩu hiện tại
+            <input name="currentPassword" type="password" autoComplete="current-password" required maxLength={72} />
+          </label>
+          <label>
+            Mật khẩu mới (ít nhất 8 ký tự)
+            <input name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+          </label>
+          <label>
+            Nhập lại mật khẩu mới
+            <input name="confirm" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
+          </label>
+          {pwError && (
+            <p className="error" role="alert">
+              {pwError}
+            </p>
+          )}
+          {pwNotice && <p className="notice">{pwNotice}</p>}
+          <div>
+            <button type="submit" disabled={pwBusy}>
+              <KeyRound size={18} aria-hidden="true" /> {pwBusy ? 'Đang đổi...' : 'Đổi mật khẩu'}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   )
 }

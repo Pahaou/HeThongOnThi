@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { GOOGLE_VERIFIER, googleVerifier } from './google-verifier';
 import {
   TOKEN_CLEANUP_QUEUE,
   TokenCleanupProcessor,
@@ -26,6 +27,15 @@ import {
     BullModule.registerQueue({ name: TOKEN_CLEANUP_QUEUE }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenCleanupProcessor],
+  providers: [
+    AuthService,
+    TokenCleanupProcessor,
+    {
+      provide: GOOGLE_VERIFIER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        googleVerifier(config.get<string>('GOOGLE_CLIENT_ID')),
+    },
+  ],
 })
 export class AuthModule {}
