@@ -62,6 +62,20 @@ export class OllamaAiClient implements AiClient {
     }
   }
 
+  /** Model trên máy trả cả bộ một lần: giao lần lượt để cùng giao diện với Gemini. */
+  async streamJson(
+    req: AiRequest,
+    schema: z.ZodType,
+    onItem: (item: unknown) => Promise<void>,
+  ) {
+    const { json, usage } = await this.completeJson(req, schema);
+    const items = (json as { items?: unknown[] }).items;
+    if (!Array.isArray(items))
+      throw new AiInvalidOutputError('AI không trả về danh sách hợp lệ');
+    for (const item of items) await onItem(item);
+    return usage;
+  }
+
   completeText(req: AiRequest) {
     return this.complete(req);
   }

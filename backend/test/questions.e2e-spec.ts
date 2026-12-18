@@ -580,6 +580,30 @@ describe('Question bank (e2e)', () => {
       await remove(unused.id).expect(204);
     });
 
+    it('nằm trong đề cố định của kỳ thi chưa đóng: xóa trả 409 QUESTION_IN_EXAM; kỳ thi đã đóng thì xóa được', async () => {
+      const topic = await createTopic('Đề cố định');
+      const inLive = await addQuestion(topic.id);
+      const inClosed = await addQuestion(topic.id);
+      const fixedExam = (closesAt: Date, questionId: string) =>
+        prisma.exam.create({
+          data: {
+            courseId,
+            createdById: instructor.id,
+            title: 'Đề cố định',
+            opensAt: new Date(Date.now() - 7_200_000),
+            closesAt,
+            durationSec: 600,
+            questionIds: [questionId],
+          },
+        });
+      await fixedExam(new Date(Date.now() + 3_600_000), inLive.id);
+      await fixedExam(new Date(Date.now() - 3_600_000), inClosed.id);
+
+      const res = await remove(inLive.id).expect(409);
+      expect(res.body).toMatchObject({ code: 'QUESTION_IN_EXAM' });
+      await remove(inClosed.id).expect(204);
+    });
+
     it('khóa học đã có lượt ôn (chưa có bài thi) admin vẫn xóa được', async () => {
       const course = await prisma.course.create({
         data: {

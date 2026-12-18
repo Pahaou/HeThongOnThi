@@ -158,3 +158,32 @@ export async function apiStream(
     onChunk(value)
   }
 }
+
+export interface StreamedQuestion {
+  id: string
+  content: string
+  /** isCorrect chỉ có khi người xem là giảng viên */
+  options: { content: string; isCorrect?: boolean }[]
+}
+
+/** Gọi API sinh câu hỏi (SSE): onQuestion nhận từng câu ngay khi có; trả về kết quả của sự kiện `done`. */
+export async function apiQuestionStream<T>(
+  path: string,
+  init: RequestInit,
+  onQuestion: (question: StreamedQuestion) => void,
+): Promise<T> {
+  let buffer = ''
+  let result: T | undefined
+  await apiStream(path, init, (text) => {
+    const blocks = (buffer + text).split('\n\n')
+    buffer = blocks.pop()!
+    for (const block of blocks) {
+      const [, event, data] = block.match(/^event: (.+)\ndata: (.+)$/)!
+      if (event === 'question') onQuestion(JSON.parse(data) as StreamedQuestion)
+      else if (event === 'done') result = JSON.parse(data) as T
+      else if (event === 'error') throw new Error((JSON.parse(data) as { message: string }).message)
+    }
+  })
+  if (!result) throw new Error('Mất kết nối khi AI đang soạn câu hỏi')
+  return result
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import Markdown from 'react-markdown'
-import { useLocation } from 'react-router'
+import { MarkdownContent } from './MarkdownContent'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { api, apiStream } from '../lib/api'
 import { Send, Square, Trash, X } from 'lucide-react'
@@ -39,6 +39,9 @@ const SUGGESTIONS = {
     'Tìm tài liệu tham khảo uy tín về thiết kế bài kiểm tra',
   ],
 }
+
+/** Câu server trả lời ngay từ số liệu học tập (backend: quick-answer.service.ts nhận ra các câu này) */
+const QUICK_QUESTIONS = ['Chủ đề nào em yếu?', 'Câu em hay sai', 'Kế hoạch ôn tuần này', 'Em đã học được bao nhiêu?']
 
 /** Nút trợ lý AI nổi ở góc màn hình, dùng cho mọi người đã đăng nhập. */
 export function AiChatWidget() {
@@ -244,17 +247,20 @@ export function AiChatWidget() {
               <div key={i} className={`ai-msg ai-msg-${m.role}`}>
                 {m.role === 'user' ? (
                   m.content
-                ) : m.content ? (
-                  <div className="markdown">
-                    <Markdown
-                      components={{
-                        a: (props) => <a {...props} target="_blank" rel="noopener noreferrer" />,
-                      }}
-                    >
-                      {m.content}
-                    </Markdown>
-                  </div>
                 ) : (
+                  <MarkdownContent
+                    className="markdown"
+                    components={{
+                      a: ({ href = '', children }) =>
+                        href.startsWith('/') ? (
+                          <Link to={href}>{children}</Link>
+                        ) : (
+                          <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+                        ),
+                    }}
+                  >{m.content}</MarkdownContent>
+                )}
+                {busy && i === messages.length - 1 && (
                   <span className="ai-typing" aria-label="AI đang trả lời">
                     <i />
                     <i />
@@ -275,6 +281,15 @@ export function AiChatWidget() {
               <input type="checkbox" checked={withContext} onChange={(e) => setWithContext(e.target.checked)} />
               Hỏi kèm {page.label}
             </label>
+          )}
+          {user.role === 'STUDENT' && (
+            <div className="ai-chat-quick" role="group" aria-label="Hỏi nhanh về việc học của bạn">
+              {QUICK_QUESTIONS.map((q) => (
+                <button key={q} type="button" className="ai-chat-suggestion" disabled={busy} onClick={() => void send(q)}>
+                  {q}
+                </button>
+              ))}
+            </div>
           )}
           <form className="ai-chat-form" onSubmit={onSubmit}>
             <textarea

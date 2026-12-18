@@ -29,6 +29,21 @@ export const PATH = {
 
 export const COURSES: CoursePlan[] = [
   {
+    slug: 'toan-thpt',
+    title: 'Toán (ôn thi THPT)',
+    description: 'Đại số, giải tích, hình học và xác suất theo đề thi THPT từ VNHSGE.',
+    chapters: [
+      { title: 'Hàm số và ứng dụng đạo hàm', wiki: ['Hàm số'] },
+      { title: 'Mũ và logarit', wiki: ['Logarit'] },
+      { title: 'Nguyên hàm và tích phân', wiki: ['Tích phân'] },
+      { title: 'Số phức', wiki: ['Số phức'] },
+      { title: 'Hình học không gian', wiki: ['Hình học không gian'] },
+      { title: 'Phương pháp tọa độ trong không gian', wiki: ['Hệ tọa độ Descartes'] },
+      { title: 'Xác suất và thống kê', wiki: ['Xác suất'] },
+    ],
+    load: () => loadVnhsge('Mathematics'),
+  },
+  {
     slug: 'nhap-mon-khoa-hoc-may-tinh',
     title: 'Nhập môn khoa học máy tính',
     description: 'Thuật toán, cấu trúc dữ liệu, ngôn ngữ lập trình và tin học ứng dụng.',

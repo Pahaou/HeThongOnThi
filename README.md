@@ -77,8 +77,27 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - [Rà soát bảo mật](docs/bao-mat.md)
 
 ## Dữ liệu
+
+Số câu trước và sau lần build dữ liệu. “Trước” lấy từ phiên bản Git ngay trước khi build; “sau” đã được xác nhận khi seed DB dev ngày 15/12/2026.
+
+| Course | Before | After |
+|---|---:|---:|
+| Toán THPT | new | 1,925 |
+| Nhập môn khoa học máy tính | 265 | 267 |
+| Hệ thống máy tính, mạng và bảo mật | 171 | 172 |
+| Lịch sử THPT | 1,896 | 1,896 |
+| Địa lý THPT | 1,127 | 1,127 |
+| Giáo dục công dân THPT | 1,786 | 1,786 |
+| Tiếng Anh THPT | 2,438 | 2,453 |
+| Sinh học THPT | 1,381 | 1,678 |
+| Vật lý THPT | 1,230 | 1,800 |
+| Hóa học THPT | 1,350 | 1,890 |
+| Tiếng Trung | 65 | 65 |
+| Tiếng Anh THCS | 32 | 32 |
+| Ngữ văn THCS | 32 | 32 |
+| Toán THCS | 32 | 32 |
 ### Bộ dữ liệu học – ôn – thi (`npm run seed:dataset`, đã nằm trong `npx prisma db seed`)
-Nạp offline 9 khóa (2 CNTT, 7 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, thêm khóa Tiếng Trung HSK1–HSK3 đứng riêng (4 bài đọc, 65 câu) và 3 khóa cấp 2 soạn tay: Toán, Ngữ văn, Tiếng Anh THCS (lớp 6–9, mỗi lớp 1 bài đọc và 8 câu ôn tập, mỗi khóa 1 đề ôn nhanh 12 câu), cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 7 khóa THPT và khóa Tiếng Trung), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 10 khóa). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json` (đã commit, 13 MB); báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
+Nạp offline 10 khóa (2 CNTT, 8 THPT) gom thành lộ trình `/paths/on-thi-tong-hop`, thêm khóa Tiếng Trung HSK1–HSK3 đứng riêng (4 bài đọc, 65 câu) và 3 khóa cấp 2 soạn tay: Toán, Ngữ văn, Tiếng Anh THCS (lớp 6–9, mỗi lớp 1 bài đọc và 8 câu ôn tập, mỗi khóa 1 đề ôn nhanh 12 câu), cùng ba tài khoản mẫu: `gv@hton.local` (giảng viên sở hữu 8 khóa THPT và khóa Tiếng Trung), `gv2@hton.local` (giảng viên CNTT, sở hữu 2 khóa CNTT) và `hv@hton.local` (học viên được ghi danh cả 10 khóa trong lộ trình). Chạy lại trên DB đã seed bằng bản cũ thì hai khóa CNTT được chuyển từ `gv` sang `gv2`. Dữ liệu đã chuẩn hóa nằm trong `backend/prisma/dataset/*.json`; báo cáo build đầy đủ: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
 ```bash
 cd backend
@@ -86,33 +105,36 @@ npm run seed:dataset                      # chạy lại không nhân đôi (kh�
 npx ts-node scripts/dataset/check.ts      # mỗi đề ôn/kỳ thi sinh đề 5 lần, in số dòng các bảng
 ```
 
-**Nguồn và giấy phép** (9 khóa CNTT và THPT chỉ dùng ba nguồn câu hỏi đầu):
+**Nguồn và giấy phép** (10 khóa CNTT và THPT chỉ dùng ba nguồn câu hỏi đầu):
 
 | Nguồn | Dùng cho | Giấy phép |
 |---|---|---|
 | [VMLU](https://github.com/ZaloAI-Jaist/VMLU) (Zalo AI, JAIST) | 2 khóa CNTT | MIT |
 | [MMLU tiếng Việt, VLSP 2023](https://huggingface.co/datasets/vlsp-2023-vllm/mmlu) | 2 khóa CNTT | chưa rõ (thẻ dataset không ghi); bản gốc `cais/mmlu` là MIT |
-| [VNHSGE](https://github.com/Xdao85/VNHSGE) | 7 khóa THPT | chưa rõ (repo không có LICENSE) |
-| Bài đọc: [vi.wikipedia.org](https://vi.wikipedia.org) | 58 bài đọc | CC BY-SA 4.0, ghi nguồn cuối mỗi bài |
+| [VNHSGE](https://github.com/Xdao85/VNHSGE) | 8 khóa THPT | chưa rõ (repo không có LICENSE) |
+| Bài đọc: [vi.wikipedia.org](https://vi.wikipedia.org) | 65 bài đọc trong 10 khóa dữ liệu | CC BY-SA 4.0, ghi nguồn cuối mỗi bài |
 | Nhóm tự soạn (`tieng-trung.json`; Bài 1 soạn bằng AI, chưa có người chuyên môn duyệt) | khóa Tiếng Trung | — |
 
 Vì giấy phép MMLU tiếng Việt và VNHSGE chưa rõ, bộ dữ liệu chỉ dùng cho học tập và nghiên cứu. Bài học chỉ lấy từ Wikipedia; chương không có bài phù hợp thì bỏ bài đọc (2 chương). Video không tự đoán: tự điền vào `backend/scripts/dataset/videos.json`. Lời giải chỉ lấy từ nguồn; câu nhắc chữ cái phương án ("Chọn B") được đổi thành nội dung đáp án hoặc để trống vì app xáo phương án.
 
-**Số liệu thật (build ngày 05/12/2026, seed hai lần vào DB trống ngày 06/12/2026):**
+**Số câu trước và sau sửa** (build ngày 15/12/2026; số câu giữ trong JSON build):
 
-| Khóa | Câu thô | Giữ | Bỏ nhiều nhất | Kỳ thi (đề thật) |
-|---|---:|---:|---|---:|
-| Nhập môn khoa học máy tính | 626 | 265 | không có đáp án 359 | 2 (0) |
-| Hệ thống máy tính, mạng và bảo mật | 713 | 171 | không có đáp án 539 | 2 (0) |
-| Lịch sử | 2000 | 1896 | trùng 88 | 9 (7) |
-| Địa lý | 2000 | 1127 | cần Atlat/biểu đồ 687 | 2 (0) |
-| Giáo dục công dân | 1997 | 1786 | trùng 189 | 7 (5) |
-| Tiếng Anh | 2500 | 2438 | không tách được phương án 33 | 10 (8) |
-| Sinh học | 1990 | 1381 | có LaTeX 284 | 2 (0) |
-| Vật lý | 2000 | 1230 | có LaTeX 579 | 2 (0) |
-| Hóa học | 1987 | 1350 | có LaTeX 528 | 2 (0) |
+| Khóa | Trước sửa | Sau sửa | Kỳ thi (đề nguồn) sau sửa |
+|---|---:|---:|---:|
+| Toán THPT (mới) | — | 1925 | 24 (22) |
+| Nhập môn khoa học máy tính | 265 | 267 | 2 (0) |
+| Hệ thống máy tính, mạng và bảo mật | 171 | 172 | 2 (0) |
+| Lịch sử | 1896 | 1896 | 11 (9) |
+| Địa lý | 1127 | 1127 | 10 (8) |
+| Giáo dục công dân | 1786 | 1786 | 7 (5) |
+| Tiếng Anh | 2438 | 2453 | 13 (11) |
+| Sinh học | 1381 | 1678 | 7 (5) |
+| Vật lý | 1230 | 1800 | 7 (5) |
+| Hóa học | 1350 | 1886 | 7 (5) |
 
-Sau seed: `course=9 chapter=60 lesson=58 topic=88 question=11644 questionOption=46576 examBlueprint=18 exam=38 learningPath=1`; lần seed thứ hai tạo 0 câu mới, số dòng không đổi; mọi đề ôn và kỳ thi sinh đề thành công 5 lần (`check.ts`); `scripts/dataset/flow.ts` chạy trọn luồng học viên (học 1 bài → ôn → thi thử → thi chính thức → xem kết quả) đạt cả 6 bước. Mỗi khóa có đề ôn "Ôn nhanh" 15 câu/20 phút và "Thi thử" 40 câu/60 phút (mỗi ô chủ đề × độ khó lấy tối đa 50% số câu của ô), một kỳ thi đang mở và một kỳ thi đã kết thúc có bài làm mẫu đã chấm. Đề thật còn ≥ 90% số câu sau làm sạch thành kỳ thi riêng; đề thiếu câu ghi rõ số câu trong tên.
+Đã bỏ bước loại câu vì có LaTeX; số câu tăng nhiều nhất ở Vật lý (+562), Hóa học (+516), Sinh học (+270), Tiếng Anh (+15) và hai khóa CNTT (+3). Câu đề nguồn vẫn có `topic` theo chương; kỳ thi lưu đúng danh sách ID câu đã làm sạch trong `exams.question_ids`, không lấy lẫn câu cùng chương từ đề khác. Đề nguồn thiếu câu được giữ với số câu thực tế ghi trong tên.
+
+Sau hai lần seed trên DB dev ngày 15/12/2026, số dòng thực tế: `course=17 chapter=84 lesson=87 topic=103 question=18542 questionOption=74153 examBlueprint=24 exam=93 learningPath=2`; lần seed thứ hai thêm 0 câu và cập nhật 0 câu. Tổng `question` gồm cả các bản nhập từ build cũ; vì vậy bảng trên dùng số câu canonical trong JSON build, không phải số dòng cũ còn lưu trong DB dev. Mỗi khóa dữ liệu có đề ôn "Ôn nhanh" 15 câu/20 phút và "Thi thử" 40 câu/60 phút (mỗi ô chủ đề × độ khó lấy tối đa 50% số câu của ô). Báo cáo build chi tiết: [backend/prisma/dataset/BAO-CAO.md](backend/prisma/dataset/BAO-CAO.md).
 
 **Phân loại chương và độ khó** bằng Gemini (gói miễn phí): `gemini-3.5-flash-lite` cho các khóa đầu, rồi `gemini-3.1-flash-lite` sau khi model trước hết hạn mức ngày. Câu AI không chắc hoặc bỏ sót vào chủ đề "Tổng hợp" (nhiều nhất: Tiếng Anh 68 câu không có kết quả, Hóa 149 câu vào "Tổng hợp"). Nguồn không có nhãn độ khó nên độ khó do AI ước lượng. Kết quả AI lưu cache, chạy lại chỉ gọi phần còn thiếu.
 
@@ -146,6 +168,8 @@ Kết quả chạy ngày 02/12/2026 (bản sao trên Hugging Face `tridm/VMLU`):
 Các tính năng AI dùng **Gemini API** của Google ([ADR-007](docs/decisions/ADR-007-chuyen-sang-gemini.md)); riêng **khung chat** có thể chạy bằng **Ollama** trên máy (xem bên dưới). Không có key, hết lượt, AI lỗi/hết giờ/từ chối thì hệ thống tự dùng phương án dự phòng.
 
 - **Lấy key:** tạo tại [Google AI Studio](https://aistudio.google.com/apikey), đặt `GEMINI_API_KEY` (bắt buộc để bật AI; không có thì AI tắt và mọi tính năng dùng dự phòng). Hạn mức lượt gọi của gói miễn phí xem tại https://aistudio.google.com/rate-limit.
+- **Ngân sách token:** `AI_DAILY_TOKEN_BUDGET` (mặc định 250.000) là tổng token vào + ra của **cả hệ thống** trong 24 giờ qua, lấy từ `ai_usages`, kể cả lượt lỗi đã tốn token và chat chạy bằng Ollama. Vượt ngân sách thì giải thích, lời khuyên, tóm tắt dùng phương án dự phòng; sinh câu, rà soát, đề AI và chat trả 503.
+- **Giải thích sinh sẵn:** nộp bài ôn hoặc thi thử thì hàng đợi `ai-explanations` sinh sẵn giải thích cho câu sai vào cache, tính vào `AI_LIMIT_EXPLAIN` và ngân sách token như khi học viên tự bấm. Câu AI lỗi thì bỏ qua, bấm "Giải thích" sẽ hỏi lại.
 - **Model theo tác vụ** ([ADR-006](docs/decisions/ADR-006-phan-quyen-du-lieu-ai.md)): `GEMINI_MODEL` (mặc định `gemini-3.8-flash`) cho sinh câu hỏi, rà soát, ma trận đề và chat; `GEMINI_MODEL_FAST` (mặc định `gemini-3.5-flash-lite`) cho giải thích, gợi ý, tóm tắt. Mỗi lượt gọi ghi tên model vào `ai_usages.model`.
 - **Đọc PDF** được hỗ trợ (gửi thẳng tệp cho Gemini). Chat trả lời chữ hiện dần (SSE) nhưng **không tra web** (tra web bằng Google Search không có ở gói miễn phí); chat chạy bằng Ollama cũng không tra web.
 - **Chat bằng Ollama (khuyến nghị khi có học viên thật):** gói miễn phí của Gemini cấm gửi thông tin cá nhân, mà khung chat chứa dữ liệu học viên, nên chat nên chạy trên máy. Cài [Ollama](https://ollama.com), chạy `ollama pull qwen2.5:3b`, đặt `CHAT_PROVIDER=ollama` (tùy chọn `OLLAMA_URL`, mặc định `http://localhost:11434`, trong Docker compose là `http://host.docker.internal:11434`; `OLLAMA_MODEL`, mặc định `qwen2.5:3b`). Để trống `CHAT_PROVIDER` thì chat cũng dùng Gemini. Mọi tính năng AI khác luôn dùng Gemini ([ADR-007](docs/decisions/ADR-007-chuyen-sang-gemini.md), mục cập nhật 05/12).
@@ -173,8 +197,8 @@ Nguyên tắc chung ([dac-ta.md mục 7](docs/dac-ta.md), [ADR-006](docs/decisio
 | Đề thi thử từ yêu cầu bằng lời (AI chỉ cấu hình ma trận) và đề theo điểm yếu (không gọi AI) | 10 (`AI_LIMIT_MOCK`) | Báo lỗi; chọn đề có sẵn |
 | Nhận xét sau thi thử + kế hoạch 7 ngày gắn bài học/đề có thật | 10 (`AI_LIMIT_MOCK_ANALYSIS`) | Nhận xét soạn sẵn |
 
-**Mọi người đã đăng nhập:** trợ lý chat (nút nổi góc phải), lưu lịch sử, hỏi kèm bài học đang xem hoặc các câu đã chấm của lượt ôn; không tra web (giao diện ghi rõ). 50 lượt (`AI_LIMIT_CHAT`).
+**Mọi người đã đăng nhập:** trợ lý chat (nút nổi góc phải), lưu lịch sử, hỏi kèm bài học đang xem hoặc các câu đã chấm của lượt ôn; không tra web (giao diện ghi rõ). 50 lượt (`AI_LIMIT_CHAT`). Học viên hỏi về việc học của mình (chủ đề yếu, câu hay sai, kế hoạch ôn tuần này, đã học được bao nhiêu) qua nút gợi ý hoặc tự gõ thì server trả số liệu ngay từ dữ liệu có sẵn, không gọi AI và không tốn lượt, kể cả khi AI tắt; lời khuyên AI nối thêm bên dưới tính 1 lượt chat.
 
-Chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` kèm model và số token để theo dõi chi phí. Số đo thời gian và token trước đây (trên Ollama, khi mọi tính năng còn chạy bằng Ollama) giữ làm lịch sử ở [hieu-nang.md](docs/hieu-nang.md); chưa đo lại trên Gemini.
+Chỉ tính lượt AI trả lời thành công, cộng giới hạn 10 lần/phút. Mọi lần gọi ghi vào bảng `ai_usages` kèm model và số token để theo dõi chi phí. Số đo thời gian và token trên Gemini và Ollama ở [hieu-nang.md](docs/hieu-nang.md); đo lại bằng `cd backend && npx ts-node scripts/ai-bench.ts`.
 
 **Trước buổi demo:** `cd backend && npx ts-node scripts/ai-warmup.ts` (cụm production: `node dist-seed/scripts/ai-warmup.js` trong container backend) kiểm tra key và sinh sẵn cache giải thích cho đề thi thử mẫu.

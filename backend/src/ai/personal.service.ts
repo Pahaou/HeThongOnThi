@@ -60,7 +60,11 @@ export class PersonalService {
     private readonly usage: AiUsageService,
   ) {}
 
-  async create(user: JwtPayload, dto: CreatePersonalSetDto) {
+  async create(
+    user: JwtPayload,
+    dto: CreatePersonalSetDto,
+    stream?: tasks.QuestionStream,
+  ) {
     await assertLearner(this.prisma, user, dto.courseId);
     const topic = await this.prisma.topic.findFirst({
       where: { id: dto.topicId, courseId: dto.courseId },
@@ -76,7 +80,7 @@ export class PersonalService {
       throw new BadRequestException('Bài học không thuộc khóa học này');
     }
     const text = lesson
-      ? `${lesson.title}\n\n${lesson.content}`
+      ? `${lesson.title}\n\n${tasks.relevantLessonContext(lesson.content, topic.name)}`
       : (dto.text ?? '').trim();
     if (!text) {
       throw new BadRequestException(
@@ -90,14 +94,84 @@ export class PersonalService {
     }
 
     await this.usage.assertQuota(user.sub, AiFeature.PERSONAL_QUESTIONS);
-    let result;
+    // Chỉ tạo bộ khi có câu để lưu: AI lỗi hay bị hủy sớm không để lại bộ rỗng
+    let setId: string | undefined;
+    const ensureSet = async () =>
+      (setId ??= (
+        await this.prisma.questionSet.create({
+          data: {
+            ownerId: user.sub,
+            courseId: dto.courseId,
+            lessonId: lesson?.id ?? null,
+            title:
+              dto.title?.trim() ||
+              `${lesson?.title ?? topic.name} (${new Date().toLocaleDateString('vi-VN')})`,
+          },
+          select: { id: true },
+        })
+      ).id);
+    let created = 0;
+    let skipped = 0;
+    let duplicates = 0;
+    const seen = new Set<string>();
     try {
-      result = await tasks.generateQuestions(this.ai, {
-        topicName: topic.name,
-        difficulty: dto.difficulty,
-        count: dto.count,
-        text,
-      });
+      const result = await tasks.streamGeneratedQuestions(
+        this.ai,
+        {
+          topicName: topic.name,
+          difficulty: dto.difficulty,
+          count: dto.count,
+          text,
+          signal: stream?.signal,
+        },
+        async (q) => {
+          const key = normalizeContent(q.content);
+          if (!key || validateOptions(q.type, q.options) !== null) {
+            skipped++;
+            return;
+          }
+          if (seen.has(key)) {
+            duplicates++;
+            return;
+          }
+          seen.add(key);
+          const saved = await this.prisma.question.create({
+            data: {
+              courseId: dto.courseId,
+              topicId: topic.id,
+              lessonId: lesson?.id ?? null,
+              createdById: user.sub,
+              ownerId: user.sub,
+              setId: await ensureSet(),
+              status: QuestionStatus.PERSONAL,
+              source: QuestionSource.AI,
+              type: q.type,
+              difficulty: dto.difficulty,
+              content: q.content.trim(),
+              explanation: q.explanation.trim(),
+              sourceExcerpt: q.sourceExcerpt.trim().slice(0, 2000) || null,
+              options: {
+                create: q.options.map((o, position) => ({
+                  content: o.content.trim(),
+                  isCorrect: o.isCorrect,
+                  position,
+                })),
+              },
+            },
+            select: { id: true, content: true },
+          });
+          created++;
+          stream?.onQuestion({ ...saved, options: q.options });
+        },
+      );
+      skipped += result.rejected;
+      await this.usage.log(
+        user.sub,
+        AiFeature.PERSONAL_QUESTIONS,
+        AiCallStatus.SUCCESS,
+        result.usage,
+      );
+      return { id: await ensureSet(), created, skipped, duplicates };
     } catch (e) {
       await this.usage.log(
         user.sub,
@@ -111,65 +185,6 @@ export class PersonalService {
       }
       throw e;
     }
-
-    const seen = new Set<string>();
-    const valid = result.items.filter((q) => {
-      const key = normalizeContent(q.content);
-      if (
-        !key ||
-        seen.has(key) ||
-        validateOptions(q.type, q.options) !== null
-      ) {
-        return false;
-      }
-      seen.add(key);
-      return true;
-    });
-    const set = await this.prisma.questionSet.create({
-      data: {
-        ownerId: user.sub,
-        courseId: dto.courseId,
-        lessonId: lesson?.id ?? null,
-        title:
-          dto.title?.trim() ||
-          `${lesson?.title ?? topic.name} (${new Date().toLocaleDateString('vi-VN')})`,
-        questions: {
-          create: valid.map((q) => ({
-            courseId: dto.courseId,
-            topicId: topic.id,
-            lessonId: lesson?.id ?? null,
-            createdById: user.sub,
-            ownerId: user.sub,
-            status: QuestionStatus.PERSONAL,
-            source: QuestionSource.AI,
-            type: q.type,
-            difficulty: dto.difficulty,
-            content: q.content.trim(),
-            explanation: q.explanation.trim(),
-            sourceExcerpt: q.sourceExcerpt.trim().slice(0, 2000) || null,
-            options: {
-              create: q.options.map((o, position) => ({
-                content: o.content.trim(),
-                isCorrect: o.isCorrect,
-                position,
-              })),
-            },
-          })),
-        },
-      },
-    });
-    await this.usage.log(
-      user.sub,
-      AiFeature.PERSONAL_QUESTIONS,
-      AiCallStatus.SUCCESS,
-      result.usage,
-    );
-    return {
-      id: set.id,
-      created: valid.length,
-      // Sai cấu trúc, sai luật phương án hoặc trùng nhau trong lượt
-      skipped: result.rejected + result.items.length - valid.length,
-    };
   }
 
   async list(user: JwtPayload, courseId: string) {

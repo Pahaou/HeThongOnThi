@@ -48,6 +48,7 @@ services:
       VNPAY_URL: ${VNPAY_URL:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       GEMINI_MODEL_FAST: ${GEMINI_MODEL_FAST:-gemini-3.5-flash-lite}
+      AI_DAILY_TOKEN_BUDGET: ${AI_DAILY_TOKEN_BUDGET:-250000}
       # Chat chạy bằng Ollama trên máy chủ: CHAT_PROVIDER=ollama
       CHAT_PROVIDER: ${CHAT_PROVIDER:-}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}

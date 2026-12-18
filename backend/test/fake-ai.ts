@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import {
   type AiClient,
   type AiRequest,
@@ -6,6 +7,17 @@ import {
 } from '../src/ai/ai-client';
 
 export const fakeUsage = { inputTokens: 100, outputTokens: 50, model: 'fake' };
+
+export function sseEvents<T>(text: string): { event: string; data: T }[] {
+  return text
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .flatMap((block) => {
+      const event = block.match(/^event:\s*(.+)$/m)?.[1];
+      const data = block.match(/^data:\s*(.+)$/m)?.[1];
+      return event && data ? [{ event, data: JSON.parse(data) as T }] : [];
+    });
+}
 
 /**
  * AI giả cho e2e: không gọi AI thật. Trả lời theo `task` của từng lần hỏi:
@@ -19,6 +31,10 @@ export class FakeAi implements AiClient {
   available = true;
   webSearch = true;
   failing = false;
+  /** streamJson nghỉ trước mỗi phần tử, chat nghỉ trước chữ đầu tiên; ngắt sau khi đã giao số phần tử này */
+  itemDelayMs = 0;
+  failAfter = Infinity;
+  streamed = 0;
   json: Record<string, unknown> = {};
   text: Record<string, string> = {};
   /** Lần hỏi gần nhất theo task */
@@ -41,6 +57,36 @@ export class FakeAi implements AiClient {
     return Promise.resolve({ json: this.json[req.task], usage: fakeUsage });
   }
 
+  async streamJson(
+    req: AiRequest,
+    _schema: import('zod').ZodType,
+    onItem: (item: unknown) => Promise<void>,
+  ) {
+    this.last[req.task] = req;
+    this.hit(req.task);
+    const items = (this.json[req.task] as { items?: unknown[] } | undefined)
+      ?.items;
+    if (!Array.isArray(items))
+      throw new AiUnavailableError('AI không trả về danh sách');
+    this.streamed = 0;
+    try {
+      for (const item of items) {
+        await setTimeout(this.itemDelayMs, undefined, { signal: req.signal });
+        if (this.streamed >= this.failAfter)
+          throw new AiUnavailableError('AI tạm thời không phản hồi');
+        await onItem(item);
+        this.streamed++;
+      }
+    } catch (e) {
+      // Như client thật: hủy thì ném đúng lý do hủy, lỗi nào cũng kèm token đã tốn
+      throw Object.assign(
+        (req.signal?.aborted ? req.signal.reason : e) as Error,
+        { usage: fakeUsage },
+      );
+    }
+    return fakeUsage;
+  }
+
   completeText(req: AiRequest) {
     this.last[req.task] = req;
     this.hit(req.task);
@@ -50,11 +96,12 @@ export class FakeAi implements AiClient {
     });
   }
 
-  chat(input: ChatInput) {
+  async chat(input: ChatInput) {
     this.lastChat = input;
     this.hit('CHAT');
+    await setTimeout(this.itemDelayMs, undefined, { signal: input.signal });
     input.onText('Xin ');
     input.onText('chào');
-    return Promise.resolve({ usage: fakeUsage });
+    return { usage: fakeUsage };
   }
 }

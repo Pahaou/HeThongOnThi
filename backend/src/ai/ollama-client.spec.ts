@@ -1,10 +1,27 @@
 import { ConfigService } from '@nestjs/config';
 import { AiInvalidOutputError, AiUnavailableError } from './ai-client';
-import { advise, draftLesson, explain, generateQuestions } from './ai-tasks';
+import {
+  advise,
+  draftLesson,
+  explain,
+  GeneratedQuestion,
+  GenerateInput,
+  streamGeneratedQuestions,
+} from './ai-tasks';
 import { CHAT_BUDGET_CHARS, fitHistory, OllamaAiClient } from './ollama-client';
 
 const config = (env: Record<string, string>) =>
   ({ get: (k: string) => env[k] }) as unknown as ConfigService;
+
+/** Gom các câu được giao dần để so với kết quả mong đợi */
+async function collect(ai: OllamaAiClient, input: GenerateInput) {
+  const items: GeneratedQuestion[] = [];
+  const res = await streamGeneratedQuestions(ai, input, (q) => {
+    items.push(q);
+    return Promise.resolve();
+  });
+  return { items, ...res };
+}
 
 function reply(content: string, extra: object = {}) {
   return new Response(
@@ -51,7 +68,7 @@ describe('OllamaAiClient', () => {
     ];
     fetchMock.mockResolvedValue(reply(JSON.stringify({ items: questions })));
 
-    const out = await generateQuestions(client, {
+    const out = await collect(client, {
       topicName: 'HTTP',
       difficulty: 'EASY',
       count: 1,
@@ -113,25 +130,25 @@ describe('OllamaAiClient', () => {
         }),
       ),
     );
-    const out = await generateQuestions(client, input);
+    const out = await collect(client, input);
     expect(out.items).toEqual([good]);
     expect(out.rejected).toBe(2);
   });
 
   it('JSON hỏng hoặc không có danh sách thì báo AiInvalidOutputError (vẫn là lỗi dự phòng)', async () => {
     fetchMock.mockResolvedValueOnce(reply('{"items": [ {"type": '));
-    await expect(generateQuestions(client, input)).rejects.toBeInstanceOf(
+    await expect(collect(client, input)).rejects.toBeInstanceOf(
       AiInvalidOutputError,
     );
     fetchMock.mockResolvedValueOnce(reply('{"questions": []}'));
-    const err = generateQuestions(client, input);
+    const err = collect(client, input);
     await expect(err).rejects.toBeInstanceOf(AiInvalidOutputError);
     await expect(err).rejects.toBeInstanceOf(AiUnavailableError);
   });
 
   it('chưa đọc được PDF: báo rõ để giảng viên dán nội dung', async () => {
     await expect(
-      generateQuestions(client, {
+      collect(client, {
         topicName: 'HTTP',
         difficulty: 'EASY',
         count: 1,

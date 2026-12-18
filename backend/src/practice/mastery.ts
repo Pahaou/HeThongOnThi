@@ -2,6 +2,8 @@ export type MasteryLevel = 'NOT_ENOUGH' | 'WEAK' | 'FAIR' | 'STRONG';
 
 /** Dưới số câu này thì chưa đủ dữ liệu để kết luận mạnh hay yếu */
 export const MIN_ANSWERS_FOR_LEVEL = 5;
+/** Mức của chủ đề chỉ xét ngần này câu trả lời gần nhất, để người tiến bộ không bị lịch sử cũ kéo xuống */
+export const RECENT_ANSWERS = 20;
 export const STRONG_FROM = 0.8;
 export const FAIR_FROM = 0.5;
 

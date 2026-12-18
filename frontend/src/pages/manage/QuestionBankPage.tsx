@@ -2,6 +2,7 @@ import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '../../lib/api'
+import { MarkdownContent } from '../../components/MarkdownContent'
 import type { ManageCourse } from '../../lib/courses'
 import {
   DIFFICULTY_LABEL,
@@ -486,17 +487,17 @@ export function QuestionBankPage() {
                     {question.aiReview.note && <span className="small">{question.aiReview.note}</span>}
                   </div>
                 )}
-                <p className="question-content pre-line">{question.content}</p>
-                <ul className="answer-list bank-answers">
+                <MarkdownContent className="question-content pre-line">{question.content}</MarkdownContent>
+                <ul className="answer-list">
                   {question.options.map((o, i) => (
                     <li key={o.id} className={o.isCorrect ? 'correct' : undefined}>
-                      <span className="option-letter">{LETTERS[i]}</span> {o.content}
+                      <span className="option-letter">{LETTERS[i]}</span> <MarkdownContent>{o.content}</MarkdownContent>
                       {o.isCorrect && <span className="sr-only"> (đúng)</span>}
                     </li>
                   ))}
                 </ul>
                 {question.explanation && (
-                  <p className="muted small pre-line">Giải thích: {question.explanation}</p>
+                  <div className="muted small pre-line">Giải thích: <MarkdownContent>{question.explanation}</MarkdownContent></div>
                 )}
                 {question.suggestedExplanation && (
                   <div className="source-excerpt small">

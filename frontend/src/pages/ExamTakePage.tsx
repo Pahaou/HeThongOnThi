@@ -6,6 +6,7 @@ import type { ExamAttemptView, ExamQuestion } from '../lib/exams'
 import { useExamGuard } from '../lib/exam-guard'
 import { clearFlags, loadFlags, saveFlags } from '../lib/flags'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { MarkdownContent } from '../components/MarkdownContent'
 import { ArrowLeft, Check, Flag, Maximize, Play, Send } from 'lucide-react'
 import { isFlagKey, isTypingTarget, isWarningTime, nextQuestionIndex, optionIndexForKey, pickCurrent, shouldHandleExamKey } from '../lib/exam-keys'
 import { formatClock, formatDateTime } from '../lib/practice'
@@ -497,7 +498,7 @@ export function ExamTakePage() {
                 <Flag size={14} aria-hidden /> Đánh dấu
               </button>
             </div>
-            <p className="question-content pre-line">{q.content}</p>
+            <MarkdownContent className="question-content pre-line">{q.content}</MarkdownContent>
             <ul className="answer-list pick">
               {q.options.map((o, j) => (
                 <li key={o.id} className={chosen.has(o.id) ? 'chosen' : undefined}>
@@ -510,7 +511,7 @@ export function ExamTakePage() {
                       onChange={() => choose(q, o.id)}
                     />
                     <span className="option-letter">{LETTERS[j]}</span>
-                    <span>{o.content}</span>
+                    <MarkdownContent>{o.content}</MarkdownContent>
                   </label>
                 </li>
               ))}

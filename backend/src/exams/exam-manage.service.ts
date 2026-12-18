@@ -39,7 +39,8 @@ export class ExamManageService {
     });
     return exams.map(({ rules, _count, ...e }) => ({
       ...e,
-      totalQuestions: rules.reduce((s, r) => s + r.count, 0),
+      totalQuestions:
+        e.questionIds.length || rules.reduce((s, r) => s + r.count, 0),
       candidateCount: _count.candidates,
     }));
   }

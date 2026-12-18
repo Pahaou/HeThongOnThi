@@ -24,6 +24,7 @@ import {
 import * as tasks from './ai-tasks';
 import { AiUsageService } from './ai-usage.service';
 import { ChatContextDto, ChatDto } from './dto/ai.dto';
+import { detectIntent, QuickAnswerService } from './quick-answer.service';
 
 const AUDIENCE: Record<Role, tasks.ChatAudience> = {
   STUDENT: 'học viên',
@@ -33,6 +34,8 @@ const AUDIENCE: Record<Role, tasks.ChatAudience> = {
 // Số lượt cũ gửi lại cho AI
 const HISTORY_TURNS = 30;
 const MAX_CONTEXT_CHARS = 6000;
+// Ngăn số liệu của hệ thống với phần AI viết
+const ADVICE_HEADING = '\n\n---\n\n**Lời khuyên của AI**\n\n';
 
 /**
  * Trợ lý chat (FR-21): lưu hội thoại, gửi kèm ngữ cảnh trang đang mở. Ngữ
@@ -45,6 +48,7 @@ export class ChatService {
     private readonly prisma: PrismaService,
     @Inject(CHAT_AI_CLIENT) private readonly ai: AiClient,
     private readonly usage: AiUsageService,
+    private readonly quick: QuickAnswerService,
   ) {}
 
   list(user: JwtPayload) {
@@ -81,6 +85,10 @@ export class ChatService {
   /**
    * Gửi một câu hỏi, chữ trả lời đến dần qua onText. onStart nhận id cuộc trò
    * chuyện trước chữ đầu tiên. Lỗi trước khi có chữ thì ném HttpException.
+   *
+   * Học viên hỏi về việc học của mình (chủ đề yếu, câu hay sai, kế hoạch, tiến
+   * độ) thì gửi ngay số liệu có sẵn, rồi AI mới viết thêm lời khuyên ở dưới. Lời
+   * khuyên tính một lượt chat; AI tắt, hết lượt hay lỗi thì chỉ có phần số liệu.
    */
   async send(
     user: JwtPayload,
@@ -89,12 +97,18 @@ export class ChatService {
     onText: (delta: string) => void,
     signal: AbortSignal,
   ) {
-    if (!this.ai.available) {
-      throw new ServiceUnavailableException(AI_DISABLED_MESSAGE);
+    const intent =
+      user.role === Role.STUDENT ? detectIntent(dto.message) : null;
+    if (!intent) {
+      if (!this.ai.available) {
+        throw new ServiceUnavailableException(AI_DISABLED_MESSAGE);
+      }
+      await this.usage.assertQuota(user.sub, AiFeature.CHAT);
     }
-    await this.usage.assertQuota(user.sub, AiFeature.CHAT);
     // Kiểm tra quyền xem ngữ cảnh trước khi ghi gì vào DB
-    const context = await this.contextText(user, dto.context);
+    const context = await this.loadContext(user, dto.context);
+    const facts =
+      intent && (await this.quick.answer(user, intent, context?.courseId));
 
     const conversation = dto.conversationId
       ? await this.prisma.chatConversation.findFirst({
@@ -131,20 +145,36 @@ export class ChatService {
       })),
       {
         role: 'user',
-        content: context ? `${context}\n\n${dto.message}` : dto.message,
+        content: facts
+          ? tasks.adviceRequest(facts, dto.message)
+          : context?.text
+            ? `${context.text}\n\n${dto.message}`
+            : dto.message,
       },
     ];
     while (messages[0]?.role === 'assistant') messages.shift();
 
     onStart(conversation.id);
     let answer = '';
+    const write = (delta: string) => {
+      answer += delta;
+      onText(delta);
+    };
     try {
+      if (facts) {
+        write(facts);
+        if (
+          !this.ai.available ||
+          !(await this.usage.withinQuota(user.sub, AiFeature.CHAT))
+        )
+          return;
+      }
       const { usage } = await this.ai.chat({
         messages,
         system: tasks.chatSystem(AUDIENCE[user.role], this.ai.webSearch),
         onText: (delta) => {
-          answer += delta;
-          onText(delta);
+          if (answer === facts) write(ADVICE_HEADING);
+          write(delta);
         },
         signal,
       });
@@ -163,6 +193,8 @@ export class ChatService {
           undefined,
           e,
         );
+        // Câu hỏi đã được trả lời bằng số liệu, chỉ thiếu phần lời khuyên
+        if (facts) return;
         if (e instanceof AiUnavailableError) {
           throw new ServiceUnavailableException(e.message);
         }
@@ -187,10 +219,10 @@ export class ChatService {
   }
 
   /** Nội dung trang đang mở, bọc trong thẻ để AI coi là dữ liệu */
-  private async contextText(
+  private async loadContext(
     user: JwtPayload,
     ctx?: ChatContextDto,
-  ): Promise<string | null> {
+  ): Promise<{ courseId: string; text?: string } | null> {
     if (ctx?.lessonId) {
       const lesson = await this.prisma.lesson.findUnique({
         where: { id: ctx.lessonId },
@@ -198,7 +230,10 @@ export class ChatService {
       });
       if (!lesson) throw new NotFoundException('Không tìm thấy bài học');
       await assertLearner(this.prisma, user, lesson.chapter.courseId);
-      return `<bai_hoc_dang_xem tieu_de="${lesson.title}">\n${lesson.content.slice(0, MAX_CONTEXT_CHARS)}\n</bai_hoc_dang_xem>`;
+      return {
+        courseId: lesson.chapter.courseId,
+        text: `<bai_hoc_dang_xem tieu_de="${lesson.title}">\n${lesson.content.slice(0, MAX_CONTEXT_CHARS)}\n</bai_hoc_dang_xem>`,
+      };
     }
     if (ctx?.practiceAttemptId) {
       const attempt = await this.prisma.practiceAttempt.findUnique({
@@ -235,8 +270,12 @@ export class ChatService {
           `  Người học chọn: ${text(a.selectedOptionIds)} → ${a.isCorrect ? 'đúng' : 'sai'}`,
         ].join('\n');
       });
-      if (lines.length === 0) return null;
-      return `<ket_qua_on_tap tieu_de="${attempt.title}">\n${lines.join('\n').slice(0, MAX_CONTEXT_CHARS)}\n</ket_qua_on_tap>`;
+      return {
+        courseId: attempt.courseId,
+        text: lines.length
+          ? `<ket_qua_on_tap tieu_de="${attempt.title}">\n${lines.join('\n').slice(0, MAX_CONTEXT_CHARS)}\n</ket_qua_on_tap>`
+          : undefined,
+      };
     }
     return null;
   }

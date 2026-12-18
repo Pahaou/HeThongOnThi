@@ -1182,11 +1182,49 @@ button.icon {
   font-weight: 700;
 }
 
-/* Ngân hàng câu hỏi: ô chữ cái nằm cùng dòng với nội dung phương án */
-.bank-answers > li > .option-letter {
-  display: inline-grid;
-  vertical-align: middle;
-  margin-right: 10px;
+/* Danh sách chỉ xem: ô chữ cái nằm cùng dòng với nội dung phương án (Markdown là khối riêng) */
+.answer-list:not(.pick) > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-list p {
+  margin: 0;
+}
+
+.answer-list .option-letter + div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Chỗ giữ sẵn cho câu AI đang soạn */
+.question-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.question-skeleton span {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+
+.question-skeleton span:first-child {
+  width: 60%;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .question-skeleton {
+    animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.45;
+  }
 }
 
 .question-form {
@@ -2168,6 +2206,18 @@ label.choice {
   background: color-mix(in srgb, var(--ai) 8%, var(--surface));
   color: var(--text);
   border: 1px solid color-mix(in srgb, var(--ai) 30%, var(--border));
+}
+
+.ai-chat-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.ai-chat-quick .ai-chat-suggestion {
+  padding: 6px 10px;
+  font-size: 13px;
 }
 
 .ai-msg {

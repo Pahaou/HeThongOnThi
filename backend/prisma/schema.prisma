@@ -478,6 +478,8 @@ model Exam {
   closesAt       DateTime        @map("closes_at") @db.Timestamptz
   durationSec    Int             @map("duration_sec")
   shuffleOptions Boolean         @default(true) @map("shuffle_options")
+  // Nguồn đề cố định (đề thật VNHSGE); mảng rỗng thì sinh theo ExamRule như trước.
+  questionIds    String[]         @default([]) @map("question_ids") @db.Uuid
   status         ExamStatus      @default(DRAFT)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz

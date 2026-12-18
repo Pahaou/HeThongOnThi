@@ -15,6 +15,7 @@ import {
   QuestionSource,
   QuestionType,
   QuestionStatus,
+  Role,
 } from '../generated/prisma/client';
 import { assertLearner } from '../practice/learner-access';
 import { MAX_PAPER_QUESTIONS } from '../practice/dto/practice.dto';
@@ -79,6 +80,7 @@ export class AiService {
     courseId: string,
     dto: GenerateQuestionsDto,
     file?: Express.Multer.File,
+    stream?: tasks.QuestionStream,
   ) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
@@ -110,7 +112,7 @@ export class AiService {
     const text = file
       ? fileText
       : lesson
-        ? `${lesson.title}\n\n${lesson.content}`
+        ? `${lesson.title}\n\n${tasks.relevantLessonContext(lesson.content, topic.name)}`
         : dto.text;
     if (!pdfBase64 && !text?.trim()) {
       throw new BadRequestException(
@@ -138,17 +140,80 @@ export class AiService {
         },
       },
     });
-    let result;
+    let created = 0;
+    let rejected = 0;
+    let duplicates = 0;
+    const seen = new Set(
+      (
+        await this.prisma.question.findMany({
+          where: { courseId, ownerId: null },
+          select: { content: true },
+        })
+      ).map((q) => normalizeContent(q.content)),
+    );
     try {
-      result = await tasks.generateQuestions(this.ai, {
-        topicName: topic.name,
-        difficulty: dto.difficulty,
-        count: dto.count,
-        text,
-        pdfBase64,
-        types: dto.types,
-        examples,
-      });
+      const result = await tasks.streamGeneratedQuestions(
+        this.ai,
+        {
+          topicName: topic.name,
+          difficulty: dto.difficulty,
+          count: dto.count,
+          text,
+          pdfBase64,
+          types: dto.types,
+          examples,
+          signal: stream?.signal,
+        },
+        async (q) => {
+          if (
+            !q.content.trim() ||
+            !(dto.types ?? Object.values(QuestionType)).includes(q.type) ||
+            validateOptions(q.type, q.options) !== null
+          ) {
+            rejected++;
+            return;
+          }
+          const key = normalizeContent(q.content);
+          if (!key || seen.has(key)) {
+            duplicates++;
+            return;
+          }
+          seen.add(key);
+          const saved = await this.prisma.question.create({
+            data: {
+              courseId,
+              topicId: topic.id,
+              lessonId: dto.lessonId ?? null,
+              createdById: actor.sub,
+              type: q.type,
+              difficulty: dto.difficulty,
+              content: q.content.trim(),
+              explanation: q.explanation.trim(),
+              sourceExcerpt: q.sourceExcerpt.trim().slice(0, 2000) || null,
+              source: QuestionSource.AI,
+              status: QuestionStatus.DRAFT,
+              options: {
+                create: q.options.map((o, position) => ({
+                  content: o.content.trim(),
+                  isCorrect: o.isCorrect,
+                  position,
+                })),
+              },
+            },
+            select: { id: true, content: true },
+          });
+          created++;
+          stream?.onQuestion({ ...saved, options: q.options });
+        },
+      );
+      rejected += result.rejected;
+      await this.usage.log(
+        actor.sub,
+        AiFeature.GENERATE_QUESTIONS,
+        AiCallStatus.SUCCESS,
+        result.usage,
+      );
+      return { created, skipped: rejected, duplicates };
     } catch (e) {
       await this.usage.log(
         actor.sub,
@@ -164,66 +229,6 @@ export class AiService {
       }
       throw e;
     }
-
-    // Sai luật phương án hoặc sai loại được chọn: bỏ
-    const allowed = new Set(dto.types ?? Object.values(QuestionType));
-    const valid = result.items.filter(
-      (q) =>
-        q.content.trim() &&
-        allowed.has(q.type) &&
-        validateOptions(q.type, q.options) === null,
-    );
-    // Trùng với câu đã có trong ngân hàng của khóa, hoặc trùng nhau trong cùng lượt: bỏ
-    const existing = await this.prisma.question.findMany({
-      where: { courseId, ownerId: null },
-      select: { content: true },
-    });
-    const seen = new Set(existing.map((q) => normalizeContent(q.content)));
-    const fresh = valid.filter((q) => {
-      const key = normalizeContent(q.content);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    await this.prisma.$transaction(
-      fresh.map((q) =>
-        this.prisma.question.create({
-          data: {
-            courseId,
-            topicId: topic.id,
-            lessonId: dto.lessonId ?? null,
-            createdById: actor.sub,
-            type: q.type,
-            difficulty: dto.difficulty,
-            content: q.content.trim(),
-            explanation: q.explanation.trim(),
-            sourceExcerpt: q.sourceExcerpt.trim().slice(0, 2000) || null,
-            source: QuestionSource.AI,
-            // Chờ giảng viên duyệt mới vào ngân hàng chính thức
-            status: QuestionStatus.DRAFT,
-            options: {
-              create: q.options.map((o, position) => ({
-                content: o.content.trim(),
-                isCorrect: o.isCorrect,
-                position,
-              })),
-            },
-          },
-        }),
-      ),
-    );
-    await this.usage.log(
-      actor.sub,
-      AiFeature.GENERATE_QUESTIONS,
-      AiCallStatus.SUCCESS,
-      result.usage,
-    );
-    return {
-      created: fresh.length,
-      // Câu sai cấu trúc (bị loại khi kiểm tra schema), sai luật phương án hoặc sai loại
-      skipped: result.rejected + result.items.length - valid.length,
-      duplicates: valid.length - fresh.length,
-    };
   }
 
   // ---------- 1a. Soạn nháp nội dung bài học ----------
@@ -535,7 +540,7 @@ export class AiService {
 
     await this.usage.assertQuota(actor.sub, AiFeature.SUGGEST_BLUEPRINT);
     let suggestion: tasks.BlueprintSuggestion;
-    let usage: AiUsageInfo;
+    let usage: AiUsageInfo | undefined;
     try {
       ({ data: suggestion, usage } = await tasks.suggestBlueprint(this.ai, {
         courseTitle: course.title,
@@ -559,7 +564,7 @@ export class AiService {
         actor.sub,
         AiFeature.SUGGEST_BLUEPRINT,
         AiCallStatus.FAILED,
-        undefined,
+        usage,
         e,
       );
       if (e instanceof AiUnavailableError) {
@@ -632,15 +637,28 @@ export class AiService {
    */
   async fillGap(actor: JwtPayload, courseId: string, dto: FillGapDto) {
     await this.assertManage(actor, courseId);
+    const topic = await this.prisma.topic.findFirst({
+      where: { id: dto.topicId, courseId },
+    });
+    if (!topic)
+      throw new BadRequestException('Chủ đề không thuộc khóa học này');
     const lessons = await this.prisma.lesson.findMany({
       where: { chapter: { courseId }, content: { not: '' } },
       orderBy: [{ chapter: { position: 'asc' } }, { position: 'asc' }],
-      select: { title: true, content: true },
+      select: {
+        title: true,
+        content: true,
+        chapter: { select: { title: true } },
+      },
     });
-    const text = lessons
-      .map((l) => `## ${l.title}\n${l.content}`)
-      .join('\n\n')
-      .slice(0, MAX_SOURCE_CHARS);
+    // Chương cùng tên chủ đề thì chỉ lấy chương đó, không có mới tìm trong cả khóa
+    const own = lessons.filter((l) => l.chapter.title === topic.name);
+    const text = tasks.relevantLessonContext(
+      (own.length ? own : lessons)
+        .map((l) => `## ${l.title}\n${l.content}`)
+        .join('\n\n'),
+      topic.name,
+    );
     if (!text.trim()) {
       throw new BadRequestException(
         'Khóa học chưa có nội dung bài học để AI dựa vào; hãy dùng "Tạo bằng AI" với tài liệu',
@@ -668,6 +686,17 @@ export class AiService {
   }
 
   // ---------- 2. Giải thích đáp án ----------
+
+  /**
+   * Sinh sẵn giải thích cho câu sai (chạy trong hàng đợi), tính vào lượt giải thích
+   * của học viên. Câu đã có cache thì không gọi AI; câu AI không trả lời thì bỏ qua,
+   * học viên bấm "Giải thích" sẽ hỏi lại.
+   */
+  async prewarmExplanations(userId: string, questionIds: string[]) {
+    if (!this.ai.available) return;
+    const user = { sub: userId, email: '', role: Role.STUDENT };
+    for (const id of questionIds) await this.explain(user, id);
+  }
 
   /**
    * Giải thích một câu học viên đã làm (ôn tập/thi thử, không áp dụng thi
@@ -719,7 +748,7 @@ export class AiService {
     });
 
     if (!(await this.usage.withinQuota(user.sub, AiFeature.EXPLAIN))) {
-      return fallback('Bạn đã dùng hết lượt giải thích AI hôm nay');
+      return fallback('Đã hết lượt giải thích AI hôm nay');
     }
     try {
       const result = await tasks.explain(this.ai, {

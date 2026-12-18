@@ -324,6 +324,18 @@ export class QuestionsService {
   async remove(actor: JwtPayload, questionId: string) {
     const question = await this.assertQuestion(actor, questionId);
     await this.assertExamsStillCovered(question);
+    // Đề cố định (Exam.questionIds) không có khóa ngoại: xóa câu ở đây thì thí sinh vào thi gặp lỗi
+    const fixed = await this.prisma.exam.findFirst({
+      where: { questionIds: { has: questionId }, closesAt: { gt: new Date() } },
+      select: { title: true },
+    });
+    if (fixed) {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'QUESTION_IN_EXAM',
+        message: `Câu hỏi nằm trong đề cố định của kỳ thi "${fixed.title}" chưa đóng nên không xóa được. Hãy chờ kỳ thi đóng.`,
+      });
+    }
     const [answered, examined] = await Promise.all([
       this.prisma.practiceAnswer.findFirst({ where: { questionId } }),
       this.prisma.attemptQuestion.findFirst({ where: { questionId } }),

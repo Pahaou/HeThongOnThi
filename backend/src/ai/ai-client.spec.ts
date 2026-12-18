@@ -10,7 +10,11 @@ import {
   DEFAULT_MODEL,
   GeminiAiClient,
 } from './ai-client';
-import { generateQuestions } from './ai-tasks';
+import {
+  GeneratedQuestion,
+  GenerateInput,
+  streamGeneratedQuestions,
+} from './ai-tasks';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const KEY = 'khoa-bi-mat';
@@ -18,6 +22,16 @@ const KEY = 'khoa-bi-mat';
 const config = (env: Record<string, string>) =>
   ({ get: (key: string) => env[key] }) as unknown as ConfigService;
 const client = () => new GeminiAiClient(config({ GEMINI_API_KEY: KEY }));
+
+/** Gom các câu được giao dần để so với kết quả mong đợi */
+async function collect(ai: GeminiAiClient, input: GenerateInput) {
+  const items: GeneratedQuestion[] = [];
+  const res = await streamGeneratedQuestions(ai, input, (q) => {
+    items.push(q);
+    return Promise.resolve();
+  });
+  return { items, ...res };
+}
 
 // Thay mạng bằng fetch giả; mọi thứ còn lại chạy thật
 const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
@@ -261,7 +275,7 @@ describe('GeminiAiClient: đọc phản hồi', () => {
     );
   });
 
-  it('askList qua Gemini: loại phần tử sai enum / thiếu trường, giữ phần tử đúng', async () => {
+  it('sinh câu qua Gemini: loại phần tử sai enum / thiếu trường, giữ phần tử đúng', async () => {
     const good = {
       type: 'TRUE_FALSE',
       content: 'HTTP không trạng thái?',
@@ -273,9 +287,11 @@ describe('GeminiAiClient: đọc phản hồi', () => {
       sourceExcerpt: 'HTTP không lưu trạng thái.',
     };
     fetchMock.mockResolvedValue(
-      json(reply(JSON.stringify({ items: [good, { type: 'ESSAY' }] }))),
+      new Response(
+        `data: ${JSON.stringify(reply(JSON.stringify({ items: [good, { type: 'ESSAY' }] })))}\n\n`,
+      ),
     );
-    const out = await generateQuestions(client(), {
+    const out = await collect(client(), {
       topicName: 'HTTP',
       difficulty: 'EASY',
       count: 2,
@@ -283,7 +299,9 @@ describe('GeminiAiClient: đọc phản hồi', () => {
     });
     expect(out.items).toEqual([good]);
     expect(out.rejected).toBe(1);
-    expect(sent().url).toBe(`${API}/${DEFAULT_MODEL}:generateContent`);
+    expect(sent().url).toBe(
+      `${API}/${DEFAULT_MODEL}:streamGenerateContent?alt=sse`,
+    );
   });
 });
 
@@ -451,6 +469,196 @@ describe('GeminiAiClient: chat stream SSE', () => {
         },
       }),
     );
+
+  it('gửi từng object của mảng JSON khi parse xong và kèm PDF nếu có', async () => {
+    const item = { content: 'Q1' };
+    const one = JSON.stringify(item);
+    const text = `{"items":[${one},{"content":"Q2"}]}`;
+    const split = text.indexOf('},') + 1;
+    const usage = { promptTokenCount: 12, candidatesTokenCount: 8 };
+    fetchMock.mockResolvedValue(
+      sse([
+        event({
+          candidates: [
+            { content: { parts: [{ text: text.slice(0, split) }] } },
+          ],
+        }),
+        event({
+          candidates: [{ content: { parts: [{ text: text.slice(split) }] } }],
+          usageMetadata: usage,
+        }),
+      ]),
+    );
+    const seen: unknown[] = [];
+    const result = await client().streamJson(
+      req({ tier: 'main', pdfBase64: 'cGRm', thinkingLevel: 'MINIMAL' }),
+      z.object({ items: z.array(z.unknown()) }),
+      (value) => {
+        seen.push(value);
+        return Promise.resolve();
+      },
+    );
+    expect(seen).toEqual([item, { content: 'Q2' }]);
+    expect(result).toMatchObject({ inputTokens: 12, outputTokens: 8 });
+    expect(sent().url).toContain(':streamGenerateContent?alt=sse');
+    expect(sent().body.contents[0].parts[0]).toMatchObject({
+      inlineData: { mimeType: 'application/pdf', data: 'cGRm' },
+    });
+    // gemini-3.8-flash không nhận MINIMAL nên gửi mức thấp nhất nó nhận
+    expect(sent().body.generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: 'LOW',
+    });
+  });
+  it('một câu hỏng không làm hỏng cả lượt: vẫn giao hết để phía gọi kiểm từng câu', async () => {
+    fetchMock.mockResolvedValue(
+      sse([
+        event({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: '{"items":[{"content":1},{"content":"Q2"}]}' }],
+              },
+            },
+          ],
+        }),
+      ]),
+    );
+    const seen: unknown[] = [];
+    await client().streamJson(
+      req(),
+      z.object({ items: z.array(z.object({ content: z.string() })) }),
+      (v) => {
+        seen.push(v);
+        return Promise.resolve();
+      },
+    );
+    expect(seen).toEqual([{ content: 1 }, { content: 'Q2' }]);
+  });
+
+  it('bị cắt giữa chừng: câu đã xong vẫn được giao, lỗi kèm số token đã tốn', async () => {
+    fetchMock.mockResolvedValue(
+      sse([
+        event({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: '{"items":[{"content":"Q1 ]}"},{"cont' }],
+              },
+              finishReason: 'MAX_TOKENS',
+            },
+          ],
+          usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 8 },
+        }),
+      ]),
+    );
+    const seen: unknown[] = [];
+    const error = await client()
+      .streamJson(req(), z.object({ items: z.array(z.unknown()) }), (v) => {
+        seen.push(v);
+        return Promise.resolve();
+      })
+      .catch((e: unknown) => e);
+    expect(seen).toEqual([{ content: 'Q1 ]}' }]);
+    expect(error).toBeInstanceOf(AiInvalidOutputError);
+    expect(error).toMatchObject({
+      usage: { inputTokens: 12, outputTokens: 8 },
+    });
+  });
+
+  // Dạng thật đo được ngày 16/12/2026: HTTP 200, đang stream thì chèn JSON trần
+  const midStreamError =
+    '{\n  "error": {\n    "code": 503,\n    "message": "high demand",\n    "status": "UNAVAILABLE"\n  }\n}';
+
+  it('Gemini quá tải giữa stream: hỏi lại một lần, giữ câu đã xong, không giao lại phần đã giao, cộng token cả hai lượt', async () => {
+    const q = (content: string) => ({
+      type: 'TRUE_FALSE' as const,
+      content,
+      options: [
+        { content: 'Đúng', isCorrect: true },
+        { content: 'Sai', isCorrect: false },
+      ],
+      explanation: '',
+      sourceExcerpt: '',
+    });
+    const part = (text: string) =>
+      event({
+        ...delta(text),
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 },
+      });
+    fetchMock
+      .mockResolvedValueOnce(
+        sse([
+          part(`{"items":[${JSON.stringify(q('Q1'))},{"ty`),
+          midStreamError,
+        ]),
+      )
+      .mockResolvedValueOnce(
+        sse([part(JSON.stringify({ items: [q('Q1 viết lại'), q('Q2')] }))]),
+      );
+    const out = await collect(client(), {
+      topicName: 'HTTP',
+      difficulty: 'EASY',
+      count: 2,
+      text: 'x',
+    });
+    expect(out.items.map((i) => i.content)).toEqual(['Q1', 'Q2']);
+    expect(out.usage).toMatchObject({ inputTokens: 20, outputTokens: 10 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('người dùng hủy: ngắt lời gọi Gemini, không thử lại, ném đúng lý do hủy kèm token', async () => {
+    const abort = new AbortController();
+    const reason = new Error('Người dùng đã hủy');
+    fetchMock.mockImplementation((_url, init) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(
+                enc.encode(
+                  event({
+                    ...delta('{"items":[{"content":"Q1"},'),
+                    usageMetadata: {
+                      promptTokenCount: 10,
+                      candidatesTokenCount: 5,
+                    },
+                  }),
+                ),
+              );
+              init.signal!.addEventListener('abort', () =>
+                c.error(init.signal!.reason),
+              );
+            },
+          }),
+        ),
+      ),
+    );
+    const run = client().streamJson(
+      req({ signal: abort.signal }),
+      z.object({ items: z.array(z.unknown()) }),
+      () => {
+        abort.abort(reason);
+        return Promise.resolve();
+      },
+    );
+    await expect(run).rejects.toBe(reason);
+    expect(reason).toMatchObject({
+      usage: { inputTokens: 10, outputTokens: 5 },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('chat: Gemini báo lỗi giữa stream thì ném lỗi, không coi là trả lời xong', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    fetchMock.mockResolvedValue(sse([event(delta('Chào')), midStreamError]));
+    const { texts, input } = chatInput();
+    await expect(client().chat(input)).rejects.toBeInstanceOf(
+      AiUnavailableError,
+    );
+    expect(texts).toEqual(['Chào']);
+    warn.mockRestore();
+  });
+
   const chatInput = (signal = new AbortController().signal) => {
     const texts: string[] = [];
     return {

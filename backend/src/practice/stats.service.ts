@@ -8,13 +8,16 @@ import {
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertLearner } from './learner-access';
-import { accuracy, masteryLevel } from './mastery';
+import { accuracy, masteryLevel, RECENT_ANSWERS } from './mastery';
 
 interface TopicRow {
   topic_id: string;
   difficulty: Difficulty;
   answered: bigint;
   correct: bigint;
+  /** Phần nằm trong RECENT_ANSWERS câu gần nhất của chủ đề */
+  recent_answered: bigint;
+  recent_correct: bigint;
 }
 
 interface WrongRow {
@@ -32,23 +35,36 @@ export class StatsService {
   /**
    * Năng lực của học viên trong một khóa, tính từ mọi câu đã được chấm
    * (ôn tập: câu đã trả lời; thi thử: mọi câu sau khi nộp, bỏ trống tính sai).
+   * Số liệu từng chủ đề chỉ xét RECENT_ANSWERS câu gần nhất; tổng và theo độ
+   * khó tính toàn bộ lịch sử.
    */
   async overview(user: JwtPayload, courseId: string) {
     await assertLearner(this.prisma, user, courseId);
     const [rows, topics, mocks] = await Promise.all([
       this.prisma.$queryRaw<TopicRow[]>`
-        SELECT q.topic_id, q.difficulty,
+        WITH graded AS (
+          SELECT q.topic_id, q.difficulty, pa.is_correct,
+                 row_number() OVER (
+                   PARTITION BY q.topic_id
+                   ORDER BY COALESCE(pa.answered_at, a.submitted_at, a.started_at) DESC,
+                            a.id, pa.position
+                 ) <= ${RECENT_ANSWERS} AS recent
+          FROM practice_answers pa
+          JOIN practice_attempts a ON a.id = pa.attempt_id
+          JOIN questions q ON q.id = pa.question_id
+          WHERE a.user_id = ${user.sub}::uuid
+            AND a.course_id = ${courseId}::uuid
+            AND pa.is_correct IS NOT NULL
+            -- Câu cá nhân (AI tạo, chưa kiểm duyệt) không tính vào năng lực (ADR-006)
+            AND q.owner_id IS NULL
+        )
+        SELECT topic_id, difficulty,
                count(*) AS answered,
-               count(*) FILTER (WHERE pa.is_correct) AS correct
-        FROM practice_answers pa
-        JOIN practice_attempts a ON a.id = pa.attempt_id
-        JOIN questions q ON q.id = pa.question_id
-        WHERE a.user_id = ${user.sub}::uuid
-          AND a.course_id = ${courseId}::uuid
-          AND pa.is_correct IS NOT NULL
-          -- Câu cá nhân (AI tạo, chưa kiểm duyệt) không tính vào năng lực (ADR-006)
-          AND q.owner_id IS NULL
-        GROUP BY q.topic_id, q.difficulty`,
+               count(*) FILTER (WHERE is_correct) AS correct,
+               count(*) FILTER (WHERE recent) AS recent_answered,
+               count(*) FILTER (WHERE recent AND is_correct) AS recent_correct
+        FROM graded
+        GROUP BY topic_id, difficulty`,
       this.prisma.topic.findMany({
         where: { courseId },
         orderBy: { name: 'asc' },
@@ -73,28 +89,36 @@ export class StatsService {
       }),
     ]);
 
-    const sum = (filter: (r: TopicRow) => boolean) => {
-      const picked = rows.filter(filter);
-      const answered = picked.reduce((s, r) => s + Number(r.answered), 0);
-      const correct = picked.reduce((s, r) => s + Number(r.correct), 0);
-      return {
-        answered,
-        correct,
-        accuracy: accuracy(correct, answered),
-        level: masteryLevel(correct, answered),
-      };
-    };
+    const bucket = (answered: number, correct: number) => ({
+      answered,
+      correct,
+      accuracy: accuracy(correct, answered),
+      level: masteryLevel(correct, answered),
+    });
+    const count = (picked: TopicRow[], key: keyof TopicRow) =>
+      picked.reduce((s, r) => s + Number(r[key]), 0);
+    const overall = (picked: TopicRow[]) =>
+      bucket(count(picked, 'answered'), count(picked, 'correct'));
 
     const byTopic = topics
-      .map((t) => ({ ...t, ...sum((r) => r.topic_id === t.id) }))
+      .map((t) => {
+        const own = rows.filter((r) => r.topic_id === t.id);
+        return {
+          ...t,
+          ...bucket(
+            count(own, 'recent_answered'),
+            count(own, 'recent_correct'),
+          ),
+        };
+      })
       .filter((t) => t.answered > 0);
 
     return {
-      total: sum(() => true),
+      total: overall(rows),
       byTopic,
       byDifficulty: Object.values(Difficulty).map((difficulty) => ({
         difficulty,
-        ...sum((r) => r.difficulty === difficulty),
+        ...overall(rows.filter((r) => r.difficulty === difficulty)),
       })),
       // Cũ trước, mới sau để vẽ theo thời gian
       mockScores: mocks.reverse(),

@@ -22,9 +22,6 @@ import { wikiLesson } from './wiki';
 export const OUT = join(__dirname, '..', '..', 'prisma', 'dataset');
 const VIDEOS = join(__dirname, 'videos.json');
 export const GENERAL_TOPIC = 'Tổng hợp';
-// Đề thật thành kỳ thi khi còn ≥ 90% số câu sau làm sạch (không nhất thiết đủ đề:
-// thiếu câu thì tên kỳ thi ghi rõ "(giữ/gốc câu)")
-const EXAM_MIN_RATIO = 0.9;
 const DIFFICULTIES: Difficulty[] = ['EASY', 'MEDIUM', 'HARD'];
 
 export interface DatasetLesson {
@@ -51,6 +48,8 @@ export interface DatasetExam {
   /** OPEN: đang mở cho thí sinh; CLOSED: đã kết thúc, có bài làm mẫu đã chấm */
   kind: 'OPEN' | 'CLOSED';
   rules: Rule[];
+  /** Exact cleaned questions for VNHSGE source exams. */
+  questionRefs?: string[];
 }
 export interface DatasetCourse {
   slug: string;
@@ -176,9 +175,7 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
   for (const q of clean)
     if (q.exam) keptPerExam.set(q.exam, (keptPerExam.get(q.exam) ?? 0) + 1);
   const realExams = [...keptPerExam]
-    .filter(
-      ([exam, n]) => n >= EXAM_MIN_RATIO * (rawPerExam.get(exam) ?? Infinity),
-    )
+    .filter(([, n]) => n > 0)
     .map(([exam]) => exam)
     .sort();
 
@@ -189,7 +186,7 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
       : GENERAL_TOPIC;
     return {
       ref: q.ref,
-      topic: q.exam && realExams.includes(q.exam) ? q.exam : chapterTopic,
+      topic: chapterTopic,
       lesson: c.chapter ? (lessonOf.get(c.chapter) ?? null) : null,
       difficulty: c.difficulty,
       content: q.content,
@@ -205,7 +202,6 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
     ...(questions.some((q) => q.topic === GENERAL_TOPIC)
       ? [GENERAL_TOPIC]
       : []),
-    ...realExams,
   ];
 
   // 5. Đề ôn: mỗi ô ≤ 50% số câu của ô, chỉ trên chủ đề ôn (không lấy câu của đề thật)
@@ -246,13 +242,8 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
         durationSec: (plan.slug === 'tieng-anh-thpt' ? 60 : 50) * 60,
         kind: 'OPEN' as const,
         // Lấy hết câu còn giữ của đề (mọi độ khó)
-        rules: cellsOf(questions, [exam])
-          .filter((c) => c.available > 0)
-          .map((c) => ({
-            topic: c.topic,
-            difficulty: c.difficulty,
-            count: c.available,
-          })),
+        rules: [],
+        questionRefs: clean.filter((q) => q.exam === exam).map((q) => q.ref),
       };
     }),
   ];
@@ -283,7 +274,7 @@ async function buildCourse(plan: CoursePlan, ai: AiClient, report: string[]) {
         .map(([k, v]) => `${k} ${v}`)
         .join(', ') || 'không'
     }`,
-    `- AI phân loại: ${byAi}/${clean.length} câu có kết quả (${degenerate} lô bị loại vì lặp mẫu); ${clean.length - general - questions.filter((q) => realExams.includes(q.topic)).length} câu vào chương, ${general} câu vào "${GENERAL_TOPIC}"; ${withLesson} câu gắn bài học`,
+    `- AI phân loại: ${byAi}/${clean.length} câu có kết quả (${degenerate} lô bị loại vì lặp mẫu); ${clean.length - general} câu vào chương, ${general} câu vào "${GENERAL_TOPIC}"; ${withLesson} câu gắn bài học`,
     `- Bài học: ${chapters.reduce((n, c) => n + c.lessons.length, 0)} (${chapters.length} chương); đề ôn: ${blueprints.map((b) => `${b.title} ${b.rules.reduce((n, r) => n + r.count, 0)} câu`).join(', ')}`,
     `- Kỳ thi: ${exams.length} (${realExams.length} đề thật: ${realExams.join('; ') || 'không'})`,
     '',
@@ -322,7 +313,7 @@ async function main() {
   const reportFile = join(OUT, only ? `BAO-CAO-${only}.md` : 'BAO-CAO.md');
   writeFileSync(
     reportFile,
-    `# Báo cáo build bộ dữ liệu (${new Date().toISOString().slice(0, 10)}, AI: ${ai.fastModel})\n${report.join('\n')}\n`,
+    `# Báo cáo build bộ dữ liệu (${new Date().toISOString().slice(0, 10)}, AI: ${ai.fastModel})\n\nMỗi câu được gán chủ đề theo chương (câu chưa phân loại vào "${GENERAL_TOPIC}"). Đề nguồn lưu danh sách ID câu đã làm sạch để kỳ thi chỉ chứa câu thuộc đúng đề; công thức được giữ ở dạng $...$ để frontend render bằng KaTeX.\n${report.join('\n')}\n`,
   );
   console.log(`\nĐã ghi ${OUT}`);
 }

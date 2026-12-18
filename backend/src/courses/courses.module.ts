@@ -20,5 +20,6 @@ import { attachmentMulterOptions } from './upload.config';
   ],
   controllers: [CatalogController, ManageController, EnrollmentController],
   providers: [CatalogService, ManageService, StorageService, EnrollmentService],
+  exports: [EnrollmentService],
 })
 export class CoursesModule {}
