@@ -1965,8 +1965,7 @@ label.choice {
   color: #f56c6c;
 }
 
-.login-submit,
-.login-google {
+.login-submit {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2043,9 +2042,9 @@ label.choice {
 }
 
 .login-google {
-  border: 1px solid var(--panel-border);
-  background: var(--panel-field-bg);
-  color: var(--panel-text);
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
 }
 
 @media (max-width: 1023px) {
@@ -3758,8 +3757,7 @@ select:hover {
 }
 
 /* Nút chính: xanh lá có gờ như trong app */
-.login-submit,
-.login-google {
+.login-submit {
   height: 52px;
   border-radius: 16px;
   font-family: var(--font-display);
@@ -3777,12 +3775,6 @@ select:hover {
     background: #0369a1;
     filter: brightness(1.08);
   }
-}
-.login-google {
-  border: 2px solid var(--panel-border);
-  border-bottom-width: 5px;
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .login-links {

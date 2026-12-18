@@ -22,6 +22,8 @@ export interface User {
   status: UserStatus
   /** Lớp học viên đang học (6–12); null = chưa khai */
   grade: number | null
+  /** Chưa có mật khẩu, chỉ đăng nhập được bằng Google */
+  googleOnly: boolean
   lastActiveAt: string | null
   createdAt: string
 }

@@ -55,6 +55,7 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - Mọi API mặc định cần đăng nhập; route công khai gắn `@Public()`, giới hạn vai trò bằng `@Roles(...)`.
 - Tài khoản có trạng thái `PENDING`, `ACTIVE`, `DISABLED`: tự đăng ký chỉ tạo được tài khoản học viên (dùng được ngay), tài khoản giảng viên do admin cấp ở trang Người dùng (`POST /api/users`); tài khoản chưa hoạt động đăng nhập bị 403. Bảng quyền ba vai trò ở [dac-ta.md](docs/dac-ta.md#quyền-theo-vai-trò), lý do ở [ADR-008](docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md).
 - Rate limit: 10 lần/phút cho đăng ký và đăng nhập, 300 lần/phút cho các API khác.
+- **Đăng nhập Google** (bật khi đặt `GOOGLE_CLIENT_ID`): frontend dùng Google Identity Services, backend `POST /api/auth/google` kiểm ID token và bắt buộc email đã xác minh. Email trùng tài khoản có sẵn thì gắn vào tài khoản đó; với học viên, mật khẩu cũ bị xóa và phiên cũ bị thu hồi.
 
 ## Tài liệu
 - [Hướng dẫn sử dụng (học viên, giảng viên, giám thị, quản trị)](docs/huong-dan.md)

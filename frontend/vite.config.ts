@@ -10,7 +10,8 @@ const proxy = {
 
 export default defineConfig({
   plugins: [react()],
-  server: { proxy },
+  // Nút Google trên http://localhost cần header này (Google Identity Services)
+  server: { proxy, headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' } },
   // `npm run preview` (bản build) gọi cùng backend như khi dev
   preview: { proxy },
 })
