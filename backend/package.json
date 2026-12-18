@@ -20,6 +20,7 @@
     "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json --runInBand",
     "seed": "ts-node prisma/seed.ts && ts-node prisma/seed-dataset.ts",
     "seed:dataset": "ts-node prisma/seed-dataset.ts",
+    "irt:simulate": "ts-node scripts/irt-simulate.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
