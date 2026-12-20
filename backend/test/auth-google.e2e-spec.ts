@@ -207,6 +207,24 @@ describe('Đăng nhập Google (e2e)', () => {
       .expect(400);
   });
 
+  it('tài khoản chỉ có Google: mật khẩu "dummy-password" hay rỗng đều 401, tài khoản thường vẫn đăng nhập được', async () => {
+    const p = profile();
+    await googleLogin(p.credential).expect(200);
+    // Chuỗi dùng để băm giả khi so sánh: không được mở cửa vào tài khoản không có mật khẩu
+    for (const password of ['dummy-password', '']) {
+      await http()
+        .post('/api/auth/login')
+        .send({ email: p.email, password })
+        .expect(401);
+    }
+    const email = `thuong-${randomUUID()}@e2e.local`;
+    await createUser(email, Role.STUDENT);
+    await http()
+      .post('/api/auth/login')
+      .send({ email, password: PASSWORD })
+      .expect(200);
+  });
+
   it('chưa cấu hình Client ID: 503', async () => {
     const p = profile();
     google.clientId = null;
