@@ -60,7 +60,18 @@ export class PaymentsService {
       throw new ServiceUnavailableException('Chưa bật thanh toán VNPay');
     }
 
-    const order = await this.createOrder(user.sub, courseId, course.price);
+    // Bấm mua lại khi đơn chờ còn hạn và cùng giá: dùng lại đơn đó, không tạo đơn thứ hai
+    const order =
+      (await this.prisma.order.findFirst({
+        where: {
+          userId: user.sub,
+          courseId,
+          status: OrderStatus.PENDING,
+          amount: course.price,
+          expiresAt: { gt: new Date() },
+        },
+        orderBy: { createdAt: 'desc' },
+      })) ?? (await this.createOrder(user.sub, courseId, course.price));
     const origin = (
       this.config.get<string>('CORS_ORIGIN') ?? 'http://localhost:5173'
     )
@@ -135,25 +146,49 @@ export class PaymentsService {
       return RSP.ok;
     }
 
-    const paid = await this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.order.updateMany({
-        where: { id: order.id, status: OrderStatus.PENDING },
-        data: {
-          status: OrderStatus.PAID,
-          paidAt: new Date(),
-          reference: params.vnp_TransactionNo ?? null,
-        },
+    let paid: boolean;
+    try {
+      paid = await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.order.updateMany({
+          where: { id: order.id, status: OrderStatus.PENDING },
+          data: {
+            status: OrderStatus.PAID,
+            paidAt: new Date(),
+            reference: params.vnp_TransactionNo ?? null,
+          },
+        });
+        if (count === 0) return false; // lần gọi khác vừa xử lý xong
+        await tx.enrollment.upsert({
+          where: {
+            userId_courseId: { userId: order.userId, courseId: order.courseId },
+          },
+          update: {},
+          create: { userId: order.userId, courseId: order.courseId },
+        });
+        return true;
       });
-      if (count === 0) return false; // lần gọi khác vừa xử lý xong
-      await tx.enrollment.upsert({
-        where: {
-          userId_courseId: { userId: order.userId, courseId: order.courseId },
-        },
-        update: {},
-        create: { userId: order.userId, courseId: order.courseId },
-      });
-      return true;
-    });
+    } catch (e) {
+      // Chỉ mục orders_one_paid: học viên đã có đơn PAID khác cho khóa này (trả hai lần).
+      // Giữ đơn này ở PENDING, trả 02 để VNPay dừng gọi lại; hoàn tiền làm tay qua API refund.
+      const paidElsewhere =
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002' &&
+        (await this.prisma.order.count({
+          where: {
+            userId: order.userId,
+            courseId: order.courseId,
+            status: OrderStatus.PAID,
+            id: { not: order.id },
+          },
+        })) > 0;
+      if (paidElsewhere) {
+        this.logger.warn(
+          `IPN VNPay: đơn ${orderCode} trả tiền cho khóa đã mua, cần hoàn tiền tay`,
+        );
+        return RSP.confirmed;
+      }
+      throw e;
+    }
     return paid ? RSP.ok : RSP.confirmed;
   }
 
