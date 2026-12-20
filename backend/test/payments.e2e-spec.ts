@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
@@ -271,6 +271,59 @@ describe('Thanh toán khóa học qua VNPay (e2e)', () => {
     );
     expect(codes.filter((x) => x === '00')).toHaveLength(1);
     expect(codes.filter((x) => x === '02')).toHaveLength(4);
+    expect(await enrolled(student.id, c.id)).toBe(1);
+  });
+
+  it('bấm mua hai lần liên tiếp: dùng lại đơn chờ còn hạn, không tạo đơn mới', async () => {
+    const student = await createUser(Role.STUDENT);
+    const c = await createCourse(199_000);
+    const first = await checkout(student, c.id);
+    const firstRef = lastUrl.searchParams.get('vnp_TxnRef');
+    const second = await checkout(student, c.id);
+    expect(second.id).toBe(first.id);
+    expect(lastUrl.searchParams.get('vnp_TxnRef')).toBe(firstRef);
+    expect(
+      await prisma.order.count({
+        where: { userId: student.id, courseId: c.id },
+      }),
+    ).toBe(1);
+  });
+
+  it('hai đơn của cùng học viên cho cùng khóa đều được trả: chỉ một đơn PAID, đơn sau trả 02', async () => {
+    const student = await createUser(Role.STUDENT);
+    const c = await createCourse(199_000);
+    const first = await checkout(student, c.id);
+    // Đơn đầu hết hạn trên hệ thống nhưng khách vẫn trả xong ở VNPay
+    await prisma.order.update({
+      where: { id: first.id },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
+    const second = await checkout(student, c.id);
+    expect(second.id).not.toBe(first.id);
+
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    const codes = await Promise.all([
+      sendIpn(ipnParams(first.orderCode, 199_000)),
+      sendIpn(ipnParams(second.orderCode, 199_000)),
+    ]);
+    expect(codes.sort()).toEqual(['00', '02']);
+    const pending = await prisma.order.findFirstOrThrow({
+      where: {
+        userId: student.id,
+        courseId: c.id,
+        status: OrderStatus.PENDING,
+      },
+    });
+    // Đơn bị chặn được ghi cảnh báo kèm mã đơn để hoàn tiền tay
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(String(pending.orderCode)),
+    );
+    warn.mockRestore();
+    expect(
+      await prisma.order.count({
+        where: { userId: student.id, courseId: c.id, status: OrderStatus.PAID },
+      }),
+    ).toBe(1);
     expect(await enrolled(student.id, c.id)).toBe(1);
   });
 

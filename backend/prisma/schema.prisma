@@ -815,6 +815,7 @@ model Order {
   user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   course    Course      @relation(fields: [courseId], references: [id], onDelete: Restrict)
 
+  // Chỉ mục duy nhất có điều kiện orders_one_paid (một đơn PAID mỗi học viên mỗi khóa) nằm trong migration
   @@index([userId, courseId])
   @@index([courseId])
   @@map("orders")
