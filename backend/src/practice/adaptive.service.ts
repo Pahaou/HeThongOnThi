@@ -11,6 +11,7 @@ import { JwtPayload } from '../auth/auth.types';
 import {
   Difficulty,
   PracticeMode,
+  Prisma,
   QuestionStatus,
   QuestionType,
 } from '../generated/prisma/client';
@@ -53,6 +54,29 @@ const modelB = (q: {
 
 const CALIBRATION = { select: { difficultyB: true } } as const;
 
+const ATTEMPT_ANSWERS = {
+  answers: {
+    orderBy: { position: 'asc' },
+    include: {
+      question: {
+        select: {
+          type: true,
+          topicId: true,
+          difficulty: true,
+          calibration: CALIBRATION,
+          options: { select: { id: true, isCorrect: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.PracticeAttemptInclude;
+
+type AttemptWithAnswers = Prisma.PracticeAttemptGetPayload<{
+  include: typeof ATTEMPT_ANSWERS;
+}>;
+
+type Tx = Prisma.TransactionClient;
+
 @Injectable()
 export class AdaptiveService {
   private readonly cooldownHours: number;
@@ -80,9 +104,12 @@ export class AdaptiveService {
       where: { ...where, submittedAt: null },
       select: { id: true },
     });
-    if (open) return { attemptId: open.id, ...(await this.pending(open.id)) };
+    if (open) {
+      const resumed = await this.resume(open.id, user.sub);
+      // null: bài dở vừa đủ điều kiện dừng và được chấm xong, xét như đã làm
+      if (resumed) return resumed;
+    }
 
-    // shortcut: hai request bắt đầu cùng lúc có thể tạo hai bài; cần chặn chặt thì dùng advisory lock
     const last = await this.prisma.practiceAttempt.findFirst({
       where,
       orderBy: { startedAt: 'desc' },
@@ -108,44 +135,44 @@ export class AdaptiveService {
     }
     const first = nextItem(0, bank, new Set(), new Map(), Math.random)!;
     const orders = await optionOrders(this.prisma, [first.id]);
-    const attempt = await this.prisma.practiceAttempt.create({
-      data: {
-        ...where,
-        title: 'Kiểm tra năng lực',
-        totalCount: 1,
-        answers: {
-          create: {
-            questionId: first.id,
-            position: 0,
-            optionOrder: orders.get(first.id) ?? [],
+    let attemptId: string;
+    try {
+      ({ id: attemptId } = await this.prisma.practiceAttempt.create({
+        data: {
+          ...where,
+          title: 'Kiểm tra năng lực',
+          totalCount: 1,
+          answers: {
+            create: {
+              questionId: first.id,
+              position: 0,
+              optionOrder: orders.get(first.id) ?? [],
+            },
           },
         },
-      },
-      select: { id: true },
-    });
-    return { attemptId: attempt.id, ...(await this.pending(attempt.id)) };
+        select: { id: true },
+      }));
+    } catch (e) {
+      // Chỉ mục practice_attempts_one_open_adaptive: request khác vừa tạo bài, dùng bài đó
+      if (
+        !(e instanceof Prisma.PrismaClientKnownRequestError) ||
+        e.code !== 'P2002'
+      ) {
+        throw e;
+      }
+      ({ id: attemptId } = await this.prisma.practiceAttempt.findFirstOrThrow({
+        where: { ...where, submittedAt: null },
+        select: { id: true },
+      }));
+    }
+    return { attemptId, ...(await this.pending(attemptId)) };
   }
 
   /** Chấm câu đang chờ, tính lại năng lực từ DB rồi đưa câu tiếp hoặc kết thúc. */
   async answer(user: JwtPayload, attemptId: string, dto: AdaptiveAnswerDto) {
     const attempt = await this.prisma.practiceAttempt.findUnique({
       where: { id: attemptId },
-      include: {
-        answers: {
-          orderBy: { position: 'asc' },
-          include: {
-            question: {
-              select: {
-                type: true,
-                topicId: true,
-                difficulty: true,
-                calibration: CALIBRATION,
-                options: { select: { id: true, isCorrect: true } },
-              },
-            },
-          },
-        },
-      },
+      include: ATTEMPT_ANSWERS,
     });
     if (
       !attempt ||
@@ -179,62 +206,22 @@ export class AdaptiveService {
       dto.selectedOptionIds,
       question.options.filter((o) => o.isCorrect).map((o) => o.id),
     );
-    // Điều kiện answeredAt = null: hai request đồng thời chỉ một cái được chấm
-    const { count } = await this.prisma.practiceAnswer.updateMany({
-      where: { attemptId, questionId: dto.questionId, answeredAt: null },
-      data: {
-        selectedOptionIds: dto.selectedOptionIds,
-        isCorrect,
-        answeredAt: new Date(),
-      },
-    });
-    if (count === 0) throw new ConflictException('Câu này đã trả lời');
     pending.isCorrect = isCorrect;
-
-    const answers: TopicAnswer[] = attempt.answers.map((a) => ({
-      b: modelB(a.question),
-      topicId: a.question.topicId,
-      correct: a.isCorrect === true,
-    }));
-    const est = estimateTheta(answers);
-    const bank = await this.loadBank(attempt.courseId);
-    const next = shouldStop(answers.length, est.se)
-      ? null
-      : nextItem(
-          est.theta,
-          bank,
-          new Set(attempt.answers.map((a) => a.questionId)),
-          countBy(answers.map((a) => a.topicId)),
-          Math.random,
-        );
-    if (!next) {
-      return {
-        done: true as const,
-        result: await this.finish(
-          attempt.id,
-          user.sub,
-          attempt.courseId,
-          answers,
-          est,
-          bank,
-        ),
-      };
-    }
-    const orders = await optionOrders(this.prisma, [next.id]);
-    await this.prisma.practiceAttempt.update({
-      where: { id: attemptId },
-      data: {
-        totalCount: answers.length + 1,
-        answers: {
-          create: {
-            questionId: next.id,
-            position: answers.length,
-            optionOrder: orders.get(next.id) ?? [],
-          },
+    const step = await this.advance(attempt, user.sub, async (tx) => {
+      // Điều kiện answeredAt = null: hai request đồng thời chỉ một cái được chấm
+      const { count } = await tx.practiceAnswer.updateMany({
+        where: { attemptId, questionId: dto.questionId, answeredAt: null },
+        data: {
+          selectedOptionIds: dto.selectedOptionIds,
+          isCorrect,
+          answeredAt: new Date(),
         },
-      },
+      });
+      if (count === 0) throw new ConflictException('Câu này đã trả lời');
     });
-    return { done: false as const, ...(await this.pending(attemptId)) };
+    return step.done
+      ? step
+      : { done: false as const, ...(await this.pending(attemptId)) };
   }
 
   /** Kết quả gần nhất, điểm cao nhất và lúc được làm bài tiếp ở một khóa. */
@@ -288,6 +275,102 @@ export class AdaptiveService {
     return rows.map((q) => ({ id: q.id, topicId: q.topicId, b: modelB(q) }));
   }
 
+  /**
+   * Câu đang chờ của bài dở. Bài đã chấm hết mà chưa có câu tiếp (dữ liệu cũ, hoặc lỗi
+   * trước khi có giao dịch) thì làm tiếp như vừa trả lời. null: bài vừa được kết thúc.
+   */
+  private async resume(attemptId: string, userId: string) {
+    const attempt = await this.prisma.practiceAttempt.findUniqueOrThrow({
+      where: { id: attemptId },
+      include: ATTEMPT_ANSWERS,
+    });
+    if (attempt.submittedAt) return null;
+    if (!attempt.answers.some((a) => !a.answeredAt)) {
+      try {
+        if ((await this.advance(attempt, userId)).done) return null;
+      } catch (e) {
+        if (!(e instanceof ConflictException)) throw e;
+        // Request khác vừa giao câu tiếp hoặc kết thúc bài
+        const now = await this.prisma.practiceAttempt.findUniqueOrThrow({
+          where: { id: attemptId },
+          select: { submittedAt: true },
+        });
+        if (now.submittedAt) return null;
+      }
+    }
+    return { attemptId, ...(await this.pending(attemptId)) };
+  }
+
+  /**
+   * Tính năng lực từ các câu đã chấm của bài, rồi trong một giao dịch: chạy `grade` (ghi
+   * câu vừa trả lời, nếu có) và tạo câu tiếp hoặc kết thúc bài. Lỗi giữa chừng thì
+   * không ghi gì, học viên trả lời lại được.
+   */
+  private async advance(
+    attempt: AttemptWithAnswers,
+    userId: string,
+    grade?: (tx: Tx) => Promise<void>,
+  ) {
+    const answers: TopicAnswer[] = attempt.answers.map((a) => ({
+      b: modelB(a.question),
+      topicId: a.question.topicId,
+      correct: a.isCorrect === true,
+    }));
+    const est = estimateTheta(answers);
+    const bank = await this.loadBank(attempt.courseId);
+    const next = shouldStop(answers.length, est.se)
+      ? null
+      : nextItem(
+          est.theta,
+          bank,
+          new Set(attempt.answers.map((a) => a.questionId)),
+          countBy(answers.map((a) => a.topicId)),
+          Math.random,
+        );
+    if (!next) {
+      const { data, result } = await this.finish(
+        attempt.id,
+        userId,
+        attempt.courseId,
+        answers,
+        est,
+        bank,
+      );
+      await this.prisma.$transaction(async (tx) => {
+        await grade?.(tx);
+        const { count } = await tx.practiceAttempt.updateMany({
+          where: { id: attempt.id, submittedAt: null },
+          data,
+        });
+        if (count === 0)
+          throw new ConflictException('Bài kiểm tra đã kết thúc');
+      });
+      return { done: true as const, result };
+    }
+    const orders = await optionOrders(this.prisma, [next.id]);
+    const n = answers.length;
+    await this.prisma.$transaction(async (tx) => {
+      await grade?.(tx);
+      // totalCount = số câu đã giao: request khác vừa giao câu tiếp thì dừng
+      const { count } = await tx.practiceAttempt.updateMany({
+        where: { id: attempt.id, submittedAt: null, totalCount: n },
+        data: { totalCount: n + 1 },
+      });
+      if (count === 0) {
+        throw new ConflictException('Bài kiểm tra vừa thay đổi, hãy tải lại');
+      }
+      await tx.practiceAnswer.create({
+        data: {
+          attemptId: attempt.id,
+          questionId: next.id,
+          position: n,
+          optionOrder: orders.get(next.id) ?? [],
+        },
+      });
+    });
+    return { done: false as const };
+  }
+
   /** Câu đang chờ trả lời, không kèm đáp án. */
   private async pending(attemptId: string) {
     const a = await this.prisma.practiceAnswer.findFirstOrThrow({
@@ -321,6 +404,7 @@ export class AdaptiveService {
     };
   }
 
+  /** Kết quả cuối bài (chỉ đọc DB); advance() ghi trong giao dịch. */
   private async finish(
     attemptId: string,
     userId: string,
@@ -391,8 +475,7 @@ export class AdaptiveService {
       weakTopics: weak.map((w) => ({ ...w, name: names.get(w.topicId) ?? '' })),
     };
     const correct = answers.filter((a) => a.correct).length;
-    await this.prisma.practiceAttempt.update({
-      where: { id: attemptId },
+    return {
       data: {
         submittedAt: new Date(),
         score: pred.score,
@@ -400,8 +483,8 @@ export class AdaptiveService {
         totalCount: answers.length,
         spec: { ...result },
       },
-    });
-    return { attemptId, answered: answers.length, correct, ...result };
+      result: { attemptId, answered: answers.length, correct, ...result },
+    };
   }
 }
 

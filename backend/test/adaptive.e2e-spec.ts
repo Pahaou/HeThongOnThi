@@ -449,4 +449,56 @@ describe('Kiểm tra thích ứng (e2e)', () => {
     expect((await stats()).total.answered).toBe(step.result.answered);
     expect(await wrong()).toContain(q1);
   });
+
+  it('bắt đầu cùng lúc nhiều lần: chỉ một bài, mọi request nhận cùng câu đang chờ', async () => {
+    const c = await newCourse('Song song');
+    await addQuestions(c.id, c.topicIds, 20);
+    const res = await Promise.all(Array.from({ length: 5 }, () => start(c.id)));
+    expect(res.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
+    const bodies = res.map((r) => r.body as Pending);
+    expect(new Set(bodies.map((b) => b.attemptId)).size).toBe(1);
+    expect(new Set(bodies.map((b) => b.question.questionId)).size).toBe(1);
+    expect(
+      await prisma.practiceAttempt.count({
+        where: { userId: student.id, courseId: c.id },
+      }),
+    ).toBe(1);
+  });
+
+  it('chấm xong câu nhưng chưa kịp tạo câu tiếp (lỗi giữa hai bước): bắt đầu lại vẫn làm tiếp được', async () => {
+    const c = await newCourse('Kẹt');
+    await addQuestions(c.id, c.topicIds, 20);
+    const first = (await start(c.id).expect(201)).body as Pending;
+    const attemptId = first.attemptId!;
+    // Trạng thái sau khi bước chấm đã ghi mà bước tạo câu tiếp thất bại
+    await prisma.practiceAnswer.update({
+      where: {
+        attemptId_questionId: {
+          attemptId,
+          questionId: first.question.questionId,
+        },
+      },
+      data: {
+        selectedOptionIds: [correctOf.get(first.question.questionId)!],
+        isCorrect: true,
+        answeredAt: new Date(),
+      },
+    });
+    const resumed = (await start(c.id).expect(201)).body as Pending;
+    expect(resumed.attemptId).toBe(attemptId);
+    expect(resumed.index).toBe(2);
+    expect(resumed.question.questionId).not.toBe(first.question.questionId);
+    // Gọi lại lần nữa không tạo thêm câu
+    const again = (await start(c.id).expect(201)).body as Pending;
+    expect(again.question.questionId).toBe(resumed.question.questionId);
+    const q = resumed.question;
+    const step = (
+      await answer(
+        attemptId,
+        q.questionId,
+        correctOf.get(q.questionId)!,
+      ).expect(200)
+    ).body as Step;
+    expect(step.index).toBe(3);
+  });
 });
