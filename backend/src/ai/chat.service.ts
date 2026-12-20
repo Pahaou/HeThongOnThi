@@ -9,6 +9,7 @@ import {
   AiCallStatus,
   AiFeature,
   ChatRole,
+  PracticeMode,
   Prisma,
   Role,
 } from '../generated/prisma/client';
@@ -257,7 +258,10 @@ export class ChatService {
       if (!attempt || attempt.userId !== user.sub) {
         throw new NotFoundException('Không tìm thấy bài làm');
       }
-      const lines = attempt.answers.map((a, i) => {
+      // Kiểm tra năng lực chưa kết thúc: không đưa đúng sai vào ngữ cảnh
+      const revealed =
+        attempt.mode !== PracticeMode.ADAPTIVE || !!attempt.submittedAt;
+      const lines = (revealed ? attempt.answers : []).map((a, i) => {
         const opts = a.question.options;
         const text = (ids: string[]) =>
           opts

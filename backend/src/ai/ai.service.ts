@@ -17,7 +17,7 @@ import {
   QuestionStatus,
   Role,
 } from '../generated/prisma/client';
-import { assertLearner } from '../practice/learner-access';
+import { assertLearner, REVEALED_ATTEMPT } from '../practice/learner-access';
 import { MAX_PAPER_QUESTIONS } from '../practice/dto/practice.dto';
 import { loadPools, poolKey } from '../practice/question-pool';
 import { PracticeService } from '../practice/practice.service';
@@ -719,7 +719,7 @@ export class AiService {
       where: {
         questionId,
         isCorrect: { not: null },
-        attempt: { userId: user.sub },
+        attempt: { userId: user.sub, ...REVEALED_ATTEMPT },
       },
       select: { questionId: true },
     });
@@ -879,7 +879,10 @@ export class AiService {
         select: { id: true, topicId: true },
       }),
       this.prisma.practiceAnswer.findMany({
-        where: { isCorrect: true, attempt: { userId: user.sub, courseId } },
+        where: {
+          isCorrect: true,
+          attempt: { userId: user.sub, courseId, ...REVEALED_ATTEMPT },
+        },
         select: { questionId: true },
       }),
     ]);
