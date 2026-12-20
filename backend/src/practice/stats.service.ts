@@ -7,7 +7,7 @@ import {
   QuestionStatus,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { assertLearner } from './learner-access';
+import { assertLearner, REVEALED_ATTEMPT_SQL } from './learner-access';
 import { accuracy, masteryLevel, RECENT_ANSWERS } from './mastery';
 
 interface TopicRow {
@@ -55,6 +55,7 @@ export class StatsService {
           WHERE a.user_id = ${user.sub}::uuid
             AND a.course_id = ${courseId}::uuid
             AND pa.is_correct IS NOT NULL
+            AND ${REVEALED_ATTEMPT_SQL}
             -- Câu cá nhân (AI tạo, chưa kiểm duyệt) không tính vào năng lực (ADR-006)
             AND q.owner_id IS NULL
         )
@@ -197,6 +198,7 @@ export class StatsService {
         WHERE a.user_id = ${userId}::uuid
           AND a.course_id = ${courseId}::uuid
           AND pa.is_correct IS NOT NULL
+          AND ${REVEALED_ATTEMPT_SQL}
           AND q.owner_id IS NULL
       )
       SELECT question_id,

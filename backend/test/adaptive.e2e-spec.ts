@@ -4,6 +4,7 @@ import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { AI_CLIENT } from '../src/ai/ai-client';
 import { AppModule } from '../src/app.module';
 import {
   Difficulty,
@@ -15,6 +16,7 @@ import {
 import { calibrateQuestions } from '../src/practice/calibration';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApp } from '../src/setup-app';
+import { FakeAi } from './fake-ai';
 
 const PASSWORD = 'Password@123';
 const LABELS = [Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD];
@@ -144,7 +146,10 @@ describe('Kiểm tra thích ứng (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(AI_CLIENT)
+      .useValue(new FakeAi())
+      .compile();
     app = moduleRef.createNestApplication();
     setupApp(app);
     await app.init();
@@ -401,5 +406,47 @@ describe('Kiểm tra thích ứng (e2e)', () => {
     expect(rows[0].responses).toBe(30);
     // Lần đầu ai cũng sai nên câu khó hơn nhãn (EASY = -1); các lần ôn lại đúng không được tính
     expect(rows[0].difficultyB).toBeGreaterThan(-1);
+  });
+
+  it('đang làm bài thích ứng: giải thích, thống kê và sổ câu sai không lộ đúng sai câu vừa trả lời', async () => {
+    const c = await newCourse('Giải thích');
+    await addQuestions(c.id, c.topicIds, 20);
+    const first = (await start(c.id).expect(201)).body as Pending;
+    const attemptId = first.attemptId!;
+    const q1 = first.question.questionId;
+    let step = (
+      await answer(attemptId, q1, wrongOf(first.question)).expect(200)
+    ).body as Step | Done;
+
+    const explain = () =>
+      http().post(`/api/ai/questions/${q1}/explain`).set(as(student));
+    const stats = async () =>
+      (
+        await http()
+          .get(`/api/courses/${c.id}/stats`)
+          .set(as(student))
+          .expect(200)
+      ).body as { total: { answered: number } };
+    const wrong = async () =>
+      JSON.stringify(
+        (
+          await http()
+            .get(`/api/courses/${c.id}/wrong-questions`)
+            .set(as(student))
+            .expect(200)
+        ).body,
+      );
+    await explain().expect(403);
+    expect((await stats()).total.answered).toBe(0);
+    expect(await wrong()).not.toContain(q1);
+
+    while (!step.done) {
+      const q = step.question;
+      step = (await answer(attemptId, q.questionId, wrongOf(q)).expect(200))
+        .body as Step | Done;
+    }
+    await explain().expect(200);
+    expect((await stats()).total.answered).toBe(step.result.answered);
+    expect(await wrong()).toContain(q1);
   });
 });

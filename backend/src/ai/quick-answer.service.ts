@@ -3,6 +3,7 @@ import type { JwtPayload } from '../auth/auth.types';
 import { EnrollmentService } from '../courses/enrollment.service';
 import { foldVietnamese } from '../courses/slug';
 import { StatsService } from '../practice/stats.service';
+import { REVEALED_ATTEMPT } from '../practice/learner-access';
 import { PrismaService } from '../prisma/prisma.service';
 
 export type QuickIntent =
@@ -236,7 +237,7 @@ export class QuickAnswerService {
 
   private async progress(user: JwtPayload) {
     const where = {
-      attempt: { userId: user.sub },
+      attempt: { userId: user.sub, ...REVEALED_ATTEMPT },
       isCorrect: { not: null },
       question: { ownerId: null },
     };
