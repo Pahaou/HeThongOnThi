@@ -440,6 +440,7 @@ model PracticeAttempt {
   blueprint    ExamBlueprint?   @relation(fields: [blueprintId], references: [id], onDelete: SetNull)
   answers      PracticeAnswer[]
 
+  // Chỉ mục duy nhất có điều kiện practice_attempts_one_open_adaptive (một bài ADAPTIVE đang làm mỗi học viên mỗi khóa) nằm trong migration
   @@index([userId, courseId, startedAt])
   @@map("practice_attempts")
 }
