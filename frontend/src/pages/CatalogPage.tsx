@@ -1,4 +1,4 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { BannerSlider } from '../components/BannerSlider'
 import { CourseCover } from '../components/CourseCover'
@@ -6,7 +6,7 @@ import { subjectOf } from '../lib/subjects'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { api, initials } from '../lib/api'
 import { formatPrice, LEVEL_SECTIONS, levelAnchor, type CourseList, type CourseSummary } from '../lib/courses'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CirclePlay, Search } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, CircleHelp, CirclePlay, Search } from 'lucide-react'
 
 // shortcut: lấy tối đa 50 khóa mỗi trang rồi chia mục trên trình duyệt; nhiều hơn thì mỗi mục gọi API riêng theo cấp.
 const PAGE_SIZE = 50
@@ -49,7 +49,7 @@ export function CatalogPage() {
       <BannerSlider />
       <div className="page-head">
         <h1>
-          <TitleIcon icon={BookOpen} color="#0ea5e9" />
+          <Eyebrow>Rạn san hô</Eyebrow>
           Khóa học
         </h1>
         <form className="search" onSubmit={onSearch}>

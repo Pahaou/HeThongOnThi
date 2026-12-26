@@ -1,12 +1,12 @@
 import { InstructorCombo } from '../../components/InstructorCombo'
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api, type User } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
 import type { CourseRequest, CourseRequestStatus, ManageCourseRow } from '../../lib/courses'
-import { ArrowRight, Ban, Check, EyeOff, Library, Map, Plus, Rocket, Send, Trash } from 'lucide-react'
+import { ArrowRight, Ban, Check, EyeOff, Map, Plus, Rocket, Send, Trash } from 'lucide-react'
 import { askConfirm, askText } from '../../lib/dialog'
 
 const instructorLabel = (u: User) => `${u.fullName} (${u.email})`
@@ -195,7 +195,7 @@ export function ManageCoursesPage() {
     <section className="stack">
       <div className="page-head">
         <h1>
-          <TitleIcon icon={Library} color="#ff7f50" />
+          <Eyebrow>Hải đăng điều hành</Eyebrow>
           Quản lý khóa học
         </h1>
         <Link to="/manage/paths" className="button secondary" style={{ '--ic': '#14b8a6' } as CSSProperties}>

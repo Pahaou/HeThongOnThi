@@ -1,67 +1,83 @@
-const INK = '#1e2235'
-const BODY = '#6fa3e3'
-const WATER = '#86c8f0'
+// Linh vật QuizAce: cá heo "Vương quốc Cá Heo" (theo thiết kế), quay sang phải. Màu lấy từ biến CSS trong theme.css.
+const STROKE = { stroke: 'var(--ink)', strokeWidth: 2.5, strokeLinejoin: 'round' } as const
+const BODY = 'M18 61 C30 38 58 22 84 29 C96 32 102 39 104 46 L115 49 C118 51 117 55 113 56 L103 57 C96 69 70 77 46 72 C34 70 24 66 18 61 Z'
 
-// Linh vật của QuizAce: cá voi xanh viền đậm, mặt cười, phun nước ba giọt — theo logo (tự vẽ), quay sang phải.
+export type MascotPose = 'swim' | 'read' | 'jump' | 'wave'
+
+function Dolphin({ pose, crown }: { pose: MascotPose; crown: boolean }) {
+  return (
+    <>
+      <path d="M22 60 C13 54 7 46 2 43 C4 52 8 58 11 62 C7 66 4 72 3 79 C11 76 17 69 24 64 Z" fill="var(--dolphin)" {...STROKE} />
+      <path d="M62 28 C59 16 50 9 42 7 C48 16 47 26 46 34 Z" fill="var(--dolphin)" {...STROKE} />
+      <path d={BODY} fill="var(--dolphin)" {...STROKE} />
+      <path d="M103 57 C96 69 70 77 46 72 C40 71 34 69 29 67 C52 68 80 64 99 53 L113 53 C114 54 114 55 113 56 Z" fill="var(--dolphin-belly)" />
+      <path d={BODY} fill="none" {...STROKE} />
+      <path d="M96 53 C101 56 108 55 114 52" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
+      <ellipse cx="85" cy="51" rx="4.5" ry="2.8" fill="#f9a8b8" opacity=".85" />
+      <circle cx="90" cy="42" r="4.2" fill="var(--ink)" />
+      <circle cx="91.4" cy="40.5" r="1.5" fill="#fff" />
+      <circle cx="88.6" cy="43.6" r=".8" fill="#fff" />
+      {pose === 'read' && (
+        // kính một mắt: cá heo "đọc bài"
+        <g fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round">
+          <circle cx="90" cy="42" r="7.5" fill="#fff" fillOpacity=".3" />
+          <path d="M82.5 41 L70 37" />
+          <path d="M97.5 43 L101 44" />
+        </g>
+      )}
+      <path
+        className="mascot-fin"
+        d={pose === 'wave' ? 'M62 62 C66 50 74 42 82 38 C80 48 76 58 72 66 Z' : 'M70 64 C67 74 59 81 51 84 C55 76 58 69 60 62 Z'}
+        fill="var(--dolphin)"
+        {...STROKE}
+      />
+      {crown && (
+        <g transform="rotate(14 84 24)">
+          <path d="M73 29 L71 14 L78 20 L84 10 L90 20 L97 14 L95 29 Z" fill="var(--gold)" stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="84" cy="22.5" r="2" fill="var(--coral)" />
+        </g>
+      )}
+    </>
+  )
+}
+
 export function Mascot({
   size = 48,
   className,
-  cap = false,
+  pose = 'swim',
+  crown = false,
 }: {
   size?: number
   className?: string
-  /** Đội mũ tốt nghiệp thay cho tia nước */
-  cap?: boolean
+  pose?: MascotPose
+  /** Vương miện vàng như ở logo */
+  crown?: boolean
 }) {
   return (
     <svg
-      className={className ? `mascot ${className}` : 'mascot'}
-      viewBox="0 0 160 130"
+      className={`mascot mascot-${pose}${className ? ` ${className}` : ''}`}
+      viewBox="0 0 120 120"
       width={size}
-      height={(size * 130) / 160}
+      height={size}
+      style={{ overflow: 'visible', flex: 'none' }}
       aria-hidden="true"
       focusable="false"
     >
-      <g stroke={INK} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
-        {/* đuôi vểnh hai thùy */}
-        <path d="M38 80 C30 74 24 66 18 56 C10 60 8 70 13 77 C6 79 2 86 5 93 C16 95 28 90 40 84 Z" fill={BODY} />
-        {/* thân: đầu tròn to bên phải, thon về đuôi */}
-        <path
-          d="M34 78 C46 66 56 46 84 38 C114 30 148 42 151 74 C153 96 136 110 110 111 C84 112 62 104 48 92 C42 87 38 83 34 78 Z"
-          fill={BODY}
-        />
-      </g>
-      {/* bụng sáng và vệt bóng trên lưng */}
-      <path d="M50 93 C74 102 116 103 147 88 C141 104 126 111 110 111 C84 112 62 104 50 93 Z" fill="#c8e8f8" />
-      <path d="M50 93 C74 102 116 103 147 88" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" opacity=".5" />
-      <ellipse cx="100" cy="47" rx="22" ry="6" transform="rotate(-12 100 47)" fill="#fff" opacity=".35" />
-      {/* vây dưới bụng */}
-      <path d="M86 106 C84 116 90 122 101 121 C99 115 97 109 95 106 Z" fill={BODY} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      {/* mặt: hai mắt chấm, má hồng, miệng cười */}
-      <circle cx="112" cy="74" r="3.8" fill={INK} />
-      <circle cx="138" cy="74" r="3.8" fill={INK} />
-      <ellipse cx="106" cy="84" rx="5.5" ry="3.2" fill="#ffa3b5" />
-      <ellipse cx="144" cy="84" rx="5.5" ry="3.2" fill="#ffa3b5" />
-      <path d="M119 81 Q125 89 131 81" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-      {cap ? (
-        <g stroke={INK} strokeWidth="2" strokeLinejoin="round">
-          {/* mũ tốt nghiệp: phần ôm đầu, mặt mũ, tua cam */}
-          <path d="M100 42 L102 30 L130 30 L132 42 C122 46 110 46 100 42 Z" fill="#0d2c54" />
-          <path d="M84 28 L116 16 L148 28 L116 40 Z" fill="#0d2c54" />
-          <path d="M116 28 L140 32 L140 46" fill="none" stroke="#e65c00" strokeWidth="2.6" strokeLinecap="round" />
-          <circle cx="140" cy="48" r="3.6" fill="#e65c00" stroke="none" />
-          <circle cx="116" cy="28" r="2.6" fill="#e65c00" stroke="none" />
-        </g>
+      {pose === 'jump' ? (
+        <>
+          {/* mặt nước và bọt khi cá heo nhảy lên */}
+          <path d="M8 104 Q30 92 52 104 T96 104 T118 104 V116 H8 Z" fill="var(--water-1)" opacity=".85" />
+          <path d="M14 110 Q34 100 54 110 T94 110 T116 110 V118 H14 Z" fill="var(--water-2)" opacity=".8" />
+          <circle cx="24" cy="88" r="3" fill="var(--water-1)" />
+          <circle cx="34" cy="78" r="2" fill="var(--water-1)" />
+          <circle cx="16" cy="76" r="2" fill="var(--water-2)" />
+          <g transform="rotate(-30 60 64) translate(2 -6)">
+            <Dolphin pose={pose} crown={crown} />
+          </g>
+        </>
       ) : (
-        <g stroke={INK} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
-          {/* tia nước: một giọt giữa, hai nhánh cong hai bên */}
-          <path d="M112 34 C111 26 104 20 97 22" fill="none" stroke={INK} strokeWidth="7" />
-          <path d="M112 34 C111 26 104 20 97 22" fill="none" stroke={WATER} strokeWidth="3" />
-          <path d="M116 34 C117 26 124 20 131 22" fill="none" stroke={INK} strokeWidth="7" />
-          <path d="M116 34 C117 26 124 20 131 22" fill="none" stroke={WATER} strokeWidth="3" />
-          <circle cx="96" cy="23" r="4.5" fill={WATER} />
-          <circle cx="132" cy="23" r="4.5" fill={WATER} />
-          <path d="M114 30 C110 24 110 16 114 10 C118 16 118 24 114 30 Z" fill={WATER} />
+        <g transform="translate(0 10)">
+          <Dolphin pose={pose} crown={crown} />
         </g>
       )}
     </svg>

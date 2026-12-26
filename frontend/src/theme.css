@@ -1,0 +1,574 @@
+/* ================= Vương quốc Cá Heo =================
+   Lớp giao diện cuối cùng (nạp sau index.css), theo bản thiết kế dolphin-kingdom-study-tides.
+   Chỉ đổi cách trình bày; cấu trúc trang và tính năng giữ nguyên. */
+
+:root {
+  --bg: #f0f9ff;
+  --surface: #ffffff;
+  --text: #0b2540;
+  --muted: #4a6582;
+  --border: #cfe6f5;
+  --field-border: #b9dcf0;
+  --primary: #0369a1;
+  --primary-shade: #075985;
+  --secondary: #0f766e;
+  --ai: #0f766e;
+  --brand-ink: #0b2540;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Bảng màu biển */
+  --coral: #e8604c;
+  --coral-ink: #b23a28;
+  --pearl: #fdf6ec;
+  --sand: #f4e4c1;
+  --gold: #d99a1e;
+  --deep: #062a4a;
+  --dolphin: #38a3d9;
+  --dolphin-belly: #e8f6fd;
+  --ink: #0b2540;
+  --water-1: #7dd3fc;
+  --water-2: #0ea5e9;
+  --sea-muted: #dff1fb;
+  --ocean-gradient: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 35%, #0369a1 70%, #062a4a 100%);
+  --shadow-card: 0 2px 0 0 color-mix(in srgb, var(--primary) 10%, transparent),
+    0 14px 30px -18px color-mix(in srgb, var(--deep) 45%, transparent);
+  --shadow-float: 0 10px 24px -10px color-mix(in srgb, var(--primary) 55%, transparent);
+
+  /* Màu môn theo thiết kế (chữ trắng trên nền đạt AA) */
+  --subject-math: #0369a1;
+  --subject-chemistry: #0f766e;
+  --subject-english: #b23a28;
+  --subject-literature: #9d174d;
+  --subject-cs: #1e40af;
+  --subject-biology: #15803d;
+}
+
+/* Chế độ tối theo bảng màu tối của thiết kế; --ink giữ tối vì là nét viền linh vật */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #041a2e;
+    --surface: #062a4a;
+    --text: #e6f4ff;
+    --muted: #9cc3e0;
+    --border: #12456f;
+    --field-border: #3a7ca5;
+    --primary: #38bdf8;
+    --primary-shade: #7dd3fc;
+    --secondary: #5eead4;
+    --ai: #5eead4;
+    --brand-ink: #e6f4ff;
+    --coral: #ff9c8a;
+    --coral-ink: #ff9c8a;
+    --pearl: #0a3558;
+    --sand: #062a4a;
+    --gold: #f2c14e;
+    --deep: #020f1c;
+    --sea-muted: #0a3558;
+    --shadow-card: 0 14px 30px -18px #000;
+  }
+}
+
+/* Nền trơn xanh nhạt thay cho bong bóng/đốm của các lớp cũ */
+body {
+  background: var(--bg);
+}
+
+/* ---------- Thanh trên: trắng mờ, mép dưới gợn sóng ---------- */
+.topbar {
+  min-height: 64px;
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+}
+.topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='6' viewBox='0 0 48 6'%3E%3Cpath d='M0 0h48v2Q36 8 24 2T0 2z' fill='%237dd3fc' fill-opacity='.7'/%3E%3C/svg%3E")
+    repeat-x;
+  pointer-events: none;
+}
+
+.logo-word {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+.logo-ace {
+  color: var(--primary);
+}
+.logo-slogan {
+  color: var(--muted);
+}
+
+/* Mục menu: chữ đậm, không ô màu; đang chọn thì xanh biển + gạch chân sóng san hô */
+.topbar .nav-item {
+  position: relative;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.topbar .nav-item svg {
+  color: var(--primary);
+}
+.topbar .nav-item.active {
+  background: transparent;
+  color: var(--primary);
+  box-shadow: none;
+}
+.topbar .nav-item.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3 Q4 0 8 3 T16 3' fill='none' stroke='%23e8604c' stroke-width='2'/%3E%3C/svg%3E")
+    repeat-x center / 16px 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar .nav-item:hover {
+    background: var(--sea-muted);
+  }
+}
+/* Màn rộng: menu chỉ có chữ như bản thiết kế; menu gọn trên điện thoại vẫn giữ icon cho dễ bấm */
+@media (min-width: 961px) {
+  .topbar .nav-item svg {
+    display: none;
+  }
+}
+
+.topbar .nav-cta {
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
+}
+
+.menu-toggle {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+/* ---------- Tiêu đề trang: nhãn san hô + tiêu đề lớn, bỏ vạch 4 màu ---------- */
+.container h1 {
+  padding-bottom: 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.container h1::after {
+  content: none;
+}
+.container h1:has(.eyebrow) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.eyebrow {
+  display: block;
+  color: var(--coral-ink);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Nút: bo tròn hẳn ---------- */
+button,
+.button {
+  border-radius: 999px;
+}
+button.secondary,
+.button.secondary {
+  border-color: var(--border);
+}
+
+/* ---------- Thẻ: nền trắng, viền nhạt, bóng nổi nhẹ ---------- */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+thead th {
+  background: var(--sea-muted);
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- Thẻ khóa học: mặt biển theo màu môn ---------- */
+.course-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+@media (hover: hover) and (pointer: fine) {
+  .course-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card), var(--shadow-float);
+  }
+}
+.course-cover {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  background: var(--c);
+}
+/* Khung ảnh 16:9 chỉ dành cho ảnh thật; bìa mặt biển cao cố định nên bỏ tỉ lệ để không thừa dải trống */
+.thumb:has(> .course-cover) {
+  aspect-ratio: auto;
+}
+.cover-sea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.course-cover .cover-watermark {
+  display: none;
+}
+.course-cover .cover-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+}
+
+/* Thanh tiến độ: ống nước xanh nhạt, phần đã học xanh biển */
+.progress {
+  height: 12px;
+  background: var(--sea-muted);
+}
+.progress-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--water-2), var(--primary));
+}
+
+/* ---------- Kỳ thi: thẻ viền vàng bên trái ---------- */
+.exam-card {
+  border-left: 5px solid var(--gold);
+}
+
+/* ---------- Vỏ sò chứa số ---------- */
+.shell-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+.shell-badge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shell-value {
+  position: relative;
+  margin-top: -6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pearl);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+/* ---------- Chân trang: đáy biển trên nền cát ---------- */
+.site-footer {
+  position: relative;
+  margin-top: 64px;
+  padding-top: 0;
+  border-top: 0;
+  background: var(--sand);
+}
+.sea-floor {
+  display: block;
+  width: calc(100% + 2 * clamp(16px, 4vw, 48px));
+  height: 140px;
+  margin: 0 calc(-1 * clamp(16px, 4vw, 48px)) 24px;
+  background: var(--ocean-gradient);
+}
+@media (min-width: 640px) {
+  .sea-floor {
+    height: 180px;
+  }
+}
+
+/* ---------- Nút trợ lý AI: bong bóng tròn có cá heo đọc sách ---------- */
+.ai-fab {
+  padding: 6px 18px 6px 6px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-float);
+}
+.fab-dolphin {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: var(--dolphin-belly);
+}
+/* Điện thoại: chỉ còn bong bóng tròn để không che nội dung */
+@media (max-width: 760px) {
+  .ai-fab {
+    padding: 6px;
+  }
+  .ai-fab > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Đăng nhập/đăng ký: trời biển bên trái, ngọc trai bên phải ---------- */
+.auth-layout {
+  background: var(--pearl);
+}
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 96px clamp(24px, 4vw, 48px) 0;
+  background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
+  color: var(--ink);
+}
+.auth-brand {
+  box-shadow: var(--shadow-card);
+}
+.auth-hero h2 {
+  max-width: 14em;
+  color: var(--ink);
+  font-size: clamp(1.4rem, 1rem + 1.4vw, 2rem);
+  font-weight: 900;
+  text-shadow: none;
+}
+/* Trời luôn sáng kể cả chế độ tối: chữ giữ màu đậm cố định */
+.auth-hero-desc {
+  color: #4a6582;
+}
+.auth-art-wrap {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  padding: 0 0 120px;
+}
+.auth-dolphin {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: min(220px, 50%);
+  height: auto;
+  filter: drop-shadow(0 12px 16px rgb(3 60 100 / 25%));
+  animation: dolphin-bob 3s var(--ease-out) infinite alternate;
+}
+@keyframes dolphin-bob {
+  to {
+    transform: translateY(-10px) rotate(-3deg);
+  }
+}
+
+.ocean-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  overflow: hidden;
+}
+.ocean-waves svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 90px;
+  animation: wave-drift 14s linear infinite;
+}
+.ocean-waves .w1 path {
+  fill: #38bdf8;
+}
+.ocean-waves .w2 {
+  bottom: -14px;
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+.ocean-waves .w2 path {
+  fill: var(--primary);
+}
+.ocean-waves .w3 {
+  bottom: -30px;
+  animation-duration: 18s;
+}
+.ocean-waves .w3 path {
+  fill: var(--deep);
+}
+@keyframes wave-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-dolphin,
+  .ocean-waves svg {
+    animation: none;
+  }
+}
+
+/* Chữ trên trang đăng nhập nằm thẳng trên trời, không khung trắng */
+.auth-hero-copy {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ---------- Nút phụ ---------- */
+.button.coral-outline {
+  background: transparent;
+  color: var(--coral-ink);
+  border: 2px solid var(--coral);
+  box-shadow: none;
+}
+.button.light {
+  background: #fff;
+  color: var(--deep);
+  border: 0;
+}
+
+/* ---------- Trang chủ ---------- */
+.landing-hero {
+  position: relative;
+  display: grid;
+  align-items: start;
+  min-height: calc(100svh - 64px);
+  padding: clamp(32px, 6vw, 64px) 0;
+  border-bottom: 0;
+  /* trời màu cát phía trên, nước phía dưới; cảnh 3D trong suốt vẽ đè lên */
+  background: linear-gradient(180deg, #fde8cf 0%, #fde8cf 40%, #9fd3dc 46%, #5fb4c4 100%);
+}
+.landing-hero-visual {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.landing-hero > .landing-wrap {
+  position: relative;
+  z-index: 1;
+}
+.landing-hero-card {
+  max-width: 576px;
+  padding: clamp(24px, 4vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--pearl) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-card);
+}
+.landing-hero h1 {
+  margin: 8px 0 16px;
+  color: var(--text);
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  line-height: 1.15;
+}
+.landing-hero .hero-poster {
+  position: absolute;
+  right: 10%;
+  bottom: 12%;
+  width: min(220px, 40vw);
+  height: auto;
+}
+.landing-banners {
+  margin-block: 32px;
+}
+
+.landing-section {
+  min-height: auto;
+  padding: clamp(56px, 8vw, 96px) 0;
+}
+.landing-arena {
+  background: var(--deep);
+  color: #e6f4ff;
+}
+.landing-arena h2 {
+  color: #fff;
+}
+.landing-arena p {
+  color: #bfe3fb;
+}
+.landing-arena .eyebrow {
+  color: #ff9c8a;
+}
+/* Khung phòng thi mẫu vẫn là giao diện sáng của app, không nhận màu chữ của nền tối */
+.landing-arena .app-frame {
+  color: var(--text);
+}
+
+.landing-steps-section h2 {
+  text-align: center;
+}
+.landing-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+.landing-steps li.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px;
+  background: var(--pearl);
+  text-align: center;
+}
+.landing-steps li h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.landing-close {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px 64px;
+  background: var(--ocean-gradient);
+}
+.landing-close-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(560px, 100%);
+  margin-top: -12px;
+  padding: 28px;
+  text-align: center;
+}
+.landing-close-card h2 {
+  margin: 0;
+}
+.landing-close-card p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+/* Trang chủ kết thúc bằng biển: footer liền ngay sau, không có dải nền ở giữa */
+#root:has(.landing) .site-footer {
+  margin-top: 0;
+}

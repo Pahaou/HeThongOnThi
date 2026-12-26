@@ -1,10 +1,10 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
 import { LessonEditor, type LessonInput } from './LessonEditor'
-import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, EyeOff, FileText, ListChecks, Pencil, PencilLine, Plus, Rocket, Save, Trash } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, EyeOff, FileText, ListChecks, Pencil, Plus, Rocket, Save, Trash } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
 /** Đổi chỗ phần tử i với i+delta, trả về danh sách id theo thứ tự mới. */
@@ -159,7 +159,7 @@ export function CourseEditorPage() {
             <Link to="/manage"><ArrowLeft size={16} /> Quản lý khóa học</Link>
           </p>
           <h1>
-          <TitleIcon icon={PencilLine} color="#ff7f50" />
+          <Eyebrow>Xưởng soạn bài</Eyebrow>
           {course.title}
         </h1>
         </div>

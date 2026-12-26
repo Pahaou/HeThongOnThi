@@ -1,5 +1,5 @@
-import { TitleIcon } from '../components/TitleIcon'
-import { ArrowRight, GraduationCap, Library, Route } from 'lucide-react'
+import { Eyebrow } from '../components/Eyebrow'
+import { ArrowRight, GraduationCap, Library } from 'lucide-react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { PathBanner } from '../components/PathBanner'
 import { pathColor } from '../lib/subjects'
@@ -22,7 +22,7 @@ export function PathsPage() {
       <div className="page-head">
         <div>
           <h1>
-          <TitleIcon icon={Route} color="#14b8a6" />
+          <Eyebrow>Hải trình</Eyebrow>
           Lộ trình học
         </h1>
           <p className="muted">Các khóa học được sắp theo thứ tự cho từng hướng đi.</p>

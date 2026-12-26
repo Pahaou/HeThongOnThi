@@ -1,4 +1,4 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { CourseCover } from '../components/CourseCover'
 import { subjectOf } from '../lib/subjects'
@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import type { MyCourse } from '../lib/courses'
-import { GraduationCap, Library, Play } from 'lucide-react'
+import { Library, Play } from 'lucide-react'
 
 export function MyCoursesPage() {
   const [courses, setCourses] = useState<MyCourse[] | null>(null)
@@ -22,7 +22,7 @@ export function MyCoursesPage() {
     <section>
       <div className="page-head">
         <h1>
-          <TitleIcon icon={GraduationCap} color="#a78bfa" />
+          <Eyebrow>Rạn san hô của bạn</Eyebrow>
           Khóa học của tôi
         </h1>
       </div>

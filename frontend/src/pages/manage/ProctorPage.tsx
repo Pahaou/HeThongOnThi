@@ -1,11 +1,11 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { io, type Socket } from 'socket.io-client'
 import { api, API_BASE, getAccessToken, refreshSession } from '../../lib/api'
 import type { ManageExam } from '../../lib/exams'
 import { formatClock } from '../../lib/practice'
-import { ArrowLeft, Monitor } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 
 type Verdict = 'VALID' | 'SUSPICIOUS' | 'VIOLATION'
 
@@ -156,7 +156,7 @@ export function ProctorPage() {
             <Link to={`/manage/exams/${id}`}><ArrowLeft size={16} /> Chi tiết kỳ thi</Link>
           </p>
           <h1>
-          <TitleIcon icon={Monitor} color="#e5484d" />
+          <Eyebrow>Tháp canh giám thị</Eyebrow>
           Giám thị: {exam?.title ?? '...'}
         </h1>
         </div>

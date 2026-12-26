@@ -1873,12 +1873,6 @@ label.choice {
   padding: 48px clamp(32px, 5vw, 80px);
 }
 
-.auth-hero-art {
-  width: 100%;
-  max-width: 520px;
-  height: auto;
-}
-
 .auth-hero-copy {
   max-width: 520px;
 }
@@ -2670,29 +2664,6 @@ label.choice {
   width: 100%;
   height: 100%;
 }
-.poster-sheet {
-  fill: #fffdf8;
-  stroke: var(--border);
-  stroke-width: 2;
-}
-.poster-ink {
-  fill: var(--primary);
-}
-.poster-dot {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 2;
-}
-.poster-dot.on {
-  fill: #2b3040;
-  stroke: #2b3040;
-}
-.poster-pencil {
-  fill: #f5b82e;
-}
-.poster-wood {
-  fill: #e8c595;
-}
 
 .landing-section {
   min-height: 100svh;
@@ -3017,42 +2988,6 @@ main:not(.container) {
   border: none;
 }
 
-/* Hình trang đăng nhập/đăng ký: phiếu trả lời, mỗi câu là một chặng học */
-.auth-sheet {
-  fill: #fffdf8;
-  stroke: var(--border);
-  stroke-width: 2;
-}
-.auth-sheet-ink {
-  fill: var(--primary);
-}
-.auth-sheet-rule {
-  stroke: color-mix(in srgb, var(--primary) 40%, transparent);
-  stroke-width: 2;
-}
-.auth-path {
-  stroke: var(--border);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.auth-path.done {
-  stroke: #2b3040;
-}
-.auth-bubble {
-  fill: #fffdf8;
-  stroke: var(--primary);
-  stroke-width: 3;
-}
-.auth-bubble.done {
-  fill: #2b3040;
-  stroke: #2b3040;
-}
-.auth-step {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-  fill: #16213e;
-}
 
 /* Trang ôn tập: chủ đề là chip bấm, chọn thì tô màu môn */
 .topic-picks {
@@ -3637,75 +3572,10 @@ select:hover {
   padding: 28px;
 }
 
-.auth-hero-art {
-  display: block;
-  max-width: none;
-  filter: drop-shadow(0 18px 30px rgb(10 60 90 / 25%));
-}
-
-.auth-sticker {
-  position: absolute;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: var(--c);
-  color: #fff;
-  box-shadow:
-    inset 0 -5px 0 rgb(0 0 0 / 18%),
-    0 10px 20px rgb(0 0 0 / 15%);
-  border: 3px solid #fff;
-  transform: rotate(var(--r));
-  animation: auth-float 4s var(--ease-in-out) infinite alternate;
-}
-
 @keyframes auth-float {
   to {
     transform: rotate(var(--r)) translateY(-10px);
   }
-}
-
-.auth-sheet-shadow {
-  fill: #d9e2ec;
-}
-.auth-sheet {
-  fill: #fff;
-  stroke: #fff;
-}
-.auth-sheet-ink {
-  fill: #0ea5e9;
-}
-.auth-sheet-rule {
-  stroke: #e5eaf0;
-}
-.auth-path {
-  stroke: #e5eaf0;
-  stroke-width: 5;
-}
-.auth-path.done {
-  stroke: #14b8a6;
-}
-.auth-bubble {
-  fill: #fff;
-  stroke: var(--c);
-  stroke-width: 4;
-}
-.auth-bubble.done {
-  fill: var(--c);
-  stroke: var(--c);
-}
-.auth-tick {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.auth-step {
-  font-size: 18px;
-  font-weight: 900;
 }
 
 /* Lời giới thiệu: thẻ trắng có gờ, chữ tối để dễ đọc trên nền màu */
@@ -3881,9 +3751,6 @@ select:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-sticker {
-    animation: none;
-  }
 }
 .auth-panel[data-theme='dark'] .login-error {
   color: #ff9b9b;
@@ -4015,32 +3882,6 @@ button.ai,
   }
 }
 
-.auth-bubbles i {
-  position: absolute;
-  z-index: 2;
-  border: 3px solid rgb(255 255 255 / 85%);
-  border-radius: 50%;
-  animation: bubble-up 3s ease-in infinite;
-}
-.auth-bubbles i:nth-child(1) { width: 16px; height: 16px; top: 10px; right: 150px; }
-.auth-bubbles i:nth-child(2) { width: 10px; height: 10px; top: -14px; right: 175px; animation-delay: 0.8s; }
-.auth-bubbles i:nth-child(3) { width: 22px; height: 22px; top: 40px; right: 190px; animation-delay: 1.6s; }
-@keyframes bubble-up {
-  0% { transform: translateY(0); opacity: 0; }
-  20% { opacity: 1; }
-  100% { transform: translateY(-50px); opacity: 0; }
-}
-
-.auth-waves {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 110px;
-}
-.auth-waves path:first-child { fill: rgb(255 255 255 / 25%); }
-.auth-waves path:last-child { fill: rgb(255 255 255 / 40%); }
 
 .auth-hero-copy,
 .auth-brand {
@@ -4055,8 +3896,7 @@ button.ai,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-dolphin,
-  .auth-bubbles i {
+  .auth-dolphin {
     animation: none;
   }
 }

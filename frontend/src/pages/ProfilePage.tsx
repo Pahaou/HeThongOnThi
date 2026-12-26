@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { KeyRound, Save, UserRound } from 'lucide-react'
+import { KeyRound, Save } from 'lucide-react'
 import { useAuth } from '../auth/auth-context'
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { api, initials, ROLE_LABEL, type User } from '../lib/api'
 import { GRADE_GROUPS } from '../lib/courses'
 
@@ -61,7 +61,7 @@ export function ProfilePage() {
     <section className="stack profile-page">
       <div className="page-head">
         <h1>
-          <TitleIcon icon={UserRound} color="#0ea5e9" />
+          <Eyebrow>Bến cảng của bạn</Eyebrow>
           Thông tin cá nhân
         </h1>
       </div>

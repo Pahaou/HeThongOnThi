@@ -1,4 +1,4 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { AccuracyBars } from '../components/AccuracyBars'
@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import { LEVEL_LABEL, type Attempt, type CourseStats } from '../lib/practice'
 import { DIFFICULTY_LABEL } from '../lib/questions'
-import { ArrowLeft, ChartColumn, NotebookPen, Play, Target } from 'lucide-react'
+import { ArrowLeft, NotebookPen, Play, Target } from 'lucide-react'
 
 export function StatsPage() {
   const { slug = '' } = useParams()
@@ -54,7 +54,7 @@ export function StatsPage() {
             <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
           <h1>
-          <TitleIcon icon={ChartColumn} color="#0ea5e9" />
+          <Eyebrow>Nhật ký lặn</Eyebrow>
           Năng lực của tôi
         </h1>
           <p className="muted small">{course.title}</p>

@@ -319,7 +319,7 @@ export function AiChatWidget() {
         aria-label={open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI'}
         onClick={() => setOpen((v) => !v)}
       >
-        <Mascot size={34} className="fab-dolphin" />
+        <Mascot size={40} pose="read" className="fab-dolphin" />
         <span>{open ? 'Đóng' : 'Hỏi trợ lý AI'}</span>
       </button>
     </>

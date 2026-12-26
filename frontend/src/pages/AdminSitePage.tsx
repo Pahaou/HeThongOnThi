@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowUp, ImagePlus, Palette, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ImagePlus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Logo } from '../components/Logo'
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { api, API_BASE } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
 import { useSite, type Banner, type SiteSettings } from '../site/site-context'
@@ -94,7 +94,7 @@ export function AdminSitePage() {
   return (
     <section className="card site-admin">
       <h1>
-        <TitleIcon icon={Palette} color="#e65c00" />
+        <Eyebrow>Hải đăng điều hành</Eyebrow>
         Giao diện
       </h1>
 

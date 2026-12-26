@@ -1,10 +1,10 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { toLocalInput, type ManageExamRow } from '../../lib/exams'
 import { formatDateTime, type ManageBlueprint } from '../../lib/practice'
-import { ArrowLeft, ClipboardCheck, Plus, X } from 'lucide-react'
+import { ArrowLeft, Plus, X } from 'lucide-react'
 
 export function ManageExamsPage() {
   const { id: courseId = '' } = useParams()
@@ -66,7 +66,7 @@ export function ManageExamsPage() {
             <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> Khóa học</Link>
           </p>
           <h1>
-          <TitleIcon icon={ClipboardCheck} color="#ff7f50" />
+          <Eyebrow>Đấu trường thủy cung</Eyebrow>
           Kỳ thi chính thức
         </h1>
         </div>
