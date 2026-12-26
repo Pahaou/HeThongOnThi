@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Palette, RotateCcw, Save, Trash2 } from 
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Logo } from '../components/Logo'
 import { TitleIcon } from '../components/TitleIcon'
-import { api } from '../lib/api'
+import { api, API_BASE } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
 import { useSite, type Banner, type SiteSettings } from '../site/site-context'
 
@@ -101,7 +101,7 @@ export function AdminSitePage() {
       <h2>Logo</h2>
       <div className="site-logo-row">
         <div className="site-logo-preview">
-          {logo ? <img src={logo.url} alt="Logo đang chọn" /> : <Logo size={44} />}
+          {logo ? <img src={API_BASE + logo.url} alt="Logo đang chọn" /> : <Logo size={44} />}
         </div>
         <label className="button">
           <ImagePlus size={18} aria-hidden="true" /> Tải logo lên
@@ -130,7 +130,7 @@ export function AdminSitePage() {
       <ol className="site-banners">
         {banners.map((b, i) => (
           <li key={b.image}>
-            <img src={b.imageUrl} alt={`Banner ${i + 1}`} />
+            <img src={API_BASE + b.imageUrl} alt={`Banner ${i + 1}`} />
             <label className="grow">
               Link khi bấm (không bắt buộc)
               <input

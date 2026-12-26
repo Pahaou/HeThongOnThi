@@ -1,3 +1,6 @@
+/** Gốc backend; rỗng = cùng origin (web, PWA và app Capacitor trỏ server.url) */
+export const API_BASE: string = import.meta.env.VITE_API_URL ?? ''
+
 export type Role = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
 
 export const ROLE_LABEL: Record<Role, string> = { STUDENT: 'Học viên', INSTRUCTOR: 'Giảng viên', ADMIN: 'Quản trị' }
@@ -83,7 +86,7 @@ async function parseError(res: Response): Promise<ApiError> {
 let refreshing: Promise<AuthResponse> | null = null
 
 async function doRefresh(): Promise<AuthResponse> {
-  const res = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
+  const res = await fetch(`${API_BASE}/api/auth/refresh`, { method: 'POST', credentials: 'include' })
   if (!res.ok) throw await parseError(res)
   const data = (await res.json()) as AuthResponse
   accessToken = data.accessToken
@@ -108,7 +111,7 @@ async function request(path: string, init: RequestInit, retry: boolean): Promise
   }
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
 
-  const res = await fetch(`/api${path}`, { ...init, headers, credentials: 'include' })
+  const res = await fetch(`${API_BASE}/api${path}`, { ...init, headers, credentials: 'include' })
 
   if (res.status === 401 && retry && accessToken) {
     try {
