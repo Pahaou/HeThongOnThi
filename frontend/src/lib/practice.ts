@@ -1,6 +1,6 @@
 import type { Difficulty, QuestionType } from './questions'
 
-export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL' | 'ADAPTIVE'
+export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL' | 'ADAPTIVE' | 'CHAPTER_CHECK'
 
 export interface PracticeOptions {
   topics: { id: string; name: string; counts: Record<Difficulty, number> }[]
@@ -30,6 +30,8 @@ export interface Attempt {
   mode: PracticeMode
   title: string
   course: { id: string; slug: string; title: string }
+  /** Chỉ có với kiểm tra chương; null nếu chương đã bị xóa */
+  chapter: { id: string; title: string } | null
   startedAt: string
   deadlineAt: string | null
   submittedAt: string | null

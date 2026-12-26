@@ -1,6 +1,6 @@
 import { SeaState } from '../components/SeaState'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
 import { MarkdownContent } from '../components/MarkdownContent'
 import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
@@ -101,6 +101,7 @@ export function PracticePage() {
   const { id = '' } = useParams()
   // Ôn tập cuối bài học: ?from=<bài vừa học>&next=<bài kế> (LessonPage gắn vào)
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -118,6 +119,10 @@ export function PracticePage() {
   }, [])
 
   useEffect(() => {
+    // Làm lại bài kiểm tra chương: cùng trang, bài mới
+    setAttempt(null)
+    setSaveState('idle')
+    submitting.current = false
     api<Attempt>(`/practice/${id}`)
       .then(apply)
       .catch((e: Error) => setError(e.message))
@@ -128,6 +133,8 @@ export function PracticePage() {
     submitting.current = true
     setBusy('submit')
     try {
+      // Chờ lựa chọn cuối lưu xong, nếu không câu đó bị chấm như chưa chọn
+      await saveQueue.current
       apply(await api<Attempt>(`/practice/${id}/submit`, { method: 'POST' }))
       document.querySelector('main')?.scrollTo({ top: 0 })
     } catch (e) {
@@ -164,7 +171,11 @@ export function PracticePage() {
   // Bài kiểm tra năng lực đang dở chỉ làm tiếp ở trang riêng
   if (attempt.mode === 'ADAPTIVE' && !done) return <Navigate to={`/courses/${attempt.course.slug}/adaptive`} replace />
   const isMock = attempt.mode === 'MOCK'
-  const answeredCount = attempt.questions.filter((q) => (isMock ? q.selectedOptionIds.length > 0 : q.answered)).length
+  const isCheck = attempt.mode === 'CHAPTER_CHECK'
+  const passed = attempt.correctCount === attempt.totalCount
+  // Chỉ lưu lựa chọn, chấm khi nộp
+  const gradedOnSubmit = isMock || isCheck
+  const answeredCount = attempt.questions.filter((q) => (gradedOnSubmit ? q.selectedOptionIds.length > 0 : q.answered)).length
 
   function patchQuestion(questionId: string, patch: Partial<AttemptQuestion>) {
     setAttempt((a) =>
@@ -213,6 +224,19 @@ export function PracticePage() {
     }
   }
 
+  async function retryCheck() {
+    setBusy('retry')
+    setError(null)
+    try {
+      const next = await api<{ id: string }>(`/chapters/${attempt!.chapter!.id}/check`, { method: 'POST' })
+      navigate(`/practice/${next.id}?${params}`)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   async function confirmSubmit() {
     const left = attempt!.totalCount - answeredCount
     const msg = left > 0 ? `Còn ${left} câu chưa trả lời. Vẫn nộp bài?` : 'Nộp bài?'
@@ -247,6 +271,20 @@ export function PracticePage() {
             <p>
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu
             </p>
+            {isCheck && (
+              <p>
+                {passed
+                  ? 'Bạn đã hoàn thành chương này.'
+                  : 'Chưa đạt: cần đúng tất cả các câu để hoàn thành chương. Hãy làm lại với bộ câu mới.'}
+              </p>
+            )}
+            {isCheck && !passed && attempt.chapter && (
+              <p>
+                <button className="ok" onClick={() => void retryCheck()} disabled={busy === 'retry'}>
+                  <RotateCcw size={18} aria-hidden="true" /> {busy === 'retry' ? 'Đang tạo...' : 'Làm lại bài kiểm tra'}
+                </button>
+              </p>
+            )}
             <p className="muted small">Xem lại từng câu bên dưới, câu sai có đáp án đúng và giải thích.</p>
             {fromLesson ? (
               <div className="row">
@@ -256,7 +294,7 @@ export function PracticePage() {
                   </Link>
                 ) : (
                   <Link className="button ok" to={`/courses/${attempt.course.slug}`}>
-                    Hoàn thành khóa, về trang khóa học <ArrowRight size={18} aria-hidden="true" />
+                    {isCheck ? 'Về trang khóa học' : 'Hoàn thành khóa, về trang khóa học'} <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                 )}
                 <Link className="button secondary" to={fromLesson}>
@@ -275,10 +313,10 @@ export function PracticePage() {
       {!done && (
         <div className="card exam-bar">
           <span>
-            {isMock ? 'Đã chọn' : 'Đã trả lời'} {answeredCount}/{attempt.totalCount}
-            {!isMock && ` · đúng ${attempt.correctCount ?? 0}`}
+            {gradedOnSubmit ? 'Đã chọn' : 'Đã trả lời'} {answeredCount}/{attempt.totalCount}
+            {!gradedOnSubmit && ` · đúng ${attempt.correctCount ?? 0}`}
           </span>
-          {isMock && (
+          {gradedOnSubmit && (
             <span className="muted small">
               {saveState === 'saving' && 'Đang lưu...'}
               {saveState === 'saved' && 'Đã lưu'}
@@ -289,12 +327,12 @@ export function PracticePage() {
             <span className={remaining < 60 ? 'clock urgent' : 'clock'}>⏱ {formatClock(remaining)}</span>
           )}
           <button className="ok" onClick={confirmSubmit} disabled={busy === 'submit'}><Send size={18} aria-hidden="true" />
-            {isMock ? 'Nộp bài' : 'Kết thúc ôn tập'}
+            {gradedOnSubmit ? 'Nộp bài' : 'Kết thúc ôn tập'}
           </button>
         </div>
       )}
 
-      {isMock && !done && (
+      {gradedOnSubmit && !done && (
         <nav className="card q-nav" aria-label="Chọn câu">
           {attempt.questions.map((q, i) => (
             <a key={q.questionId} href={`#q-${i}`} className={q.selectedOptionIds.length ? 'filled' : undefined}>
@@ -307,16 +345,16 @@ export function PracticePage() {
       {error && <p className="error">{error}</p>}
 
       {attempt.questions.map((q, i) => {
-        const locked = done || (!isMock && q.answered)
+        const locked = done || (!gradedOnSubmit && q.answered)
         return (
           <QuestionCard
             key={q.questionId}
             index={i}
             question={q}
             disabled={locked}
-            onChange={(ids) => (isMock ? saveMock(q, ids) : patchQuestion(q.questionId, { selectedOptionIds: ids }))}
+            onChange={(ids) => (gradedOnSubmit ? saveMock(q, ids) : patchQuestion(q.questionId, { selectedOptionIds: ids }))}
             action={
-              !isMock && !locked ? (
+              !gradedOnSubmit && !locked ? (
                 <div>
                   <button
                     className="ok"

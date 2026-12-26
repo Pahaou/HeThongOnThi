@@ -12,7 +12,7 @@ import {
   type LessonDetail,
   type LessonProgress,
 } from '../lib/courses'
-import { ArrowLeft, ArrowRight, CircleCheck, ListChecks } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleCheck, ClipboardCheck, ListChecks } from 'lucide-react'
 
 // Bài đọc: tự hoàn thành khi cuộn tới cuối bài và đã mở bài ít nhất chừng này
 const MIN_READ_MS = 10_000
@@ -117,19 +117,24 @@ export function LessonPage() {
   const prev = ordered[index - 1]
   const next = ordered[index + 1]
   const isDone = completed.has(lessonId)
+  const chapter = course.chapters.find((c) => c.lessons.some((l) => l.id === lessonId))
+  const completedChapters = new Set(course.enrollment?.completedChapterIds)
+  const chapterDone = !!chapter && completedChapters.has(chapter.id)
+  const chapterLearned = !!chapter?.lessons.every((l) => completed.has(l.id))
+  const lastOfChapter = !!chapter && chapter.lessons[chapter.lessons.length - 1].id === lessonId
   const percent = ordered.length ? Math.round((completed.size / ordered.length) * 100) : 0
 
-  async function startReview() {
+  const startReview = () =>
+    startAttempt('/practice/topic', {
+      courseId: course.id,
+      lessonId,
+      count: Math.min(lesson.reviewCount, REVIEW_COUNT),
+    })
+
+  async function startAttempt(path: string, body: object = {}) {
     setStartingReview(true)
     try {
-      const attempt = await api<{ id: string }>('/practice/topic', {
-        method: 'POST',
-        body: JSON.stringify({
-          courseId: course!.id,
-          lessonId,
-          count: Math.min(lesson!.reviewCount, REVIEW_COUNT),
-        }),
-      })
+      const attempt = await api<{ id: string }>(path, { method: 'POST', body: JSON.stringify(body) })
       // Ghi bài nguồn và bài kế lên URL để trang kết quả dẫn học tiếp (tải lại trang vẫn còn)
       const qs = new URLSearchParams({ from: lessonId })
       if (next) qs.set('next', next.id)
@@ -219,6 +224,33 @@ export function LessonPage() {
           </div>
         )}
 
+        {enrolled && chapter && lastOfChapter && (
+          <div className="lesson-review">
+            <ClipboardCheck size={28} aria-hidden="true" />
+            <div>
+              <h2>Kiểm tra chương</h2>
+              <p className="muted small">
+                {chapterDone
+                  ? 'Bạn đã hoàn thành chương này.'
+                  : !lesson.chapterCheckReady
+                    ? 'Chưa đủ câu hỏi. Bài kiểm tra sẽ mở khi giảng viên bổ sung câu hỏi cho chương.'
+                    : chapterLearned
+                      ? 'Làm 10 câu, đúng cả 10 thì hoàn thành chương. Sai câu nào thì làm lại từ đầu với bộ câu mới.'
+                      : 'Hoàn thành mọi bài trong chương để mở bài kiểm tra.'}
+              </p>
+            </div>
+            {!chapterDone && lesson.chapterCheckReady && chapterLearned && (
+              <button
+                className="ok"
+                onClick={() => void startAttempt(`/chapters/${chapter.id}/check`)}
+                disabled={startingReview}
+              >
+                {startingReview ? 'Đang tạo...' : 'Làm bài kiểm tra chương'}
+              </button>
+            )}
+          </div>
+        )}
+
         <nav className="lesson-nav">
           {prev ? (
             <Link className="button secondary" to={`/learn/${slug}/${prev.id}`}>
@@ -252,6 +284,7 @@ export function LessonPage() {
           chapters={course.chapters}
           activeLessonId={lessonId}
           completed={enrolled ? completed : undefined}
+          completedChapters={completedChapters}
         />
       </aside>
     </div>

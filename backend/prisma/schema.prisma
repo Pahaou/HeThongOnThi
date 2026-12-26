@@ -152,12 +152,14 @@ model CourseRequest {
 }
 
 model Chapter {
-  id       String   @id @default(uuid()) @db.Uuid
-  courseId String   @map("course_id") @db.Uuid
+  id       String            @id @default(uuid()) @db.Uuid
+  courseId String            @map("course_id") @db.Uuid
   title    String
   position Int
-  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons  Lesson[]
+  progress ChapterProgress[]
+  attempts PracticeAttempt[]
 
   @@index([courseId, position])
   @@map("chapters")
@@ -201,17 +203,18 @@ model Attachment {
 }
 
 model Enrollment {
-  id           String           @id @default(uuid()) @db.Uuid
-  userId       String           @map("user_id") @db.Uuid
-  courseId     String           @map("course_id") @db.Uuid
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  courseId        String            @map("course_id") @db.Uuid
   // Bài học mở gần nhất, dùng cho nút "Học tiếp"
-  lastLessonId String?          @map("last_lesson_id") @db.Uuid
-  enrolledAt   DateTime         @default(now()) @map("enrolled_at") @db.Timestamptz
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course       Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lastLesson   Lesson?          @relation(fields: [lastLessonId], references: [id], onDelete: SetNull)
-  progress     LessonProgress[]
+  lastLessonId    String?           @map("last_lesson_id") @db.Uuid
+  enrolledAt      DateTime          @default(now()) @map("enrolled_at") @db.Timestamptz
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course          Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lastLesson      Lesson?           @relation(fields: [lastLessonId], references: [id], onDelete: SetNull)
+  progress        LessonProgress[]
+  chapterProgress ChapterProgress[]
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -231,6 +234,19 @@ model LessonProgress {
   @@id([enrollmentId, lessonId])
   @@index([lessonId])
   @@map("lesson_progress")
+}
+
+/// Có bản ghi = đã hoàn thành chương: học xong mọi bài và đúng cả bài kiểm tra chương
+model ChapterProgress {
+  enrollmentId String     @map("enrollment_id") @db.Uuid
+  chapterId    String     @map("chapter_id") @db.Uuid
+  completedAt  DateTime   @default(now()) @map("completed_at") @db.Timestamptz
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  chapter      Chapter    @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@id([enrollmentId, chapterId])
+  @@index([chapterId])
+  @@map("chapter_progress")
 }
 
 model LearningPath {
@@ -417,6 +433,8 @@ enum PracticeMode {
   PERSONAL
   // Kiểm tra thích ứng IRT: chọn từng câu theo năng lực, dừng sau 15–20 câu
   ADAPTIVE
+  // Kiểm tra chương: 10 câu, chỉ chấm khi nộp, đúng cả 10 mới hoàn thành chương
+  CHAPTER_CHECK
 }
 
 model PracticeAttempt {
@@ -438,13 +456,17 @@ model PracticeAttempt {
   spec         Json?
   // GĐ7: ôn bộ câu cá nhân
   setId        String?          @map("set_id") @db.Uuid
+  // Chỉ có với kiểm tra chương
+  chapterId    String?          @map("chapter_id") @db.Uuid
   set          QuestionSet?     @relation(fields: [setId], references: [id], onDelete: SetNull)
+  chapter      Chapter?         @relation(fields: [chapterId], references: [id], onDelete: SetNull)
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   course       Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   blueprint    ExamBlueprint?   @relation(fields: [blueprintId], references: [id], onDelete: SetNull)
   answers      PracticeAnswer[]
 
-  // Chỉ mục duy nhất có điều kiện practice_attempts_one_open_adaptive (một bài ADAPTIVE đang làm mỗi học viên mỗi khóa) nằm trong migration
+  // Chỉ mục duy nhất có điều kiện practice_attempts_one_open_adaptive (một bài ADAPTIVE đang làm mỗi học viên mỗi khóa)
+  // và practice_attempts_one_open_chapter_check (một bài kiểm tra đang mở mỗi học viên mỗi chương) nằm trong migration
   @@index([userId, courseId, startedAt])
   @@map("practice_attempts")
 }

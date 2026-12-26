@@ -258,7 +258,7 @@ export function PracticeHomePage() {
                 {history.map((h) => (
                   <tr key={h.id}>
                     <td>{h.title}</td>
-                    <td>{h.mode === 'MOCK' ? 'Thi thử' : h.mode === 'ADAPTIVE' ? 'Kiểm tra năng lực' : 'Ôn tập'}</td>
+                    <td>{h.mode === 'MOCK' ? 'Thi thử' : h.mode === 'ADAPTIVE' ? 'Kiểm tra năng lực' : h.mode === 'CHAPTER_CHECK' ? 'Kiểm tra chương' : 'Ôn tập'}</td>
                     <td>{formatDateTime(h.startedAt)}</td>
                     <td>
                       {h.submittedAt ? (

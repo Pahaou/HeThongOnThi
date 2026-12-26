@@ -2,7 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
 import { Prisma, QuestionStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { canManageCourse, canViewCourse } from './course-access';
+import {
+  CHAPTER_CHECK_COUNT,
+  canManageCourse,
+  canViewCourse,
+} from './course-access';
 import { ListCoursesQuery } from './dto/course.dto';
 import { foldVietnamese } from './slug';
 import { EnrollmentService } from './enrollment.service';
@@ -156,12 +160,22 @@ ${r.description}`).includes(needle),
         })
       : null;
     // Số câu ôn tập cuối bài (câu trong ngân hàng chung gắn với bài này)
-    const reviewCount = await this.prisma.question.count({
-      where: { lessonId, status: QuestionStatus.ACTIVE },
-    });
+    const [reviewCount, chapterQuestions] = await Promise.all([
+      this.prisma.question.count({
+        where: { lessonId, status: QuestionStatus.ACTIVE },
+      }),
+      this.prisma.question.count({
+        where: {
+          lesson: { chapterId: lesson.chapterId },
+          status: QuestionStatus.ACTIVE,
+        },
+      }),
+    ]);
     return {
       ...lesson,
       reviewCount,
+      // Chương đủ câu hỏi để mở bài kiểm tra chương
+      chapterCheckReady: chapterQuestions >= CHAPTER_CHECK_COUNT,
       progress: progress && {
         positionSec: progress.positionSec,
         completed: progress.completedAt !== null,
