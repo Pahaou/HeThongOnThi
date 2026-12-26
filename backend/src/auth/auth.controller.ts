@@ -4,29 +4,24 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Inject,
   Patch,
   Post,
   Req,
   Res,
   UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
-import { FileInterceptor } from '@nestjs/platform-express';
 import type { CookieOptions, Request, Response } from 'express';
-import { memoryStorage } from 'multer';
-import { MAX_SITE_IMAGE_BYTES } from '../site/site.service';
+import { OneImage } from '../common/one-image';
 import { AuthResult, AuthService } from './auth.service';
 import type { JwtPayload } from './auth.types';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { SocialCodeDto, SocialLoginDto, LoginDto } from './dto/login.dto';
-import { FACEBOOK_VERIFIER } from './facebook-verifier';
-import { GOOGLE_VERIFIER, type SocialVerifier } from './google-verifier';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
 import { SelfRegisterDto } from './dto/register.dto';
+import { SocialAuthService } from './social-auth.service';
 
 export const REFRESH_COOKIE = 'refresh_token';
 // Giới hạn chặt cho các route dễ bị dò mật khẩu: đếm theo IP + email, vì cả
@@ -53,9 +48,8 @@ export class AuthController {
 
   constructor(
     private readonly auth: AuthService,
+    private readonly social: SocialAuthService,
     config: ConfigService,
-    @Inject(GOOGLE_VERIFIER) private readonly verifier: SocialVerifier,
-    @Inject(FACEBOOK_VERIFIER) private readonly facebook: SocialVerifier,
   ) {
     this.cookieBase = {
       httpOnly: true,
@@ -91,7 +85,7 @@ export class AuthController {
   @Public()
   @Get('google')
   googleConfig() {
-    return { clientId: this.verifier.clientId };
+    return { clientId: this.social.clientId('google') };
   }
 
   @Public()
@@ -102,7 +96,7 @@ export class AuthController {
     @Body() dto: SocialLoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.respond(await this.auth.socialLogin('google', dto), res);
+    return this.respond(await this.social.login('google', dto), res);
   }
 
   /** Gửi mã liên kết tới email của tài khoản đã có */
@@ -111,14 +105,14 @@ export class AuthController {
   @Post('google/code')
   @HttpCode(HttpStatus.NO_CONTENT)
   sendLinkCode(@Body() dto: SocialCodeDto) {
-    return this.auth.sendLinkCode('google', dto.credential);
+    return this.social.sendLinkCode('google', dto.credential);
   }
 
   /** App ID để web mở trang đăng nhập Facebook; null: chưa cấu hình */
   @Public()
   @Get('facebook')
   facebookConfig() {
-    return { clientId: this.facebook.clientId };
+    return { clientId: this.social.clientId('facebook') };
   }
 
   @Public()
@@ -129,7 +123,7 @@ export class AuthController {
     @Body() dto: SocialLoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.respond(await this.auth.socialLogin('facebook', dto), res);
+    return this.respond(await this.social.login('facebook', dto), res);
   }
 
   @Public()
@@ -137,7 +131,7 @@ export class AuthController {
   @Post('facebook/code')
   @HttpCode(HttpStatus.NO_CONTENT)
   sendFacebookLinkCode(@Body() dto: SocialCodeDto) {
-    return this.auth.sendLinkCode('facebook', dto.credential);
+    return this.social.sendLinkCode('facebook', dto.credential);
   }
 
   @Public()
@@ -178,12 +172,7 @@ export class AuthController {
   }
 
   @Post('me/avatar')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: MAX_SITE_IMAGE_BYTES, files: 1 },
-    }),
-  )
+  @OneImage()
   uploadAvatar(
     @CurrentUser() user: JwtPayload,
     @UploadedFile() file: Express.Multer.File | undefined,

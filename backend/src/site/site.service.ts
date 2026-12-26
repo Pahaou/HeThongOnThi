@@ -7,8 +7,6 @@ import { uploadDir } from '../courses/storage.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateSiteDto } from './site.dto';
 
-export const MAX_SITE_IMAGE_BYTES = 5 * 1024 * 1024;
-
 interface StoredBanner {
   image: string;
   link: string | null;
@@ -42,18 +40,21 @@ export async function storeImage(dir: string, file: { buffer: Buffer }) {
 export const removeImage = (dir: string, name: string) =>
   unlink(join(dir, name)).catch(() => undefined);
 
+/** Ảnh công khai (giao diện, avatar) nằm riêng trong UPLOAD_DIR/site, tách khỏi file đính kèm bài học */
+export const publicImageDir = (config: ConfigService) =>
+  join(uploadDir(config), 'site');
+
 const fileUrl = (name: string) => `/api/site/files/${name}`;
 
 @Injectable()
 export class SiteService {
-  /** Ảnh giao diện nằm riêng trong UPLOAD_DIR/site, tách khỏi file đính kèm bài học */
   readonly dir: string;
 
   constructor(
     private readonly prisma: PrismaService,
     config: ConfigService,
   ) {
-    this.dir = join(uploadDir(config), 'site');
+    this.dir = publicImageDir(config);
   }
 
   async get() {

@@ -11,16 +11,13 @@ import {
   Post,
   Put,
   UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { memoryStorage } from 'multer';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { OneImage } from '../common/one-image';
 import { IncidentFeature, Role } from '../generated/prisma/client';
-import { MAX_SITE_IMAGE_BYTES } from '../site/site.service';
 import { IncidentStatusDto, MaintenanceDto, ReportDto } from './incidents.dto';
 import { IncidentsService } from './incidents.service';
 import { MaintenanceService } from './maintenance.service';
@@ -37,12 +34,7 @@ export class IncidentsController {
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('incidents/reports')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: MAX_SITE_IMAGE_BYTES, files: 1 },
-    }),
-  )
+  @OneImage()
   report(
     @CurrentUser() user: JwtPayload,
     @Body() dto: ReportDto,

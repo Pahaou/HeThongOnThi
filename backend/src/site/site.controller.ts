@@ -9,18 +9,16 @@ import {
   Res,
   StreamableFile,
   UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
-import { memoryStorage } from 'multer';
 import { createReadStream } from 'node:fs';
 import { access } from 'node:fs/promises';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { OneImage } from '../common/one-image';
 import { Role } from '../generated/prisma/client';
 import { IMAGE_NAME, UpdateSiteDto } from './site.dto';
-import { MAX_SITE_IMAGE_BYTES, SiteService } from './site.service';
+import { SiteService } from './site.service';
 
 const MIME: Record<string, string> = {
   png: 'image/png',
@@ -48,12 +46,7 @@ export class SiteController {
 
   @Roles(Role.ADMIN)
   @Post('images')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: MAX_SITE_IMAGE_BYTES, files: 1 },
-    }),
-  )
+  @OneImage()
   upload(@UploadedFile() file: Express.Multer.File | undefined) {
     return this.site.saveImage(file);
   }

@@ -76,16 +76,18 @@ const POLL_MS = 60_000
 /** Phát khi đọc hoặc gửi tin trong hộp thư, để số chưa đọc ở menu tải lại ngay */
 export const INBOX_CHANGED = 'hton:inbox'
 
-/** Gọi lại API mỗi phút (hoặc mỗi `every` ms) và khi quay lại tab. Lỗi thì giữ dữ liệu đang có. */
+/** Gọi lại API mỗi phút (hoặc mỗi `every` ms) và khi quay lại tab. Lỗi thì giữ dữ liệu đang có và trả thêm error. */
 export function usePolled<T>(path: string | null, every = POLL_MS) {
   const [state, setState] = useState<{ path: string; data: T } | null>(null)
+  const [error, setError] = useState<Error | null>(null)
   const refresh = useCallback(async () => {
     if (!path) return
     const data = await api<T>(path)
     setState({ path, data })
+    setError(null)
   }, [path])
   useEffect(() => {
-    const quiet = () => void refresh().catch(() => {})
+    const quiet = () => void refresh().catch(setError)
     quiet()
     const timer = setInterval(quiet, every)
     window.addEventListener('focus', quiet)
@@ -94,7 +96,7 @@ export function usePolled<T>(path: string | null, every = POLL_MS) {
       window.removeEventListener('focus', quiet)
     }
   }, [refresh, every])
-  return { data: state && state.path === path ? state.data : null, refresh }
+  return { data: state && state.path === path ? state.data : null, error, refresh }
 }
 
 /** Trạng thái bảo trì chức năng tạo khóa học. */
@@ -105,13 +107,18 @@ export function useMaintenance(enabled = true) {
   return { maintenance: data?.maintenance ?? null, refresh }
 }
 
-/** Số tin chưa đọc trong hộp thư của người đang đăng nhập. */
-export function useInboxUnread(enabled: boolean) {
-  const { data, refresh } = usePolled<{ unread: number }>(enabled ? '/inbox/unread' : null)
+/** Tải lại khi có tin vừa đọc hoặc vừa gửi. */
+export function useInboxChanged(refresh: () => Promise<void>) {
   useEffect(() => {
     const onChange = () => void refresh().catch(() => {})
     window.addEventListener(INBOX_CHANGED, onChange)
     return () => window.removeEventListener(INBOX_CHANGED, onChange)
   }, [refresh])
+}
+
+/** Số tin chưa đọc trong hộp thư của người đang đăng nhập. */
+export function useInboxUnread(enabled: boolean) {
+  const { data, refresh } = usePolled<{ unread: number }>(enabled ? '/inbox/unread' : null)
+  useInboxChanged(refresh)
   return data?.unread ?? 0
 }

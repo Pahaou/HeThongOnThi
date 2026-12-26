@@ -1,29 +1,17 @@
 import { Bell, CheckCheck } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { api } from '../lib/api'
 import { formatDateTime, usePolled, type AppNotification } from '../lib/incidents'
+import { useDismiss } from '../lib/use-dismiss'
 
 export function NotificationBell() {
   const { data, refresh } = usePolled<{ unread: number; items: AppNotification[] }>('/notifications')
   const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useDismiss(open, setOpen)
   const location = useLocation()
   const navigate = useNavigate()
   useEffect(() => setOpen(false), [location.key])
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
 
   const unread = data?.unread ?? 0
 

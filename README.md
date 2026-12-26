@@ -53,9 +53,9 @@ npm run test:e2e    # e2e, cần Postgres đang chạy
 - Ô **Ghi nhớ đăng nhập**: có tick thì cookie giữ 30 ngày (`JWT_REFRESH_TTL_DAYS`), không tick thì là cookie phiên, đóng trình duyệt là phải đăng nhập lại (token ở DB cũng hết hạn sau 1 ngày).
 - Mỗi lần refresh sẽ xoay vòng token. Dùng lại token đã thu hồi thì toàn bộ chuỗi phiên bị thu hồi.
 - Mọi API mặc định cần đăng nhập; route công khai gắn `@Public()`, giới hạn vai trò bằng `@Roles(...)`.
-- Tài khoản có trạng thái `PENDING`, `ACTIVE`, `DISABLED`: tự đăng ký chỉ tạo được tài khoản học viên (dùng được ngay), tài khoản giảng viên do admin cấp ở trang Người dùng (`POST /api/users`); tài khoản chưa hoạt động đăng nhập bị 403. Bảng quyền ba vai trò ở [dac-ta.md](docs/dac-ta.md#quyền-theo-vai-trò), lý do ở [ADR-008](docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md).
+- Tài khoản có trạng thái `PENDING`, `ACTIVE`, `DISABLED`: học viên tự đăng ký dùng được ngay, giảng viên tự đăng ký phải chờ admin duyệt ở trang Người dùng; admin cũng cấp được tài khoản giảng viên dùng ngay (`POST /api/users`); tài khoản chưa hoạt động đăng nhập bị 403. Bảng quyền ba vai trò ở [dac-ta.md](docs/dac-ta.md#quyền-theo-vai-trò), lý do ở [ADR-008](docs/decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md).
 - Rate limit: 10 lần/phút cho đăng ký và đăng nhập, 300 lần/phút cho các API khác.
-- **Đăng nhập Google** (bật khi đặt `GOOGLE_CLIENT_ID`): frontend dùng Google Identity Services, backend `POST /api/auth/google` kiểm ID token và bắt buộc email đã xác minh. Email trùng tài khoản có sẵn thì gắn vào tài khoản đó; với học viên, mật khẩu cũ bị xóa và phiên cũ bị thu hồi.
+- **Đăng nhập Google, Facebook** (bật khi đặt `GOOGLE_CLIENT_ID`; `FACEBOOK_APP_ID` và `FACEBOOK_APP_SECRET`): người mới chọn vai trò; email trùng tài khoản có sẵn thì phải nhập mật khẩu cũ hoặc mã gửi qua email mới liên kết. Cách lấy mã ở [trien-khai.md](docs/trien-khai.md), lý do ở [ADR-013](docs/decisions/ADR-013-avatar-va-lien-ket-google.md).
 
 ## Khóa học có phí (VNPay sandbox)
 - Giảng viên đặt giá trong trang sửa khóa học: 0 là miễn phí, có phí từ 2.000 đến 10.000.000 VND.

@@ -1,4 +1,4 @@
-import type { SocialProfile, SocialVerifier } from './google-verifier';
+import type { SocialProfile, SocialVerifier } from './social-verifier';
 
 export const FACEBOOK_VERIFIER = Symbol('FACEBOOK_VERIFIER');
 

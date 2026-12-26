@@ -3,10 +3,10 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type
 import { useAuth } from '../auth/auth-context'
 import { api, type User } from '../lib/api'
 import { clampOffset, coverSize } from '../lib/crop'
+import { MAX_IMAGE_BYTES } from '../lib/images'
 import { Avatar, SEA_AVATARS } from './Avatar'
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_BYTES = 5 * 1024 * 1024
 const BOX = 240
 const OUTPUT = 512
 
@@ -40,7 +40,7 @@ export function AvatarPicker() {
     if (!file) return
     setError(null)
     if (!TYPES.includes(file.type)) return setError('Chỉ nhận ảnh JPG, PNG hoặc WEBP')
-    if (file.size > MAX_BYTES) return setError('Ảnh lớn hơn 5MB. Hãy chọn ảnh nhỏ hơn.')
+    if (file.size > MAX_IMAGE_BYTES) return setError('Ảnh lớn hơn 5MB. Hãy chọn ảnh nhỏ hơn.')
     setImg(null)
     setZoom(1)
     setPos({ x: 0, y: 0 })

@@ -7,11 +7,11 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { FACEBOOK_VERIFIER } from '../src/auth/facebook-verifier';
-import {
-  GOOGLE_VERIFIER,
-  type SocialProfile,
-  type SocialVerifier,
-} from '../src/auth/google-verifier';
+import { GOOGLE_VERIFIER } from '../src/auth/google-verifier';
+import type {
+  SocialProfile,
+  SocialVerifier,
+} from '../src/auth/social-verifier';
 import { Role, UserStatus } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { SiteService } from '../src/site/site.service';

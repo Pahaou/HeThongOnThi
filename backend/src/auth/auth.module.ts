@@ -7,6 +7,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { FACEBOOK_VERIFIER, facebookVerifier } from './facebook-verifier';
 import { GOOGLE_VERIFIER, googleVerifier } from './google-verifier';
+import { SocialAuthService } from './social-auth.service';
 import {
   TOKEN_CLEANUP_QUEUE,
   TokenCleanupProcessor,
@@ -31,6 +32,7 @@ import {
   controllers: [AuthController],
   providers: [
     AuthService,
+    SocialAuthService,
     Mailer,
     TokenCleanupProcessor,
     {

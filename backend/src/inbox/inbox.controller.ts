@@ -12,18 +12,15 @@ import {
   Query,
   StreamableFile,
   UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { memoryStorage } from 'multer';
 import { createReadStream } from 'node:fs';
 import { access } from 'node:fs/promises';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { OneImage } from '../common/one-image';
 import { Role } from '../generated/prisma/client';
-import { MAX_SITE_IMAGE_BYTES } from '../site/site.service';
 import {
   BroadcastDto,
   ConversationStatusDto,
@@ -33,13 +30,6 @@ import {
 } from './inbox.dto';
 import { InboxService } from './inbox.service';
 
-const OneImage = () =>
-  UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: MAX_SITE_IMAGE_BYTES, files: 1 },
-    }),
-  );
 const SEND_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 
 // Mọi route đều lọc theo người trong token: ngoài admin, ai cũng chỉ thấy cuộc trò chuyện của mình

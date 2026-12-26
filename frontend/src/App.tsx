@@ -1,4 +1,5 @@
 import { Avatar } from './components/Avatar'
+import { useDismiss } from './lib/use-dismiss'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
@@ -276,22 +277,9 @@ function NavItem(props: { to: string; end?: boolean; icon: LucideIcon; color: st
 // Bấm tên ở thanh menu: khung nhỏ hiện họ tên, email, vai trò và nút đăng xuất
 function AccountMenu({ user, unread, onLogout }: { user: User; unread: number; onLogout: () => void }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useDismiss(open, setOpen)
   const location = useLocation()
   useEffect(() => setOpen(false), [location.pathname])
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
   return (
     <div className="account-menu" ref={ref}>
       <button

@@ -6,12 +6,11 @@ import { Eyebrow } from '../components/Eyebrow'
 import { SeaState } from '../components/SeaState'
 import { api, fetchBlob, ROLE_LABEL } from '../lib/api'
 import { KIND_LABEL, STATUS_LABEL, type Conversation, type ConversationKind, type ConversationList } from '../lib/inbox'
-import { formatDateTime, INBOX_CHANGED, useMaintenance, usePolled } from '../lib/incidents'
+import { IMAGE_ACCEPT, MAX_IMAGE_BYTES } from '../lib/images'
+import { formatDateTime, INBOX_CHANGED, useInboxChanged, useMaintenance, usePolled } from '../lib/incidents'
 import { decideDelete, reviewCourse } from '../lib/reviews'
 import { AdminIncidents } from './AdminIncidents'
 
-const IMAGE_TYPES = 'image/png,image/jpeg,image/webp,image/gif'
-const MAX_IMAGE = 5 * 1024 * 1024
 // shortcut: hỏi lại mỗi 8 giây thay cho WebSocket, đủ cho chat hỗ trợ; nhiều người chat cùng lúc thì chuyển sang socket.io
 const CHAT_POLL_MS = 8000
 
@@ -76,11 +75,7 @@ function List({
     `/inbox?${new URLSearchParams([['page', String(page)], ...[...params].filter(([k, v]) => v && ['kind', 'status', 'role', 'q'].includes(k))])}`,
     CHAT_POLL_MS,
   )
-  useEffect(() => {
-    const onChange = () => void refresh().catch(() => {})
-    window.addEventListener(INBOX_CHANGED, onChange)
-    return () => window.removeEventListener(INBOX_CHANGED, onChange)
-  }, [refresh])
+  useInboxChanged(refresh)
 
   function filter(key: string, value: string) {
     const next = new URLSearchParams(params)
@@ -172,8 +167,12 @@ function List({
   )
 }
 
-const imageError = (file: File | undefined) =>
-  !file ? null : !IMAGE_TYPES.includes(file.type) || !file.type ? 'Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF' : file.size > MAX_IMAGE ? 'Ảnh tối đa 5MB' : null
+function messageError(body: string, file: File): string | null {
+  // Không chọn ảnh thì trình duyệt gửi một file rỗng
+  if (!file.size) return body.trim() ? null : 'Nhập nội dung hoặc chọn ảnh'
+  if (!IMAGE_ACCEPT.split(',').includes(file.type)) return 'Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF'
+  return file.size > MAX_IMAGE_BYTES ? 'Ảnh tối đa 5MB' : null
+}
 
 /** Ô soạn tin kèm ảnh; onSend ném lỗi thì giữ nguyên nội dung. */
 function Composer({ onSend, label }: { onSend: (form: FormData) => Promise<void>; label: string }) {
@@ -187,7 +186,7 @@ function Composer({ onSend, label }: { onSend: (form: FormData) => Promise<void>
     const raw = new FormData(el)
     const file = raw.get('file') as File
     if (!file.size) raw.delete('file')
-    const problem = !String(raw.get('body')).trim() && !file.size ? 'Nhập nội dung hoặc chọn ảnh' : imageError(file.size ? file : undefined)
+    const problem = messageError(String(raw.get('body')), file)
     setError(problem)
     if (problem) return
     setBusy(true)
@@ -216,7 +215,7 @@ function Composer({ onSend, label }: { onSend: (form: FormData) => Promise<void>
       <div className="row">
         <label className="button secondary composer-file">
           <Image size={18} aria-hidden="true" /> {fileName || 'Gửi ảnh (tối đa 5MB)'}
-          <input className="sr-only" name="file" type="file" accept={IMAGE_TYPES} onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')} />
+          <input className="sr-only" name="file" type="file" accept={IMAGE_ACCEPT} onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')} />
         </label>
         <button type="submit" className="ok" disabled={busy}>
           <Send size={18} aria-hidden="true" /> {busy ? 'Đang gửi...' : 'Gửi'}
@@ -266,30 +265,21 @@ function NewConversation() {
 
 function Chat({ id, isAdmin }: { id: string; isAdmin: boolean }) {
   const [params] = useSearchParams()
-  const [chat, setChat] = useState<Conversation | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const { data, refresh } = usePolled<Conversation>(`/inbox/${id}`, CHAT_POLL_MS)
+  const { data: chat, error: loadError, refresh } = usePolled<Conversation>(`/inbox/${id}`, CHAT_POLL_MS)
   const endRef = useRef<HTMLDivElement>(null)
 
+  // Mở là đã đọc: số ở menu và danh sách cập nhật theo
   useEffect(() => {
-    if (!data) return
-    setChat(data)
-    // Mở là đã đọc: số ở menu và danh sách cập nhật theo
-    window.dispatchEvent(new Event(INBOX_CHANGED))
-  }, [data])
-  // Lần gọi đầu lỗi (không có hoặc không phải của mình) thì báo, các lần hỏi lại sau thì bỏ qua
-  useEffect(() => {
-    api<Conversation>(`/inbox/${id}`)
-      .then(setChat)
-      .catch((e: Error) => setError(e.message))
-  }, [id])
+    if (chat) window.dispatchEvent(new Event(INBOX_CHANGED))
+  }, [chat])
   const last = chat?.messages[chat.messages.length - 1]?.id
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'nearest' })
   }, [last])
 
-  if (!chat) return error ? <SeaState kind="error">{error}</SeaState> : <SeaState />
+  if (!chat) return loadError ? <SeaState kind="error">{loadError.message}</SeaState> : <SeaState />
   const { course } = chat
   const pending = chat.kind === 'PUBLISH_REVIEW' ? course?.pending : null
   const deleting = chat.kind === 'DELETE_REVIEW' && !!course?.deleteRequestedAt

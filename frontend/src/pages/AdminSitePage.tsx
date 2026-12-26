@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ImagePlus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Logo } from '../components/Logo'
+import { IMAGE_ACCEPT } from '../lib/images'
 import { Eyebrow } from '../components/Eyebrow'
 import { api, API_BASE } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
@@ -105,7 +106,7 @@ export function AdminSitePage() {
         </div>
         <label className="button">
           <ImagePlus size={18} aria-hidden="true" /> Tải logo lên
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={onLogo} disabled={busy} />
+          <input type="file" accept={IMAGE_ACCEPT} hidden onChange={onLogo} disabled={busy} />
         </label>
         {logo && (
           <button type="button" onClick={() => setLogo(null)} disabled={busy}>
@@ -169,7 +170,7 @@ export function AdminSitePage() {
       {banners.length < MAX_BANNERS && (
         <label className="button">
           <ImagePlus size={18} aria-hidden="true" /> Thêm banner
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={onBanners} disabled={busy} />
+          <input type="file" accept={IMAGE_ACCEPT} multiple hidden onChange={onBanners} disabled={busy} />
         </label>
       )}
 

@@ -2,6 +2,7 @@ import { Send, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/auth-context'
 import { api, systemErrorCode } from '../lib/api'
+import { IMAGE_ACCEPT } from '../lib/images'
 import type { IncidentFeature } from '../lib/incidents'
 
 /** Lỗi nhập liệu chỉ hiện chữ; lỗi hệ thống kèm nút báo admin. */
@@ -83,7 +84,7 @@ function ReportBox({ code, feature, draftId }: { code: string; feature: Incident
             Ảnh chụp màn hình (không bắt buộc, tối đa 5MB)
             <input
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept={IMAGE_ACCEPT}
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
