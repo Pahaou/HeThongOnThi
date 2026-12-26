@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { AuthHero } from './AuthHero'
+import { SiteLogo } from '../Logo'
 import { Moon, Sun } from 'lucide-react'
 
 const THEME_KEY = 'hton-auth-theme'
@@ -43,7 +45,12 @@ export function AuthLayout({
         >
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
-        <div className="auth-panel-body">{children}</div>
+        <div className="auth-panel-body">
+          <Link to="/" className="auth-brand" aria-label="QuizAce, trang chủ">
+            <SiteLogo size={40} />
+          </Link>
+          {children}
+        </div>
       </section>
     </div>
   )

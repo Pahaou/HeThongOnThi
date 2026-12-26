@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
-import { LEVEL_SECTIONS, levelAnchor } from '../lib/courses'
 import { isAuthPage } from '../lib/routes'
 import { SiteLogo } from './Logo'
 
@@ -9,7 +8,7 @@ export function SiteFooter() {
   const { pathname } = useLocation()
   const { user } = useAuth()
   if (isAuthPage(pathname) || /^\/exams\/[^/]+\/take$/.test(pathname)) return null
-  // Cột Học tập theo vai trò; khách thì mời đăng ký
+  // Liên kết theo vai trò; khách thì mời đăng ký
   const links: [string, string][] = !user
     ? [
         ['/register', 'Đăng ký miễn phí'],
@@ -51,41 +50,23 @@ export function SiteFooter() {
         </g>
         <path d="M800 150 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1 z" fill="var(--coral)" stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
-      <div className="site-footer-grid">
-        <div className="site-footer-brand">
+      <div className="site-footer-sand">
+        <div className="site-footer-row">
           <Link to="/" aria-label="QuizAce, trang chủ" className="brand">
-            <SiteLogo size={48} slogan />
+            <SiteLogo size={36} />
           </Link>
-          <p>
-            Nền tảng ôn thi trực tuyến cho học sinh THCS và THPT: học bài giảng, luyện câu hỏi, thi thử và nhờ AI giải
-            thích.
-          </p>
-        </div>
-        <nav aria-label="Khóa học">
-          <h2>Khóa học</h2>
-          <ul>
-            {LEVEL_SECTIONS.map((s) => (
-              <li key={s.title}>
-                <Link to={`/courses#${levelAnchor(s.level)}`}>{s.title}</Link>
-              </li>
-            ))}
-            <li>
-              <Link to="/paths">Lộ trình học</Link>
-            </li>
-          </ul>
-        </nav>
-        <nav aria-label="Học tập">
-          <h2>Học tập</h2>
-          <ul>
+          <nav aria-label="Liên kết chân trang">
+            <Link to="/courses">Khóa học</Link>
+            <Link to="/paths">Lộ trình</Link>
             {links.map(([to, label]) => (
-              <li key={to}>
-                <Link to={to}>{label}</Link>
-              </li>
+              <Link key={to} to={to}>
+                {label}
+              </Link>
             ))}
-          </ul>
-        </nav>
+          </nav>
+          <p>© {new Date().getFullYear()} QuizAce · Vương quốc Cá Heo</p>
+        </div>
       </div>
-      <p className="site-footer-bottom">© {new Date().getFullYear()} QuizAce · Vương quốc Cá Heo · Đồ án hệ thống ôn thi trực tuyến</p>
     </footer>
   )
 }

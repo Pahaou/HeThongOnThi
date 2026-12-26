@@ -192,10 +192,13 @@ export function AiChatWidget() {
           onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
         >
           <header className="ai-chat-head">
+            <span className="ai-chat-avatar" aria-hidden="true">
+              <Mascot size={34} pose="read" />
+            </span>
             <div>
-              <strong>Trợ lý AI</strong>
+              <strong>Cá heo Hiền triết</strong>
               <span className="muted">
-                {webSearch === false ? 'Không tra cứu web' : 'Tra tài liệu · hỏi bài · gợi ý ôn tập'}
+                {webSearch === false ? 'Trợ lý AI của QuizAce · không tra cứu web' : 'Trợ lý AI của QuizAce'}
               </span>
             </div>
             <button type="button" className="link" onClick={() => void toggleHistory()} aria-expanded={!!history}>
@@ -319,7 +322,7 @@ export function AiChatWidget() {
         aria-label={open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI'}
         onClick={() => setOpen((v) => !v)}
       >
-        <Mascot size={40} pose="read" className="fab-dolphin" />
+        <Mascot size={46} pose="read" className="fab-dolphin" />
         <span>{open ? 'Đóng' : 'Hỏi trợ lý AI'}</span>
       </button>
     </>

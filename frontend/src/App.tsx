@@ -13,7 +13,6 @@ import {
   ClipboardCheck,
   GraduationCap,
   Library,
-  LogIn,
   LogOut,
   Mail,
   Map,
@@ -21,7 +20,6 @@ import {
   Menu,
   PencilLine,
   Route as RouteIcon,
-  UserPlus,
   UserRound,
   Users,
   X,
@@ -162,7 +160,7 @@ function Header() {
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="QuizAce, trang chủ">
-        <SiteLogo size={56} slogan />
+        <SiteLogo size={40} slogan />
       </Link>
       <button
         className="menu-toggle"
@@ -199,9 +197,11 @@ function Header() {
               <AccountMenu user={user} onLogout={() => void logout()} />
             ) : (
               <>
-                <NavItem to="/login" icon={LogIn} color="#0ea5e9" label="Đăng nhập" />
-                <Link to="/register" className="button nav-cta">
-                  <UserPlus size={18} aria-hidden="true" /> Đăng ký
+                <Link to="/login" className="button secondary sm">
+                  Đăng nhập
+                </Link>
+                <Link to="/register" className="button sm nav-cta">
+                  Đăng ký
                 </Link>
               </>
             )}

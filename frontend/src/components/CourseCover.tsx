@@ -2,7 +2,7 @@ import { subjectOf } from '../lib/subjects'
 
 /** Ảnh bìa khóa học: mặt biển theo màu môn, rong biển và bong bóng mờ, mép dưới gợn sóng (theo thiết kế Vương quốc Cá Heo). */
 export function CourseCover({ slug }: { slug: string }) {
-  const { color, icon: Icon, label } = subjectOf(slug)
+  const { color } = subjectOf(slug)
   return (
     <div className="course-cover" style={{ '--c': color } as React.CSSProperties} aria-hidden="true">
       <svg className="cover-sea" viewBox="0 0 320 128" preserveAspectRatio="xMidYMid slice">
@@ -15,12 +15,6 @@ export function CourseCover({ slug }: { slug: string }) {
         <circle cx="168" cy="22" r="3" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" />
         <path d="M0 112 Q40 98 80 112 T160 112 T240 112 T320 112 V128 H0 Z" fill="var(--surface)" />
       </svg>
-      <span className="cover-tag">
-        <span className="cover-badge">
-          <Icon strokeWidth={2} />
-        </span>
-        {label}
-      </span>
     </div>
   )
 }

@@ -47,19 +47,20 @@ export function MyCoursesPage() {
                 <Link to={`/courses/${c.slug}`} className="thumb">
                   {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
                 </Link>
-                <div className="course-card-body stack">
-                  <div>
-                    <h2>
-                      <Link to={`/courses/${c.slug}`}>{c.title}</Link>
-                    </h2>
-                    <p className="muted">{c.instructor.fullName}</p>
-                  </div>
+                <div className="course-card-body">
+                  <p className="course-meta">
+                    <span className="course-subject">{subjectOf(c.slug).label}</span>
+                  </p>
+                  <h2>
+                    <Link to={`/courses/${c.slug}`}>{c.title}</Link>
+                  </h2>
+                  <p className="muted small">{c.instructor.fullName}</p>
                   <ProgressBar
                     percent={c.progressPercent}
                     label={`${c.completedLessons}/${c.totalLessons} bài`}
                   />
                   <div>
-                    <Link className="button ok" to={to}><Play size={18} aria-hidden="true" />
+                    <Link className="button sm" to={to}><Play size={18} aria-hidden="true" />
                       {c.progressPercent === 100 ? 'Xem lại' : c.lastLessonId ? 'Học tiếp' : 'Bắt đầu học'}
                     </Link>
                   </div>
