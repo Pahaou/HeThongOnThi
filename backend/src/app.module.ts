@@ -18,6 +18,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { SiteModule } from './site/site.module';
 import { PaymentsModule } from './payments/payments.module';
+import { StreakModule } from './streak/streak.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { PaymentsModule } from './payments/payments.module';
     AiModule,
     SiteModule,
     PaymentsModule,
+    StreakModule,
   ],
   controllers: [AppController],
   providers: [

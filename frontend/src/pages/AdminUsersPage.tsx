@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
@@ -154,7 +155,7 @@ export function AdminUsersPage() {
           {error}
         </p>
       )}
-      {!users && !error && <p className="muted">Đang tải...</p>}
+      {!users && !error && <SeaState />}
       {users && (
         <>
           <label className="user-filter">

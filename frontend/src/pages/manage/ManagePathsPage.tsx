@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -96,7 +97,7 @@ export function ManagePathsPage() {
           {error}
         </p>
       )}
-      {!paths && !error && <p className="muted">Đang tải...</p>}
+      {!paths && !error && <SeaState />}
       {paths?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có lộ trình nào.' : 'Bạn chưa có lộ trình nào.'}</p>}
 
       {paths && paths.length > 0 && (

@@ -31,6 +31,7 @@ import {
 } from './grading';
 import { assertLearner } from './learner-access';
 import { loadPools, optionOrders, poolKey } from './question-pool';
+import { StreakService } from '../streak/streak.service';
 import { StatsService } from './stats.service';
 
 // Cho phép trễ vài giây so với hạn nộp để bù độ trễ mạng
@@ -80,6 +81,7 @@ export class PracticeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
+    private readonly streaks: StreakService,
     @InjectQueue(AI_EXPLANATION_QUEUE)
     private readonly explanationQueue: Queue<PrewarmJob>,
   ) {}
@@ -516,8 +518,25 @@ export class PracticeService {
       return true;
     });
     const graded = await this.loadOwnById(attempt.id);
-    if (won) this.prewarmExplanations(graded);
+    if (won) {
+      this.prewarmExplanations(graded);
+      await this.recordStreak(attempt);
+    }
     return graded;
+  }
+
+  /** Nộp bài trắng không tính. Bài quá giờ do hệ thống nộp: tính ngày trả lời cuối. */
+  private async recordStreak(attempt: AttemptWithAnswers) {
+    const times = attempt.answers.flatMap((a) =>
+      a.answeredAt && a.selectedOptionIds.length
+        ? [a.answeredAt.getTime()]
+        : [],
+    );
+    if (times.length === 0) return;
+    await this.streaks.record(
+      attempt.userId,
+      this.isExpired(attempt) ? new Date(Math.max(...times)) : new Date(),
+    );
   }
 
   /** Xếp hàng sinh sẵn giải thích AI cho câu sai. Không chờ: Redis lỗi thì vẫn nộp bài được. */

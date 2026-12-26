@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { ShellBadge } from '../components/ShellBadge'
 import { useEffect, useState } from 'react'
@@ -40,7 +41,7 @@ export function MyExamsPage() {
         </h1>
       </div>
       {error && <p className="error">{error}</p>}
-      {!exams && !error && <p className="muted">Đang tải...</p>}
+      {!exams && !error && <SeaState />}
       {exams?.length === 0 && <p className="muted">Bạn chưa được xếp vào kỳ thi nào.</p>}
 
       {exams?.map((e) => (

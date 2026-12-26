@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -36,7 +37,7 @@ export function WrongNotebookPage() {
   }, [slug, load])
 
   if (error && !list) return <p className="error">{error}</p>
-  if (!course || !list) return <p className="muted">Đang tải...</p>
+  if (!course || !list) return <SeaState />
 
   async function retry() {
     setStarting(true)
@@ -110,9 +111,9 @@ export function WrongNotebookPage() {
             ))}
           </ul>
           {q.explanation && (
-            <p className="explanation pre-line">
+            <div className="explanation pre-line">
               <strong>Giải thích:</strong> <MarkdownContent>{q.explanation}</MarkdownContent>
-            </p>
+            </div>
           )}
           <AiExplainButton questionId={q.id} />
         </article>

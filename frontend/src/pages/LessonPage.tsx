@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MarkdownContent } from '../components/MarkdownContent'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -110,7 +111,7 @@ export function LessonPage() {
     )
   }
   if (error) return <p className="error">{error.message}</p>
-  if (!course || !lesson) return <p className="muted">Đang tải...</p>
+  if (!course || !lesson) return <SeaState />
 
   const index = ordered.findIndex((l) => l.id === lessonId)
   const prev = ordered[index - 1]

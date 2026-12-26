@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -27,7 +28,7 @@ export function StatsPage() {
   }, [slug])
 
   if (error) return <p className="error">{error}</p>
-  if (!course || !stats) return <p className="muted">Đang tải...</p>
+  if (!course || !stats) return <SeaState />
 
   const weak = stats.byTopic.filter((t) => t.level === 'WEAK')
   const total = stats.total

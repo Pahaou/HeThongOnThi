@@ -16,6 +16,7 @@ import {
   QuestionType,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { StreakService } from '../streak/streak.service';
 import { AdaptiveAnswerDto } from './dto/practice.dto';
 import { isAnswerCorrect } from './grading';
 import {
@@ -84,6 +85,7 @@ export class AdaptiveService {
   constructor(
     private readonly prisma: PrismaService,
     config: ConfigService,
+    private readonly streaks: StreakService,
   ) {
     this.cooldownHours = Number(config.get('ADAPTIVE_COOLDOWN_HOURS') ?? 24);
   }
@@ -345,6 +347,7 @@ export class AdaptiveService {
         if (count === 0)
           throw new ConflictException('Bài kiểm tra đã kết thúc');
       });
+      await this.streaks.record(userId);
       return { done: true as const, result };
     }
     const orders = await optionOrders(this.prisma, [next.id]);

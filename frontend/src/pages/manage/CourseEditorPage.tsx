@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
@@ -44,7 +45,7 @@ export function CourseEditorPage() {
     }
   }
 
-  if (!course) return error ? <p className="error">{error}</p> : <p className="muted">Đang tải...</p>
+  if (!course) return error ? <p className="error">{error}</p> : <SeaState />
 
   function onSaveInfo(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

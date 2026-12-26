@@ -1,6 +1,8 @@
 import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { BannerSlider } from '../components/BannerSlider'
+import { SeaState } from '../components/SeaState'
+import { StreakCard } from '../components/streak/Streak'
 import { CourseCover } from '../components/CourseCover'
 import { subjectOf } from '../lib/subjects'
 import { Link, useLocation, useSearchParams } from 'react-router'
@@ -18,6 +20,8 @@ export function CatalogPage() {
   const [data, setData] = useState<CourseList | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { hash } = useLocation()
+  // Lọc cấp học: 'all', hoặc đúng một mục trong LEVEL_SECTIONS
+  const [picked, setPicked] = useState<string>('all')
 
   useEffect(() => {
     const qs = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) })
@@ -31,7 +35,9 @@ export function CatalogPage() {
     }
   }, [q, page])
 
-  // Link /courses#level-THCS (menu, chân trang): cuộn tới mục khi danh sách đã hiện
+  // Link menu /courses#level-… thì bỏ lọc để mục đó có mặt
+  useEffect(() => setPicked('all'), [hash])
+  // ... rồi cuộn tới mục khi danh sách đã hiện
   useEffect(() => {
     if (data && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [data, hash])
@@ -45,9 +51,10 @@ export function CatalogPage() {
   const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0
 
   return (
-    <section>
+    <section className="catalog bare">
       <BannerSlider />
-      <div className="page-head">
+      <StreakCard />
+      <div className="catalog-head">
         <div>
           <h1>
             <Eyebrow>Rạn san hô</Eyebrow>
@@ -55,20 +62,30 @@ export function CatalogPage() {
           </h1>
           <p className="muted">Mỗi khóa là một rạn san hô. Chọn độ sâu phù hợp rồi bơi vào.</p>
         </div>
+      </div>
+
+      <div className="catalog-bar">
+        <div className="catalog-levels" role="group" aria-label="Lọc theo cấp học">
+          {[{ key: 'all', title: 'Tất cả' }, ...LEVEL_SECTIONS.map((s) => ({ key: s.title, title: s.title }))].map((s) => (
+            <button key={s.key} type="button" className={picked === s.key ? 'sm' : 'sm secondary'} aria-pressed={picked === s.key} onClick={() => setPicked(s.key)}>
+              {s.title}
+            </button>
+          ))}
+        </div>
         <form className="search" onSubmit={onSearch}>
           <input name="q" type="search" placeholder="Tìm khóa học..." defaultValue={q} key={q} />
           <button type="submit" className="info"><Search size={18} aria-hidden="true" /> Tìm</button>
         </form>
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {!data && !error && <p className="muted">Đang tải...</p>}
+      {error && <SeaState kind="error">{error}</SeaState>}
+      {!data && !error && <SeaState />}
       {data && data.items.length === 0 && (
-        <p className="muted">{q ? `Không có khóa học nào khớp "${q}".` : 'Chưa có khóa học nào.'}</p>
+        <SeaState kind="empty">{q ? `Không có khóa học nào khớp "${q}".` : 'Chưa có khóa học nào.'}</SeaState>
       )}
 
       {data &&
-        LEVEL_SECTIONS.map(({ level, title, color }) => {
+        LEVEL_SECTIONS.filter((s) => picked === 'all' || s.title === picked).map(({ level, title, color }) => {
           const items = data.items.filter((c) => c.level === level)
           return (
             items.length > 0 && (
@@ -80,6 +97,7 @@ export function CatalogPage() {
                   {items.map((c) => (
                     <CourseCard key={c.id} course={c} />
                   ))}
+                  <ReefFiller />
                 </div>
               </section>
             )
@@ -105,6 +123,19 @@ export function CatalogPage() {
   )
 }
 
+
+/** San hô mọc vào chỗ trống của hàng cuối */
+function ReefFiller() {
+  return (
+    <svg className="reef-filler" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M70 200 V130 M70 165 L42 138 M70 152 L102 118 M42 138 V106 M102 118 V88" stroke="#ff6f61" strokeWidth="13" />
+      <path d="M160 200 C136 170 184 150 160 118 C146 100 170 82 162 62 M186 200 C202 176 174 160 192 138" stroke="#2fa36b" strokeWidth="10" />
+      <path d="M248 200 L212 128 M248 200 L236 104 M248 200 L262 100 M248 200 L286 120 M248 200 L298 152 M218 142 Q252 112 290 138" stroke="#c95bd6" strokeWidth="7" />
+      <path d="M20 200 Q40 172 60 200 M270 200 Q290 178 312 200" stroke="#e9a23b" strokeWidth="16" />
+      <path d="M0 200 Q60 184 160 192 T320 200 Z" fill="#e2cd9e" />
+    </svg>
+  )
+}
 
 function CourseCard({ course: c }: { course: CourseSummary }) {
   return (

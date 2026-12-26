@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -125,7 +126,7 @@ export function PersonalSetsPage() {
   const openSet = (id: string) => run(() => api<SetDetail>(`/ai/personal-sets/${id}`), setOpen)
 
   if (error && !course) return <p className="error">{error}</p>
-  if (!course || !options) return <p className="muted">Đang tải...</p>
+  if (!course || !options) return <SeaState />
   const lessons = course.chapters.flatMap((c) => c.lessons)
 
   return (

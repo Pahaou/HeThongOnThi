@@ -491,69 +491,6 @@ thead th {
   line-height: 1.25;
 }
 
-/* ---------- Chân trang: đáy biển trên nền đại dương, dải cát ---------- */
-.site-footer {
-  margin-top: 64px;
-  padding: 0;
-  border-top: 0;
-  background: var(--ocean-gradient);
-  color: var(--foreground);
-}
-.sea-floor {
-  display: block;
-  width: 100%;
-  height: 140px;
-}
-@media (min-width: 640px) {
-  .sea-floor {
-    height: 180px;
-  }
-}
-.site-footer-sand {
-  background: var(--sand);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.site-footer-row {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 32px 16px;
-}
-@media (min-width: 640px) {
-  .site-footer-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-.site-footer-row nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-}
-.site-footer-row nav a {
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.site-footer-row nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.site-footer-row p {
-  margin: 0;
-  color: var(--sand-ink);
-  font-size: 0.875rem;
-}
-@media (prefers-color-scheme: dark) {
-  .site-footer {
-    background: var(--deep);
-  }
-}
-
 /* ---------- Trợ lý AI: bong bóng cá heo (.chat-fab) ---------- */
 .ai-fab {
   display: grid;
@@ -617,26 +554,6 @@ thead th {
 @keyframes wave-drift {
   to { transform: translate(-50%); }
 }
-.ocean-bubbles {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ocean-bubbles span {
-  position: absolute;
-  bottom: -24px;
-  border: 1.5px solid #ffffffb3;
-  border-radius: 999px;
-  background: radial-gradient(circle at 30% 30%, #fff9, #ffffff1a 60%);
-  animation: bubble-rise linear infinite;
-}
-@keyframes bubble-rise {
-  0% { opacity: 0; transform: translate(0); }
-  10% { opacity: 0.9; }
-  50% { transform: translate(10px, -55vh); }
-  to { opacity: 0; transform: translate(-6px, -110vh); }
-}
 .mascot-bob {
   animation: bob 3.6s ease-in-out infinite;
 }
@@ -666,27 +583,9 @@ thead th {
   position: relative;
   height: 150svh;
 }
-.landing-hero-sticky {
-  position: sticky;
-  top: 64px;
-  height: calc(100svh - 4rem);
-  overflow: hidden;
-  background: var(--dawn-gradient);
-}
 .landing-hero-scene {
   position: absolute;
   inset: 0;
-}
-.landing-hero-inner {
-  position: relative;
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 32px 16px 0;
-}
-@media (min-width: 640px) {
-  .landing-hero-inner {
-    padding-top: 56px;
-  }
 }
 .landing-hero-card {
   max-width: 36rem;
@@ -875,9 +774,6 @@ thead th {
   margin: 0 auto;
   padding: 48px 16px 0;
 }
-#root:has(.landing) .site-footer {
-  margin-top: 0;
-}
 
 /* ---------- Đăng nhập/đăng ký ---------- */
 .auth-layout {
@@ -945,9 +841,6 @@ thead th {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ocean-bubbles {
-    display: none;
-  }
   .mascot-bob,
   .ocean-waves svg {
     animation: none;
@@ -960,11 +853,6 @@ thead th {
   display: inline-flex;
   margin-bottom: 32px;
   text-decoration: none;
-}
-.hero-poster {
-  position: absolute;
-  right: 8%;
-  bottom: 12%;
 }
 .card-price {
   color: var(--coral-ink);

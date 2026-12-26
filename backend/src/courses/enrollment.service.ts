@@ -8,6 +8,7 @@ import {
 import { JwtPayload } from '../auth/auth.types';
 import { Enrollment, OrderStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { StreakService } from '../streak/streak.service';
 import { canManageCourse, canViewCourse } from './course-access';
 import { ProgressDto } from './dto/progress.dto';
 
@@ -25,7 +26,10 @@ function percent(done: number, total: number): number {
 
 @Injectable()
 export class EnrollmentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly streaks: StreakService,
+  ) {}
 
   /** Ghi danh; gọi lại nhiều lần vẫn chỉ có một bản ghi. */
   /** Khóa có phí: phải có đơn PAID, trừ người đã ghi danh từ trước */
@@ -141,6 +145,9 @@ export class EnrollmentService {
         data: { lastLessonId: lessonId },
       }),
     ]);
+    if (progress.completedAt && !existing?.completedAt) {
+      await this.streaks.record(viewer.sub);
+    }
     return {
       positionSec: progress.positionSec,
       completed: progress.completedAt !== null,

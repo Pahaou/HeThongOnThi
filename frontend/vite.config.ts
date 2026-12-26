@@ -32,8 +32,8 @@ export default defineConfig({
       workbox: {
         // Chỉ cache app shell (file build). API và WebSocket luôn đi mạng: dữ liệu thi không được cũ
         globPatterns: ['**/*.{js,css,html,svg,png}'],
-        // Cảnh 3D trang chủ (~1 MB) không cần cho học viên trên điện thoại: tải khi mở mới có
-        globIgnores: ['**/HeroScene-*.js'],
+        // Cảnh 3D cá heo (~1 MB): tải khi mở mới có
+        globIgnores: ['**/DolphinCanvas-*.js'],
         navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
         // Font có nhiều subset: chỉ cache file trình duyệt thực sự tải
         runtimeCaching: [{ urlPattern: /\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts' } }],

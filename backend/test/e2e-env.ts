@@ -4,3 +4,5 @@ process.env.QUEUE_PREFIX ??= 'hton-e2e';
 process.env.AI_DAILY_TOKEN_BUDGET ??= '1000000000';
 // Test không bao giờ gọi AI thật: spec nào cần AI thì thay AI_CLIENT bằng FakeAi
 process.env.GEMINI_API_KEY = '';
+// Test không gửi email thật
+process.env.SMTP_HOST = '';

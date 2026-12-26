@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { InstructorCombo } from '../../components/InstructorCombo'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
@@ -287,7 +288,7 @@ export function ManageCoursesPage() {
           </table>
         </div>
       )}
-      {!courses && !error && <p className="muted">Đang tải...</p>}
+      {!courses && !error && <SeaState />}
       {courses?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có khóa học nào.' : 'Bạn chưa có khóa học nào.'}</p>}
 
       {isAdmin && deleteRequests > 0 && (

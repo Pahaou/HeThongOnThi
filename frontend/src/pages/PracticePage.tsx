@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
@@ -86,9 +87,9 @@ export function QuestionCard({
         })}
       </ul>
       {revealed && question.explanation && (
-        <p className="explanation pre-line">
+        <div className="explanation pre-line">
           <strong>Giải thích:</strong> <MarkdownContent>{question.explanation}</MarkdownContent>
-        </p>
+        </div>
       )}
       {revealed && <AiExplainButton questionId={question.questionId} />}
       {action}
@@ -128,7 +129,7 @@ export function PracticePage() {
     setBusy('submit')
     try {
       apply(await api<Attempt>(`/practice/${id}/submit`, { method: 'POST' }))
-      window.scrollTo({ top: 0 })
+      document.querySelector('main')?.scrollTo({ top: 0 })
     } catch (e) {
       setError((e as Error).message)
       submitting.current = false
@@ -153,7 +154,7 @@ export function PracticePage() {
   }, [deadline, submit])
 
   if (error && !attempt) return <p className="error">{error}</p>
-  if (!attempt) return <p className="muted">Đang tải...</p>
+  if (!attempt) return <SeaState />
   const lessonUrl = (lessonId: string | null) =>
     lessonId && `/learn/${attempt.course.slug}/${encodeURIComponent(lessonId)}`
   const fromLesson = lessonUrl(params.get('from'))

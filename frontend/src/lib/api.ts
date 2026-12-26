@@ -1,3 +1,4 @@
+import { ACTIVITY_EVENT } from './streak'
 /** Gốc backend; rỗng = cùng origin (web, PWA và app Capacitor trỏ server.url) */
 export const API_BASE: string = import.meta.env.VITE_API_URL ?? ''
 
@@ -124,13 +125,19 @@ async function request(path: string, init: RequestInit, retry: boolean): Promise
     return request(path, init, false)
   }
   if (!res.ok) throw await parseError(res)
+  // Hoàn thành bài học, nộp bài luyện tập/thi: báo để chuỗi ngày học tải lại
+  if (/\/(progress|submit|adaptive\/answer)$/.test(path)) window.dispatchEvent(new Event(ACTIVITY_EVENT))
   return res
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await request(path, init, true)
   if (res.status === 204) return undefined as T
-  return (await res.json()) as T
+  const data = (await res.json()) as T
+  // Vừa chấm một câu: cá heo mừng hoặc động viên
+  const { isCorrect } = (data ?? {}) as { isCorrect?: unknown }
+  if (init.method && typeof isCorrect === 'boolean') window.dispatchEvent(new CustomEvent('hton:answer', { detail: isCorrect }))
+  return data
 }
 
 /** Tải file cần đăng nhập: lấy blob rồi kích hoạt lưu file ở trình duyệt. */

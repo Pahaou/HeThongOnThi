@@ -1,0 +1,173 @@
+/* ===== Ứng dụng toàn màn hình trong đại dương. Nạp sau cùng. ===== */
+html, body, #root { height: 100dvh; margin: 0; overflow: hidden; }
+body { background: #0b5f93; min-height: 0; }
+:root { font-size: clamp(16px, 0.62rem + 0.42vw, 28px); }
+
+/* ---------- Đại dương: một dải màu liền từ mặt nước xuống đáy ---------- */
+.ocean { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ocean-water { position: absolute; inset: 0 0 auto; height: 300%; transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1);
+  background: linear-gradient(180deg, #d9f4ff 0%, #8fd8f8 10%, #45b4e6 25%, #1b86c4 42%, #0e669f 58%, #0a4a7a 73%, #073459 87%, #041f38 100%); }
+.ocean-rays { position: absolute; inset: -10% -20% 30%; transition: opacity 1.2s; mix-blend-mode: soft-light;
+  background: repeating-linear-gradient(104deg, transparent 0 6%, rgb(255 255 255 / 0.85) 8%, transparent 11% 17%);
+  -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent);
+  animation: rays 11s ease-in-out infinite alternate; }
+.ocean-haze { position: absolute; inset: 0; transition: opacity 1.2s; background: radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(2 18 36 / 0.7)); }
+.ocean-life, .ocean-dolphin { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes rays { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(4%) skewX(3deg); } }
+
+.ocean-cheer { position: fixed; left: 50%; bottom: 24px; z-index: 60; margin: 0; padding: 10px 20px; border-radius: 999px; background: var(--card); color: var(--text); font-weight: 800; box-shadow: var(--shadow-float); transform: translate(-50%, 200%); opacity: 0; pointer-events: none; transition: 0.35s var(--ease-out); }
+.ocean-cheer.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ---------- Khung ứng dụng ---------- */
+.app { position: relative; z-index: 1; display: flex; height: 100dvh; width: 100vw; }
+.app > main, .app > main.container { flex: 1; min-width: 0; height: 100dvh; max-width: none; margin: 0; overflow: hidden auto; overscroll-behavior: contain;
+  padding: clamp(12px, 2vw, 40px) clamp(12px, 2.4vw, 56px) clamp(90px, 14vh, 200px);
+  scrollbar-width: thin; scrollbar-color: #7dd3fc transparent; }
+.app * { scrollbar-width: thin; scrollbar-color: #7dd3fc transparent; }
+main p:not(.ocean-cheer) { max-width: 70ch; }
+
+/* Trang thường: nội dung nằm trên một tấm kính đủ đậm; trang "bare" tự bày khối */
+main.container > :not(.bare, .sea-state, dialog, .streak-banner) {
+  padding: clamp(16px, 2vw, 36px); border: 1px solid var(--border); border-radius: 24px;
+  background: color-mix(in oklab, var(--card) 94%, transparent); box-shadow: var(--shadow-card); }
+
+/* ---------- Thanh điều hướng ---------- */
+.app .topbar { position: static; flex: none; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px;
+  width: clamp(200px, 15vw, 340px); height: 100dvh; padding: 16px 12px; border: 0; border-right: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 92%, transparent); backdrop-filter: blur(14px); }
+.app .topbar::after { content: none; }
+.app .topbar nav { display: flex; flex: 1; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; min-height: 0; }
+.app .topbar .nav-account { display: flex; flex: 1; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+.app .topbar nav > :first-child { margin-left: 0; }
+.app .topbar .nav-item { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 14px; text-decoration: none; }
+.app .topbar .nav-item svg { display: block; flex: none; }
+.app .topbar .nav-item.active { background: var(--muted-bg); text-decoration: none; }
+.app .topbar .streak-chip { padding: 0 12px; gap: 10px; }
+.app .account-menu { margin-top: auto; position: relative; }
+.app .account-trigger { width: 100%; }
+.app .account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .account-pop { position: absolute; top: auto; bottom: calc(100% + 8px); left: 0; right: auto; width: max(100%, 260px); margin: 0; z-index: 50; }
+.app .courses-pop { top: 0; left: calc(100% + 8px); right: auto; }
+.app .courses-menu { position: relative; }
+.effects-toggle { min-height: 36px !important; justify-content: flex-start; font-size: 0.85rem !important; }
+.copyright { margin: 0; color: var(--muted); font-size: 0.75rem; text-align: center; }
+
+/* ---------- Mobile: thanh tab dưới đáy ---------- */
+@media (max-width: 960px) {
+  .app { flex-direction: column; }
+  .app > main, .app > main.container { height: auto; min-height: 0; order: 1; }
+  .app .topbar { order: 2; flex-direction: row; width: 100%; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--border); z-index: 45; }
+  .app .topbar > .brand, .app .menu-toggle, .copyright { display: none; }
+  .app .topbar nav, .app .topbar .nav-account { display: flex; flex-direction: row; align-items: stretch; gap: 0; padding: 0; }
+  .app .topbar nav { width: 100%; }
+  .app .topbar nav > *, .app .topbar .nav-account > * { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .app .topbar nav > .nav-account { display: contents; }
+  .app .topbar .nav-item, .app .topbar nav .button, .app .effects-toggle, .app .topbar .streak-chip { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; height: 100%; min-height: 52px !important; padding: 4px 2px; border: 0; border-radius: 12px; font-size: 0.68rem !important; line-height: 1.15; text-align: center; white-space: normal; }
+  .app .account-menu { margin: 0; position: static; }
+  .app .account-trigger { justify-content: center; height: 100%; padding: 2px; border: 0; }
+  .app .account-name, .app .account-trigger .chevron, .effects-toggle span { display: none; }
+  .app .account-pop { position: fixed; left: auto; right: 8px; bottom: 68px; }
+  .app .courses-pop { display: none; }
+  .ocean-cheer { bottom: 76px; }
+  .ai-fab { bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* ---------- Trang đăng nhập/đăng ký vẫn cuộn được ---------- */
+.app > main:not(.container) { padding: 0; }
+
+/* ---------- Đang tải / trống / lỗi ---------- */
+.sea-state { display: grid; justify-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: clamp(24px, 10vh, 120px) auto; padding: 24px 40px; border-radius: 28px; background: color-mix(in oklab, var(--card) 94%, transparent); box-shadow: var(--shadow-card); text-align: center; }
+.sea-state p { margin: 0; }
+.sea-state-scene { position: relative; display: block; }
+.sea-state-scene i { position: absolute; left: -6px; bottom: 10px; width: 8px; height: 8px; border: 2px solid var(--water-2); border-radius: 50%; animation: rise 2s ease-in infinite; }
+.sea-state-scene i:nth-of-type(2) { left: -16px; animation-delay: 0.6s; }
+.sea-state-scene i:nth-of-type(3) { left: 4px; animation-delay: 1.2s; }
+.sea-state.loading .mascot { animation: swim 2.4s ease-in-out infinite; }
+@keyframes swim { 0%, 100% { transform: translate(-14px, 0) rotate(-6deg); } 50% { transform: translate(14px, -10px) rotate(8deg); } }
+@keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+
+/* ---------- Danh mục khóa học ---------- */
+.catalog-head, .catalog .level-title, .paths-page .page-head { width: fit-content; max-width: 100%; padding: 10px 20px; border-radius: 18px; background: color-mix(in oklab, var(--card) 94%, transparent); }
+.catalog-bar { position: sticky; top: calc(-1 * clamp(12px, 2vw, 40px)); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 18px; background: color-mix(in oklab, var(--card) 96%, transparent); backdrop-filter: blur(10px); }
+.catalog-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.app .course-grid, .app .path-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(clamp(280px, 17vw, 460px), 100%), 1fr)); gap: clamp(14px, 1.4vw, 32px); }
+.reef-filler { grid-column-end: -1; grid-column-start: auto; align-self: end; min-height: 140px; width: 100%; height: 100%; max-height: 220px; pointer-events: none; }
+.reef-filler > * { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite alternate; }
+.reef-filler > :nth-child(2n) { animation-duration: 6.4s; animation-delay: -2s; }
+@keyframes sway { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }
+
+/* Ảnh bìa: không cắt cụt hình, san hô lắc, cá bơi */
+.course-cover { height: clamp(128px, 8vw, 210px); background: linear-gradient(color-mix(in oklab, var(--c) 75%, #7dd3fc), var(--c)); }
+.course-cover .cover-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 18px; }
+.course-cover .cover-coral { position: absolute; inset: 8px 0 8px; width: 100%; height: calc(100% - 16px); }
+.course-cover .cover-coral > g { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.5s ease-in-out infinite alternate; }
+.course-cover .cover-coral > g + g { animation-duration: 6s; animation-delay: -1.5s; }
+.course-cover .cover-fish { position: absolute; top: 22%; left: 30%; width: 34%; max-width: 130px; animation: patrol 7s ease-in-out infinite; }
+.course-cover .cover-motif { position: absolute; top: 12px; right: 12px; color: #fff; opacity: 0.85; }
+@keyframes patrol { 0%, 100% { transform: translate(-30%, 0); } 45% { transform: translate(55%, 8px); } 50% { transform: translate(55%, 8px) scaleX(-1); } 95% { transform: translate(-30%, 0) scaleX(-1); } }
+
+/* ---------- Chi tiết khóa học: 2 cột ---------- */
+.app .course-detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: clamp(14px, 1.6vw, 32px); max-width: none; margin: 0; }
+.course-detail > .back { grid-column: 1 / -1; width: fit-content; margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--card); }
+.course-detail > .course-hero { position: sticky; top: 0; max-height: calc(100dvh - 100px); overflow: auto; margin: 0; }
+.course-detail > .card { min-width: 0; margin: 0; }
+.course-detail .outline, .learn-side .outline { list-style: none; margin: 0; padding: 0; }
+/* đường lặn nối các vỏ sò */
+.course-detail .outline > li { position: relative; padding-bottom: 8px; }
+.course-detail .outline > li::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: -4px; border-left: 3px dashed var(--water-2); }
+.course-detail .outline > li:last-child::before { content: none; }
+.shell-chapter > summary { display: flex; align-items: center; gap: 12px; padding: 6px 4px; cursor: pointer; list-style: none; border-radius: 14px; }
+.shell-chapter > summary::-webkit-details-marker { display: none; }
+.shell-chapter > summary:hover { background: var(--muted-bg); }
+.shell-icon { flex: none; width: 36px; height: 32px; overflow: visible; }
+.shell-icon .lid { transform-origin: 50% 100%; transition: transform 0.4s var(--ease-out); }
+.shell-chapter[open] .shell-icon .lid { transform: scaleY(0.62) translateY(-12px); }
+.shell-chapter[open] > ol { animation: unfold 0.35s var(--ease-out); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ---------- Trang chủ ---------- */
+.landing { display: flow-root; }
+.landing .landing-hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; height: auto; min-height: calc(100dvh - 160px); margin: 0 0 32px; background: none; }
+.landing .landing-hero-card { max-width: none; margin: 0; }
+.landing-dolphin { align-self: stretch; min-height: 260px; }
+.landing section { background: none; }
+.landing .landing-arena, .landing .landing-steps { margin-bottom: 32px; padding: clamp(20px, 3vw, 48px); border-radius: 28px; background: color-mix(in oklab, var(--card) 94%, transparent); color: var(--text); }
+.landing .landing-arena :is(h2, p) { color: var(--text); }
+.landing .landing-cta { min-height: 0; padding: 0; }
+.landing-banners:empty { display: none; }
+
+/* ---------- Bản đồ lộ trình ---------- */
+.path-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); align-items: start; gap: clamp(14px, 1.6vw, 32px); }
+.sea-map { position: sticky; top: 0; height: calc(100dvh - 120px); min-height: 320px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.5); border-radius: 24px; background: radial-gradient(circle at 50% 30%, rgb(56 189 248 / 0.55), rgb(7 89 133 / 0.8)); touch-action: none; cursor: grab; }
+.sea-map:active { cursor: grabbing; }
+.sea-map > svg { width: 100%; height: 100%; }
+.sea-map a { cursor: pointer; }
+.sea-map a:focus-visible .isle-land { stroke: #fff; stroke-width: 6; }
+.sea-map .isle > g { transition: transform 0.25s var(--ease-out); transform-box: fill-box; transform-origin: center; }
+.sea-map .isle:hover > g, .sea-map .isle:focus-visible > g { transform: scale(1.1); }
+.sea-map .isle-reef { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+.sea-map .route { stroke-dasharray: 4 14; animation: current 2s linear infinite; }
+@keyframes current { to { stroke-dashoffset: -36; } }
+.sea-map-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.sea-map-zoom button { width: 44px; padding: 0; }
+
+@media (max-width: 1100px) {
+  .app .course-detail, .path-layout, .landing .landing-hero { grid-template-columns: minmax(0, 1fr); }
+  .course-detail > .course-hero { position: static; max-height: none; }
+  .sea-map { position: relative; height: 55dvh; }
+  .landing .landing-hero { min-height: 0; }
+  .landing-dolphin { min-height: 34dvh; }
+}
+
+/* ---------- Tắt hiệu ứng ---------- */
+.no-effects *, .no-effects *::before, .no-effects *::after { animation: none !important; transition: none !important; }
+
+/* ---------- Sửa sau khi chụp ---------- */
+.course-cover img.cover-fish { height: auto; aspect-ratio: 8 / 5; object-fit: contain; }
+main p.streak-banner { max-width: none; }
+.catalog-head { margin-bottom: 14px; }
+.catalog-head h1 { margin: 0; }
+.catalog-head p { margin: 6px 0 0; }
+/* cột hẹp: thẻ chặng xếp dọc cho chữ không bị bóp */
+.path-layout .path-step-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.path-layout > .stack { min-width: 0; }

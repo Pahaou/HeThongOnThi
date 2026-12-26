@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
@@ -372,7 +373,7 @@ export function BlueprintsPage() {
         </div>
       )}
 
-      {!blueprints && <p className="muted">Đang tải...</p>}
+      {!blueprints && <SeaState />}
       {blueprints?.length === 0 && editing !== 'new' && <p className="muted">Chưa có đề thi thử nào.</p>}
 
       {blueprints?.map((b) =>

@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -50,7 +51,7 @@ export function PracticeHomePage() {
       </div>
     )
   }
-  if (!course || !options) return <p className="muted">Đang tải...</p>
+  if (!course || !options) return <SeaState />
 
   // Số câu có thể ôn theo lựa chọn hiện tại
   const chosen = options.topics.filter((t) => selected.size === 0 || selected.has(t.id))

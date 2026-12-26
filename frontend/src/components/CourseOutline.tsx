@@ -14,6 +14,11 @@ export function CourseOutline({
   /** Id các bài đã hoàn thành; không truyền thì không hiện dấu tích */
   completed?: ReadonlySet<string>
 }) {
+  // mở sẵn chương đang học: chứa bài đang xem, hoặc chương đầu tiên chưa xong
+  const open = Math.max(
+    0,
+    chapters.findIndex((ch) => (activeLessonId ? ch.lessons.some((l) => l.id === activeLessonId) : ch.lessons.some((l) => !completed?.has(l.id)))),
+  )
   return (
     <ol className="outline">
       {chapters.map((ch, i) => {
@@ -21,7 +26,13 @@ export function CourseOutline({
         const chapterDone = !!completed && ch.lessons.length > 0 && ch.lessons.every((l) => completed.has(l.id))
         return (
         <li key={ch.id}>
-          <div className="outline-chapter">
+          <details className="shell-chapter" open={i === open}>
+          <summary className="outline-chapter">
+            <svg className="shell-icon" viewBox="0 0 40 34" aria-hidden="true" stroke="#a8627a" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M4 26 Q20 36 36 26 L28 30 H12 Z" fill="#f2aac0" />
+              <circle cx="20" cy="24" r="5" fill="#fff" />
+              <path className="lid" d="M4 26 C0 10 12 2 20 2 C28 2 40 10 36 26 Q20 32 4 26 M20 29 V4 M12 28 L9 9 M28 28 L31 9" fill="#fbd0dc" />
+            </svg>
             <span className={chapterDone ? 'chapter-bubble done' : 'chapter-bubble'} aria-hidden="true">
               {i + 1}
             </span>
@@ -29,7 +40,7 @@ export function CourseOutline({
               <span className="sr-only">Chương {i + 1}{chapterDone ? ', đã học xong' : ''}. </span>
               {ch.title}
             </span>
-          </div>
+          </summary>
           <ol>
             {ch.lessons.map((l) => {
               const done = completed?.has(l.id)
@@ -51,6 +62,7 @@ export function CourseOutline({
               )
             })}
           </ol>
+          </details>
         </li>
         )
       })}

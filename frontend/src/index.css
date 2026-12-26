@@ -3503,9 +3503,6 @@ select:hover {
   color: #c62828;
   font-weight: 700;
 }
-
-@media (prefers-reduced-motion: reduce) {
-}
 .auth-panel[data-theme='dark'] .login-error {
   color: #ff9b9b;
 }
@@ -4407,7 +4404,6 @@ button.ai,
   background: var(--surface-2, #f6f8ff);
 }
 
-/* Chân trang luôn ở đáy màn hình, kể cả trang ngắn */
 #root {
   display: flex;
   flex-direction: column;
@@ -4530,71 +4526,6 @@ button.ai,
 @media (prefers-reduced-motion: reduce) {
   .courses-pop {
     animation: none;
-  }
-}
-
-/* Chân trang chung (SiteFooter.tsx) */
-.site-footer {
-  margin-top: 48px;
-  padding: 40px clamp(16px, 4vw, 48px) 20px;
-  padding-bottom: calc(20px + env(safe-area-inset-bottom));
-  border-top: 2px solid var(--border);
-  background: var(--surface);
-}
-.site-footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
-  gap: 32px;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-.site-footer-brand .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-}
-.site-footer-brand p {
-  max-width: 420px;
-  margin: 12px 0 0;
-  color: var(--muted);
-  line-height: 1.6;
-}
-.site-footer h2 {
-  margin: 0 0 14px;
-  font-size: 1.05rem;
-}
-.site-footer ul {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.site-footer nav a {
-  color: var(--text);
-  font-weight: 500;
-  text-decoration: none;
-}
-.site-footer nav a:hover {
-  color: var(--primary);
-  text-decoration: underline;
-}
-.site-footer-bottom {
-  max-width: 1280px;
-  margin: 32px auto 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-@media (max-width: 760px) {
-  .site-footer-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .site-footer-brand {
-    grid-column: 1 / -1;
   }
 }
 

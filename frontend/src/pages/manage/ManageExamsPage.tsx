@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -128,7 +129,7 @@ export function ManageExamsPage() {
         </form>
       )}
 
-      {!exams && <p className="muted">Đang tải...</p>}
+      {!exams && <SeaState />}
       {exams?.length === 0 && !creating && <p className="muted">Chưa có kỳ thi nào.</p>}
       {exams && exams.length > 0 && (
         <div className="card table-wrap">

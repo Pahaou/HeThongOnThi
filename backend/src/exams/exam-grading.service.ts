@@ -4,6 +4,7 @@ import { Queue } from 'bullmq';
 import { ExamAttemptStatus } from '../generated/prisma/client';
 import { score10 } from '../practice/grading';
 import { PrismaService } from '../prisma/prisma.service';
+import { StreakService } from '../streak/streak.service';
 import { gradeSnapshot, QuestionSnapshot, SYNC_GRACE_MS } from './exam-rules';
 import { ProctorService } from './proctor.service';
 
@@ -25,6 +26,7 @@ export class ExamGradingService implements OnModuleInit {
     private readonly prisma: PrismaService,
     @InjectQueue(GRADING_QUEUE) private readonly queue: Queue,
     private readonly proctor: ProctorService,
+    private readonly streaks: StreakService,
   ) {}
 
   async onModuleInit() {
@@ -43,7 +45,34 @@ export class ExamGradingService implements OnModuleInit {
       data: { status: ExamAttemptStatus.SUBMITTED, submittedAt: new Date() },
     });
     await this.enqueue(attemptId);
-    if (count === 1) await this.notifyProctor(attemptId);
+    if (count === 1) {
+      await this.recordStreak(attemptId);
+      await this.notifyProctor(attemptId);
+    }
+  }
+
+  /** Nộp bài trắng không tính. Hệ thống tự nộp bài quá giờ: tính ngày lưu bài cuối. */
+  private async recordStreak(attemptId: string) {
+    const a = await this.prisma.examAttempt.findUnique({
+      where: { id: attemptId },
+      select: {
+        deadlineAt: true,
+        candidate: { select: { userId: true } },
+        questions: {
+          where: { selectedOptionIds: { isEmpty: false } },
+          select: { savedAt: true },
+        },
+      },
+    });
+    if (!a || a.questions.length === 0) return;
+    const now = new Date();
+    const lastSaved = Math.max(
+      ...a.questions.map((q) => q.savedAt?.getTime() ?? 0),
+    );
+    await this.streaks.record(
+      a.candidate.userId,
+      now > a.deadlineAt && lastSaved ? new Date(lastSaved) : now,
+    );
   }
 
   private async notifyProctor(attemptId: string) {

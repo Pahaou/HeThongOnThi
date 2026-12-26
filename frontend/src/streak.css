@@ -1,0 +1,28 @@
+/* Chuỗi ngày học: dùng biến màu của theme.css nên theo được chế độ tối */
+.streak-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 8px; font-weight: 800; color: var(--muted); text-decoration: none; }
+.streak-chip.lit { color: #ea580c; }
+.streak-flame { color: var(--muted); }
+.streak-flame.lit { color: #ea580c; fill: #fdba74; }
+.streak-flame.off { opacity: 0.35; }
+.streak-banner { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-weight: 600; text-align: center; }
+.streak-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.streak-numbers { display: flex; align-items: center; gap: 12px; }
+.streak-numbers strong { display: block; font-family: var(--font-display); font-size: 1.5rem; }
+.streak-week { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.streak-week li { display: grid; justify-items: center; gap: 4px; min-width: 36px; padding: 6px 2px; border-radius: var(--radius-sm); }
+.streak-week li.today { outline: 2px solid var(--primary); }
+.streak-actions { display: flex; align-items: center; gap: 12px; }
+.streak-month { display: flex; align-items: center; justify-content: space-between; }
+.streak-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.streak-calendar .day { display: grid; place-content: center; justify-items: center; min-height: 48px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.streak-calendar .day.studied { border-color: #ea580c; }
+.streak-calendar .day.today { outline: 2px solid var(--primary); }
+.streak-setting { display: flex; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 10px; }
+.streak-popup { max-width: min(360px, 90vw); padding: 28px 24px; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); text-align: center; }
+.streak-popup::backdrop { background: rgb(2 15 31 / 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+  .streak-popup[open] { animation: streak-pop 0.35s var(--ease-out); }
+  .streak-popup .streak-flame { animation: streak-flicker 1.2s ease-in-out infinite; }
+}
+@keyframes streak-pop { from { opacity: 0; transform: scale(0.9); } }
+@keyframes streak-flicker { 50% { transform: scale(1.08) rotate(-3deg); } }

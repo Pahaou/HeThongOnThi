@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { CourseCover } from '../components/CourseCover'
@@ -28,7 +29,7 @@ export function MyCoursesPage() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {!courses && !error && <p className="muted">Đang tải...</p>}
+      {!courses && !error && <SeaState />}
       {courses?.length === 0 && (
         <div className="card stack">
           <p className="muted">Bạn chưa ghi danh khóa học nào.</p>

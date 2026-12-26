@@ -55,6 +55,8 @@ model User {
   aiUsages          AiUsage[]
   courseRequests    CourseRequest[]    @relation("CourseRequestBy")
   orders            Order[]
+  streak            UserStreak?
+  studyDays         StudyDay[]
 
   @@map("users")
 }
@@ -839,4 +841,29 @@ model Order {
   @@index([userId, courseId])
   @@index([courseId])
   @@map("orders")
+}
+
+/// Chuỗi ngày học của học viên; ngày tính theo giờ Việt Nam
+model UserStreak {
+  userId             String    @id @map("user_id") @db.Uuid
+  current            Int       @default(0)
+  longest            Int       @default(0)
+  lastStudyDate      DateTime? @map("last_study_date") @db.Date
+  remindEnabled      Boolean   @default(true) @map("remind_enabled")
+  remindHour         Int       @default(20) @map("remind_hour") @db.SmallInt
+  lastRemindedDate   DateTime? @map("last_reminded_date") @db.Date
+  lastCelebratedDate DateTime? @map("last_celebrated_date") @db.Date
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([lastStudyDate])
+  @@map("user_streaks")
+}
+
+model StudyDay {
+  userId String   @map("user_id") @db.Uuid
+  date   DateTime @db.Date
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@map("study_days")
 }

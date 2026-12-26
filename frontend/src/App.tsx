@@ -22,14 +22,19 @@ import {
   Route as RouteIcon,
   UserRound,
   Users,
+  Waves,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { initials, ROLE_LABEL, type User } from './lib/api'
 import { SiteLogo } from './components/Logo'
 import { CoursesMenu } from './components/CoursesMenu'
-import { SiteFooter } from './components/SiteFooter'
+import { Ocean } from './ocean/Ocean'
+import { setEffects, useEffectsOn } from './ocean/settings'
+import { SeaState } from './components/SeaState'
 import { GradePrompt } from './components/GradePrompt'
+import { StreakBanner, StreakFlame } from './components/streak/Streak'
+import { StreakProvider } from './components/streak/StreakProvider'
 import { isAuthPage } from './lib/routes'
 import { SiteProvider } from './site/SiteProvider'
 
@@ -108,6 +113,7 @@ const ProctorPage = lazy(() =>
     default: m.ProctorPage,
   })),
 )
+const StreakPage = lazy(() => import('./pages/StreakPage').then((m) => ({ default: m.StreakPage })))
 const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })))
 const WrongNotebookPage = lazy(() =>
   import('./pages/WrongNotebookPage').then((m) => ({
@@ -121,9 +127,19 @@ function useFullScreenPage() {
 }
 
 function Main({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const full = useFullScreenPage()
+  const ref = useRef<HTMLElement>(null)
+  // khung trang là vùng cuộn: đổi trang thì về đầu
+  useEffect(() => {
+    ref.current?.scrollTo(0, 0)
+  }, [pathname])
   // Trang chủ giữ header nhưng các section tràn hết chiều ngang
-  const fullBleed = useLocation().pathname === '/'
-  return <main className={useFullScreenPage() || fullBleed ? undefined : 'container'}>{children}</main>
+  return (
+    <main ref={ref} className={full ? undefined : pathname === '/' ? 'container landing-main' : 'container'}>
+      {children}
+    </main>
+  )
 }
 
 // Chỗ giữ cho trang chủ: cùng chiều cao hero và lề, để chờ phiên hay chờ tải chunk đều không làm bố cục nhảy
@@ -146,6 +162,16 @@ function HomePage() {
       </Suspense>
     )
   return <Navigate to={user.role === 'ADMIN' ? '/admin/users' : '/courses'} replace />
+}
+
+function EffectsToggle() {
+  const on = useEffectsOn()
+  return (
+    <button type="button" className="secondary effects-toggle" aria-pressed={on} onClick={() => setEffects(!on)}>
+      <Waves size={18} aria-hidden="true" />
+      <span>{on ? 'Tắt hiệu ứng' : 'Bật hiệu ứng'}</span>
+    </button>
+  )
 }
 
 function Header() {
@@ -193,6 +219,7 @@ function Header() {
             {isAdmin && <NavItem to="/manage" end icon={Library} color="#ff7f50" label="Quản lý khóa học" />}
             {isAdmin && <NavItem to="/manage/paths" icon={Map} color="#14b8a6" label="Quản lý lộ trình" />}
             {isAdmin && <NavItem to="/admin/site" icon={Palette} color="#e65c00" label="Giao diện" />}
+            <StreakFlame />
             {user ? (
               <AccountMenu user={user} onLogout={() => void logout()} />
             ) : (
@@ -207,7 +234,9 @@ function Header() {
             )}
           </div>
         )}
+        <EffectsToggle />
       </nav>
+      <p className="copyright">© {new Date().getFullYear()} QuizAce · Vương quốc Cá Heo</p>
     </header>
   )
 }
@@ -289,9 +318,13 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <SiteProvider>
+        <StreakProvider>
+        <Ocean />
+        <div className="app">
         <Header />
         <Main>
-          <Suspense fallback={<p className="muted">Đang tải...</p>}>
+          <StreakBanner />
+          <Suspense fallback={<SeaState />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/courses" element={<CatalogPage />} />
@@ -370,6 +403,14 @@ function App() {
                 element={
                   <RequireAuth roles={['STUDENT']}>
                     <ExamTakePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/streak"
+                element={
+                  <RequireAuth roles={['STUDENT']}>
+                    <StreakPage />
                   </RequireAuth>
                 }
               />
@@ -481,12 +522,13 @@ function App() {
             </Routes>
           </Suspense>
         </Main>
-        <SiteFooter />
+        </div>
         <Suspense fallback={null}>
           <AiChatWidget />
         </Suspense>
         <SignupPopup />
         <GradePrompt />
+        </StreakProvider>
         </SiteProvider>
       </AuthProvider>
     </BrowserRouter>

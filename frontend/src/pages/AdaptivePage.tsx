@@ -1,3 +1,4 @@
+import { SeaState } from '../components/SeaState'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Gauge, Send, Target } from 'lucide-react'
@@ -94,7 +95,7 @@ export function AdaptivePage() {
   }, [slug])
 
   if (error && !course) return <p className="error">{error}</p>
-  if (!course || !latest) return <p className="muted">Đang tải...</p>
+  if (!course || !latest) return <SeaState />
 
   async function start() {
     setBusy(true)

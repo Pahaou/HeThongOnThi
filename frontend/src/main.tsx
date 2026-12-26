@@ -13,6 +13,8 @@ import './index.css'
 import 'katex/dist/katex.min.css'
 // Giao diện Vương quốc Cá Heo: nạp sau cùng để phủ lên các lớp cũ trong index.css
 import './theme.css'
+import './streak.css'
+import './app.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

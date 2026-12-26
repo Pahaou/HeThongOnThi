@@ -4,6 +4,7 @@ import { useAuth } from '../auth/auth-context'
 import { CourseCover } from '../components/CourseCover'
 import { CourseOutline } from '../components/CourseOutline'
 import { ProgressBar } from '../components/ProgressBar'
+import { SeaState } from '../components/SeaState'
 import { api } from '../lib/api'
 import { formatDuration, formatPrice, type CourseDetail } from '../lib/courses'
 import { subjectOf } from '../lib/subjects'
@@ -50,8 +51,8 @@ export function CourseDetailPage() {
     return () => clearInterval(timer)
   }, [payment, paid, load])
 
-  if (error) return <p className="error">{error}</p>
-  if (!course) return <p className="muted">Đang tải...</p>
+  if (error) return <SeaState kind="error">{error}</SeaState>
+  if (!course) return <SeaState />
 
   const lessons = course.chapters.flatMap((c) => c.lessons)
   const total = lessons.reduce((s, l) => s + l.durationSec, 0)
@@ -122,8 +123,8 @@ export function CourseDetailPage() {
   }
 
   return (
-    <section className="course-detail" style={{ '--c': subjectOf(course.slug).color } as React.CSSProperties}>
-      <p className="muted small">
+    <section className="course-detail bare" style={{ '--c': subjectOf(course.slug).color } as React.CSSProperties}>
+      <p className="muted small back">
         <Link to="/courses"><ArrowLeft size={16} aria-hidden="true" /> Tất cả khóa học</Link>
       </p>
       <div className="card stack course-hero">

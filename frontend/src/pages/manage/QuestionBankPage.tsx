@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -435,7 +436,7 @@ export function QuestionBankPage() {
             </div>
           )}
 
-          {!list && <p className="muted">Đang tải...</p>}
+          {!list && <SeaState />}
           {list && (
             <p className="muted small">
               {list.total} câu hỏi{list.total > 0 && totalPages > 1 && ` · trang ${page}/${totalPages}`}

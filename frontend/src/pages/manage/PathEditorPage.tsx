@@ -1,3 +1,4 @@
+import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -60,7 +61,7 @@ export function PathEditorPage() {
     }
   }
 
-  if (!path) return error ? <p className="error">{error}</p> : <p className="muted">Đang tải...</p>
+  if (!path) return error ? <p className="error">{error}</p> : <SeaState />
 
   const courseIds = path.courses.map((pc) => pc.course.id)
   const available = options.filter((o) => !courseIds.includes(o.id))

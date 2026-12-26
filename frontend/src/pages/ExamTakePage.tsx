@@ -190,7 +190,7 @@ export function ExamTakePage() {
       clearFlags(id)
       setConfirmOpen(false) // hết giờ tự nộp khi hộp thoại đang mở: đóng nó để thấy kết quả
       await applyServer(v)
-      window.scrollTo({ top: 0 })
+      document.querySelector('main')?.scrollTo({ top: 0 })
     } catch (e) {
       if (!(e instanceof ApiError)) {
         setOffline(true)
@@ -208,7 +208,7 @@ export function ExamTakePage() {
 
   // Mất phiên khi đang cuộn giữa đề: đưa thí sinh lên chỗ thông báo
   useEffect(() => {
-    if (sessionLost) window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (sessionLost) document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [sessionLost])
 
   // Đang chờ mạng để nộp: có mạng lại thì nộp luôn

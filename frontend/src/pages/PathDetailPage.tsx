@@ -4,6 +4,8 @@ import { useAuth } from '../auth/auth-context'
 import { Mascot } from '../components/Mascot'
 import { PathBanner } from '../components/PathBanner'
 import { ProgressBar } from '../components/ProgressBar'
+import { SeaMap } from '../components/SeaMap'
+import { SeaState } from '../components/SeaState'
 import { api } from '../lib/api'
 import type { PathDetail } from '../lib/courses'
 import { pathColor, subjectOf } from '../lib/subjects'
@@ -24,15 +26,28 @@ export function PathDetailPage() {
       .catch((e: Error) => setError(e.message))
   }, [slug, loading, user])
 
-  if (error) return <p className="error">{error}</p>
-  if (!path) return <p className="muted">Đang tải...</p>
+  if (error) return <SeaState kind="error">{error}</SeaState>
+  if (!path) return <SeaState />
 
   // Chặng hiện tại: khóa đầu tiên chưa học xong (chỉ khi đã đăng nhập, có tiến độ)
   const here = path.progressPercent !== null ? path.courses.findIndex((c) => c.progressPercent < 100) : -1
   const allDone = path.progressPercent === 100
 
   return (
-    <section className="stack" style={{ '--c': pathColor(path.slug) } as CSSProperties}>
+    <section className="path-layout bare" style={{ '--c': pathColor(path.slug) } as CSSProperties}>
+      <SeaMap
+        key={path.slug}
+        isles={path.courses.map((c, i) => ({
+          id: c.id,
+          to: `/courses/${c.slug}`,
+          title: c.title,
+          color: subjectOf(c.slug).color,
+          done: c.progressPercent === 100,
+          here: i === here,
+          locked: !!(c.locked && c.unlockRule && i > 0),
+        }))}
+      />
+      <div className="stack">
       <div className="card stack path-hero">
         <PathBanner count={path.courses.length} />
         <div>
@@ -143,6 +158,7 @@ export function PathDetailPage() {
           <strong>{allDone ? 'Bạn đã về đích! 🎉' : `Về đích: hoàn thành cả ${path.courses.length} khóa`}</strong>
         </li>
       </ol>
+      </div>
     </section>
   )
 }

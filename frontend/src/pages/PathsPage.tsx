@@ -2,6 +2,7 @@ import { Eyebrow } from '../components/Eyebrow'
 import { ArrowRight, GraduationCap, Library } from 'lucide-react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { PathBanner } from '../components/PathBanner'
+import { SeaState } from '../components/SeaState'
 import { pathColor } from '../lib/subjects'
 import { Link } from 'react-router'
 import { api } from '../lib/api'
@@ -18,7 +19,7 @@ export function PathsPage() {
   }, [])
 
   return (
-    <section>
+    <section className="paths-page bare">
       <div className="page-head">
         <div>
           <h1>
@@ -29,9 +30,9 @@ export function PathsPage() {
         </div>
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {!paths && !error && <p className="muted">Đang tải...</p>}
-      {paths?.length === 0 && <p className="muted">Chưa có lộ trình nào.</p>}
+      {error && <SeaState kind="error">{error}</SeaState>}
+      {!paths && !error && <SeaState />}
+      {paths?.length === 0 && <SeaState kind="empty">Chưa có lộ trình nào.</SeaState>}
 
       {paths && paths.length > 0 && (
         <div className="path-grid">
