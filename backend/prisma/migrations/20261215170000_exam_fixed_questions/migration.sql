@@ -1,0 +1,1 @@
+ALTER TABLE exams ADD COLUMN question_ids UUID[] NOT NULL DEFAULT ARRAY[]::UUID[];

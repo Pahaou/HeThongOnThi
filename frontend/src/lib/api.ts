@@ -1,3 +1,6 @@
+/** Gốc backend; rỗng = cùng origin (web, PWA và app Capacitor trỏ server.url) */
+export const API_BASE: string = import.meta.env.VITE_API_URL ?? ''
+
 export type Role = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
 
 export const ROLE_LABEL: Record<Role, string> = { STUDENT: 'Học viên', INSTRUCTOR: 'Giảng viên', ADMIN: 'Quản trị' }
@@ -20,6 +23,10 @@ export interface User {
   fullName: string
   role: Role
   status: UserStatus
+  /** Lớp học viên đang học (6–12); null = chưa khai */
+  grade: number | null
+  /** Chưa có mật khẩu, chỉ đăng nhập được bằng Google */
+  googleOnly: boolean
   lastActiveAt: string | null
   createdAt: string
 }
@@ -79,7 +86,7 @@ async function parseError(res: Response): Promise<ApiError> {
 let refreshing: Promise<AuthResponse> | null = null
 
 async function doRefresh(): Promise<AuthResponse> {
-  const res = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
+  const res = await fetch(`${API_BASE}/api/auth/refresh`, { method: 'POST', credentials: 'include' })
   if (!res.ok) throw await parseError(res)
   const data = (await res.json()) as AuthResponse
   accessToken = data.accessToken
@@ -104,7 +111,7 @@ async function request(path: string, init: RequestInit, retry: boolean): Promise
   }
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
 
-  const res = await fetch(`/api${path}`, { ...init, headers, credentials: 'include' })
+  const res = await fetch(`${API_BASE}/api${path}`, { ...init, headers, credentials: 'include' })
 
   if (res.status === 401 && retry && accessToken) {
     try {
@@ -153,4 +160,33 @@ export async function apiStream(
     if (done) return
     onChunk(value)
   }
+}
+
+export interface StreamedQuestion {
+  id: string
+  content: string
+  /** isCorrect chỉ có khi người xem là giảng viên */
+  options: { content: string; isCorrect?: boolean }[]
+}
+
+/** Gọi API sinh câu hỏi (SSE): onQuestion nhận từng câu ngay khi có; trả về kết quả của sự kiện `done`. */
+export async function apiQuestionStream<T>(
+  path: string,
+  init: RequestInit,
+  onQuestion: (question: StreamedQuestion) => void,
+): Promise<T> {
+  let buffer = ''
+  let result: T | undefined
+  await apiStream(path, init, (text) => {
+    const blocks = (buffer + text).split('\n\n')
+    buffer = blocks.pop()!
+    for (const block of blocks) {
+      const [, event, data] = block.match(/^event: (.+)\ndata: (.+)$/)!
+      if (event === 'question') onQuestion(JSON.parse(data) as StreamedQuestion)
+      else if (event === 'done') result = JSON.parse(data) as T
+      else if (event === 'error') throw new Error((JSON.parse(data) as { message: string }).message)
+    }
+  })
+  if (!result) throw new Error('Mất kết nối khi AI đang soạn câu hỏi')
+  return result
 }

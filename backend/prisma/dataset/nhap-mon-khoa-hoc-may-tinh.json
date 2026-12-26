@@ -3099,6 +3099,33 @@
    "source": "MMLU-VI"
   },
   {
+   "ref": "mmlu:college_computer_science/test/58",
+   "topic": "Thuật toán",
+   "lesson": "Thuật toán",
+   "difficulty": "HARD",
+   "content": "Cho k >= 2. Cho L là tập hợp các chuỗi trong ${0, 1}^*$ sao cho $x \\in L$ nếu và chỉ nếu số lượng số 0 trong x chia hết cho k và số lượng số 1 trong x là lẻ. Số lượng ít nhất các trạng thái trong tự động hữu hạn xác định (DFA) nhận diện L là",
+   "options": [
+    {
+     "content": "k + 2",
+     "isCorrect": false
+    },
+    {
+     "content": "2k",
+     "isCorrect": true
+    },
+    {
+     "content": "k log k",
+     "isCorrect": false
+    },
+    {
+     "content": "k²",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
    "ref": "mmlu:high_school_computer_science/test/56",
    "topic": "Thuật toán",
    "lesson": "Thuật toán",
@@ -3336,6 +3363,33 @@
     {
      "content": "10/5",
      "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
+   "ref": "mmlu:high_school_computer_science/test/69",
+   "topic": "Ngôn ngữ lập trình",
+   "lesson": "Ngôn ngữ lập trình",
+   "difficulty": "MEDIUM",
+   "content": "Phí vận chuyển các gói hàng nhỏ bằng đơn vị khối lượng là các giá trị nguyên. Phí vận chuyển cho một khối lượng w tính bằng pound được tính như sau:\n 0 < w ≤ 2 $4.00\n 2 < w ≤ 5 $8.00\n 5 < w ≤ 20 $15.00\n Công ty không chấp nhận các gói hàng có khối lượng lớn hơn 20 pounds. Câu lệnh nào sau đây tốt nhất để thử nghiệm chương trình tính các khoản phí vận chuyển?",
+   "options": [
+    {
+     "content": "0, 2, 5, 20",
+     "isCorrect": false
+    },
+    {
+     "content": "1, 4, 16",
+     "isCorrect": false
+    },
+    {
+     "content": "−1, 1, 2, 3, 5, 16, 20",
+     "isCorrect": false
+    },
+    {
+     "content": "−1, 0, 1, 2, 3, 5, 16, 20, 22",
+     "isCorrect": true
     }
    ],
    "explanation": "",
@@ -7334,7 +7388,7 @@
     {
      "topic": "Ngôn ngữ lập trình",
      "difficulty": "MEDIUM",
-     "count": 3
+     "count": 4
     },
     {
      "topic": "Ngôn ngữ lập trình",
@@ -7354,7 +7408,7 @@
     {
      "topic": "Độ phức tạp tính toán",
      "difficulty": "MEDIUM",
-     "count": 2
+     "count": 1
     },
     {
      "topic": "Độ phức tạp tính toán",
@@ -7423,7 +7477,7 @@
     {
      "topic": "Ngôn ngữ lập trình",
      "difficulty": "MEDIUM",
-     "count": 3
+     "count": 4
     },
     {
      "topic": "Ngôn ngữ lập trình",
@@ -7443,7 +7497,7 @@
     {
      "topic": "Độ phức tạp tính toán",
      "difficulty": "MEDIUM",
-     "count": 2
+     "count": 1
     },
     {
      "topic": "Độ phức tạp tính toán",
@@ -7510,7 +7564,7 @@
     {
      "topic": "Ngôn ngữ lập trình",
      "difficulty": "MEDIUM",
-     "count": 3
+     "count": 4
     },
     {
      "topic": "Ngôn ngữ lập trình",
@@ -7530,7 +7584,7 @@
     {
      "topic": "Độ phức tạp tính toán",
      "difficulty": "MEDIUM",
-     "count": 2
+     "count": 1
     },
     {
      "topic": "Độ phức tạp tính toán",

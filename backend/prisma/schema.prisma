@@ -25,10 +25,15 @@ enum Role {
 model User {
   id                String             @id @default(uuid()) @db.Uuid
   email             String             @unique
-  passwordHash      String             @map("password_hash")
+  // null: tài khoản chỉ đăng nhập bằng Google
+  passwordHash      String?            @map("password_hash")
+  // `sub` của Google, gắn khi đăng nhập Google lần đầu
+  googleId          String?            @unique @map("google_id")
   fullName          String             @map("full_name")
   role              Role               @default(STUDENT)
   status            UserStatus         @default(ACTIVE)
+  // Lớp học viên đang học (6–12); null = chưa khai, web hỏi sau lần đăng nhập đầu
+  grade             Int?               @db.SmallInt
   lastActiveAt      DateTime?          @map("last_active_at") @db.Timestamptz
   createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz
@@ -49,6 +54,7 @@ model User {
   candidacies       ExamCandidate[]
   aiUsages          AiUsage[]
   courseRequests    CourseRequest[]    @relation("CourseRequestBy")
+  orders            Order[]
 
   @@map("users")
 }
@@ -93,6 +99,8 @@ model Course {
   thumbnailUrl      String?              @map("thumbnail_url")
   published         Boolean              @default(false)
   level             CourseLevel?
+  // Giá VND; 0 là miễn phí
+  price             Int                  @default(0)
   // Có giá trị: giảng viên đã xin xóa, chờ admin duyệt
   deleteRequestedAt DateTime?            @map("delete_requested_at") @db.Timestamptz
   createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz
@@ -108,6 +116,7 @@ model Course {
   exams             Exam[]
   questionSets      QuestionSet[]
   requests          CourseRequest[]
+  orders            Order[]
 
   @@index([instructorId])
   @@index([published])
@@ -431,7 +440,8 @@ model PracticeAnswer {
   isCorrect         Boolean?        @map("is_correct")
   answeredAt        DateTime?       @map("answered_at") @db.Timestamptz
   attempt           PracticeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  question          Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  // Không xóa được câu đã có lượt làm: giữ lịch sử và thống kê của học viên
+  question          Question        @relation(fields: [questionId], references: [id], onDelete: Restrict)
 
   @@id([attemptId, questionId])
   @@index([questionId])
@@ -468,6 +478,8 @@ model Exam {
   closesAt       DateTime        @map("closes_at") @db.Timestamptz
   durationSec    Int             @map("duration_sec")
   shuffleOptions Boolean         @default(true) @map("shuffle_options")
+  // Nguồn đề cố định (đề thật VNHSGE); mảng rỗng thì sinh theo ExamRule như trước.
+  questionIds    String[]         @default([]) @map("question_ids") @db.Uuid
   status         ExamStatus      @default(DRAFT)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
@@ -780,4 +792,32 @@ model SiteSetting {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("site_settings")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+}
+
+/// Đơn mua khóa học qua VNPay. Chỉ IPN có chữ ký hợp lệ mới chuyển sang PAID.
+model Order {
+  id        String      @id @default(uuid()) @db.Uuid
+  // vnp_TxnRef gửi VNPay (7 chữ số ngẫu nhiên, VNPay cấm trùng trong ngày)
+  orderCode Int         @unique @map("order_code")
+  userId    String      @map("user_id") @db.Uuid
+  courseId  String      @map("course_id") @db.Uuid
+  // Chốt lúc tạo đơn, đổi giá khóa sau đó không ảnh hưởng
+  amount    Int
+  status    OrderStatus @default(PENDING)
+  // vnp_TransactionNo VNPay gửi trong IPN
+  reference String?
+  expiresAt DateTime    @map("expires_at") @db.Timestamptz
+  paidAt    DateTime?   @map("paid_at") @db.Timestamptz
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course    Course      @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@index([userId, courseId])
+  @@index([courseId])
+  @@map("orders")
 }

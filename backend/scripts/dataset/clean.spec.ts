@@ -1,4 +1,4 @@
-import { cleanQuestion, splitInline, toPlain } from './clean';
+import { cleanQuestion, formulasOk, splitInline, toMath, toPlain } from './clean';
 
 describe('toPlain: LaTeX đơn giản → ký tự thường', () => {
   it('gạch chân, công thức hóa học, chỉ số trên', () => {
@@ -6,6 +6,7 @@ describe('toPlain: LaTeX đơn giản → ký tự thường', () => {
     expect(toPlain('dung dịch ${NaOH}$')).toBe('dung dịch NaOH');
     expect(toPlain('${H_2SO_4}$ và H_{2}O')).toBe('H₂SO₄ và H₂O');
     expect(toPlain('10^{-3} m')).toBe('10⁻³ m');
+    expect(toPlain('3,02.10^17 và 10^-34')).toBe('3,02.10¹⁷ và 10⁻³⁴');
     expect(toPlain('bộ NST $2 n=4$')).toBe('bộ NST 2 n=4');
     expect(toPlain('$\\mathrm{NaCl}$, cồn $70^{\\circ}$')).toBe('NaCl, cồn 70°');
     expect(toPlain('góc $\\omega$, $\\frac{1}{2}$, $\\frac{a+b}{2}$, $\\sqrt{3}$')).toBe(
@@ -17,7 +18,70 @@ describe('toPlain: LaTeX đơn giản → ký tự thường', () => {
   });
 });
 
+describe('toMath: chuẩn hóa công thức về $...$', () => {
+  it('gộp cú pháp $...$, $$...$$ và \\( \\) về một cặp $', () => {
+    expect(toMath('Cho ${H_2O}$ và $$\\int_0^1 x\\,dx$$', false)).toBe(
+      'Cho $H_2O$ và $\\int_0^1 x\\,dx$',
+    );
+    expect(toMath('Tính \\(\\vec{a}\\)', false)).toBe('Tính $\\vec{a}$');
+  });
+
+  it('môn Toán: mọi đoạn trong $ giữ là công thức', () => {
+    expect(toMath('Hàm số $y=x^{3}$ và $ x=1 $', true)).toBe('Hàm số $y=x^{3}$ và $x=1$');
+  });
+
+  it('LaTeX viết trần giữa câu: chỉ bọc phần công thức', () => {
+    expect(toMath('Cho \\int_{0}^{1}f\\left(x\\right)dx=2, khi đó', true)).toBe(
+      'Cho $\\int_{0}^{1}f\\left(x\\right)dx=2$, khi đó',
+    );
+    expect(toMath('là\nA. \\frac{1}{2}\tB. 2\\sqrt{3}', true)).toBe('là\nA. $\\frac{1}{2}$\tB. $2\\sqrt{3}$');
+    expect(toMath('log{a}+\\frac{1}{2}log{b}.', true)).toBe('$\\log{a}+\\frac{1}{2}\\log{b}$.');
+  });
+
+  it('danh sách thành gạch đầu dòng; tiền đô giữ nguyên', () => {
+    expect(
+      toMath('\\begin{itemize}\n\\item Bước $\\vec{a}$\n\\end{itemize}', false).trim(),
+    ).toBe('- Bước $\\vec{a}$');
+    const money = 'a $50 note and $20 million';
+    expect(toMath(money, false)).toBe(money);
+    expect(formulasOk(money)).toBe(true);
+  });
+
+  it('formulasOk: công thức KaTeX dựng được, ngoài $ không sót lệnh LaTeX', () => {
+    expect(formulasOk('$\\frac{1}{2}$ và chữ')).toBe(true);
+    expect(formulasOk('$\\frac{1}{$')).toBe(false);
+    expect(formulasOk('$\\khongco{1}$')).toBe(false);
+    expect(formulasOk('\\begin{tabular}{c}')).toBe(false);
+    expect(formulasOk('sót $ lẻ')).toBe(false);
+  });
+});
+
 describe('cleanQuestion', () => {
+  it('môn Toán: phương án là công thức, giữ lời giải có công thức', () => {
+    const r = cleanQuestion({
+      ref: 'vnhsge:m',
+      source: 'VNHSGE',
+      subject: 'Mathematics',
+      question: 'Câu 4) Tính $\\int_{0}^{1} x d x$\nA. $\\frac{1}{2}$.\nB. $1$.\nC. $2$.\nD. $3$.',
+      answer: 'A',
+      explanation: 'Ta có $\\frac{x^{2}}{2}$.\nChọn A',
+    });
+    expect(r.ok && r.value).toMatchObject({
+      content: 'Tính $\\int_{0}^{1} x d x$',
+      explanation: 'Ta có $\\frac{x^{2}}{2}$.\nĐáp án: $\\frac{1}{2}$.',
+    });
+    expect(r.ok && r.value.options[0].content).toBe('$\\frac{1}{2}$.');
+  });
+
+  it('nhắc hình vẽ mà không kèm ảnh thì bỏ', () => {
+    expect(
+      cleanQuestion({
+        ref: 'x', source: 'VNHSGE', subject: 'Mathematics', answer: 'A',
+        question: 'Đồ thị như hình vẽ bên\nA. 1\nB. 2\nC. 3\nD. 4',
+      }),
+    ).toMatchObject({ reason: 'Cần ảnh' });
+  });
+
   const vnhsge = {
     ref: 'vnhsge:His_1_4',
     source: 'VNHSGE' as const,
@@ -102,7 +166,7 @@ describe('cleanQuestion', () => {
     expect(m.ok && m.value.options[2].isCorrect).toBe(true);
   });
 
-  it('bỏ câu thiếu đáp án, cần ảnh, cần Atlat/biểu đồ, còn LaTeX, phương án trùng', () => {
+  it('bỏ câu thiếu đáp án, cần ảnh, cần Atlat/biểu đồ, phương án trùng', () => {
     const base = { ...vnhsge };
     expect(cleanQuestion({ ...base, answer: '' })).toMatchObject({ reason: 'Không có đáp án' });
     expect(cleanQuestion({ ...base, imageRef: 'His_1/a.png' })).toMatchObject({ reason: 'Cần ảnh' });
@@ -110,8 +174,8 @@ describe('cleanQuestion', () => {
       cleanQuestion({ ...base, question: 'Căn cứ vào Atlat trang 4\nA. a\nB. b\nC. c\nD. d' }),
     ).toMatchObject({ reason: 'Cần Atlat hoặc biểu đồ' });
     expect(
-      cleanQuestion({ ...base, question: 'Hệ \\begin{cases} x \\end{cases}\nA. a\nB. b\nC. c\nD. d' }),
-    ).toMatchObject({ reason: 'Có LaTeX' });
+      cleanQuestion({ ...base, question: 'Bảng \\begin{tabular} x \\end{tabular}\nA. a\nB. b\nC. c\nD. d' }).ok,
+    ).toBe(true);
     expect(cleanQuestion({ ...base, question: 'Không có phương án' })).toMatchObject({
       reason: 'Không tách được phương án',
     });

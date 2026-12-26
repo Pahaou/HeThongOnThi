@@ -11,7 +11,9 @@ export const DEFAULT_MODEL = 'gemini-3.8-flash';
 export const DEFAULT_FAST_MODEL = 'gemini-3.5-flash-lite';
 
 /** AI không dùng được lúc này (chưa cấu hình, lỗi mạng, hết giờ, từ chối, sai định dạng). */
-export class AiUnavailableError extends Error {}
+export class AiUnavailableError extends Error {
+  usage?: AiUsageInfo;
+}
 
 /** Thông điệp khi Gemini trả 429 (vượt hạn mức) */
 export const AI_OVERLOADED_MESSAGE = 'AI đang quá tải, thử lại sau';
@@ -46,6 +48,10 @@ export interface AiRequest {
   pdfBase64?: string;
   maxTokens: number;
   timeoutMs: number;
+  /** Mức suy nghĩ; bỏ trống: LOW cho tier main, MINIMAL cho tier fast */
+  thinkingLevel?: 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH';
+  /** Người dùng hủy giữa chừng (chỉ streamJson); lỗi hủy được ném nguyên dạng */
+  signal?: AbortSignal;
 }
 
 export interface ChatTurn {
@@ -78,6 +84,16 @@ export interface AiClient {
     req: AiRequest,
     schema: z.ZodType,
   ): Promise<{ json: unknown; usage: AiUsageInfo }>;
+  /**
+   * Như completeJson với schema `{ items: [...] }`, nhưng giao từng phần tử ngay
+   * khi AI viết xong. Phần tử cũng CHƯA kiểm tra schema. Lỗi ném ra có kèm
+   * `usage` nếu đã tốn token.
+   */
+  streamJson(
+    req: AiRequest,
+    schema: z.ZodType,
+    onItem: (item: unknown) => Promise<void>,
+  ): Promise<AiUsageInfo>;
   completeText(req: AiRequest): Promise<{ text: string; usage: AiUsageInfo }>;
   chat(input: ChatInput): Promise<{ usage: AiUsageInfo }>;
 }
@@ -97,7 +113,18 @@ const BLOCKED = new Set([
 // Chờ trước khi thử lại lỗi tạm thời (429/5xx/mạng)
 const RETRY_DELAY_MS = 500;
 
+function thinkingLevelFor(
+  model: string,
+  requested: AiRequest['thinkingLevel'],
+  tier: AiTier,
+) {
+  const level = requested ?? (tier === 'main' ? 'LOW' : 'MINIMAL');
+  // gemini-3.8-flash trả HTTP 400 khi gửi MINIMAL; LOW là mức thấp nhất model này nhận
+  return model === 'gemini-3.8-flash' && level === 'MINIMAL' ? 'LOW' : level;
+}
+
 interface GeminiResponse {
+  error?: { code?: number };
   candidates?: {
     content?: { parts?: { text?: string; thought?: boolean }[] };
     finishReason?: string;
@@ -116,6 +143,137 @@ class GeminiHttpError extends Error {
   constructor(readonly status: number) {
     super(`HTTP ${status}`);
   }
+}
+
+/** Tách từng phần tử của mảng JSON đầu tiên trong chuỗi đến dần từng đoạn. */
+class JsonArrayItemParser {
+  private source = '';
+  private cursor = 0;
+  private start = -1;
+  private arrayStart = -1;
+  private depth = 0;
+  private inString = false;
+  private escaped = false;
+  private primitive = false;
+  private closed = false;
+
+  constructor(private readonly onItem: (item: unknown) => Promise<void>) {}
+
+  async push(delta: string) {
+    this.source += delta;
+    if (this.arrayStart < 0) {
+      const index = this.source.indexOf('[', this.cursor);
+      if (index < 0) {
+        this.cursor = Math.max(0, this.source.length - 1);
+        return;
+      }
+      this.arrayStart = index;
+      this.cursor = index + 1;
+    }
+    for (; this.cursor < this.source.length && !this.closed; this.cursor++) {
+      const char = this.source[this.cursor];
+      if (this.start < 0) {
+        if (/\s|,/.test(char)) continue;
+        if (char === ']') {
+          this.closed = true;
+          continue;
+        }
+        this.start = this.cursor;
+        this.primitive = char !== '{';
+        if (this.primitive) continue;
+        this.depth = 1;
+        continue;
+      }
+
+      if (this.primitive) {
+        if (char !== ',' && char !== ']') continue;
+        await this.emit(this.source.slice(this.start, this.cursor).trim());
+        this.start = -1;
+        this.primitive = false;
+        if (char === ']') this.closed = true;
+        continue;
+      }
+
+      if (this.inString) {
+        if (this.escaped) this.escaped = false;
+        else if (char === '\\') this.escaped = true;
+        else if (char === '"') this.inString = false;
+        continue;
+      }
+      if (char === '"') this.inString = true;
+      else if (char === '{') this.depth++;
+      else if (char === '}') {
+        this.depth--;
+        if (this.depth === 0) {
+          await this.emit(this.source.slice(this.start, this.cursor + 1));
+          this.start = -1;
+        }
+      }
+    }
+  }
+
+  finish() {
+    if (!this.closed || this.start >= 0) {
+      throw new AiInvalidOutputError('AI trả về danh sách chưa hoàn chỉnh');
+    }
+  }
+
+  private async emit(raw: string) {
+    try {
+      await this.onItem(JSON.parse(raw) as unknown);
+    } catch (e) {
+      if (e instanceof AiUnavailableError) throw e;
+      if (e instanceof SyntaxError) {
+        throw new AiInvalidOutputError(
+          'AI trả về câu hỏi không phải JSON hợp lệ',
+        );
+      }
+      throw e;
+    }
+  }
+}
+
+/**
+ * Đọc stream SSE của Gemini. Quá tải giữa chừng thì Gemini chèn lỗi vào thân phản
+ * hồi (HTTP vẫn 200), thường là JSON trần không có `data:`; coi như lỗi HTTP cùng mã.
+ */
+async function readSse(
+  body: ReadableStream<Uint8Array>,
+  onData: (data: GeminiResponse) => void | Promise<void>,
+) {
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let dataLines: string[] = [];
+  let other = '';
+  const flushEvent = async () => {
+    if (dataLines.length === 0) return;
+    const payload = dataLines.join('\n');
+    dataLines = [];
+    if (payload === '[DONE]') return;
+    const data = JSON.parse(payload) as GeminiResponse;
+    if (data.error) throw new GeminiHttpError(data.error.code ?? 503);
+    await onData(data);
+  };
+  for await (const chunk of body) {
+    buffer += decoder.decode(chunk, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const raw of lines) {
+      const line = raw.replace(/\r$/, '');
+      if (!line) await flushEvent();
+      else if (line.startsWith('data:'))
+        dataLines.push(line.slice(5).trimStart());
+      else other += line;
+    }
+  }
+  buffer += decoder.decode();
+  if (buffer.startsWith('data:')) dataLines.push(buffer.slice(5).trimStart());
+  else other += buffer;
+  await flushEvent();
+  if (other.includes('"error"'))
+    throw new GeminiHttpError(
+      Number(/"code":\s*(\d+)/.exec(other)?.[1] ?? 503),
+    );
 }
 
 /** Gemini API qua REST (fetch sẵn có của Node), bật bằng GEMINI_API_KEY. */
@@ -148,7 +306,96 @@ export class GeminiAiClient implements AiClient {
     try {
       return { json: JSON.parse(text) as unknown, usage };
     } catch {
-      throw new AiInvalidOutputError('AI không trả về JSON hợp lệ');
+      const error = new AiInvalidOutputError('AI không trả về JSON hợp lệ');
+      error.usage = usage;
+      throw error;
+    }
+  }
+
+  async streamJson(
+    req: AiRequest,
+    schema: z.ZodType,
+    onItem: (item: unknown) => Promise<void>,
+  ): Promise<AiUsageInfo> {
+    const jsonSchema: Record<string, unknown> = { ...z.toJSONSchema(schema) };
+    delete jsonSchema.$schema;
+    const model = req.tier === 'main' ? this.model : this.fastModel;
+    const parts: object[] = [];
+    if (req.pdfBase64)
+      parts.push({
+        inlineData: { mimeType: 'application/pdf', data: req.pdfBase64 },
+      });
+    parts.push({ text: req.prompt });
+    let usage: AiUsageInfo = { inputTokens: 0, outputTokens: 0, model };
+    let delivered = 0;
+    try {
+      await this.call(async () => {
+        for (let attempt = 0; ; attempt++) {
+          const res = await this.post(
+            `${model}:streamGenerateContent?alt=sse`,
+            {
+              systemInstruction: { parts: [{ text: req.system }] },
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                maxOutputTokens: req.maxTokens,
+                thinkingConfig: {
+                  thinkingLevel: thinkingLevelFor(
+                    model,
+                    req.thinkingLevel,
+                    req.tier,
+                  ),
+                },
+                responseMimeType: 'application/json',
+                responseJsonSchema: jsonSchema,
+              },
+            },
+            AbortSignal.any([
+              AbortSignal.timeout(req.timeoutMs),
+              ...(req.signal ? [req.signal] : []),
+            ]),
+          );
+          if (!res.body) throw new AiUnavailableError('AI không trả lời');
+          // Hỏi lại thì AI viết lại từ đầu, thường cùng thứ tự ý: bỏ qua số câu đã giao
+          let skip = delivered;
+          const parser = new JsonArrayItemParser(async (item) => {
+            if (skip-- > 0) return;
+            delivered++;
+            await onItem(item);
+          });
+          const before = usage;
+          try {
+            await readSse(res.body, async (data) => {
+              const candidate = data.candidates?.[0];
+              if (
+                data.promptFeedback?.blockReason ||
+                BLOCKED.has(candidate?.finishReason ?? '')
+              ) {
+                throw new AiUnavailableError('AI từ chối trả lời câu này');
+              }
+              // Ghi token trước khi đọc chữ để lỗi ở bước sau vẫn biết đã tốn bao nhiêu
+              if (data.usageMetadata) {
+                const now = usageOf(data, model);
+                usage = {
+                  model,
+                  inputTokens: before.inputTokens + now.inputTokens,
+                  outputTokens: before.outputTokens + now.outputTokens,
+                };
+              }
+              await parser.push(partsText(data));
+            });
+            parser.finish();
+            return;
+          } catch (e) {
+            // Lỗi do Gemini báo giữa stream: hỏi lại một lần, như lỗi báo ngay từ đầu
+            if (attempt > 0 || !(e instanceof GeminiHttpError)) throw e;
+            await sleep(RETRY_DELAY_MS);
+          }
+        }
+      }, req.signal);
+      return usage;
+    } catch (e) {
+      if (e instanceof Error) Object.assign(e, { usage });
+      throw e;
     }
   }
 
@@ -163,10 +410,7 @@ export class GeminiAiClient implements AiClient {
       model: this.model,
     };
     let wrote = false;
-    const handle = (line: string) => {
-      // SSE: chỉ dòng `data:` mang dữ liệu; dòng trống, `event:`, chú thích thì bỏ qua
-      if (!line.startsWith('data:')) return;
-      const data = JSON.parse(line.slice(5)) as GeminiResponse;
+    const handle = (data: GeminiResponse) => {
       const candidate = data.candidates?.[0];
       if (
         data.promptFeedback?.blockReason ||
@@ -182,35 +426,35 @@ export class GeminiAiClient implements AiClient {
       // Sự kiện sau mang số token cộng dồn: lấy sự kiện cuối
       if (data.usageMetadata) Object.assign(usage, usageOf(data, this.model));
     };
-    await this.call(async () => {
-      const res = await this.post(
-        `${this.model}:streamGenerateContent?alt=sse`,
-        {
-          systemInstruction: { parts: [{ text: input.system }] },
-          contents: input.messages.map((m) => ({
-            role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.content }],
-          })),
-          generationConfig: {
-            maxOutputTokens: 16000,
-            thinkingConfig: { thinkingLevel: 'LOW' },
+    try {
+      await this.call(async () => {
+        const res = await this.post(
+          `${this.model}:streamGenerateContent?alt=sse`,
+          {
+            systemInstruction: { parts: [{ text: input.system }] },
+            contents: input.messages.map((m) => ({
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: m.content }],
+            })),
+            generationConfig: {
+              maxOutputTokens: 16000,
+              thinkingConfig: { thinkingLevel: 'LOW' },
+            },
           },
-        },
-        AbortSignal.any([input.signal, AbortSignal.timeout(CHAT_TIMEOUT_MS)]),
-      );
-      if (!res.body) throw new AiUnavailableError('AI không trả lời');
-      // Một dòng có thể bị chia ở hai lần đọc: giữ phần dở lại cho lần sau
-      let buffer = '';
-      const decoder = new TextDecoder();
-      for await (const chunk of res.body) {
-        buffer += decoder.decode(chunk, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-        lines.forEach((line) => handle(line.trim()));
-      }
-      handle((buffer + decoder.decode()).trim());
-    }, input.signal);
-    if (!wrote) throw new AiUnavailableError('AI không trả lời');
+          AbortSignal.any([input.signal, AbortSignal.timeout(CHAT_TIMEOUT_MS)]),
+        );
+        if (!res.body) throw new AiUnavailableError('AI không trả lời');
+        await readSse(res.body, handle);
+      }, input.signal);
+    } catch (error) {
+      if (error instanceof Error) Object.assign(error, { usage });
+      throw error;
+    }
+    if (!wrote) {
+      const error = new AiUnavailableError('AI không trả lời');
+      error.usage = usage;
+      throw error;
+    }
     return { usage };
   }
 
@@ -235,7 +479,11 @@ export class GeminiAiClient implements AiClient {
           generationConfig: {
             maxOutputTokens: req.maxTokens,
             thinkingConfig: {
-              thinkingLevel: req.tier === 'main' ? 'LOW' : 'MINIMAL',
+              thinkingLevel: thinkingLevelFor(
+                model,
+                req.thinkingLevel,
+                req.tier,
+              ),
             },
             ...format,
           },
@@ -243,7 +491,13 @@ export class GeminiAiClient implements AiClient {
         AbortSignal.timeout(req.timeoutMs),
       );
       const data = (await res.json()) as GeminiResponse;
-      return { text: textOf(data), usage: usageOf(data, model) };
+      const usage = usageOf(data, model);
+      try {
+        return { text: textOf(data), usage };
+      } catch (error) {
+        if (error instanceof AiUnavailableError) error.usage = usage;
+        throw error;
+      }
     });
   }
 

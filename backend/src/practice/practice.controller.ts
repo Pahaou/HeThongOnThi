@@ -13,7 +13,9 @@ import {
   Patch,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
+import { OfficialExamLockGuard } from '../ai/exam-lock.guard';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -46,6 +48,7 @@ export class PracticeController {
     return this.stats.overview(user, courseId);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Get('courses/:courseId/wrong-questions')
   wrongQuestions(
     @CurrentUser() user: JwtPayload,
@@ -55,6 +58,7 @@ export class PracticeController {
     return this.stats.wrongQuestions(user, courseId, all);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Post('practice/wrong')
   startWrong(
     @CurrentUser() user: JwtPayload,
@@ -73,6 +77,7 @@ export class PracticeController {
     return this.practice.history(user, courseId);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Post('practice/topic')
   startTopic(
     @CurrentUser() user: JwtPayload,
@@ -81,16 +86,19 @@ export class PracticeController {
     return this.practice.startTopic(user, dto);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Post('practice/mock')
   startMock(@CurrentUser() user: JwtPayload, @Body() dto: StartMockDto) {
     return this.practice.startMock(user, dto);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Get('practice/:id')
   view(@CurrentUser() user: JwtPayload, @Id() id: string) {
     return this.practice.view(user, id);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Put('practice/:id/answers/:questionId')
   answer(
     @CurrentUser() user: JwtPayload,
@@ -101,6 +109,7 @@ export class PracticeController {
     return this.practice.answer(user, id, questionId, dto.selectedOptionIds);
   }
 
+  @UseGuards(OfficialExamLockGuard)
   @Post('practice/:id/submit')
   @HttpCode(HttpStatus.OK)
   submit(@CurrentUser() user: JwtPayload, @Id() id: string) {

@@ -111,6 +111,7 @@ export class MockService {
       await this.fail(
         user,
         new AiInvalidOutputError(`AI cấu hình đề không hợp lệ (${why})`),
+        usage,
       );
     }
 
@@ -173,12 +174,16 @@ export class MockService {
     });
   }
 
-  private async fail(user: JwtPayload, e: unknown): Promise<never> {
+  private async fail(
+    user: JwtPayload,
+    e: unknown,
+    usage?: AiUsageInfo,
+  ): Promise<never> {
     await this.usage.log(
       user.sub,
       AiFeature.MOCK_CONFIG,
       AiCallStatus.FAILED,
-      undefined,
+      usage,
       e,
     );
     if (e instanceof AiUnavailableError) {

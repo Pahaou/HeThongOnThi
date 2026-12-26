@@ -2,6 +2,7 @@ import { TitleIcon } from '../components/TitleIcon'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
+import { MarkdownContent } from '../components/MarkdownContent'
 import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import { formatDateTime, type Attempt, type WrongList } from '../lib/practice'
@@ -99,18 +100,18 @@ export function WrongNotebookPage() {
             {resolved && <span className="badge ok"><Check size={14} /> Đã làm đúng lại</span>}
             <span className="muted small">Lần sai gần nhất: {formatDateTime(lastWrongAt)}</span>
           </div>
-          <p className="question-content pre-line">{q.content}</p>
+          <MarkdownContent className="question-content pre-line">{q.content}</MarkdownContent>
           <ul className="answer-list">
             {q.options.map((o, i) => (
               <li key={o.id} className={o.isCorrect ? 'correct' : undefined}>
-                <span className="option-letter">{LETTERS[i]}</span> {o.content}
+                <span className="option-letter">{LETTERS[i]}</span> <MarkdownContent>{o.content}</MarkdownContent>
                 {o.isCorrect && <span className="sr-only"> (đáp án đúng)</span>}
               </li>
             ))}
           </ul>
           {q.explanation && (
             <p className="explanation pre-line">
-              <strong>Giải thích:</strong> {q.explanation}
+              <strong>Giải thích:</strong> <MarkdownContent>{q.explanation}</MarkdownContent>
             </p>
           )}
           <AiExplainButton questionId={q.id} />

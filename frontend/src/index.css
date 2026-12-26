@@ -107,6 +107,10 @@ a {
   align-items: center;
   justify-content: space-between;
   padding: 12px clamp(16px, 4vw, 48px);
+  /* Tai thỏ/thanh trạng thái khi chạy PWA standalone hoặc app (viewport-fit=cover); trên web = 0 */
+  padding-top: calc(12px + env(safe-area-inset-top));
+  padding-left: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left));
+  padding-right: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right));
   background: var(--surface);
   border-bottom: 2px solid var(--border);
 }
@@ -118,7 +122,8 @@ a {
 }
 
 /* Link cố định đứng sau logo; nhóm tài khoản ở mép phải (xem Header trong App.tsx) */
-@media (min-width: 761px) {
+/* Nav đầy đủ cần ~900px: dưới mốc này (máy tính bảng 768px) dùng menu gọn */
+@media (min-width: 961px) {
   .topbar nav {
     flex: 1;
     gap: 6px;
@@ -592,7 +597,7 @@ button.icon {
   border-color: var(--error);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .account-menu {
     padding: 12px 4px;
     border-top: 1px solid var(--border);
@@ -798,7 +803,7 @@ button.icon {
 .learn-side {
   position: sticky;
   top: 16px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 20px;
 }
@@ -1182,11 +1187,49 @@ button.icon {
   font-weight: 700;
 }
 
-/* Ngân hàng câu hỏi: ô chữ cái nằm cùng dòng với nội dung phương án */
-.bank-answers > li > .option-letter {
-  display: inline-grid;
-  vertical-align: middle;
-  margin-right: 10px;
+/* Danh sách chỉ xem: ô chữ cái nằm cùng dòng với nội dung phương án (Markdown là khối riêng) */
+.answer-list:not(.pick) > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-list p {
+  margin: 0;
+}
+
+.answer-list .option-letter + div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Chỗ giữ sẵn cho câu AI đang soạn */
+.question-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.question-skeleton span {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+
+.question-skeleton span:first-child {
+  width: 60%;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .question-skeleton {
+    animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.45;
+  }
 }
 
 .question-form {
@@ -1279,6 +1322,7 @@ label.choice {
   align-items: center;
   justify-content: space-between;
   padding: 12px 20px;
+  padding-top: calc(12px + env(safe-area-inset-top));
 }
 
 .clock {
@@ -1616,7 +1660,7 @@ label.choice {
   line-height: 1;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .topbar {
     flex-wrap: wrap;
   }
@@ -1815,7 +1859,6 @@ label.choice {
 .auth-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
   min-height: 100dvh;
   font-family: var(--font-system);
   font-size: 14px;
@@ -1965,8 +2008,7 @@ label.choice {
   color: #f56c6c;
 }
 
-.login-submit,
-.login-google {
+.login-submit {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2005,6 +2047,8 @@ label.choice {
 
 .login-links {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   justify-content: space-between;
   font-size: 14px;
 }
@@ -2041,9 +2085,9 @@ label.choice {
 }
 
 .login-google {
-  border: 1px solid var(--panel-border);
-  background: var(--panel-field-bg);
-  color: var(--panel-text);
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
 }
 
 @media (max-width: 1023px) {
@@ -2074,7 +2118,7 @@ label.choice {
 .ai-fab {
   position: fixed;
   right: clamp(16px, 3vw, 28px);
-  bottom: clamp(16px, 3vw, 28px);
+  bottom: calc(clamp(16px, 3vw, 28px) + env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
   align-items: center;
@@ -2095,7 +2139,7 @@ label.choice {
 .ai-chat {
   position: fixed;
   right: clamp(16px, 3vw, 28px);
-  bottom: calc(clamp(16px, 3vw, 28px) + 60px);
+  bottom: calc(clamp(16px, 3vw, 28px) + 60px + env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -2167,6 +2211,18 @@ label.choice {
   background: color-mix(in srgb, var(--ai) 8%, var(--surface));
   color: var(--text);
   border: 1px solid color-mix(in srgb, var(--ai) 30%, var(--border));
+}
+
+.ai-chat-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.ai-chat-quick .ai-chat-suggestion {
+  padding: 6px 10px;
+  font-size: 13px;
 }
 
 .ai-msg {
@@ -3091,7 +3147,7 @@ body {
     radial-gradient(rgb(22 33 62 / 7%) 1px, transparent 1px) 0 0 / 22px 22px,
     var(--bg);
   background-attachment: fixed;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Tiêu đề trang: to, đậm, gạch chân 4 màu */
@@ -3756,8 +3812,7 @@ select:hover {
 }
 
 /* Nút chính: xanh lá có gờ như trong app */
-.login-submit,
-.login-google {
+.login-submit {
   height: 52px;
   border-radius: 16px;
   font-family: var(--font-display);
@@ -3775,12 +3830,6 @@ select:hover {
     background: #0369a1;
     filter: brightness(1.08);
   }
-}
-.login-google {
-  border: 2px solid var(--panel-border);
-  border-bottom-width: 5px;
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .login-links {
@@ -4816,7 +4865,7 @@ button.ai,
 #root {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 #root > main {
   flex: 1 0 auto;
@@ -4942,6 +4991,7 @@ button.ai,
 .site-footer {
   margin-top: 48px;
   padding: 40px clamp(16px, 4vw, 48px) 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
   border-top: 2px solid var(--border);
   background: var(--surface);
 }
@@ -5000,4 +5050,66 @@ button.ai,
   .site-footer-brand {
     grid-column: 1 / -1;
   }
+}
+
+/* Menu tài khoản: link tới trang Thông tin cá nhân */
+.account-link {
+  padding: 6px 0;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.account-link:hover {
+  color: var(--primary);
+}
+
+/* Hộp hỏi lớp sau lần đăng nhập đầu (GradePrompt.tsx) */
+.grade-prompt h2 {
+  margin: 0 0 6px;
+}
+.grade-prompt p.muted {
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+.grade-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.grade-group legend {
+  width: 100%;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.grade-group button {
+  min-width: 0;
+  padding-inline: 14px;
+}
+
+/* Trang Thông tin cá nhân (ProfilePage.tsx) */
+.profile-page {
+  max-width: 720px;
+}
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.profile-head > div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.profile-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
 }

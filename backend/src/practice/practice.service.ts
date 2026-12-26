@@ -2,8 +2,11 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 import { JwtPayload } from '../auth/auth.types';
 import { canManageCourse } from '../courses/course-access';
 import {
@@ -32,6 +35,12 @@ import { StatsService } from './stats.service';
 
 // Cho phép trễ vài giây so với hạn nộp để bù độ trễ mạng
 const DEADLINE_GRACE_MS = 5_000;
+
+export const AI_EXPLANATION_QUEUE = 'ai-explanations';
+export interface PrewarmJob {
+  userId: string;
+  questionIds: string[];
+}
 
 const DIFFICULTY_TEXT: Record<Difficulty, string> = {
   EASY: 'dễ',
@@ -66,9 +75,13 @@ type AttemptWithAnswers = Prisma.PracticeAttemptGetPayload<{
 
 @Injectable()
 export class PracticeService {
+  private readonly logger = new Logger(PracticeService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
+    @InjectQueue(AI_EXPLANATION_QUEUE)
+    private readonly explanationQueue: Queue<PrewarmJob>,
   ) {}
 
   /** Những gì học viên chọn được để ôn: chủ đề (số câu theo độ khó) và đề thi thử đã công bố. */
@@ -487,12 +500,12 @@ export class PracticeService {
     attempt: AttemptWithAnswers,
   ): Promise<AttemptWithAnswers> {
     if (attempt.submittedAt) return attempt;
-    await this.prisma.$transaction(async (tx) => {
+    const won = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.practiceAttempt.updateMany({
         where: { id: attempt.id, submittedAt: null },
         data: { submittedAt: new Date() },
       });
-      if (count === 0) return;
+      if (count === 0) return false;
 
       let correct = 0;
       for (const a of attempt.answers) {
@@ -520,8 +533,29 @@ export class PracticeService {
           score: score10(correct, attempt.totalCount),
         },
       });
+      return true;
     });
-    return this.loadOwnById(attempt.id);
+    const graded = await this.loadOwnById(attempt.id);
+    if (won) this.prewarmExplanations(graded);
+    return graded;
+  }
+
+  /** Xếp hàng sinh sẵn giải thích AI cho câu sai. Không chờ: Redis lỗi thì vẫn nộp bài được. */
+  private prewarmExplanations(attempt: AttemptWithAnswers) {
+    const questionIds = attempt.answers
+      .filter((a) => a.isCorrect === false)
+      .map((a) => a.questionId);
+    if (questionIds.length === 0) return;
+    this.explanationQueue
+      .add(
+        'prewarm',
+        { userId: attempt.userId, questionIds },
+        // jobId theo lượt làm: một bài không bao giờ xếp hai lần
+        { jobId: attempt.id, removeOnComplete: 1000, removeOnFail: 100 },
+      )
+      .catch((e: Error) =>
+        this.logger.warn(`Không xếp hàng sinh sẵn giải thích: ${e.message}`),
+      );
   }
 
   private isExpired(attempt: {

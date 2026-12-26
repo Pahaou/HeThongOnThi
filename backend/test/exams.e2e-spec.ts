@@ -314,6 +314,25 @@ describe('Official exams (e2e)', () => {
     expect(resumed.deadlineAt).toBe(first.deadlineAt);
   });
 
+  it('đề cố định có câu không còn trong kho: vào thi trả 409 rõ ràng, không phải 500, và không tạo lượt thi', async () => {
+    const examId = await openExam([s1]);
+    const [q] = await prisma.question.findMany({
+      where: { courseId, topicId },
+      take: 1,
+    });
+    await prisma.exam.update({
+      where: { id: examId },
+      data: { questionIds: [q.id, randomUUID()] },
+    });
+    const res = await start(examId).expect(409);
+    expect((res.body as { message: string }).message).toContain(
+      'không còn trong kho',
+    );
+    expect(
+      await prisma.examAttempt.count({ where: { candidate: { examId } } }),
+    ).toBe(0);
+  });
+
   it('lưu, nộp idempotent, điểm chỉ hiện khi kỳ thi đóng', async () => {
     const examId = await openExam();
     const view = (await start(examId).expect(200)).body as ExamView;

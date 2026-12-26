@@ -9,10 +9,13 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { respondSse } from '../common/sse';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import {
@@ -41,8 +44,33 @@ export class PersonalController {
   ) {}
 
   @Post('personal-sets')
-  create(@CurrentUser() user: JwtPayload, @Body() dto: CreatePersonalSetDto) {
-    return this.personal.create(user, dto);
+  async create(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreatePersonalSetDto,
+  ) {
+    const { duplicates, ...r } = await this.personal.create(user, dto);
+    return { ...r, skipped: r.skipped + duplicates };
+  }
+
+  /** Như trên nhưng gửi từng câu ngay khi xong (SSE: question, done, error) */
+  @Post('personal-sets/stream')
+  createStream(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreatePersonalSetDto,
+    @Res() res: Response,
+  ) {
+    return respondSse(res, (send, signal) =>
+      this.personal.create(user, dto, {
+        onQuestion: ({ id, content, options }) =>
+          send('question', {
+            id,
+            content,
+            // Không gửi đáp án đúng để học viên còn tự ôn
+            options: options.map((o) => ({ content: o.content })),
+          }),
+        signal,
+      }),
+    );
   }
 
   @Get('personal-sets')

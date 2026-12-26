@@ -119,3 +119,44 @@ _Từ [ADR-007](decisions/ADR-007-chuyen-sang-gemini.md), các tính năng AI kh
   - Hai lần thành công: **đúng loại lỗi 9/10 cả hai lần** (Ollama: 3, 3, 4). Câu bị sót là câu thứ hai của cặp trùng ý (HTTPS cổng 443); câu còn lại của cặp được gắn DUPLICATE nhưng ghi chú nói trùng với câu 1 thay vì câu 10.
   - Bộ 5 câu đúng: 3/3 lần thành công (21,0 / 22,4 / 41,8 giây), **không cảnh báo nhầm câu nào** (Ollama: 2, 2, 5 trên 5).
 - Kết luận: chất lượng sinh câu và rà soát của Gemini cao hơn rõ so với `qwen2.5:3b`, đủ để rà soát giúp lọc câu thật. Đổi lại, gói miễn phí không ổn định: thời gian dao động gấp 2–3 lần và có lần hết giờ hoặc vượt hạn mức, nên các thông báo dự phòng của app là cần thiết. Trước buổi demo nên gọi thử từng tính năng. Hạn mức ngày đặt lại lúc 08:00 UTC (15:00 giờ Việt Nam); nếu trong ngày đã gọi nhiều (ví dụ dựng bộ dữ liệu) thì hạn mức có thể hết trước giờ demo.
+
+### Trước và sau khi stream, rút ngữ cảnh, sinh sẵn giải thích (16/12/2026)
+
+Đo bằng `backend/scripts/ai-bench.ts`, gọi qua API thật của app như các lần trước. Script đo ngày 06/12 không được lưu trong repo nên script này viết lại theo đúng kịch bản cũ: bù 5 câu, bộ cá nhân 5 câu từ bài "Kiến trúc máy tính", 3 lần × 10 câu từ `http.md`; thêm bước nộp bài ôn 3 câu sai rồi bấm "Giải thích". Kết quả thô ở `docs/do-ai/2026-12-16-stream-truoc-sau-gemini.json`.
+
+Hôm đo Gemini chậm và hay quá tải hơn hẳn ngày 06/12, nên **bản cũ (commit `30e1243`) được đo lại trong cùng buổi** để so cho công bằng.
+
+**Với `gemini-3.8-flash`** (model đang dùng để sinh câu) chỉ đủ số cho một lượt bù câu, vì gói miễn phí giới hạn 20 lượt/ngày cho model này và hết giữa buổi:
+
+| Sinh 5 câu bù ô thiếu | 06/12 | Bản cũ, 16/12 | Bản mới, 16/12 |
+|---|---|---|---|
+| Token vào | 5.481 | 5.484 | **1.787** (giảm 67%) |
+| Token ra | 1.388 | 1.236 | 1.156 |
+| Tổng thời gian | 12,8 và 31,7 giây | 89,7 giây | 117,5 giây |
+
+Bốn lượt còn lại đều lỗi ở cả hai bản (bản cũ: 3 lần hết giờ 120 giây, 1 lần 503; bản mới: 1 lần 503, 3 lần 429 vì hết hạn mức). **Chưa có số stream với `gemini-3.8-flash`**; cần chạy lại script sau khi hạn mức đặt lại (15:00 giờ Việt Nam).
+
+**Với `gemini-3.5-flash-lite`** (đặt `GEMINI_MODEL=gemini-3.5-flash-lite` cho cả hai bản): bản cũ 2 vòng, bản mới 6 vòng (hai vòng cuối là bản hoàn chỉnh, có route stream riêng). Số trong bảng là trung vị (nhỏ nhất – lớn nhất) của các lượt thành công.
+
+| Tác vụ | Chỉ số | Trước | Sau |
+|---|---|---|---|
+| 10 câu từ `http.md` | Thấy câu đầu tiên | 7,8 giây (5,4–12,2) | **2,6 giây** (1,0–6,9) |
+| | Xong cả bộ | 7,8 giây (5,4–12,2) | 10,7 giây (7,4–17,5) |
+| | Token vào / ra mỗi lượt không bị ngắt | 772 / 1.353–1.440 | 772 / 2.053–2.266 |
+| | Lượt trọn vẹn | 4/6 | 11/18 |
+| Bộ cá nhân 5 câu | Thấy câu đầu tiên | 8,1 giây (1 lượt) | **5,8 giây** (2,2–9,1) |
+| | Xong cả bộ | 8,1 giây (1 lượt) | 8,8 giây (4,3–16,9) |
+| | Lượt trọn vẹn | 1/2 | 5/6 |
+| | Token vào / ra mỗi lượt không bị ngắt | 905 / 1.278 | 905 / 1.210–1.286 |
+| Bù 5 câu (không stream) | Xong cả bộ | 9,3 giây (9,1–9,5) | 10,7 giây (8,2–10,9) |
+| | Lượt trọn vẹn | 2/2 | 3/6 |
+| | Token vào | 5.484 | **1.787** |
+| Bấm "Giải thích" sau khi nộp bài | Thời gian chờ | 6,2 giây (3,2–8,2) | **0,01 giây** (7–15 ms) khi đã sinh sẵn |
+
+- Stream giúp **thấy câu đầu sớm hơn**, không làm cả bộ xong nhanh hơn. Với 10 câu, tổng thời gian còn tăng: ở mức `MINIMAL` model viết dài hơn mức `LOW` (khoảng 2.100 so với 1.400 token ra), và lượt bị ngắt phải hỏi lại tốn thêm một lần sinh.
+- **`MINIMAL` không áp dụng được cho `gemini-3.8-flash`**: API trả HTTP 400 "Thinking level MINIMAL is not supported for this model". Client gửi `LOW`, mức thấp nhất model này nhận và cũng là mức đã dùng trước đó, nên với model hiện tại thay đổi này chưa có tác dụng. Đổi sang model nhận `MINIMAL` thì tự có hiệu lực.
+- Ngữ cảnh bài học giới hạn 5.000 ký tự, tương đương khoảng 1.370 token (đo bằng `countTokens`: 3,6–3,7 ký tự/token với tiếng Việt). Bài ngắn hơn giới hạn thì token không đổi, như bộ cá nhân ở trên.
+- **Lỗi tìm ra nhờ lần đo này:** khi quá tải, Gemini chèn lỗi 503 vào giữa stream (HTTP vẫn 200). Lúc đầu client bỏ qua dòng đó, nên 5/10 lượt báo nhầm "danh sách chưa hoàn chỉnh". Nay client nhận ra, hỏi lại một lần, giữ các câu đã giao và cộng token của cả hai lượt. Khung chat cũng được sửa cùng lỗi. Bảng trên chỉ tính các vòng sau khi sửa.
+- Lượt bị Gemini ngắt hai lần vẫn báo lỗi, nhưng các câu đã hiện được giữ lại (bản cũ mất cả bộ). Token của lượt lỗi được ghi vào `ai_usages` và tính vào ngân sách; bản cũ ghi 0.
+- Người dùng bấm Hủy hoặc đóng trang thì lời gọi Gemini bị ngắt. Thử thật trên trình duyệt: hủy sau 1 và 2 câu thì các câu đó được giữ lại, `ai_usages` ghi "Người dùng đã hủy" kèm token đã tốn (268 và 443 token ra thay vì khoảng 1.200).
+- Sinh sẵn giải thích cho 3 câu sai xong sau 9,8–17,2 giây ở 5/6 vòng. Vòng còn lại vượt hạn mức phút nên chưa xong trong 60 giây; học viên bấm "Giải thích" lúc đó vẫn được AI trả lời trực tiếp (4,4–7,2 giây).

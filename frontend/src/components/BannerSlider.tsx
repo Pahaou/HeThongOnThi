@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { API_BASE } from '../lib/api'
 import { useSite, type Banner } from '../site/site-context'
 
 const INTERVAL_MS = 5000
@@ -66,7 +67,7 @@ export function BannerSlider() {
 }
 
 function BannerImage({ banner, label, tabbable }: { banner: Banner; label: string; tabbable: boolean }) {
-  const img = <img src={banner.imageUrl} alt={label} />
+  const img = <img src={API_BASE + banner.imageUrl} alt={label} />
   if (!banner.link) return img
   const tab = tabbable ? undefined : -1
   // Link nội bộ đi bằng router, link ngoài mở tab mới

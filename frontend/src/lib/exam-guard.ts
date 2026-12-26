@@ -1,3 +1,7 @@
+import { App } from '@capacitor/app'
+import { KeepAwake } from '@capacitor-community/keep-awake'
+import { PrivacyScreen } from '@capacitor-community/privacy-screen'
+import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from './api'
 
@@ -36,6 +40,11 @@ const WARN_TEXT: Partial<Record<GuardEventType, string>> = {
 
 const FLUSH_MS = 5000
 
+/** App native: không có toàn màn hình/tab, theo dõi app bị đưa xuống nền thay cho visibilitychange/blur */
+const NATIVE = Capacitor.isNativePlatform()
+/** Rời app ngắn hơn ngưỡng này (vd. từ chối cuộc gọi đến) chỉ ghi tham khảo, không tính vi phạm */
+const BACKGROUND_GRACE_MS = 5000
+
 /** randomUUID chỉ có trên HTTPS/localhost; demo qua http://IP-LAN thì tự tạo UUID v4 */
 function eventId(): string {
   if (window.isSecureContext) return crypto.randomUUID()
@@ -56,7 +65,8 @@ export function useExamGuard(
   const storageKey = `exam-events:${examId}`
   const [warning, setWarning] = useState<string | null>(null)
   const [violations, setViolations] = useState(0)
-  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement)
+  // App native không vào toàn màn hình kiểu trình duyệt: coi như đã đủ điều kiện để ẩn lời nhắc
+  const [fullscreen, setFullscreen] = useState(() => NATIVE || !!document.fullscreenElement)
   const queue = useRef<GuardEvent[]>([])
   const sending = useRef(false)
   // Hộp thoại của chính trang (vd. xác nhận nộp bài) làm mất focus: không tính là vi phạm
@@ -113,8 +123,8 @@ export function useExamGuard(
   }, [examId, sessionId, persist])
 
   const record = useCallback(
-    (type: GuardEventType, detail?: string) => {
-      queue.current.push({ id: eventId(), type, clientAt: new Date(nowRef.current()).toISOString(), detail })
+    (type: GuardEventType, detail?: string, at = nowRef.current()) => {
+      queue.current.push({ id: eventId(), type, clientAt: new Date(at).toISOString(), detail })
       persist()
       const text = WARN_TEXT[type]
       if (text) setWarning(`${text}. Sự việc đã được ghi lại.`)
@@ -166,8 +176,10 @@ export function useExamGuard(
 
     window.addEventListener('pagehide', onPageHide)
     window.addEventListener('pageshow', onPageShow)
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('blur', onBlur)
+    if (!NATIVE) {
+      document.addEventListener('visibilitychange', onVisibility)
+      window.addEventListener('blur', onBlur)
+    }
     document.addEventListener('fullscreenchange', onFullscreen)
     document.addEventListener('copy', onCopy)
     document.addEventListener('cut', onCut)
@@ -191,7 +203,35 @@ export function useExamGuard(
     }
   }, [active, record, flush])
 
+  // App native khi đang thi: xuống nền quá ngưỡng là TAB_HIDDEN; chặn chụp màn hình/ảnh đa nhiệm và giữ màn hình sáng
+  useEffect(() => {
+    if (!NATIVE || !active) return
+    // Mốc xuống nền nằm trong localStorage: app bị tắt hẳn lúc ở nền thì lần mở lại vẫn ghi được
+    const bgKey = `${storageKey}:bg`
+    const settle = () => {
+      const bg = Number(localStorage.getItem(bgKey))
+      if (!bg) return
+      localStorage.removeItem(bgKey)
+      const ms = nowRef.current() - bg
+      const detail = `Ứng dụng ở nền ${Math.round(ms / 1000)} giây`
+      record(ms > BACKGROUND_GRACE_MS ? 'TAB_HIDDEN' : 'RECONNECT', detail, bg)
+    }
+    settle()
+    const listener = App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) settle()
+      else localStorage.setItem(bgKey, String(nowRef.current()))
+    })
+    void PrivacyScreen.enable().catch(() => {})
+    void KeepAwake.keepAwake().catch(() => {})
+    return () => {
+      void listener.then((l) => l.remove())
+      void PrivacyScreen.disable().catch(() => {})
+      void KeepAwake.allowSleep().catch(() => {})
+    }
+  }, [active, storageKey, record])
+
   const enterFullscreen = useCallback(() => {
+    if (NATIVE) return
     void document.documentElement.requestFullscreen?.().catch(() => {})
   }, [])
 

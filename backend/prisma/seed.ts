@@ -743,9 +743,11 @@ async function seedAiDemo(instructorId: string, studentId: string) {
   });
 
   // Bộ câu cá nhân: chỉ học viên này thấy, nhãn "AI tạo – chưa kiểm duyệt"
-  await prisma.questionSet.deleteMany({
-    where: { ownerId: studentId, title: PERSONAL_SET_TITLE },
+  const oldSet = { ownerId: studentId, title: PERSONAL_SET_TITLE };
+  await prisma.practiceAnswer.deleteMany({
+    where: { question: { set: oldSet } },
   });
+  await prisma.questionSet.deleteMany({ where: oldSet });
   const lesson = course.chapters.flatMap((c) => c.lessons)[0];
   const personal: [string, string[], number, string][] = [
     [

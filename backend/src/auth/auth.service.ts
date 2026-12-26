@@ -1,17 +1,22 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { Role, User, UserStatus } from '../generated/prisma/client';
+import { Prisma, Role, User, UserStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtPayload } from './auth.types';
-import { LoginDto } from './dto/login.dto';
+import { GoogleLoginDto, LoginDto } from './dto/login.dto';
+import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
 import { RegisterDto } from './dto/register.dto';
 
 export const BCRYPT_ROUNDS = 10;
@@ -19,7 +24,10 @@ export const BCRYPT_ROUNDS = 10;
 // giống nhau và không lộ email nào đã đăng ký.
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', BCRYPT_ROUNDS);
 
-export type PublicUser = Omit<User, 'passwordHash'>;
+export type PublicUser = Omit<User, 'passwordHash' | 'googleId'> & {
+  /** Chưa có mật khẩu, chỉ đăng nhập được bằng Google */
+  googleOnly: boolean;
+};
 
 export interface AuthResult {
   accessToken: string;
@@ -34,8 +42,27 @@ export interface AuthResult {
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function toPublicUser(user: User): PublicUser {
-  const { passwordHash: _passwordHash, ...rest } = user;
-  return rest;
+  const { passwordHash, googleId: _googleId, ...rest } = user;
+  return { ...rest, googleOnly: passwordHash === null };
+}
+
+/** Tài khoản chờ duyệt hoặc bị ngưng không được cấp phiên */
+function assertActive(user: User): void {
+  if (user.status === UserStatus.PENDING) {
+    throw new ForbiddenException({
+      statusCode: 403,
+      code: 'ACCOUNT_PENDING',
+      message: 'Tài khoản giảng viên đang chờ quản trị viên duyệt.',
+    });
+  }
+  if (user.status === UserStatus.DISABLED) {
+    throw new ForbiddenException({
+      statusCode: 403,
+      code: 'ACCOUNT_DISABLED',
+      message:
+        'Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại.',
+    });
+  }
 }
 
 function hashToken(token: string): string {
@@ -50,6 +77,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     config: ConfigService,
+    @Inject(GOOGLE_VERIFIER) private readonly google: GoogleVerifier,
   ) {
     const days = Number(config.get('JWT_REFRESH_TTL_DAYS') ?? 30);
     this.refreshTtlMs = days * 24 * 60 * 60 * 1000;
@@ -60,15 +88,27 @@ export class AuthService {
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('Email đã được sử dụng');
 
-    const user = await this.prisma.user.create({
-      data: {
-        email,
-        fullName: dto.fullName.trim(),
-        passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
-        role: Role.STUDENT,
-        status: UserStatus.ACTIVE,
-      },
-    });
+    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+    const user = await this.prisma.user
+      .create({
+        data: {
+          email,
+          fullName: dto.fullName.trim(),
+          passwordHash,
+          role: Role.STUDENT,
+          status: UserStatus.ACTIVE,
+        },
+      })
+      .catch((e: unknown) => {
+        // Hai lần đăng ký cùng email cùng lúc đều qua bước kiểm tra ở trên
+        if (
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+          e.code === 'P2002'
+        ) {
+          throw new ConflictException('Email đã được sử dụng');
+        }
+        throw e;
+      });
     return this.issueTokens(user, randomUUID());
   }
 
@@ -84,21 +124,83 @@ export class AuthService {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     }
     // Kiểm trạng thái sau mật khẩu để người lạ không dò được email nào bị ngưng
-    if (user.status === UserStatus.PENDING) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        code: 'ACCOUNT_PENDING',
-        message: 'Tài khoản giảng viên đang chờ quản trị viên duyệt.',
-      });
+    assertActive(user);
+    return this.issueTokens(user, randomUUID(), dto.remember ?? true);
+  }
+
+  /**
+   * Đăng nhập bằng ID token của Google. Email đã có tài khoản thì gắn Google vào;
+   * học viên gắn lần đầu bị xóa mật khẩu và phiên cũ, vì HTON không xác minh email
+   * lúc đăng ký nên mật khẩu đó có thể do người khác đặt trước.
+   */
+  async googleLogin(dto: GoogleLoginDto): Promise<AuthResult> {
+    if (!this.google.clientId) {
+      throw new ServiceUnavailableException('Chưa bật đăng nhập Google');
     }
-    if (user.status === UserStatus.DISABLED) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        code: 'ACCOUNT_DISABLED',
-        message:
-          'Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại.',
-      });
+    const profile = await this.google.verify(dto.credential).catch(() => {
+      throw new UnauthorizedException('Không xác minh được tài khoản Google');
+    });
+    if (!profile.emailVerified || !profile.email) {
+      throw new UnauthorizedException('Email Google chưa được xác minh');
     }
+    const email = profile.email.toLowerCase();
+    let user =
+      (await this.prisma.user.findUnique({
+        where: { googleId: profile.sub },
+      })) ?? (await this.prisma.user.findUnique({ where: { email } }));
+
+    try {
+      if (!user) {
+        user = await this.prisma.user.create({
+          data: {
+            email,
+            fullName: (profile.name?.trim() || email.split('@')[0]).slice(
+              0,
+              100,
+            ),
+            passwordHash: null,
+            googleId: profile.sub,
+            role: Role.STUDENT,
+            status: UserStatus.ACTIVE,
+          },
+        });
+      } else if (user.googleId !== profile.sub) {
+        if (user.googleId) {
+          throw new ConflictException(
+            'Email này đã gắn với một tài khoản Google khác',
+          );
+        }
+        assertActive(user);
+        // Giảng viên, admin do hệ thống cấp nên giữ mật khẩu
+        const student = user.role === Role.STUDENT;
+        const id = user.id;
+        user = await this.prisma.$transaction(async (tx) => {
+          if (student) {
+            await tx.refreshToken.updateMany({
+              where: { userId: id, revokedAt: null },
+              data: { revokedAt: new Date() },
+            });
+          }
+          return tx.user.update({
+            where: { id },
+            data: {
+              googleId: profile.sub,
+              ...(student && { passwordHash: null }),
+            },
+          });
+        });
+      }
+    } catch (e) {
+      // Hai lần đăng nhập Google cùng lúc cho cùng một email hoặc tài khoản Google
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      ) {
+        throw new ConflictException('Vui lòng thử đăng nhập lại');
+      }
+      throw e;
+    }
+    assertActive(user);
     return this.issueTokens(user, randomUUID(), dto.remember ?? true);
   }
 
@@ -145,6 +247,62 @@ export class AuthService {
       where: { tokenHash: hashToken(refreshToken) },
     });
     if (stored) await this.revokeFamily(stored.familyId);
+  }
+
+  async updateProfile(
+    actor: JwtPayload,
+    dto: UpdateProfileDto,
+  ): Promise<PublicUser> {
+    if (dto.grade !== undefined && actor.role !== Role.STUDENT) {
+      throw new BadRequestException('Chỉ học viên mới khai lớp đang học');
+    }
+    const user = await this.prisma.user.update({
+      where: { id: actor.sub },
+      data: { fullName: dto.fullName?.trim(), grade: dto.grade },
+    });
+    return toPublicUser(user);
+  }
+
+  /** Đổi mật khẩu: đăng xuất mọi thiết bị khác, giữ phiên đang dùng. */
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+    refreshToken: string | undefined,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+    if (!user.passwordHash) {
+      throw new BadRequestException(
+        'Tài khoản đăng nhập bằng Google chưa có mật khẩu. Nhờ quản trị viên đặt mật khẩu nếu cần.',
+      );
+    }
+    if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+      throw new BadRequestException('Mật khẩu hiện tại không đúng');
+    }
+    const current = refreshToken
+      ? await this.prisma.refreshToken.findUnique({
+          where: { tokenHash: hashToken(refreshToken) },
+          select: { familyId: true, userId: true },
+        })
+      : null;
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash: await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS),
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: {
+          userId,
+          revokedAt: null,
+          ...(current?.userId === userId && {
+            familyId: { not: current.familyId },
+          }),
+        },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
   }
 
   async me(userId: string): Promise<PublicUser> {

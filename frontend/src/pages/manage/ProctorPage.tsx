@@ -2,7 +2,7 @@ import { TitleIcon } from '../../components/TitleIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { io, type Socket } from 'socket.io-client'
-import { api, getAccessToken, refreshSession } from '../../lib/api'
+import { api, API_BASE, getAccessToken, refreshSession } from '../../lib/api'
 import type { ManageExam } from '../../lib/exams'
 import { formatClock } from '../../lib/practice'
 import { ArrowLeft, Monitor } from 'lucide-react'
@@ -56,7 +56,7 @@ export function ProctorPage() {
 
   useEffect(() => {
     // auth là hàm nên mỗi lần kết nối lại đều gửi token mới nhất
-    const socket = io('/proctor', {
+    const socket = io(`${API_BASE}/proctor`, {
       auth: (cb) => cb({ token: getAccessToken() }),
       transports: ['websocket'],
     })

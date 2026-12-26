@@ -7,6 +7,8 @@ erDiagram
     users ||--o{ refresh_tokens : has
     users ||--o{ courses : "teaches (instructor)"
     users ||--o{ enrollments : enrolls
+    users ||--o{ orders : "mua khóa học"
+    courses ||--o{ orders : "được mua"
     courses ||--o{ enrollments : has
     users ||--o{ learning_paths : creates
     learning_paths ||--o{ learning_path_courses : contains
@@ -47,7 +49,8 @@ erDiagram
     users {
         uuid id PK
         string email UK
-        string password_hash
+        string password_hash "null: tài khoản chỉ đăng nhập bằng Google"
+        string google_id UK "sub của Google, gắn khi đăng nhập Google lần đầu"
         string full_name
         enum role "STUDENT | INSTRUCTOR | ADMIN"
         enum status "PENDING | ACTIVE | DISABLED"
@@ -70,7 +73,20 @@ erDiagram
         text description
         string thumbnail_url
         bool published "chỉ công bố khi có ít nhất một bài"
+        int price "VND, 0 là miễn phí"
         timestamptz delete_requested_at "giảng viên xin xóa, chờ admin duyệt"
+    }
+    orders {
+        uuid id PK
+        int order_code UK "vnp_TxnRef gửi VNPay, 7 chữ số"
+        uuid user_id FK
+        uuid course_id FK
+        int amount "chốt theo giá lúc tạo đơn"
+        enum status "PENDING | PAID"
+        string reference "vnp_TransactionNo của VNPay"
+        timestamptz expires_at "15 phút sau khi tạo"
+        timestamptz paid_at
+        timestamptz created_at
     }
     learning_paths {
         uuid id PK
@@ -336,6 +352,7 @@ erDiagram
 - **Nộp bài idempotent**: `submissions.idempotency_key` là unique, gửi lại cùng key trả về kết quả cũ.
 - **Một phiên hoạt động**: `active_session_id` đổi khi đăng nhập ở thiết bị khác, phiên cũ bị từ chối autosave.
 - `attempt_events` dùng `bigint` vì đây là bảng ghi nhiều nhất khi load test.
+- **Đơn hàng VNPay**: chỉ IPN có chữ ký đúng mới chuyển đơn `PENDING → PAID`, bằng một lệnh cập nhật có điều kiện `status = PENDING` trong cùng giao dịch với ghi danh, nên webhook gửi lặp hoặc gửi cùng lúc chỉ ghi danh một lần. Khóa ngoại của `orders` là `RESTRICT`: đơn là chứng từ tiền, không xóa theo khóa học hay người dùng; khóa đã có đơn (kể cả đơn chờ hết hạn) thì không xóa được, chỉ ẩn.
 
 ## Trạng thái tài khoản (xem ADR-008)
 - `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký và giảng viên do admin cấp đều vào thẳng `ACTIVE`; `PENDING` chỉ còn ở giảng viên tự đăng ký trước khi bỏ chức năng này. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.

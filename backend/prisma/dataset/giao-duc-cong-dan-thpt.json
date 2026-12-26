@@ -65,17 +65,12 @@
   "Quyền tự do và dân chủ",
   "Hiến pháp và bộ máy nhà nước",
   "Kinh tế và thị trường",
-  "Tổng hợp",
-  "Đề minh họa 2019 (Bộ GD&ĐT)",
-  "Đề minh họa 2020 (Bộ GD&ĐT)",
-  "Đề minh họa 2021 (Bộ GD&ĐT)",
-  "Đề minh họa 2022 (Bộ GD&ĐT)",
-  "Đề minh họa 2023 (Bộ GD&ĐT)"
+  "Tổng hợp"
  ],
  "questions": [
   {
    "ref": "vnhsge:MET_Civ_IE_2019_1",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Các cá nhân, tổ chức sử dụng đúng đắn các quyền của mình, làm những gì mà pháp luật\ncho phép làm là",
@@ -102,7 +97,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_2",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Vi phạm hành chính là hành vi vi phạm pháp luật có mức độ nguy hiểm cho xã hội thấp\nhơn tội phạm, xâm phạm các",
@@ -129,7 +124,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_3",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về mọi",
@@ -156,7 +151,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_4",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, lao động nữ được tạo điều kiện để thực hiện tốt chức năng làm mẹ là thể hiện nội dung quyền bình đẳng giữa",
@@ -183,7 +178,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_5",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân báo cho cơ quan, tổ chức, cá nhân có thẩm quyền biết về hành vi vi phạm pháp luật của bất cứ cơ quan, tổ chức, cá nhân nào là thực hiện quyền",
@@ -210,7 +205,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_6",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân được tự do nghiên cứu khoa học để đưa ra các phát minh, sáng chế là thực hiện quyền",
@@ -237,7 +232,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_7",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Một trong những nội dung của quyền được phát triển là công dân được",
@@ -264,7 +259,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_8",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Một trong những nội dung cơ bản của pháp luật về phát triển các lĩnh vực xã hội là",
@@ -291,7 +286,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_9",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Toàn bộ năng lực thể chất và tinh thần của con người được vận dụng vào quá trình sản\nxuất là",
@@ -318,7 +313,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_10",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Trong nền kinh tế hàng hóa, khi được dùng để trả nợ, nộp thuế là tiền tệ đã thực hiện chức năng nào dưới đây?",
@@ -345,7 +340,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_11",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Quy luật giá trị yêu cầu, sản xuất và lưu thông hàng hóa phải dựa trên cơ sở thời gian lao động",
@@ -372,7 +367,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_12",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Trong nền kinh tế hàng hóa, khi cầu giảm, sản xuất và kinh doanh thu hẹp thì lượng cung hàng hóa",
@@ -399,7 +394,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_13",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Công dân không tuân thủ pháp luật khi tự ý thực hiện hành vi nào dưới đây?",
@@ -426,7 +421,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_14",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, các cơ sở kinh doanh không đảm bảo quy định về an toàn phòng chống cháy nổ là vi phạm pháp luật nào dưới đây?",
@@ -453,7 +448,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_15",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Trách nhiệm pháp lí được áp dụng nhằm mục đích nào dưới đây?",
@@ -480,7 +475,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_16",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Bình đẳng về nghĩa vụ trước pháp luật có nghĩa là bất kì công dân nào khi tham gia hoạt động sản xuất, kinh doanh đều phải",
@@ -507,7 +502,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_17",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Việc làm nào dưới đây của công dân không thể hiện nội dung quyền bình đẳng trong giao kết hợp đồng lao động?",
@@ -534,7 +529,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_18",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Công dân không vi phạm quyền bất khả xâm phạm về chỗ ở khi tự ý vào nhà người khác để thực hiện hành vi nào dưới đây?",
@@ -561,7 +556,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_19",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, trong những trường hợp cần thiết, chủ thể nào dưới đây được kiểm soát thư tín, điện thoại, điện tín của công dân?",
@@ -588,7 +583,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_20",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Cử tri kiến nghị với Đại biểu Quốc hội về vấn đề đền bù giải phóng mặt bằng để xây dựng các công trình công cộng là thực quyền nào dưới đây của công dân?",
@@ -615,7 +610,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_21",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Quyền bầu cử của công dân không được thực hiện theo nguyên tắc nào dưới đây?",
@@ -642,7 +637,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_22",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân đóng góp ý kiến vào dự thảo sửa đổi các bộ luật là thực hiện quyền tham gia quản lí nhà nước và xã hội ở phạm vi nào dưới đây?",
@@ -669,7 +664,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_23",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, nội dung quyền được phát triển không thể hiện ở việc công dân được",
@@ -696,7 +691,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_24",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Pháp luật về sự phát triển bền vững trong lĩnh vực kinh tế quy định, công dân khi tiến hành hoạt động sản xuất kinh doanh phải thực hiện nghĩa vụ nào dưới đây?",
@@ -723,7 +718,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_25",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Anh X báo với cơ quan chức năng về việc anh C tổ chức đường dây đánh bạc trên mạng với quy mô lớn. Anh X đã thực hiện pháp luật theo hình thức nào dưới đây?",
@@ -750,7 +745,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_26",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Sau khi viết bài phản ánh hiện tượng bảo kê tại khu chợ đầu mối X lên mạng xã hội, chị A thường xuyên bị ông B là chủ một đường dây cho vay nặng lãi nhắn tin dọa giết cả nhà khiến chị hoảng loạn tinh thần phải nằm viện điều trị dài ngày. Ông B đã vi phạm pháp luật nào dưới đây?",
@@ -777,7 +772,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_27",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Anh A được cấp giấy phép mở đại lý cung cấp vật liệu xây dựng. Do làm ăn thua lỗ, anh A thường xuyên nộp thuế không đúng thời hạn nên bị cơ quan chức năng đình chỉ hoạt động kinh doanh. Anh A đã phải chịu trách nhiệm pháp lí nào dưới đây?",
@@ -804,7 +799,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_28",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Do mâu thuẫn với chồng, chị B đã mang theo con trai tên D mười tháng tuổi về nhà mẹ ruột. Bức xúc, bà C mẹ chồng chị B bí mật đưa cháu D đến gửi tại nhà người quen nhiều ngày để gây sức ép với con dâu, đồng thời bà làm đơn đề nghị giám đốc doanh nghiệp nơi chị B công tác đuổi việc chị. Bà C đã vi phạm quyền bình đẳng của công dân trong lĩnh vực nào dưới đây?",
@@ -831,7 +826,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_29",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Sau khi li hôn, anh A đồng ý nhận chị B vừa tốt nghiệp trung học phổ thông thay thế vị trí vợ cũ của mình trực tiếp bán hàng tại quầy thuốc tân dược mà anh đã được cấp giấy phép kinh doanh. Vì bị anh A ngăn cản việc mình gặp gỡ người yêu, chị B đã xin nghỉ làm và công khai việc cửa hàng của anh A thường xuyên bán thêm nhiều thực phẩm chức năng không rõ nguồn gốc. Anh A đã vi phạm quyền bình đẳng của công dân trong lĩnh vực nào dưới đây?",
@@ -858,7 +853,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_30",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Tại một điểm bầu cử đại biểu Hội đồng nhân dân các cấp, anh A đã viết rồi tự tay bỏ lá phiếu của mình và của cụ Q là người không biết chữ vào hòm phiếu. Anh A và cụ Q cùng vi phạm nguyên tắc bầu cử nào dưới đây?",
@@ -885,7 +880,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_31",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Chị A thường xuyên yêu cầu được trang bị bảo hộ lao động theo quy định nên ông T giám đốc doanh nghiệp nơi chị làm việc cắt giảm phụ cấp chức vụ trưởng phòng của chị. Chị A cần vận dụng quyền nào dưới đây để bảo vệ lợi ích hợp pháp của mình?",
@@ -912,7 +907,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_32",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Trường Trung học phổ thông X trang bị hệ thống máy tính có kết nối mạng internet trong phòng đọc phục vụ nhu cầu học tập của học sinh. Trường X đã tạo điều kiện để học sinh thực hiện nội dung nào dưới đây của quyền được phát triển?",
@@ -939,7 +934,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_33",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Thấy con gái mình là chị M bị anh A đe dọa giết phải bỏ nhà đi biệt tích nên ông B đã kể chuyện này với anh D con rể mình. Bức xúc, anh D đã nhờ chị Q bắt cóc con của anh A để trả thù. Phát hiện con mình bị bỏ đói nhiều ngày tại nhà chị Q, anh A đã giải cứu và đưa con vào viện điều trị. Những ai dưới đây vi phạm quyền được pháp luật bảo hộ về tính mạng, sức khỏe của công dân?",
@@ -966,7 +961,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_34",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Đầu giờ làm việc buổi chiều, biết anh B chánh văn phòng bị say rượu nên anh A văn thư sở điện lực X đã thay anh B sang phòng ông C giám đốc trình công văn khẩn. Thấy ông C đang ngủ, anh A ra quán cà phê gặp anh D nhân viên bán bảo hiểm. Vì anh D không đồng ý các điều khoản do anh A yêu cầu nên giữa hai anh đã xảy ra xô xát. Anh E quản lí quán cà phê vào can ngăn, sơ ý đẩy làm anh D ngã gãy tay. Những ai dưới đây vi phạm pháp luật kỉ luật?",
@@ -993,7 +988,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_35",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Ông A giám đốc bệnh viện X cùng chị B trưởng phòng tài vụ đặt mua hai máy chạy thận nhân tạo thế hệ mới nhất do anh C phân phối. Khi bàn giao, anh D kỹ thuật viên phát hiện số máy này không đảm bảo chất lượng như hợp đồng đã kí kết nên từ chối nhận và báo cáo toàn bộ sự việc với ông A. Sau đó, khi anh D đi công tác, theo chỉ đạo của ông A, chị B yêu cầu anh S là bảo vệ chuyển toàn bộ số máy này vào khoa cấp cứu của bệnh viện. Trong lần đầu tiên sử dụng máy chạy thận nhân tạo này đã có hai bệnh nhân tử vong. Những ai dưới đây phải chịu trách nhiệm pháp lí?",
@@ -1020,7 +1015,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_37",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Anh D trưởng công an xã nhận được tin báo ông C thường xuyên cho vay nặng lãi nên yêu cầu anh A giam giữ ông C tại trụ sở xã để điều tra. Trong hai ngày bị bắt giam, ông C nhiều lần lớn tiếng xúc phạm, gây gổ dọa đánh anh A. Ngay sau khi trốn thoát, ông C đã bắt cóc và bỏ đói con anh D nhiều ngày rồi tung tin anh A là thủ phạm. Ông C và anh D cùng vi phạm quyền nào dưới đây của công dân?",
@@ -1047,7 +1042,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_38",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Cơ quan chức năng phát hiện bà C giám đốc doanh nghiệp X chưa lắp đặt hệ thống xử lí rác thải theo quy định và thường xuyên sử dụng chất cấm trong sản xuất hàng hóa. Bà C không thực hiện pháp luật theo những hình thức nào dưới đây?",
@@ -1074,7 +1069,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_39",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Tại một điểm bầu cử đại biểu Hội đồng nhân dân các cấp, khi đang cùng chị C trao đổi về lý lịch các ứng cử viên, anh A phát hiện chị S viết phiếu bầu theo đúng yêu cầu của ông X. Anh A đã đề nghị chị S sửa lại phiếu bầu nhưng chị không đồng ý. Những ai dưới đây vi phạm nguyên tắc bỏ phiếu kín?",
@@ -1101,7 +1096,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2019_40",
-   "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Ông B giám đốc sở X kí quyết định điều chuyển chị A nhân viên đến công tác ở một đơn vị xa nhà dù chị đang nuôi con nhỏ vì nghi ngờ chị A biết việc mình sử dụng bằng đại học giả. Trên đường đi làm, chị A điều khiển xe mô tô vượt đèn đỏ nên bị anh C là cảnh sát giao thông yêu cầu đưa cho anh một triệu đồng. Bị chị A từ chối, anh C lập biên bản xử phạt thêm lỗi mà chị không vi phạm. Bức xúc, chị A thuê anh D viết bài nói xấu anh C và ông B trên mạng xã hội. Những ai dưới đây là đối tượng vừa bị tố cáo vừa bị khiếu nại?",
@@ -1128,7 +1123,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_1",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Tuân thủ pháp luật là việc các cá nhân, tổ chức không làm những điều",
@@ -1155,7 +1150,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_2",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Vi phạm dân sự là hành vi vi phạm pháp luật, xâm phạm tới các",
@@ -1182,7 +1177,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_3",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Công chức, viên chức có hành vi vi phạm quan hệ lao động, công vụ nhà nước do pháp luật quy định phải",
@@ -1209,7 +1204,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_4",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, việc giao kết hợp đồng lao động giữa người lao động và người sử dụng lao động phải tuân theo nguyên tắc nào sau đây?",
@@ -1236,7 +1231,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_5",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, quyền lao động của công dân trở thành quyền thực tế sau khi người lao động và người sử dụng lao động",
@@ -1263,7 +1258,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_6",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Việc cá nhân đóng góp ý kiến xây dựng đề án định canh, định cư ở địa phương là thực hiện quyền tham gia quản lý nhà nước và xã hội của công dân ở phạm vi nào sau đây?",
@@ -1290,7 +1285,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_7",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân đủ điều kiện theo quy định của pháp luật được thực hiện quyền ứng cử bằng hình thức nào sau đây?",
@@ -1317,7 +1312,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_8",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Nội dung quyền nào sau đây quy định trẻ em được hưởng chế độ chăm sóc sức khỏe ban đầu?",
@@ -1344,7 +1339,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_9",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Cá nhân tự mình đưa ra những sáng chế nhằm cải tiến kĩ thuật và ứng dụng vào đời sống xã hội là thực hiện quyền nào sau đây của công dân?",
@@ -1371,7 +1366,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_10",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Một trong những nội dung cơ bản của quyền học tập là mọi công dân đều được",
@@ -1398,7 +1393,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_11",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "MEDIUM",
    "content": "Người kinh doanh có nghĩa vụ nộp thuế đầy đủ theo quy định là thể hiện nội dung cơ bản của pháp luật về",
@@ -1425,7 +1420,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_12",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Trong quá trình sản xuất, tư liệu lao động không bao gồm yếu tố nào sau đây?",
@@ -1452,7 +1447,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_13",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Trong sản xuất hàng hóa, lao động xã hội của người sản xuất kết tinh trong hàng hóa là giá trị",
@@ -1479,7 +1474,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_14",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Việc người sản xuất phân phối lại hàng hóa do sự biến động của giá cả trên thị trường là thể hiện tác động nào sau đây của quy luật giá trị?",
@@ -1506,7 +1501,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_15",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Trong sản xuất và lưu thông hàng hóa, khi cung lớn hơn cầu thì giá cả thị trường thường thấp hơn",
@@ -1533,7 +1528,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_16",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Công dân sử dụng pháp luật khi thực hiện hành vi nào sau đây?",
@@ -1560,7 +1555,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_17",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Người có đủ năng lực trách nhiệm pháp lí, khi thực hiện hành vi nào sau đây sẽ vi phạm pháp luật dân sự?",
@@ -1587,7 +1582,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_18",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Người có đủ năng lực trách nhiệm pháp lý theo quy định của pháp luật phải chịu trách nhiệm hành chính khi tự ý",
@@ -1614,7 +1609,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_19",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Bình đẳng về quyền trước pháp luật là việc mọi doanh nghiệp đều",
@@ -1641,7 +1636,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_20",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, một trong những nội dung của quyền bình đẳng trong lao động là mọi công dân đều được tự do",
@@ -1668,7 +1663,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_21",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, người có thẩm quyền vi phạm quyền bất khả xâm phạm về thân thể của công dân khi thực hiện hành vi nào sau đây?",
@@ -1695,7 +1690,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_22",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân vi phạm quyền được bảo đảm an toàn và bí mật thư tín, điện thoại, điện tín khi thực hiện hành vi nào sau đây?",
@@ -1722,7 +1717,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_23",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, cơ quan có thẩm quyền được thu giữ thư tín, điện thoại, điện tín khi cần",
@@ -1749,7 +1744,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_24",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, tại thời điểm tổ chức bầu cử, cử tri vi phạm nguyên tắc bầu cử khi",
@@ -1776,7 +1771,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_25",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Công dân có thể thực hiện quyền khiếu nại trong trường hợp nào sau đây?",
@@ -1803,7 +1798,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_26",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Trong cuộc chiến phòng, chống dịch covid-19 ở Việt Nam, công dân thực hiện quyền tham gia quản lý nhà nước và xã hội khi",
@@ -1830,7 +1825,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_27",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Một trong những nội dung của quyền sáng tạo là mọi công dân đều được tự do",
@@ -1857,7 +1852,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_28",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Nhà nước cấp phát miễn phí thẻ bảo hiểm y tế cho trẻ em dưới 6 tuổi là bảo đảm thực hiện quyền nào sau đây của công dân?",
@@ -1884,7 +1879,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_29",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Một trong những nội dung của quyền học tập là công dân được",
@@ -1911,7 +1906,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_30",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Khi tiến hành hoạt động kinh doanh, mọi doanh nghiệp đều phải thực hiện nghĩa vụ nào sau đây?",
@@ -1938,7 +1933,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_31",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Một cựu chiến binh là ông T viết bài chia sẻ kinh nghiệm về cách sử dụng khẩu trang vải để ngăn ngừa lây lan dịch bệnh. Ông T đã thực hiện pháp luật theo hình thức nào sau đây?",
@@ -1965,7 +1960,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_32",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Anh D cán bộ sở X đã làm giả hồ sơ để chiếm đoạt 1 tỉ đồng từ ngân sách nhà nước. Anh D đã vi phạm pháp luật nào sau đây?",
@@ -1992,7 +1987,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_33",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Một cán bộ hưu trí là ông C bị tòa án tuyên phạt cải tạo không giam giữ về tội cố ý gây thương tích khiến anh X bị gãy chân. Ông C đã phải chịu những trách nhiệm pháp lí nào sau đây?",
@@ -2019,7 +2014,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_34",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Chị M đến nhà anh X gây rối khi phát hiện chồng mình là anh C đang đánh bạc tại đây. Do bị anh C đánh đập, chị M tự ý lấy toàn bộ tiền tiết kiệm của hai vợ chồng rồi bỏ về nhà mẹ đẻ sinh sống. Anh C và chị M cùng vi phạm quyền bình đẳng trong lĩnh vực nào sau đây?",
@@ -2046,7 +2041,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_35",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Anh P kinh doanh dược phẩm đã nhờ và được chị B, chủ một phòng khám tư nhân đồng ý bán giúp 50 hộp thuốc tăng chiều cao do anh sản xuất nhưng chưa được cấp phép lưu hành. Đang tư vấn cho khách về cách sử dụng thuốc đó, chị B bị thanh tra liên ngành phát hiện và tịch thu 50 hộp thuốc. Vì chị B đã khai báo anh P là chủ nhân của số thuốc này, anh P bị cán bộ chức năng là ông C lập biên bản và ra quyết định xử phạt. Biết chuyện, chị H đã thông tin sự việc trên trong cuộc họp tổ dân phố. Những ai sau đây không tuân thủ pháp luật?",
@@ -2073,7 +2068,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_36",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Ông C là cựu chiến binh, anh V là chủ quán karaoke và anh Q, em trai anh V, là cảnh sát giao thông cùng sống trên một con phố. Do ông C nhiều lần phê bình anh V mở nhạc quá to sau thời gian quy định nên giữa hai nhà xảy ra mâu thuẫn. Một lần, trong ca trực cùng đồng nghiệp là anh A, phát hiện ông C điều khiển xe ô tô trong tình trạng say rượu, anh Q đã đề nghị anh A lập biên bản và ra quyết định xử phạt ông C theo quy định. Những ai sau đây vi phạm pháp luật hành chính?",
@@ -2100,7 +2095,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_37",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Ông V là giám đốc, chị N là trưởng phòng tài vụ, anh B là nhân viên cùng công tác tại sở X. Phát hiện ông V cùng chị N lập chứng từ giả rút 1 tỷ đồng của cơ quan để cho vay nặng lãi, anh B đã báo với bà K là lãnh đạo cơ quan chức năng. Do bà K sơ ý làm lộ thông tin và biết anh B là người tố cáo mình, ông V đã điều chuyên anh B sang bộ phận khác không đúng với chuyên môn của anh. Bức xúc, anh B đã phun sơn làm bẩn tường nhà ông V. Những ai sau đây đồng thời phải chịu trách nhiệm hình sự và kỉ luật?",
@@ -2127,7 +2122,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_38",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Ông Q là giám đốc, ông X là phó giám đốc và các anh N, D, P là nhân viên trong cùng một công ty. Khi phụ giúp anh N pha chế hóa chất theo sự phân công của ông Q, vì không được cấp phát trang phục bảo hộ lao động đạt chuẩn như của anh N, anh D đã bị dị ứng toàn thân. Trong thời gian anh D nằm viện điều trị theo yêu cầu của bác sĩ, ông Q đã kí quyết định sa thải anh. Biết anh P đã phát hiện mình không cung cấp thiết bị bảo hộ đạt chuẩn cho nhân viên, nên ông X đã đe dọa buộc anh P giữ kín chuyện này. Những ai sau đây vi phạm quyền bình đẳng trong lao động?",
@@ -2154,7 +2149,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_39",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Anh A là chủ nhà hàng yêu cầu nhân viên là anh D khống chế và giam chị H tại nhà kho do bị chị tố cáo với cơ quan chức năng về việc mình sử dụng thịt lợn nhiễm dịch tả để chế biến thức ăn cho khách. Sau hai ngày tìm kiếm, chồng chị H là anh B phát hiện nơi chị bị giam giữ nên đã cùng em rể là anh Q đến giải cứu chị H. Vì không đồng ý thả chị H nên anh D bị anh B và anh Q đe dọa đốt nhà. Những ai sau đây vi phạm quyền bất khả xâm phạm về thân thể của công dân?",
@@ -2181,10 +2176,10 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2020_40",
-   "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
-   "content": "Cuộc họp tổng kết năm của xã X có ông A là chủ tịch xã, ông V là phó chủ tịch xã và chị H, anh D, anh Y là đại diện các hộ dân của xã cùng tham gia. Khi chị H có ý kiến đề nghị xem xét việc một vài gia đình trong xã sử dụng đất nông nghiệp sai mục đích, ông A buộc chị dừng phát biểu. Thấy chị H vẫn tiếp tục trình bày ý kiến của mình nên ông V cắt ngang lời và đuổi chị ra ngoài rồi chi đạo anh D giám sát chị. Sau cuộc họp, anh Y đã viết bài phản ánh sự việc này trên mạng xã hội. Những ai sau đây vi phạm quyền tự do ngônn luận của công dân?",
+   "content": "Cuộc họp tổng kết năm của xã X có ông A là chủ tịch xã, ông V là phó chủ tịch xã và chị H, anh D, anh Y là đại diện các hộ dân của xã cùng tham gia. Khi chị H có ý kiến đề nghị xem xét việc một vài gia đình trong xã sử dụng đất nông nghiệp sai mục đích, ông A buộc chị dừng phát biểu. Thấy chị H vẫn tiếp tục trình bày ý kiến của mình nên ông V cắt ngang lời và đuổi chị ra ngoài rồi chi đạo anh D giám sát chị. Sau cuộc họp, anh $Y$ đã viết bài phản ánh sự việc này trên mạng xã hội. Những ai sau đây vi phạm quyền tự do ngônn luận của công dân?",
    "options": [
     {
      "content": "Ông A, ông V và anh Y.",
@@ -2208,7 +2203,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_1",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Sự tác động của con người vào tự nhiên, biến đổi các yếu tố của tự nhiên để tạo ra sản phẩm phù hợp với nhu cầu của mình là",
@@ -2235,7 +2230,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_2",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Một trong những tác động tích cực của quy luật giá trị trong sản xuất và lưu thông hàng hóa là kích thích lực lượng sản xuất phát triển và",
@@ -2262,7 +2257,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_3",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "EASY",
    "content": "Hệ thống các quy tắc xử sự chung đo nhà nước ban hành và được bảo đảm thực hiện bằng quyền lực nhà nước là",
@@ -2289,7 +2284,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_4",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Cá nhân, tổ chức sử dụng đúng các quyền của mình, làm những gì mà pháp luật cho phép làm là thực hiện pháp luật theo hình thức nào sau đây?",
@@ -2316,7 +2311,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_5",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân có hành vi xâm phạm các quan hệ lao động, công vụ nhà nước do pháp luật lao động và pháp luật hành chính bảo vệ là vi phạm",
@@ -2343,7 +2338,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_6",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Người đủ năng lực trách nhiệm pháp lí theo quy định của pháp luật có hành vi xâm phạm tới quan hệ tài sản được pháp luật bảo vệ phải",
@@ -2370,7 +2365,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_7",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Bình đẳng trước pháp luật có nghĩa là trong việc hưởng quyên, thực hiện nghĩa vụ và chịu trách nhiệm pháp lí mọi công dân đều không bị",
@@ -2397,7 +2392,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_8",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, vợ và chồng có quyền và nghĩa vụ ngang nhau trong việc lựa chọn",
@@ -2424,7 +2419,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_9",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Người sử dụng lao động không bố trí nhân viên nữ đảm nhiệm công việc nặng nhọc, nguy hiểm có ảnh hưởng xấu đến chức năng sinh đẻ và nuôi con là thực hiện quyền bình đẳng giữa",
@@ -2451,7 +2446,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_10",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Bình đẳng trong kinh doanh được thể hiện thông qua việc các doanh nghiệp khi tiến hành hoạt động kinh doanh đều phải",
@@ -2478,7 +2473,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_11",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật ở nước ta, quyền bình đăng giữa các dân tộc trong lĩnh vực chính trị được thể hiện thông qua việc công dân được tham gia",
@@ -2505,7 +2500,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_12",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, cơ quan có thâm quyền ra quyết định khám xét chỗ ở của công dân khi có căn cứ khẳng định chỗ ở của người đó",
@@ -2532,7 +2527,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_13",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, hành vi vu khống để hạ uy tín của người khác là xâm phạm quyền được pháp luật bảo hộ về",
@@ -2559,7 +2554,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_14",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, việc kiểm soát thư tín, điện thoại, điện tín của cá nhân chỉ được thực hiện khi có quyết định của",
@@ -2586,7 +2581,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_15",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Mọi công dân Việt Nam từ đủ 18 tuổi trở lên, trừ các trường hợp đặc biệt do pháp luật quy định đều được tham gia bầu cử là thể hiện nguyên tắc bầu cử",
@@ -2613,7 +2608,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_16",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Trong phạm vi cả nước, nhân dân thực hiện quyền tham gia quản lí nhà nước và xã hội bằng cách góp ý xây dựng các",
@@ -2640,7 +2635,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_17",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân đề nghị cơ quan có thẩm quyền xem xét lại quyết định hành chính khi có căn cứ cho rằng quyết định đó là trái pháp luật, xâm phạm quyền và lợi ích hợp pháp của mình là thực hiện quyền",
@@ -2667,7 +2662,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_18",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, quyền sáng tạo của công dân được hiểu là quyền của mỗi người được tự do",
@@ -2694,7 +2689,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_19",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, trong những trường hợp đặc biệt, người phát triển sớm về trí tuệ có quyền được",
@@ -2721,7 +2716,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_20",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Pháp luật về phát triển kinh tế quy định công dân có quyền tự mình lựa chọn và",
@@ -2748,7 +2743,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_21",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Tiền tệ thực hiện chức năng nào sau đây khi được dùng để nộp thuế thu nhập cá nhân?",
@@ -2775,7 +2770,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_22",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Trong sản xuất và lưu thông hàng hóa, cạnh tranh lành mạnh có vai trò",
@@ -2802,7 +2797,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_23",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Công dân sử dụng pháp luật khi chủ động",
@@ -2829,7 +2824,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_24",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Người có đủ năng lực trách nhiệm pháp lí vi phạm pháp luật hành chính khi tự ý thực hiện hành vi nào sau đây?",
@@ -2856,7 +2851,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_25",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, quyền bình đăng giữa các dân tộc không thể hiện ở phương diện nào sau đây?",
@@ -2883,7 +2878,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_26",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Lực lượng chức năng không vỉ phạm quyền bất khả xâm phạm về thân thể khi bắt người bị",
@@ -2910,7 +2905,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_27",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Việc công dân đóng góp ý kiến cho chủ trương xây dựng nông thôn mới tại địa phương trong hội nghị toàn dân là thực hiện quyền nào sau đây?",
@@ -2937,7 +2932,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_28",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân thực hiện quyền tham gia quản lí nhà nước và xã hội trong trường hợp nào sau đây?",
@@ -2964,7 +2959,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_29",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Khi phát hiện người có hành vi nhập cảnh trái phép, công dân thực hiện quyền tố cáo nhằm mục đích ngăn chặn",
@@ -2991,7 +2986,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_30",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân vi phạm quyền sáng tạo trong trường hợp nào sau đây?",
@@ -3018,7 +3013,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_31",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "MEDIUM",
    "content": "Anh A cùng chị B, anh C cùng chị D đã đến Ủy ban nhân dân phường X làm thủ tục đăng kí kết hôn. Xác định anh C và chị D đều chưa đủ tuổi kết hôn theo quy định nên anh M cán bộ phường X chỉ làm thủ tục đăng kí kết hôn và cấp giấy chứng nhận kết hôn cho anh A và chị B. Điều này thể hiện đặc trưng nào sau đây của pháp luật?",
@@ -3045,7 +3040,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_32",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Sau khi tốt nghiệp đại học, chị A dành toàn bộ thời gian trau dồi các kĩ năng mềm cho bản thân. Khi bài viết ngợi ca những thanh niên đã tình nguyện tham gia thử nghiệm vắc-xin phòng COVID-19 của chị A đăng trên mạng xã hội được dư luận đánh giá cao, một tòa soạn đã mời chị làm cộng tác viên nhưng chị từ chối. Chị A đã thực hiện pháp luật theo hình thức nào sau đây?",
@@ -3072,7 +3067,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_33",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Chị N được nhận vào học tập tại trường Dự bị dân tộc đúng lúc gia đình chị được Nhà nước cho vay vốn ưu đãi để phát triển mô hình trồng rừng. Sau khi tốt nghiệp đại học về công tác tại địa phương, chị N đã tổ chức phục dựng thành công nhiễu lễ hội truyền thống. Tuy nhiên, khi chị N nộp hồ sơ tự ứng cử vào Hội đồng nhân dân thì bị anh Q cán bộ tiếp nhận hồ sơ từ chối khi biết chị là người dân tộc thiểu số. Chị N chưa được bảo đảm quyền bình đẳng giữa các dân tộc ở phương diện nào sau đây?",
@@ -3099,7 +3094,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_34",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Trong thời gian nghỉ hè, vì thường xuyên cùng bạn chơi điện tử nên cháu A bị bố khóa cửa giam trong phòng suốt 2 ngày không cho ra ngoài. Bố cháu A đã vi phạm quyền nào sau đây của công đân?",
@@ -3126,7 +3121,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_35",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Tại một điểm bầu cử đại biểu Hội đồng nhân dân các cấp, anh B đã đồng ý viết phiếu bầu giúp anh V là đồng nghiệp cùng cơ quan theo lựa chọn của anh V. Hoàn thành xong nghĩa vụ cử tri của mình, chị C phát hiện phiếu bầu của anh B và anh V có nội dung giống nhau nên chị đã khuyên hai anh V và B viết lại phiếu bầu rồi chị\nra về. Nhưng anh V đã từ chối rồi bỏ phiếu của mình và của anh B vào hòm phiếu. Anh B và chị C cùng vi phạm nguyên tắc bầu cử nào sau đây?",
@@ -3153,7 +3148,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_36",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Trường Trung học phổ thông X đã tổ chức nhiều hoạt động trải nghiệm nhằm định hướng nghề nghiệp cho học sinh toàn trường. Học sinh Trường X được bảo đảm thực hiện quyền nào sau đây?",
@@ -3180,7 +3175,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_37",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Anh M, anh A và chị V cùng làm việc tại công ty X do bà Q làm giám đốc, trong đó anh M là kế toán. Do biết anh M thuê anh B là tài xế taxi chở đến một tụ điểm để cá độ bóng đá nên bà Q nghỉ ngờ anh M đã rút 50 triệu đồng của công ty và kí quyết định buộc thôi việc đối với anh M. Khi giúp anh M gửi đơn khiếu nại đến phòng làm việc của bà Q, anh A bí mật lấy trộm nhẫn kim cương của bà Q. Sau đó, vì bị chị V phát\nhiện và đe dọa nên anh A buộc phải chuyển 30 triệu đồng cho chị V. Những ai sau đây đồng thời phải chịu trách nhiệm hình sự và dân sự?",
@@ -3207,7 +3202,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_38",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Chị B và chị C cùng nộp hồ sơ đăng kí kinh doanh thuốc tân dược. Vì chị B thiếu bằng chuyên ngành nên đã nhờ bồ chị là ông V giúp đỡ. Sau khi nhận 100 triệu đồng của ông V, ông D lãnh đạo cơ quan có thẩm quyền đã cấp phép kinh doanh cho chị B đồng thời từ chối hồ sơ của chị C. Bức xúc, chị C thuê ông X làm nghề tự do tung tin chị B chuyên cung cấp thuốc giả khiến lượng khách hàng của chị B giảm sút. Những ai sau đây vi phạm quyên bình đẳng trong kinh doanh?",
@@ -3234,7 +3229,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2021_40",
-   "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Anh A là chỉ cục trưởng, các anh B, C là kiểm lâm viên cùng công tác tại Chi Cục kiểm lâm X. Anh B phát hiện anh A cho ông M khai thác khối lượng lớn gỗ quý trong rừng để trục lợi nên anh B đã tống tiền ông M. Biết chuyện, anh A yêu cầu anh C tạo tình huống vu khống anh B mắc lỗi nghiêm trọng đề dựa vào đó, anh A thực hiện quy trình kỉ luật và kí quyết định buộc thôi việc đối với anh B. Vốn có mâu thuẫn cá nhân nên khi bắt gặp chị Q, một người dân trong vùng đồng thời là người yêu của anh B vào rừng hái lá thuốc, anh C đã lập biên bản và kí quyết định buộc chị Q phải nộp phạt 300 nghìn đồng. Sau đó, chứng kiến chị Q ném chất bẩn vào phòng ở của mình, anh C đã đánh chị gãy chân. Hành vi của những ai sau đây có thể vừa bị khiếu nại vừa bị tố cáo?",
@@ -3261,7 +3256,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_1",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, việc bắt người trong trường hợp khẩn cấp được tiến hành khi có căn cứ khẳng định chỗ ở của người đó có dấu vết của tội phạm và cần",
@@ -3288,7 +3283,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_2",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Một trong những nội dung của bình đẳng trong kinh doanh là mọi chủ thể kinh tế khi tiến hành hoạt động kinh doanh đều được",
@@ -3315,7 +3310,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_3",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân thực hiện quyền sáng tạo khi",
@@ -3342,7 +3337,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_4",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Lĩnh vực trao đổi, mua bán mà ở đó các chủ thể kinh tế tác động qua lại lẫn nhau để xác định giá cả và số lượng hàng hóa, dịch vụ là",
@@ -3369,7 +3364,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_5",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, người thuộc cơ quan nhà nước có thẩm quyền tự ý khám xét nhà của công dân là vi phạm quyền",
@@ -3396,7 +3391,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_6",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Bất kì công dân nào khi có đủ điều kiện theo quy định của pháp luật đều được bình đẳng về hưởng quyền và phải",
@@ -3423,7 +3418,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_7",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "EASY",
    "content": "Những quy tắc xử sự chung được áp dụng nhiều lần, ở nhiều nơi, đối với tất cả mọi người, trong mọi lĩnh vực của đời sống xã hội là pháp luật thể hiện tính",
@@ -3450,7 +3445,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_8",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Bình đẳng trong hôn nhân và gia đình được hiểu là quan hệ giữa vợ, chồng phải dựa trên nguyên tắc dân chủ và không được",
@@ -3477,7 +3472,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_9",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Công dân không làm những điều pháp luật cấm là",
@@ -3504,7 +3499,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_10",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Một trong những nội dung của bình đẳng trong lao động là mọi công dân đều được tự do",
@@ -3531,7 +3526,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_11",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân báo cho cơ quan nhà nước có thẩm quyền biết về hành vi vi phạm pháp luật của bất cứ tổ chức nào là thực hiện",
@@ -3558,7 +3553,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_12",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Hành vi vi phạm pháp luật có mức độ nguy hiềm cho xã hội thấp hơn tội phạm, xâm phạm các quy tắc quản lí nhà nước là vi phạm",
@@ -3585,7 +3580,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_13",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Quyền bình đẳng giữa các dân tộc được hiểu là các dân tộc cùng sinh sống trên lãnh thổ Việt Nam đều được Nhà nước và pháp luật",
@@ -3612,7 +3607,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_14",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, công dân không được thực hiện quyền bầu cử đại biểu Hội đồng nhân dân các cấp trong trương hợp đang phải",
@@ -3639,7 +3634,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_15",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Trong nền kinh tế thị trường, khi các doanh nghiệp thu hẹp sản xuất thì lượng cung hàng hóa",
@@ -3666,7 +3661,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_16",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Pháp luật về sự phát triền kinh tế quy định khi tiến hành hoạt động kinh doanh, mọi chủ thể kinh tế đều phải",
@@ -3693,7 +3688,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_17",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Một trong những nội dung của quyền học tập là mọi công dân đều được",
@@ -3720,7 +3715,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_18",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Công dân bày tỏ quan điềm của mình về các vấn đề chính trị, kinh tế của đất nước là thực hiện quyền",
@@ -3747,7 +3742,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_19",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Một trong những dấu hiệu để xác định hành vi vi phạm pháp luật là người vi phạm phải",
@@ -3774,7 +3769,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_20",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Công dân thảo luận, góp ý kiến xây dựng các văn bản pháp luật quan trọng là thực hiện quyền tham gia quản lí nhà nước và xã hội ở",
@@ -3801,7 +3796,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_21",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Công dân thực hiện quyền tham gia quản lí nhà nước và xã hội ở phạm vi cơ sở trong trường hợp nào sau đây?",
@@ -3828,7 +3823,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_22",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Công dân thi hành pháp luật khi thực hiện hành vi nào sau đây?",
@@ -3855,7 +3850,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_23",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Đề xác định một vật phẩm là hàng hóa, người ta không căn cứ vào điều kiện nào sau đây?",
@@ -3882,7 +3877,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_24",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Trường hợp nào sau đây thể hiện việc công dân được hưởng quyền được phát triển?",
@@ -3909,7 +3904,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_25",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân vi phạm quyền được pháp luật bảo hộ về tính mạng, sức khỏe khi thực hiện hành vi nào sau đây đối với người khác?",
@@ -3936,7 +3931,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_26",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Việc Nhà nước tạo điều kiện cho người dân thuộc các dân tộc sinh sống trên lãnh thổ Việt Nam được phát triền nông nghiệp theo hướng hữu cơ nhằm tăng thu nhập là bảo đảm quyền bình đằng giữa các dân tộc ở phương diện nào sau đây?",
@@ -3963,7 +3958,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_27",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Trong nền kinh tế thị trường, quy luật giá trị có tác động nào sau đây?",
@@ -3990,7 +3985,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_28",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, người làm nhiệm vụ chuyền phát vi phạm quyền được bảo đảm an toàn và bí mật thư tín, điện tín của khách hàng khi tự ý thực hiện hành vi nào sau đây?",
@@ -4017,7 +4012,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_29",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân có thể thực hiện quyền khiếu nại khi",
@@ -4044,7 +4039,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_30",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Người đủ năng lực trách nhiệm pháp lí theo quy định của pháp luật vi phạm hình sự khi cố ý thực hiện hành vi nào sau đây?",
@@ -4071,7 +4066,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_31",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Nhận được tin báo ông M trộm cắp cồ vật, ông A là công an viên đến nhà ông M đưa giấy triệu tập, sau đó cưng ông M về trụ sở công an đề lấy lời khai. Mặc dù ông M đã cung cấp bằng chứng ngoại phạm nhưng ông A vẫn ép buộc ông M phải ở lại trụ sở hai ngày để phục vụ công tác điều tra. Ông A đã vi phạm quyền nào sau đây của công dân?",
@@ -4098,7 +4093,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_32",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Chị Y là nhân viên tại cửa hàng kinh doanh do bà Q làm chủ. Một lần, chị M là khách hàng dùng tiền giả thanh toán khi mua mỹ phẩm, bà Q yêu cầu chị Y đuồi theo chị M nhằm đòi lại hàng. Chị M định điều khiền xe mô tô vào đường dành cho xe ưu tiên đề bỏ trốn nhưng bị chị Y ngăn lại. Việc chị M và chị Y tranh cãi làm ảnh hưởng đến người đi đường nên hai chị bị anh N là cảnh sát giao thông lậ̣ biên bản, ra quyết định xử phạt về hành vi điê̂u khiển phương tiện khi chưa có Giấy phép lái xe và đi sai làn đường. Một tháng sau, chị Y vô tình phát hiện chị P người yêu anh N là chủ lô đất nằm trong diện giải phóng mặt bằng thuộc địa bàn do bác chị quản lí. Biết chị P chưa hài lòng với mức tiền bồi thường theo quyết định đền bù giải phóng mặt bằng của cơ quan nhà nước có thẩm quyền, chị Y đã tìm cách làm quen với chị P rồi dùng danh tính của bác mình hứa giúp đỡ chị P. Sau khi nhận của chị P số tiền 30 triệu đồng, với mục đích chiếm đoạt tiền, chị Y đã bỏ trốn. Những ai sau đây có thể vừa được thực hiện quyền khiếu nại vừa được thực hiện quyền tố cáo?",
@@ -4125,7 +4120,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_33",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Bà M có con gái là chị H, con trai là anh A và con dâu là chị B. Nghi ngờ anh A tham gia đánh bạc trực tuyến, chị B bí mật rút tiền tiết kiệm của hai vợ chồng rồi nhờ mẹ đẻ chị là bà Q giữ hộ. Vốn coi thường anh A không có thu nhập ồn định nên bà Q đã khuyên con gái góp vốn cùng bà kinh doanh nhu yếu phẩm và được chị B đồng ý. Biết chuyện, chị H bịa đặt và đưa thông tin sai lệch về chị B lên mạng xã hội đồng thời cùng bà M đến nhà bà Q vu khống bà Q lừa đảo chiếm đoạt tài sản của vợ chồng anh A nên giữa hai bà xảy ra xô xát. Những ai sau đây vi phạm quyền bình đẳng trong hôn nhân và gia đình?",
@@ -4152,7 +4147,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_34",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Anh A và anh B cùng là nhân viên chuyền phát. Một lần trong giờ làm việc, theo đề nghị của anh A, anh B đã đồng ý giúp anh A chuyền thư của khách hàng gữi cho chị C tại thôn X. Vì chị C đi vắng và không khóa cửa nên anh B đặt thư gữi cho chị tại phòng khách nhà chị. Khi anh B vừa ra về, chị N là tình nguyện viên cùng ông D là trường thôn vào nhà chị C tuyên truyền về công tác dân số. Thấy thư gửi cho chị C, chị N tò mò mở ra đọc rồi bí mật dùng điện thoại cá nhân chụp lại nội dung thư và gửi cho nhóm bạn. Ông D phát hiện đã ngăn chặn hành vi của chị N nhưng lại vô tình làm rách thư. Vì lo sợ, ông D vội vã hủy thư đó. Ba giờ sau, chị C trở về nhà, khi biết chị N là người lan truyền thông tin về mình, chị C nhắn tin xúc phạm và yêu cầu chị N phải công khai xin lỗi. Những ai sau đây vừa vi phạm quyền bất khả xâm phạm về chỗ ở vừa vi phạm quyền được pháp luật bảo đảm an toàn và bí mật về thư tín, điện thoại, điện tín của công dân?",
@@ -4179,7 +4174,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_35",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Sau khi cùng nhận bằng cử nhân, chị A trở về quê nhà và được chính quyền địa phương hỗ trợ để thực hiện dự án bảo tồn trang phục đặc trưng của dân tộc mình, anh V được tạo điều kiện phát triển kĩ thuật dệt vải và nhuộm tơ sợi truyền thống. Chị A và anh V cùng được hưởng quyền bình đẳng giữa các dân tộc ở phương diện nào sau đây?",
@@ -4206,7 +4201,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_36",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Các anh A, B, X, D là công nhân dệt may và mỗi người thuê một phòng khép kín trong khu nhà trọ của bà Q làm nơi ở. Khi đã thân thiết, anh X và anh D bí mật tổ chức cho một nhóm người nhập cảnh trái phép rồi hai anh cùng họ bỏ trốn. Cũng trong thời gian trên, theo đề nghị của anh A, anh B đồng ý cho anh A mượn xe mô tô một ngày đề về quê. Trên đường đi, trông thấy anh X từ xa, anh A đã điều khiền xe mô tô ngược chiều của đường một chiều để gặ̣ anh X. Không những không tìm hiểu được lí do anh X bỏ đi, anh A còn bị anh X phá hỏng xe mô tô. Bức xúc vì anh A sai hẹn, lại thấy xe của mình bị hỏng, anh B đã yêu cầu anh A phải hoàn trả hiện trạng của xe như lúc cho mượn. Trong khi đó, vì anh X và anh D chưa nộp tiền thuê nhà dù đã quá thời hạn một tháng so với hợp đồng, lại không gặp được hai anh, bà Q đã thu giữ tài sản của họ rồi cho người khác thuê lại hai căn phòng nạy. Vô tình gặp và được anh B thông tin toàn bộ sự việc, anh D bức xúc nên đã tạt sơn làm bẩn tường nhà bà Q. Những ai sau đây vừa vi phạm pháp luật hành chính vừa vi phạm pháp luật dân sự?",
@@ -4233,7 +4228,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_37",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Tại một điểm bầu cử đại biểu Hội đồng nhân dân các cấp, bà N là người không biết chữ đã nhờ và được chị H đồng ý viết hộ phiếu bầu theo lựa chọn của bà. Sau khi để chị Q sao chép lại toàn bộ nội dung phiếu bầu của mình, bà N đưa phiếu bầu đó cho chị H bỏ vào hòm phiếu rồi ba người cùng ra vể. BàN và chị H cùng vi phạm nguyên tắc bầu cử nào sau đây?",
@@ -4260,7 +4255,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_38",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Anh M đã chế tạo thành công ki-ốt thông minh để rà soát, kiểm tra người có nguy cơ nhiễm COVID-19 với độ tin cậy cao, giá thành rè. Sản phẩm này bước đầu được đưa vào ứng dụng trong thực tiễn. Anh M đã thực hiện quyền sáng tạo ở nội dung nào sau đây?",
@@ -4287,7 +4282,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_39",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "MEDIUM",
    "content": "Việc cơ quan nhà nước có thẩm quyền ra quyết định khởi tố bị can và bắt tạm giam đối với anh V là lao động tự do và anh M là chủ một cơ sở cầm cố tài sản về hành vi tổ chức đánh bạc dưới hình thức cá độ bóng đá là thể hiện đặc trưng nào sau đây của pháp luật?",
@@ -4314,7 +4309,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2022_40",
-   "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Chị K là nhân viên một công ty tư nhân đã mua vật tư nông nghiệp của bà A và nợ lại bà 150 triệu đồng rồi bỏ trốn với mục đích chiếm đoạt số tiền trện. Sau nhiều lần không liên lạc được với chị K để đòi nợ, bà A đã làm đơn tố cáo chị với cơ quan chức năng. Chị K phải chịu những trách nhiệm pháp lí nào sau đây?",
@@ -4341,7 +4336,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_1",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, một trong những nội dung thể hiện quyền bình đẳng giữa các dân tộc trên phương diện kinh tế là công dân thuộc các dân tộc đều được",
@@ -4368,7 +4363,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_2",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân có hành vi vô ý gây thương tích cho người khác là xâm phạm quyền được pháp luật bảo hộ về",
@@ -4395,7 +4390,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_3",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, một trong những nội dung của quyền bình đẳng trong hôn nhân và gia đình là vợ, chổng có quyền",
@@ -4422,7 +4417,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_4",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Một trong những nội dung cơ bản của pháp luật về phát triển các lĩnh vực xã hội được thể hiện ở việc làm nào sau đây của Nhà nước?",
@@ -4449,7 +4444,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_5",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Phát triển kinh tế là sự tăng trưởng kinh tế gắn liền với cơ cấu kinh tế hợp lí, tiến bộ và",
@@ -4476,7 +4471,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_6",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân báo cho cơ quan nhà nước có thẩm quyền về hành vi sản xuất, kinh doanh hàng giả là sử dụng quyền nào sau đây?",
@@ -4503,7 +4498,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_7",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Tổng hợp",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, một trong những nội dung của quyền bình đẳng trong kinh doanh là mọi doanh nghiệp đều phải thực hiện nghĩa vụ",
@@ -4530,7 +4525,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_8",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, người dân bàn và quyết định việc đóng góp xây dựng quỹ khuyến học của thôn là thực hiện quyển tham gia quản lí nhà nước và xã hội ở phạm vi nào sau đây?",
@@ -4557,7 +4552,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_9",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân được tự do sử dụng sức lao động của mình để tìm kiếm việc làm là một trong những nội dung của quyền bình đẳng trong lînh vực",
@@ -4584,7 +4579,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_10",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân tự ý vào nhà của người khác là vi phạm quyền bất khả xâm phạm về",
@@ -4611,7 +4606,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_11",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Trong sản xuất và lưu thông hàng hóa, khi cung nhỏ hơn cầu thì giá cả thị trường thường cao hơn",
@@ -4638,7 +4633,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_12",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Một trong những dấu hiệu cơ bản để xác định hành vi vi phạm pháp luật là người vi phạm phải",
@@ -4665,7 +4660,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_13",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "MEDIUM",
    "content": "Nội dung của văn bản quy phạm pháp luật do cớ quan cấp dưới ban hành không được trái với nội dung của văn bản quy phạm pháp luật do cơ quan cấp trên ban hành là thể hiện đặc trưng nào sau đầy của pháp luật?",
@@ -4692,7 +4687,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_14",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, mỗi cử tri đều có một lá phiếu với giá trị ngang nhau là thể hiện nguyên tắc bầu cử nào sau đây?",
@@ -4719,7 +4714,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_15",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Cá nhân, tổ chức không làm những điều mà pháp luật cấm là hình thức thực hiện pháp luật nào sau đây?",
@@ -4746,7 +4741,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_16",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, một trong những nội dung của quyền học tập là mọi công dân đều được",
@@ -4773,7 +4768,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_17",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
    "content": "Bất kì công dân nào đủ điều kiện theo quy định của pháp luật đều được bình đẳng về hưởng quyền và phải",
@@ -4800,7 +4795,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_18",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Học sinh có năng khiếu thể thao đạt giải cao tại Hội khỏe Phù Đổng toàn quốc được ưu tiên tuyển chọn vào các trường đại học thể dục thể thao là thể hiện nội dung nào sau đây của quyền được phát triển?",
@@ -4827,7 +4822,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_19",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân thực hiện hành vi xâm phạm các quy tắc quản lí nhà nước, có mức độ nguy hiểm cho xã hội thấp hơn tội phạm phải",
@@ -4854,7 +4849,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_20",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, việc kiểm soát thư tín, điện thoại, điện tín của cá nhân chỉ được thực hiện khi có quyết định của chủ thể nào sau đây?",
@@ -4881,7 +4876,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_21",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
    "content": "Để trở thành hàng hóa, sản phẩm thủ công mỹ nghệ cần phải thỏa mãn một trong những điều kiện nào sau đây?",
@@ -4908,7 +4903,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_22",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, công dân vi phạm hành chính khi thực hiện hành vi nào sau đây?",
@@ -4935,7 +4930,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_23",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, người làm nhiệm vụ chuyển phát vi phạm quyền được bảo đảm an toàn và bí mật thư tín, điện thoại, điện tín của khách hàng khi thực hiện hành vi nào sau đây?",
@@ -4962,7 +4957,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_24",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, công dân tuân thủ pháp luật khi từ chối thực hiện việc làm nào sau đây?",
@@ -4989,7 +4984,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_25",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân thực hiện quyền học không hạn chế trong trường hợp nào sau đây?",
@@ -5016,7 +5011,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_26",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân không được thực hiện quyền bầu cử đại biểu Hội đồng nhân dân các cấp trong trường hợp đang bị",
@@ -5043,7 +5038,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_27",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Theo quy định của pháp luật, công dân vi phạm quyền bình đẳng giữa các dân tộc khi thực hiện việc làm nào sau đây?",
@@ -5070,7 +5065,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_28",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "EASY",
    "content": "Nội dung nào sau đây thể hiện tác động tích cực của quy luật giá trị trong sản xuất và lưu thông hàng hóa?",
@@ -5097,7 +5092,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_29",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân có thể thực hiện quyền tố cáo khi phát hiện người nào đó",
@@ -5124,7 +5119,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_30",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
    "content": "Theo quy định của pháp luật, công dân vi phạm quyền được pháp luật bảo hộ về danh dự, nhân phẩm của người khác khi thực hiện hành vi nào sau đây?",
@@ -5151,7 +5146,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_31",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Tại một điểm bầu cử đại biểu Hội đồng nhân dân các cấp, sau khi viết phiếu bầu và bỏ phiếu đó giúp chị H là hàng xóm, chị V phát hiện anh X và anh Y thảo luận rồi cùng thống nhất lựa chọn đại biểu là người có mâu thuâ̂n với chị. Thấy vậy, chị V đã nhờ các anh sửa lại nội dung phiếu bầu đó nhưng hai anh không đồng ý và tự bỏ phiếu bầu của mình vào hòm phiếu rồi ra về. Chị V, anh X và anh Y cùng vi phạm nguyên tắc bầu cử nào sau đây?",
@@ -5178,7 +5173,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_33",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Tại một cơ quan hành chính Nhà nước có bà K là giám đốc; chị G là kế toán; anh M là công chức phòng tài vụ có em trai là anh N đồng thời là đội trưởng đội quản lý thị trường. Bị anh M phát hiện việc mình lấy tiền của cơ quan để sử dụng vào việc riêng nên bà K đã chỉ đạo chị G tạo bằng chứng vu khống anh M mắc lỗi nghiêm trọng rồi dựa vào đó bà K thực hiện đúng quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh M. Được anh trai tâm sự, lại vô tình biết chị P là con gái bà K đang kinh doanh mỹ phẩm trên địa bàn mình quản lý nên mặc dù chưa đủ căn cứ nhưng anh N vẫn cố ý lập biên bản và ra quyết định xử phạt chị P về việc bán một số mỹ phẩm không rõ nguồn gốc, sau đó anh N còn đe dọa buộc chị P phải đưa cho anh 20 triệu đồng. Hành vi của những ai sau đây là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
@@ -5205,7 +5200,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_34",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "HARD",
    "content": "Tại một công ty mỹ phẩm có ông P là giám đốc, anh H cháu của ông P là trưởng phòng vật tư, chị T là nhân viên văn phòng. Được người quen giới thiệu, ông P đã kí hợp đồng với chị V vừa nhận bằng cử nhân để chị đảm nhận việc kiểm tra chất lượng sản phẩm. Trong quá trình làm việc, chị V bị ông P ép buộc phải làm thêm công việc pha chế sản phẩm dưỡng da. Một lần, có khách hàng sử dụng sản phẩm của công ty và bị dị ứng nên đã đến công ty yêu cầu ông P phải bồi thường. Do ông P không đồng ý nên hai bên xảy ra tranh cãi, bức xúc ông P lớn tiếng xúc phạm khách hàng. Vào thời điểm đó, do có mâu thuẫn từ trước với ông P nên chị T đã dùng điện thoại quay lại toàn bộ sự việc rồi đăng công khai đoạn video đó lên mạng xã hội khiến uy tín của ông P bị ảnh hưởng. Biết được việc làm của chị T, ông P đã quyết định điều chuyển chị T về làm việc cùng bộ phận với chị V. Nhân cơ hội này, anh H đã không cung cấp đầy đủ thiết bị bảo hộ lao động đạt chuẩn cho chị T như đã cấp cho chị V khiến chị T bị tổn hại sức khỏe. Những ai sau đây vi phạm nội dung bình đẳng trong lao động?",
@@ -5232,7 +5227,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_35",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Chị V là lao động tự do đặt tiệc tại nhà hàng ẩm thực của anh M nhưng không thanh toán đủ số tiền cho anh như đã thỏa thuận trong hợp đồng. Một lần, phát hiện anh M đang lưu thông trên đường, để tránh mặt anh, chị V đã điều khiển xe mô tô vượt đèn đỏ và bị cảnh sát giao thông lập biên bản xử phạt. Những hành vi trên của chị V đã vi phạm pháp luật nào sau đây?",
@@ -5259,7 +5254,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_36",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "HARD",
    "content": "Ông V là giám đốc doanh nghiệp dịch vụ đưa người lao động đi làm việc ở nước ngoài. Sau khi nhận 300 triệu đồng của chị T, ông V cam kết trong thời gian 3 tháng sẽ hoàn tất thủ tục để chị T đi xuất khẩu lao động. Quá thời hạn trên, dù đã nộp đủ các giấy tờ theo quy định, chị T vẫn không thấy ông V thực hiện cam kết với mình nên đã tìm gặp ông V yêu cầu được giải quyết. Để chiếm đoạt toàn bộ số tiền trên, ông V đã hủy hồ sơ của chị T và cắt đứt mọi liên lạc với chị. Bức xúc về hành vi của ông V, chị T chụp ảnh bản hợp đồng đã kí kết giữa chị với ông V và viết bài đăng công khai trên trang cá nhân của chị; đồng thời đã tự ý sử dụng hình ảnh của ông V đăng kèm bài viết trên. Biết được việc làm của chị T, ông V đã thuê anh H là lao động tự do đến gặp chị T, đe dọa để buộc chị phải gỡ bài đã đăng. Do chị T không đồng ý nên hai bên xảy ra xô xát, anh H vô ý đẩy chị T ngã khiến chị bị tổn thương cơ thể với tî lệ 35%. Biết chuyện xảy ra với vợ mình, anh D là chồng của chị T cùng em rể là anh N đã đến nhà ông V tạt sơn làm bẩn tường nhà của ông. Những ai sau đây vừa phải chịu trách nhiệm hình sự vừa phải chịu trách nhiệm dân sự?",
@@ -5286,7 +5281,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_37",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "MEDIUM",
    "content": "Sau khi cùng nhận bằng cử nhân, chị V tham gia phát triển kinh tế gia đình còn chị K tham gia công tác y tế của xã. Khi được chính quyền địa phương lấy ý kiến về việc triển khai chương trình khởi nghiệp của thanh niên, chị V và chị K đã đề xuất những giải pháp nhằm nâng cao hiệu quả của chương trình. Chị V và chị K cùng thực hiện quyền bình đẳng giữa các dân tộc ở phương diện nào sau đây?",
@@ -5313,7 +5308,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_38",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
    "content": "Chính quyền thành phố X đã trồng nhiều cây xanh tạo cảnh quan xanh, sạch, đẹp cho không gian sinh sống của người dân. Chính quyền thành phố X đã tạo điều kiện cho người dân hưởng quyền được phát triển ở nội dung nào sau đây?",
@@ -5340,7 +5335,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_39",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "MEDIUM",
    "content": "Ông H là chủ một cửa hàng chế biến hải sản và bà B là chủ một nhà máy sản xuất bánh kẹo. Việc cơ sở kinh doanh của ông H và bà B luôn tuân thủ đúng các quy định về an ninh, trật tự và an toàn xã hội là thể hiện đặc trưng nào sau đây của pháp luật?",
@@ -5367,7 +5362,7 @@
   },
   {
    "ref": "vnhsge:MET_Civ_IE_2023_40",
-   "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
+   "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
    "content": "Cơ quan X có ông G là giám đốc, bà P là phó giám đốc, chị N là trưởng phòng tổ chức cán bộ, ông K là chủ tịch công đoàn, anh H là nhân viên. Trong cuộc họp tổng kết cuối năm, vì bị chị N lên tiếng phản đối quan điểm của mình về việc điều chuyển nhân sự nên ông G đã ngăn cản không cho chị phát biểu đồng thời xúc phạm và buộc chị N phải rời khỏi cuộc họp. Ngồi bên cạnh, thấy anh H định lên tiếng bày tỏ sự đồng tình với ý kiến của chị N, bà P dọa đưa anh vào danh sách tinh giảm biên chế để buộc anh H phải dừng lời. Nghe được câu chuyện giữa bà P và anh H, lại có mâu thuẫn từ trước với anh H, nhân cơ hội này, ông K đã loại anh H ra khỏi danh sách khen thưởng cuối năm. Biết chuyện, chị V vợ anh H đã viết bài xuyên tạc chủ trương quy hoạch cán bộ nguồn của cơ quan X đồng thời bịa đặt về đời tư của ông K rồi đăng công khai trên mạng xã hội khiến uy tín của ông K bị ảnh hưởng. Những ai sau đây vừa vi phạm quyền được pháp luật bảo hộ về danh dự, nhân phẩm vừa vi phạm quyền tự do ngôn luận của công dân?",
@@ -5813,7 +5808,7 @@
      "isCorrect": false
     },
     {
-     "content": "riêng cán bộ, công chức nhà nước",
+     "content": "riêng cán bộ, công chức nhà nước",
      "isCorrect": false
     },
     {
@@ -5886,7 +5881,7 @@
    "content": "Việc bảo đảm tỉ lệ thích hợp người dân tộc thiểu số trong các cơ quan quyền lực nhà nước thể hiện",
    "options": [
     {
-     "content": "quyền lực nhà nước thể hiện quyền bình đẳng giữa các dân tộc",
+     "content": "quyền lực nhà nước thể hiện quyền bình đẳng giữa các dân tộc",
      "isCorrect": true
     },
     {
@@ -6272,7 +6267,7 @@
      "isCorrect": false
     },
     {
-     "content": "Không, vì anh Q chưa có bằng tốt nghiệp ngành Luật và chứng chỉ hành nghề",
+     "content": "Không, vì anh Q chưa có bằng tốt nghiệp ngành Luật và chứng chỉ hành nghề",
      "isCorrect": true
     },
     {
@@ -6303,7 +6298,7 @@
      "isCorrect": false
     },
     {
-     "content": "Gặp nói chuyện trực tiếp và yêu cầu người đó xoá tin trên Facebook",
+     "content": "Gặp nói chuyện trực tiếp và yêu cầu người đó xoá tin trên Facebook",
      "isCorrect": true
     }
    ],
@@ -6862,7 +6857,7 @@
      "isCorrect": false
     },
     {
-     "content": "Được pháp luật bảo hộ về tính mạng, sức khỏe của công dân.",
+     "content": "Được pháp luật bảo hộ về tính mạng, sức khỏe của công dân.",
      "isCorrect": false
     },
     {
@@ -6893,7 +6888,7 @@
      "isCorrect": false
     },
     {
-     "content": ". Kinh tế, văn hóa, dân số, môi trường và quốc phòng an ninh.",
+     "content": ". Kinh tế, văn hóa, dân số, môi trường và quốc phòng an ninh.",
      "isCorrect": false
     },
     {
@@ -7275,7 +7270,7 @@
      "isCorrect": false
     },
     {
-     "content": "đã thực hiện  hành vi phạm tội.",
+     "content": "đã thực hiện  hành vi phạm tội.",
      "isCorrect": false
     }
    ],
@@ -11599,7 +11594,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dungbài 7, GDCD12. Hành vi của ông G và anh P vừa bị khiếu nại vừa bị tố cáo vì :\n+ Ông G là giám đốc công ty S đã đơn phương chấm dứt hợp đồng lao động với chị M; đồng thời ông G đã hối lộ trưởng công an phường.\n+ P là trưởng công an phường đã nhận tiền của ông G, nên anh đã lập biên bản ghi thêm lỗi đánh người gây thương tích mà anh K không vi phạm\nĐáp án: Ông G và anh P.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dungbài 7, GDCD12. Hành vi của ông G và anh P vừa bị khiếu nại vừa bị tố cáo vì :\n+ Ông G là giám đốc công ty S đã đơn phương chấm dứt hợp đồng lao động với chị M; đồng thời ông G đã hối lộ trưởng công an phường.\n+ P là trưởng công an phường đã nhận tiền của ông G, nên anh đã lập biên bản ghi thêm lỗi đánh người gây thương tích mà anh K không vi phạm\nĐáp án: Ông G và anh P.",
    "source": "VNHSGE"
   },
   {
@@ -13624,7 +13619,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của anh S và anh D có thể vừa bị khiếu nại, vừa bị tố cáo vì :\n+ Anh S là cảnh sát giao thông gợi ý chị A sẽ tha nếu đưa cho anh 3 triệu đồng. Vì bị chị A từ chối, anh S đã lập biên bản xử phạt thêm lỗi khác mà chị không vi phạm.\n+ Anh D vừa nhận của anh K năm mươi triệu đồng nên đã chuyển chị N đến công tác ở vùng khó khăn hơn rồi bổ nhiệm anh K vào vị trí của chị\nĐáp án: Anh S và anh D",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của anh S và anh D có thể vừa bị khiếu nại, vừa bị tố cáo vì :\n+ Anh S là cảnh sát giao thông gợi ý chị A sẽ tha nếu đưa cho anh 3 triệu đồng. Vì bị chị A từ chối, anh S đã lập biên bản xử phạt thêm lỗi khác mà chị không vi phạm.\n+ Anh D vừa nhận của anh K năm mươi triệu đồng nên đã chuyển chị N đến công tác ở vùng khó khăn hơn rồi bổ nhiệm anh K vào vị trí của chị\nĐáp án: Anh S và anh D",
    "source": "VNHSGE"
   },
   {
@@ -14091,7 +14086,7 @@
    "topic": "Thực hiện và vi phạm pháp luật",
    "lesson": null,
    "difficulty": "MEDIUM",
-   "content": "Bên mua không trả tiền đầy đủ và đúng thời hạn, đúng phương thức như đã thỏa thuận với bên bán hàng, khi đó bên mua phải chịu trách nhiệm pháp lý nào dưới đây?",
+   "content": "Bên mua không trả tiền đầy đủ và đúng thời hạn, đúng phương thức như đã thỏa thuận với bên bán hàng, khi đó bên mua phải chịu trách nhiệm pháp lý nào dưới đây?",
    "options": [
     {
      "content": "Hình sự.",
@@ -14110,7 +14105,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Bên mua không trả tiền đầy đủ và đúng thời hạn, đúng phương thức như đã thỏa thuận với bên bán hàng, khi đó bên mua phải chịu trách nhiệm dân sự.\nĐáp án: Dân sự.",
+   "explanation": "Bên mua không trả tiền đầy đủ và đúng thời hạn, đúng phương thức như đã thỏa thuận với bên bán hàng, khi đó bên mua phải chịu trách nhiệm dân sự.\nĐáp án: Dân sự.",
    "source": "VNHSGE"
   },
   {
@@ -14461,7 +14456,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của ông T và anh H có thể vừa bị khiếu nại vừa bị tố cáo vì :\n+ ông T giám đốc sở X ra quyết định điều chuyển công tác đến một đơn vị ở xa dù đang nuôi con nhỏ và xe ô tô công vụ do ông T sử dụng đi đám cưới.\n+ Anh H cảnh sát giao thông dừng xe, yêu cầu đưa 5 triệu đồng để bỏ qua lỗi và vì ông T từ chối đưa tiền nên anh H đã lập biên bản xử phạt thêm lỗi khác mà ông T không vi phạm.\nĐáp án: Ông T và anh H.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của ông T và anh H có thể vừa bị khiếu nại vừa bị tố cáo vì :\n+ ông T giám đốc sở X ra quyết định điều chuyển công tác đến một đơn vị ở xa dù đang nuôi con nhỏ và xe ô tô công vụ do ông T sử dụng đi đám cưới.\n+ Anh H cảnh sát giao thông dừng xe, yêu cầu đưa 5 triệu đồng để bỏ qua lỗi và vì ông T từ chối đưa tiền nên anh H đã lập biên bản xử phạt thêm lỗi khác mà ông T không vi phạm.\nĐáp án: Ông T và anh H.",
    "source": "VNHSGE"
   },
   {
@@ -14488,7 +14483,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên, với tình huống này vận dụng nội dung bài 4, GDCD12 thì người vi phạm quyền bình đẳng trong\nkinh doanh là chị H, anh N và ông Q vì :\n+ Anh N đề nghị và được chị H đồng ý mở xưởng sản xuất chiết xuất tinh dầu đã sao chép trộm công thức từ anh A.\n+ Ông Q là trưởng phòng quản lí chất lượng nhận năm mươi triệu đồng tiền hối lộ để bỏ qua cho chị H.\nĐáp án: Chị H, anh N và ông Q.",
+   "explanation": "Tương tự như cách làm tình huống trên, với tình huống này vận dụng nội dung bài 4, GDCD12 thì người vi phạm quyền bình đẳng trong\nkinh doanh là chị H, anh N và ông Q vì :\n+ Anh N đề nghị và được chị H đồng ý mở xưởng sản xuất chiết xuất tinh dầu đã sao chép trộm công thức từ anh A.\n+ Ông Q là trưởng phòng quản lí chất lượng nhận năm mươi triệu đồng tiền hối lộ để bỏ qua cho chị H.\nĐáp án: Chị H, anh N và ông Q.",
    "source": "VNHSGE"
   },
   {
@@ -15244,7 +15239,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Chỉ những người có thẩm quyền theo quy định của pháp luật và chỉ trong trường hợp cần thiết mới được kiểm soát thư, điện thoại, điện tín của người khác (sgk GDCD 12 trang 60)\nĐáp án: Những người có thẩm quyền theo quy định của pháp luật.",
+   "explanation": "Chỉ những người có thẩm quyền theo quy định của pháp luật và chỉ trong trường hợp cần thiết mới được kiểm soát thư, điện thoại, điện tín của người khác (sgk GDCD 12 trang 60)\nĐáp án: Những người có thẩm quyền theo quy định của pháp luật.",
    "source": "VNHSGE"
   },
   {
@@ -15298,7 +15293,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tố cáo là việc công dân theo thủ tục do Luật này quy định báo cho cơ quan, tổ chức, cá nhân có thẩm quyền biết về hành vi vi phạm pháp luật của bất cứ cơ quan, tổ chức, cá nhân nào gây thiệt hại hoặc đe dọa gây thiệt hại lợi ích của Nhà nước, quyền, lợi ích hợp pháp của công dân, cơ quan, tổ chức.\nĐáp án: Chứng kiến hành vi đưa, nhận hối lộ.",
+   "explanation": "Tố cáo là việc công dân theo thủ tục do Luật này quy định báo cho cơ quan, tổ chức, cá nhân có thẩm quyền biết về hành vi vi phạm pháp luật của bất cứ cơ quan, tổ chức, cá nhân nào gây thiệt hại hoặc đe dọa gây thiệt hại lợi ích của Nhà nước, quyền, lợi ích hợp pháp của công dân, cơ quan, tổ chức.\nĐáp án: Chứng kiến hành vi đưa, nhận hối lộ.",
    "source": "VNHSGE"
   },
   {
@@ -15379,7 +15374,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Thứ nhất: Trong tình huống, ông B nhận hối lộ với số tiền lớn tức là vi phạm hình sự theo Điều 279 Bộ luật Hình sự.\n- Thứ hai: Điều 9 Nghị định số 34Chọn đáp án 2011Chọn đáp án NĐ-CP quy định về xử lý kỷ luật đối với công chức quy định hình thức kỷ luật khiển trách như sau:\nHình thức kỷ luật khiển trách áp dụng đối với công chức có một trong các hành vi vi phạm pháp luật sau đây:\n1. Có thái độ hách dịch, cửa quyền hoặc gây khó khăn, phiền hà đối với cơ quan, tổ chức, đơn vị, cá nhân trong thi hành công vụ;\n2. Không thực hiện nhiệm vụ được giao mà không có lý do chính đáng;\n3. Gây mất đoàn kết trong cơ quan, tổ chức, đơn vị;\n4. Tự ý nghỉ việc, tổng số từ 03 đến dưới 05 ngày làm việc trong một tháng;\n5. Sử dụng tài sản công trái pháp luật;\n6. Xác nhận giấy tờ pháp lý cho người không đủ điều kiện;\n7. Vi phạm quy định của pháp luật về phòng, chống tham nhũng; thực hiện tiết kiệm, chống lãng phí; kỷ luật lao động; bình đẳng giới; phòng, chống tệ nạn mại dâm và các quy định khác của pháp luật liên quan đến công chức.\nĐáp án: Hình sự và kỷ luật.",
+   "explanation": "Thứ nhất: Trong tình huống, ông B nhận hối lộ với số tiền lớn tức là vi phạm hình sự theo Điều 279 Bộ luật Hình sự.\n- Thứ hai: Điều 9 Nghị định số 34Chọn đáp án 2011Chọn đáp án NĐ-CP quy định về xử lý kỷ luật đối với công chức quy định hình thức kỷ luật khiển trách như sau:\nHình thức kỷ luật khiển trách áp dụng đối với công chức có một trong các hành vi vi phạm pháp luật sau đây:\n1. Có thái độ hách dịch, cửa quyền hoặc gây khó khăn, phiền hà đối với cơ quan, tổ chức, đơn vị, cá nhân trong thi hành công vụ;\n2. Không thực hiện nhiệm vụ được giao mà không có lý do chính đáng;\n3. Gây mất đoàn kết trong cơ quan, tổ chức, đơn vị;\n4. Tự ý nghỉ việc, tổng số từ 03 đến dưới 05 ngày làm việc trong một tháng;\n5. Sử dụng tài sản công trái pháp luật;\n6. Xác nhận giấy tờ pháp lý cho người không đủ điều kiện;\n7. Vi phạm quy định của pháp luật về phòng, chống tham nhũng; thực hiện tiết kiệm, chống lãng phí; kỷ luật lao động; bình đẳng giới; phòng, chống tệ nạn mại dâm và các quy định khác của pháp luật liên quan đến công chức.\nĐáp án: Hình sự và kỷ luật.",
    "source": "VNHSGE"
   },
   {
@@ -15568,7 +15563,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung quyền bình đẳng trong lao động thì người vi phạm quyền bình đẳng trong lao động gồm:\n+ Thứ nhất là bố L bắt L (12 tuổi) phải nghỉ học để vào làm việc\n+ Thứ hai là ông X chủ quán karaoke\n=>Vì theo Hiến pháp nghiêm cấm việc tuyển dụng lao động trẻ em dưới độ tuổi tối thiểu. Độ tuổi lao động tối thiểu là 15 tuổi. Người sử dụng lao động có thể thuê người dưới 15 tuổi (tối thiểu là 13 tuổi) để thực hiện các công việc nhẹ được quy định trong danh mục ban hành bởi Bộ LĐTBXH. Khi tuyển dụng lao động dưới 15 tuổi, người sử dụng lao động phải ký hợp đồng lao động với người đại diện pháp luật trong thỏa thuận với người lao động chưa thành niên; bố trí giờ làm việc không ảnh hưởng đến việc học tập ở trường của người lao động; và đảm bảo điều kiện làm việc, an toàn và vệ sinh lao động phù hợp với lứa tuổi của lao động chưa thành niên.\nĐáp án: Chủ quán X, bố L.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung quyền bình đẳng trong lao động thì người vi phạm quyền bình đẳng trong lao động gồm:\n+ Thứ nhất là bố L bắt L (12 tuổi) phải nghỉ học để vào làm việc\n+ Thứ hai là ông X chủ quán karaoke\n=>Vì theo Hiến pháp nghiêm cấm việc tuyển dụng lao động trẻ em dưới độ tuổi tối thiểu. Độ tuổi lao động tối thiểu là 15 tuổi. Người sử dụng lao động có thể thuê người dưới 15 tuổi (tối thiểu là 13 tuổi) để thực hiện các công việc nhẹ được quy định trong danh mục ban hành bởi Bộ LĐTBXH. Khi tuyển dụng lao động dưới 15 tuổi, người sử dụng lao động phải ký hợp đồng lao động với người đại diện pháp luật trong thỏa thuận với người lao động chưa thành niên; bố trí giờ làm việc không ảnh hưởng đến việc học tập ở trường của người lao động; và đảm bảo điều kiện làm việc, an toàn và vệ sinh lao động phù hợp với lứa tuổi của lao động chưa thành niên.\nĐáp án: Chủ quán X, bố L.",
    "source": "VNHSGE"
   },
   {
@@ -17782,7 +17777,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Cán bộ xã X là ông P đã làm giả chứng từ và chiếm đoạt 50 triệu đồng tiền quỹ hỗ trợ người nghèo của xã. Ông P đã vi phạm pháp luật\nLà cán bộ làm chứng từ giả vi phạm Kỉ luật\nChiếm đoạt 50 triệu quỹ hỗ trợ vi phạm hình sự.\nĐiều 176 BLHS 2015 quy định khung hình phạt đối với người phạm tội:  Quy định hình phạt tiển từ 10.000.000 đồng đến 50.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm áp dụng đối với người phạm tội chiếm giữ tài sản không có tình tiết tăng nặng định khung hình phạt.\nĐáp án: Kỉ luật và hình sự.",
+   "explanation": "Cán bộ xã X là ông P đã làm giả chứng từ và chiếm đoạt 50 triệu đồng tiền quỹ hỗ trợ người nghèo của xã. Ông P đã vi phạm pháp luật\nLà cán bộ làm chứng từ giả vi phạm Kỉ luật\nChiếm đoạt 50 triệu quỹ hỗ trợ vi phạm hình sự.\nĐiều 176 BLHS 2015 quy định khung hình phạt đối với người phạm tội:  Quy định hình phạt tiển từ 10.000.000 đồng đến 50.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm áp dụng đối với người phạm tội chiếm giữ tài sản không có tình tiết tăng nặng định khung hình phạt.\nĐáp án: Kỉ luật và hình sự.",
    "source": "VNHSGE"
   },
   {
@@ -17844,7 +17839,7 @@
    "topic": "Quyền bình đẳng của công dân",
    "lesson": "Bình đẳng giới",
    "difficulty": "EASY",
-   "content": "Anh K và chị M cùng làm một công việc với hiệu quả như nhau, nhưng cuối năm giám đốc công ty X thưởng cho chị M ít hơn anh K. Giám đốc công ty X đã vi phạm quyền bình đẳng trong lĩnh vực nào dưới đây của công dân?",
+   "content": "Anh K và chị M cùng làm một công việc với hiệu quả như nhau, nhưng cuối năm giám đốc công ty X thưởng cho chị M ít hơn anh K. Giám đốc công ty X đã vi phạm quyền bình đẳng trong lĩnh vực nào dưới đây của công dân?",
    "options": [
     {
      "content": "Kinh doanh.",
@@ -17855,7 +17850,7 @@
      "isCorrect": true
     },
     {
-     "content": "Bảo hộ lao động.",
+     "content": "Bảo hộ lao động.",
      "isCorrect": false
     },
     {
@@ -17863,7 +17858,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Anh K và chị M cùng làm một công việc với hiệu quả như nhau, nhưng cuối năm giám đốc công ty X thưởng cho chị M ít hơn anh K. Giám đốc công ty X đã vi phạm quyền bình đẳng trong lĩnh vực: Lao động.\nĐáp án: Lao động.",
+   "explanation": "Anh K và chị M cùng làm một công việc với hiệu quả như nhau, nhưng cuối năm giám đốc công ty X thưởng cho chị M ít hơn anh K. Giám đốc công ty X đã vi phạm quyền bình đẳng trong lĩnh vực: Lao động.\nĐáp án: Lao động.",
    "source": "VNHSGE"
   },
   {
@@ -18430,7 +18425,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Đối với hành vi tàng trữ chất ma túy, vận chuyển trái phép chất ma túy sẽ bị xử phạt theo quy định của Bộ luật Hình sự. Điều 249 , , quy định mức án tùy theo các hành vi vận chuyển nhiều hay ít...\nĐáp án: Tàng trữ, vận chuyển ma túy.",
+   "explanation": "Đối với hành vi tàng trữ chất ma túy, vận chuyển trái phép chất ma túy sẽ bị xử phạt theo quy định của Bộ luật Hình sự. Điều 249 , , quy định mức án tùy theo các hành vi vận chuyển nhiều hay ít...\nĐáp án: Tàng trữ, vận chuyển ma túy.",
    "source": "VNHSGE"
   },
   {
@@ -18592,7 +18587,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Tố cáo là việc công dân theo thủ tục do Luật này quy định báo cho cơ quan, tổ chức, cá nhân có thẩm quyền biết về hành vi vi phạm pháp luật của bất cứ cơ quan, tổ chức, cá nhân nào gây thiệt hại hoặc đe dọa gây thiệt hại lợi ích của Nhà nước, quyền, lợi ích hợp pháp của công dân, cơ quan, tổ chức.\nĐáp án: hành vi đưa và nhận hối lộ.",
+   "explanation": "Tố cáo là việc công dân theo thủ tục do Luật này quy định báo cho cơ quan, tổ chức, cá nhân có thẩm quyền biết về hành vi vi phạm pháp luật của bất cứ cơ quan, tổ chức, cá nhân nào gây thiệt hại hoặc đe dọa gây thiệt hại lợi ích của Nhà nước, quyền, lợi ích hợp pháp của công dân, cơ quan, tổ chức.\nĐáp án: hành vi đưa và nhận hối lộ.",
    "source": "VNHSGE"
   },
   {
@@ -18889,7 +18884,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dungquyền bất khả xâm phạm về thân thể của công dân thì người vi phạm gồm chị H và K vì: Chị H thuê K chặn đường bắt chị nhốt tại nhà kho của mình đề xét hỏi là trái pháp luật. Theo qui định không ai bị bắt nếu không có quyết định của Toà án nhân dân, quyết định hoặc phê chuẩn của Viện kiểm sát nhân dân, trừ trường hợp phạm tội quả tang. Việc bắt, giam, giữ người do luật định.\nĐáp án: Chị H và K.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dungquyền bất khả xâm phạm về thân thể của công dân thì người vi phạm gồm chị H và K vì: Chị H thuê K chặn đường bắt chị nhốt tại nhà kho của mình đề xét hỏi là trái pháp luật. Theo qui định không ai bị bắt nếu không có quyết định của Toà án nhân dân, quyết định hoặc phê chuẩn của Viện kiểm sát nhân dân, trừ trường hợp phạm tội quả tang. Việc bắt, giam, giữ người do luật định.\nĐáp án: Chị H và K.",
    "source": "VNHSGE"
   },
   {
@@ -20536,7 +20531,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Đối với hành vi buôn bán gái mại dâm là vi phạm hình sự theo Khoản 1 Điều 328 Bộ Luật Hình sự 2015 quy định về vấn đề môi giới mại dâm\nĐáp án: Buôn bán gái mại dâm.",
+   "explanation": "Đối với hành vi buôn bán gái mại dâm là vi phạm hình sự theo Khoản 1 Điều 328 Bộ Luật Hình sự 2015 quy định về vấn đề môi giới mại dâm\nĐáp án: Buôn bán gái mại dâm.",
    "source": "VNHSGE"
   },
   {
@@ -20625,7 +20620,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
-   "content": "Người nào dưới đây không đượcthực hiện quyền bầu cử?",
+   "content": "Người nào dưới đây không đượcthực hiện quyền bầu cử?",
    "options": [
     {
      "content": "Người đã được xóa án tích.",
@@ -20725,7 +20720,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Áp dụng pháp luật là một hình thức thực hiện pháp luật, trong đó nhà nước thông qua các cơ quan nhà nước hoặc cán bộ, công chức có thẩm quyền căn cứ vào những quy định của pháp luật để quyết định làm phát sinh, thay đổi, chấm dứt những quan hệ pháp luật nào đó\nĐáp án: Áp dụng pháp luật.",
+   "explanation": "Áp dụng pháp luật là một hình thức thực hiện pháp luật, trong đó nhà nước thông qua các cơ quan nhà nước hoặc cán bộ, công chức có thẩm quyền căn cứ vào những quy định của pháp luật để quyết định làm phát sinh, thay đổi, chấm dứt những quan hệ pháp luật nào đó\nĐáp án: Áp dụng pháp luật.",
    "source": "VNHSGE"
   },
   {
@@ -21643,7 +21638,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Theo quy định tại khoản 1 Điều 170 Luật Đất đai 2013, người sử dụng đất phải “sử dụng đất đúng mục đích.”\n- Trong trường hợp xây dựng trên đất nông nghiệp chưa chuyển mục đích. Về nguyên tắc các loại đất nông nghiệp thì sẽ không được xây dựng nhà ở, công trình kiên cố. Nếu cố tình xây dựng sẽ bị xử lí theo qui định của pháp luật\nĐáp án: Xây dựng nhà trái phép trên đất ruộng.",
+   "explanation": "Theo quy định tại khoản 1 Điều 170 Luật Đất đai 2013, người sử dụng đất phải “sử dụng đất đúng mục đích.”\n- Trong trường hợp xây dựng trên đất nông nghiệp chưa chuyển mục đích. Về nguyên tắc các loại đất nông nghiệp thì sẽ không được xây dựng nhà ở, công trình kiên cố. Nếu cố tình xây dựng sẽ bị xử lí theo qui định của pháp luật\nĐáp án: Xây dựng nhà trái phép trên đất ruộng.",
    "source": "VNHSGE"
   },
   {
@@ -22337,7 +22332,7 @@
      "isCorrect": false
     },
     {
-     "content": "tính xã  hội",
+     "content": "tính xã  hội",
      "isCorrect": false
     },
     {
@@ -22418,7 +22413,7 @@
      "isCorrect": false
     },
     {
-     "content": "Uỷ ban nhân dân các cấp",
+     "content": "Uỷ ban nhân dân các cấp",
      "isCorrect": false
     },
     {
@@ -22495,7 +22490,7 @@
      "isCorrect": true
     },
     {
-     "content": "hành  chính",
+     "content": "hành  chính",
      "isCorrect": false
     },
     {
@@ -22661,7 +22656,7 @@
      "isCorrect": true
     },
     {
-     "content": "thực hiện pháp luật",
+     "content": "thực hiện pháp luật",
      "isCorrect": false
     },
     {
@@ -23695,7 +23690,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Chọn đáp án DTự ý bắt và giam, giữ người vì những lí do không chính đáng, không có căn cứ pháp lí là xâm phạm đến quyền  bất khả xâm phạm về thân thể.",
+   "explanation": "Chọn đáp án DTự ý bắt và giam, giữ người vì những lí do không chính đáng, không có căn cứ pháp lí là xâm phạm đến quyền  bất khả xâm phạm về thân thể.",
    "source": "VNHSGE"
   },
   {
@@ -23803,7 +23798,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Chọn đáp án CLà công nhân nhà máy, ông N thường xuyên đi làm muộn mà không có lí do chính đáng. Hành vi của ông N là vi phạm kỉ luật.",
+   "explanation": "Chọn đáp án CLà công nhân nhà máy, ông N thường xuyên đi làm muộn mà không có lí do chính đáng. Hành vi của ông N là vi phạm kỉ luật.",
    "source": "VNHSGE"
   },
   {
@@ -25743,7 +25738,7 @@
      "isCorrect": false
     },
     {
-     "content": "Cung ³ cầu.",
+     "content": "Cung ³ cầu.",
      "isCorrect": false
     }
    ],
@@ -26584,7 +26579,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Chọn đáp án DMọi doanh nghiệp đều được hợp tác và cạnh tranh lành mạnh là biểu hiện quyền bình đẳng trong kinh doanh",
+   "explanation": "Chọn đáp án DMọi doanh nghiệp đều được hợp tác và cạnh tranh lành mạnh là biểu hiện quyền bình đẳng trong kinh doanh",
    "source": "VNHSGE"
   },
   {
@@ -26734,7 +26729,7 @@
      "isCorrect": false
     },
     {
-     "content": "ngành, nghề, lĩnh vực và địa bàn kinh doanh.",
+     "content": "ngành, nghề, lĩnh vực và địa bàn kinh doanh.",
      "isCorrect": true
     },
     {
@@ -27826,7 +27821,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Chọn đáp án AKhi bầu cử, mỗi cử tri đều có một lá phiếu với giá trị ngang nhau là thể hiện nguyên tắc bầu cử bình đẳng",
+   "explanation": "Chọn đáp án AKhi bầu cử, mỗi cử tri đều có một lá phiếu với giá trị ngang nhau là thể hiện nguyên tắc bầu cử bình đẳng",
    "source": "VNHSGE"
   },
   {
@@ -29311,7 +29306,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Chọn đáp án BPháp luật mang bản chất giai cấp, vì pháp luật do Nhà nước ban hành",
+   "explanation": "Chọn đáp án BPháp luật mang bản chất giai cấp, vì pháp luật do Nhà nước ban hành",
    "source": "VNHSGE"
   },
   {
@@ -29365,7 +29360,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Chọn đáp án AHành vi trái pháp luật là hành vi xâm phạm, gây thiệt hại cho các quan hệ xã hội được pháp luật bảo vệ",
+   "explanation": "Chọn đáp án AHành vi trái pháp luật là hành vi xâm phạm, gây thiệt hại cho các quan hệ xã hội được pháp luật bảo vệ",
    "source": "VNHSGE"
   },
   {
@@ -29581,7 +29576,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Chọn đáp án ANhà nước quản lí xã hội bằng pháp luật có nghĩa là Nhà nước ban hành pháp luật và tổ chức thực hiện pháp luật",
+   "explanation": "Chọn đáp án ANhà nước quản lí xã hội bằng pháp luật có nghĩa là Nhà nước ban hành pháp luật và tổ chức thực hiện pháp luật",
    "source": "VNHSGE"
   },
   {
@@ -30561,7 +30556,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
-   "content": "Mỗi phiếu bầu cử đều có giá trị như nhau thể hiện nguyên tắc nào trong bầu cử ?",
+   "content": "Mỗi phiếu bầu cử đều có giá trị như nhau thể hiện nguyên tắc nào trong bầu cử ?",
    "options": [
     {
      "content": "Trực tiếp.",
@@ -31903,7 +31898,7 @@
      "isCorrect": true
     }
    ],
-   "explanation": "Chọn đáp án DHành vi của Nguyễn Bình T là loại vi phạm hình sự",
+   "explanation": "Chọn đáp án DHành vi của Nguyễn Bình T là loại vi phạm hình sự",
    "source": "VNHSGE"
   },
   {
@@ -32169,7 +32164,7 @@
      "isCorrect": true
     },
     {
-     "content": "Đăng bài lên Facebook nói xấu người cảnh sát này.",
+     "content": "Đăng bài lên Facebook nói xấu người cảnh sát này.",
      "isCorrect": false
     }
    ],
@@ -32424,7 +32419,7 @@
    "topic": "Kinh tế và thị trường",
    "lesson": "Kinh tế thị trường",
    "difficulty": "MEDIUM",
-   "content": "Câu 6 Câu “Con trâu đi trước cái cày theo sau” nói đến yếu tố nào dưới đây trong quá trình lao động?",
+   "content": "Câu “Con trâu đi trước cái cày theo sau” nói đến yếu tố nào dưới đây trong quá trình lao động?",
    "options": [
     {
      "content": "Đối tượng lao động",
@@ -32624,11 +32619,11 @@
      "isCorrect": true
     },
     {
-     "content": "Kích thích lực lượng sản xuất phát triển và tăng năng suất lao động",
+     "content": "Kích thích lực lượng sản xuất phát triển và tăng năng suất lao động",
      "isCorrect": false
     },
     {
-     "content": "Phân hóa giàu - nghèo giữa những người sản xuất hàng hoá",
+     "content": "Phân hóa giàu - nghèo giữa những người sản xuất hàng hoá",
      "isCorrect": false
     }
    ],
@@ -32728,7 +32723,7 @@
      "isCorrect": false
     },
     {
-     "content": "đủ 16 tuổi trở lên",
+     "content": "đủ 16 tuổi trở lên",
      "isCorrect": true
     },
     {
@@ -32736,7 +32731,7 @@
      "isCorrect": false
     },
     {
-     "content": "đủ 21 tuổi trở lên",
+     "content": "đủ 21 tuổi trở lên",
      "isCorrect": false
     }
    ],
@@ -32809,15 +32804,15 @@
      "isCorrect": false
     },
     {
-     "content": "Đủ 18 tuổi",
+     "content": "Đủ 18 tuổi",
      "isCorrect": true
     },
     {
-     "content": "Đủ 19 tuổi",
+     "content": "Đủ 19 tuổi",
      "isCorrect": false
     },
     {
-     "content": "Đủ 20 tuổi",
+     "content": "Đủ 20 tuổi",
      "isCorrect": false
     }
    ],
@@ -33322,7 +33317,7 @@
      "isCorrect": false
     },
     {
-     "content": "Ông M và anh N",
+     "content": "Ông M và anh N",
      "isCorrect": false
     },
     {
@@ -34348,7 +34343,7 @@
      "isCorrect": true
     },
     {
-     "content": "Chị A và ông B. và anh D",
+     "content": "Chị A và ông B. và anh D",
      "isCorrect": false
     },
     {
@@ -37885,7 +37880,7 @@
      "isCorrect": false
     },
     {
-     "content": "Tính quy phạm phổ biến.",
+     "content": "Tính quy phạm phổ biến.",
      "isCorrect": true
     },
     {
@@ -40327,7 +40322,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của ông B, chị A và ông C có thể vừa bị khiếu nại vừa bị tố cáo vì :\n+ Chị A kế toán và ông B giám đốc Sở cấu kết rút tiền cơ quan cho vay nặng lãi .\n+ Chị A xúi giục ông B đuổi việc anh D.\n+ chị A trì hoãn thanh toán các khoản tiền theo đúng quy định\n+ Ông C cán bộ cơ quan chức năng, nhận của ông B một trăm triệu đồng, đồng thời làm sai chế độ bảo hiểm thất nghiệp của anh D\nĐáp án: Ông B, chị A và ông C.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của ông B, chị A và ông C có thể vừa bị khiếu nại vừa bị tố cáo vì :\n+ Chị A kế toán và ông B giám đốc Sở cấu kết rút tiền cơ quan cho vay nặng lãi .\n+ Chị A xúi giục ông B đuổi việc anh D.\n+ chị A trì hoãn thanh toán các khoản tiền theo đúng quy định\n+ Ông C cán bộ cơ quan chức năng, nhận của ông B một trăm triệu đồng, đồng thời làm sai chế độ bảo hiểm thất nghiệp của anh D\nĐáp án: Ông B, chị A và ông C.",
    "source": "VNHSGE"
   },
   {
@@ -41299,7 +41294,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của chị N và ông G có thể vừa bị khiếu nại vừa bị tố cáo vì :\n+ Chị N là kế toán trưởng đã lập hồ sơ khống rút hai trăm triệu đồng của cơ quan sở X. Đông thời chị N đã cố ý trì hoãn việc thanh toán các khoản phụ cấp theo đúng quy định cho chị M.\n+ Ông G là Giám đốc sở X đã kí quyết định điều chuyển chị M xuống đơn vị cơ sở ở xa cho dù chị không mắc lỗi. Đông thời đưa anh T thay vào vị trí của chị M sau khi nhận của anh này một trăm triệu đồng.\nĐáp án: Chị N và ông G.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của chị N và ông G có thể vừa bị khiếu nại vừa bị tố cáo vì :\n+ Chị N là kế toán trưởng đã lập hồ sơ khống rút hai trăm triệu đồng của cơ quan sở X. Đông thời chị N đã cố ý trì hoãn việc thanh toán các khoản phụ cấp theo đúng quy định cho chị M.\n+ Ông G là Giám đốc sở X đã kí quyết định điều chuyển chị M xuống đơn vị cơ sở ở xa cho dù chị không mắc lỗi. Đông thời đưa anh T thay vào vị trí của chị M sau khi nhận của anh này một trăm triệu đồng.\nĐáp án: Chị N và ông G.",
    "source": "VNHSGE"
   },
   {
@@ -43189,7 +43184,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của chị C, anh V và ông D vi phạm nguyên tắc bầu cử bỏ phiếu kín vì :\n+ C phát hiện anh V và ông D cùng bàn bạc, thống nhất viết phiếu bầu giống nhau nên yêu cầu hai người làm lại phiếu bầu.\nĐáp án: Chị C, anh V và ông D.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của chị C, anh V và ông D vi phạm nguyên tắc bầu cử bỏ phiếu kín vì :\n+ C phát hiện anh V và ông D cùng bàn bạc, thống nhất viết phiếu bầu giống nhau nên yêu cầu hai người làm lại phiếu bầu.\nĐáp án: Chị C, anh V và ông D.",
    "source": "VNHSGE"
   },
   {
@@ -43980,7 +43975,7 @@
    "topic": "Pháp luật và đời sống",
    "lesson": "Luật pháp",
    "difficulty": "MEDIUM",
-   "content": "Anh A chậm thanh toán đơn hàng theo đúng thời hạn hợp đồng đã thỏa thuận với công ty B và bị công ty B khởi kiện đòi bồi thường thiệt hại. Việc Tòa án xử lý vi phạm của anh A là thể hiện đặc trưng  nào dưới đây của pháp luật?",
+   "content": "Anh A chậm thanh toán đơn hàng theo đúng thời hạn hợp đồng đã thỏa thuận với công ty B và bị công ty B khởi kiện đòi bồi thường thiệt hại. Việc Tòa án xử lý vi phạm của anh A là thể hiện đặc trưng  nào dưới đây của pháp luật?",
    "options": [
     {
      "content": "Tính xác định chặt chẽ về hình thức.",
@@ -44242,7 +44237,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của chị A và chị B có thể vừa bị khiếu nại, vừa bị tố cáo vì :\n+ chị A cùng chị B tạo lập chứng từ giả đế vu khống anh C biển thủ công quỹ\n+ Kí quyết định buộc thôi việc đối với anh C trong khi anh không hề vi phạm; đồng thời chị B đã trì hoãn thanh toán phụ cấp thôi việc cho anh C\nĐáp án: Chị A và chị B.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dung bài 7, GDCD12. Hành vi của chị A và chị B có thể vừa bị khiếu nại, vừa bị tố cáo vì :\n+ chị A cùng chị B tạo lập chứng từ giả đế vu khống anh C biển thủ công quỹ\n+ Kí quyết định buộc thôi việc đối với anh C trong khi anh không hề vi phạm; đồng thời chị B đã trì hoãn thanh toán phụ cấp thôi việc cho anh C\nĐáp án: Chị A và chị B.",
    "source": "VNHSGE"
   },
   {
@@ -45295,7 +45290,7 @@
      "isCorrect": false
     }
    ],
-   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dungbài 7, GDCD12. Hành vi của ông R và anh P có thể vừa bị khiếu nại, vừa bị tố cáo vì :\n+ Sau khi nhận tiền của ông A năm mươi triệu đồng thì ông R là giám đốc công ty đã đơn phương chấm dứt hợp đồng lao động với chị B và nhận con gái của ông T là chị X vào làm việc\n+ Anh P là trưởng công an phường đã nhận tiền của ông R nên anh đã lập biên bản ghi thêm lỗi đánh người gây thương tích mà anh K không vi phạm\nĐáp án: Ông R và anh P.",
+   "explanation": "Tương tự như cách làm tình huống trên với tình huống này vận dụng nội dungbài 7, GDCD12. Hành vi của ông R và anh P có thể vừa bị khiếu nại, vừa bị tố cáo vì :\n+ Sau khi nhận tiền của ông A năm mươi triệu đồng thì ông R là giám đốc công ty đã đơn phương chấm dứt hợp đồng lao động với chị B và nhận con gái của ông T là chị X vào làm việc\n+ Anh P là trưởng công an phường đã nhận tiền của ông R nên anh đã lập biên bản ghi thêm lỗi đánh người gây thương tích mà anh K không vi phạm\nĐáp án: Ông R và anh P.",
    "source": "VNHSGE"
   },
   {
@@ -45449,7 +45444,7 @@
      "isCorrect": false
     },
     {
-     "content": "nghĩa vụ cụ thể của công dân.",
+     "content": "nghĩa vụ cụ thể của công dân.",
      "isCorrect": true
     },
     {
@@ -45476,7 +45471,7 @@
      "isCorrect": false
     },
     {
-     "content": "Nâng cao thể lực cho người dân.",
+     "content": "Nâng cao thể lực cho người dân.",
      "isCorrect": true
     },
     {
@@ -45588,7 +45583,7 @@
      "isCorrect": false
     },
     {
-     "content": "xây dựng nền quốc phòng toàn dân.",
+     "content": "xây dựng nền quốc phòng toàn dân.",
      "isCorrect": true
     }
    ],
@@ -45630,7 +45625,7 @@
    "content": "Theo quy định của pháp luật, quyền bình đẳng giữa vợ và chồng trong quan hệ tài sản được thể hiện ở việc vợ, chồng",
    "options": [
     {
-     "content": "thống nhất sử dụng tiền tiết kiệm chung.",
+     "content": "thống nhất sử dụng tiền tiết kiệm chung.",
      "isCorrect": true
     },
     {
@@ -46070,7 +46065,7 @@
      "isCorrect": false
     },
     {
-     "content": "Chia rẽ khối đại đoàn kết dân tộc.",
+     "content": "Chia rẽ khối đại đoàn kết dân tộc.",
      "isCorrect": true
     },
     {
@@ -46089,7 +46084,7 @@
    "content": "Do đạt giải cao trong kì thi chọn học sinh giỏi quốc gia, bạn M được tuyển thẳng vào trường Đại học X phù hợp với nguyện vọng của mình. Bạn M đã hưởng quyền được phát triển ở nội dung nào sau đây?",
    "options": [
     {
-     "content": "Nhận nguồn trợ cấp xã hội.",
+     "content": "Nhận nguồn trợ cấp xã hội.",
      "isCorrect": false
     },
     {
@@ -46275,7 +46270,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
-   "content": "Ông K là giám đốc; anh M và anh Q là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh Q cung cấp bằng chứng về việc mình đã tuyển dụng chị T vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông K đã chỉ đạo chị T ngụy tạo tình huống để vu khống anh Q mắc sai phạm trong công việc. Dựa vào đó, ông K thực hiện quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh Q. Nhân cơ hội này, chị T cố ý thanh toán không đủ các khoản phụ cấp cho anh Q. Vì có quan hệ họ hàng và được anh Q kể lại sự việc, anh M gửi đơn tới ông N là cán bộ có thẩm quyền đề nghị ông xem xét và giải quyết sự việc cho anh Q. Do đã nhận 20 triệu đồng của ông K nên ông N hủy đơn của anh M. Được anh M thông tin về việc làm của ông N, anh Q bí mật tung tin đồn thất thiệt khiến uy tín của ông N bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
+   "content": "Ông K là giám đốc; anh M và anh Q là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh Q cung cấp bằng chứng về việc mình đã tuyển dụng chị T vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông K đã chỉ đạo chị T ngụy tạo tình huống để vu khống anh Q mắc sai phạm trong công việc. Dựa vào đó, ông K thực hiện quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh Q. Nhân cơ hội này, chị T cố ý thanh toán không đủ các khoản phụ cấp cho anh Q. Vì có quan hệ họ hàng và được anh Q kể lại sự việc, anh M gửi đơn tới ông N là cán bộ có thẩm quyền đề nghị ông xem xét và giải quyết sự việc cho anh Q. Do đã nhận 20 triệu đồng của ông K nên ông N hủy đơn của anh M. Được anh M thông tin về việc làm của ông N, anh Q bí mật tung tin đồn thất thiệt khiến uy tín của ông N bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
    "options": [
     {
      "content": "Ông K, ông N và chị T.",
@@ -47112,7 +47107,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
-   "content": "Ông S là giám đốc; anh K và anh M là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh M cung cấp bằng chứng về việc mình đã tuyển dụng chị Q vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông S đã chỉ đạo chị Q ngụy tạo tình huống để vu khống anh M mắc sai phạm trong công việc. Dựa vào đó, ông S thực hiện quy trình và ra quyết định kỉ luật buộc thôi vi, đối với anh M. Nhân cơ hội này, chị Q cố ý thanh toán không đủ các khoản phụ cấp cho anh M. Vì có quan hệ họ hàng và được anh M kể lại sự việc, anh K gửi đơn tới ông T là cán bộ có thẩm quyền đÀ nghị ông xem xét và giải quyết sự việc cho anh M. Do đã nhận 20 triệu đồng của ông S nên ông T hủy đơn của anh K. Được anh K thông tin về việc làm của ông T, anh M bí mật tung tin đồn thất thiệt khiến uy tín của ông T bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
+   "content": "Ông S là giám đốc; anh K và anh M là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh M cung cấp bằng chứng về việc mình đã tuyển dụng chị Q vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông S đã chỉ đạo chị Q ngụy tạo tình huống để vu khống anh M mắc sai phạm trong công việc. Dựa vào đó, ông S thực hiện quy trình và ra quyết định kỉ luật buộc thôi vi, đối với anh M. Nhân cơ hội này, chị Q cố ý thanh toán không đủ các khoản phụ cấp cho anh M. Vì có quan hệ họ hàng và được anh M kể lại sự việc, anh K gửi đơn tới ông T là cán bộ có thẩm quyền đÀ nghị ông xem xét và giải quyết sự việc cho anh M. Do đã nhận 20 triệu đồng của ông S nên ông T hủy đơn của anh K. Được anh K thông tin về việc làm của ông T, anh M bí mật tung tin đồn thất thiệt khiến uy tín của ông T bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
    "options": [
     {
      "content": "Anh K, anh M và ông T.",
@@ -47274,7 +47269,7 @@
    "topic": "Tổng hợp",
    "lesson": null,
    "difficulty": "MEDIUM",
-   "content": "Một trong những nội dung cơ bản của pháp luật về phát triển các lĩnh vực xã hội được thể hiện ở việc làm nào sau đây của Nhà nước?",
+   "content": "Một trong những nội dung cơ bản của pháp luật về phát triển các lĩnh vực xã hội được thể hiện ở việc làm nào sau đây của Nhà nước?",
    "options": [
     {
      "content": "Quy định mức thuế khác nhau.",
@@ -47328,7 +47323,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "EASY",
-   "content": "Theo quy định của pháp luật, người dân bàn bạc và quyết định việc đóng góp xây dựng các công trình phúc lợi công cộng ở địa phương là thực hiện quyền tham gia quản lý nhà nước và xã hội ở phạm vi nào sau đây?",
+   "content": "Theo quy định của pháp luật, người dân bàn bạc và quyết định việc đóng góp xây dựng các công trình phúc lợi công cộng ở địa phương là thực hiện quyền tham gia quản lý nhà nước và xã hội ở phạm vi nào sau đây?",
    "options": [
     {
      "content": "Trung ương.",
@@ -47517,7 +47512,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "MEDIUM",
-   "content": "Ở phạm vi cả nước, công dân thực hiện quyền tham gia quản lý nhà nước và xã hội khi thực hiện hành vi nào sau đây?",
+   "content": "Ở phạm vi cả nước, công dân thực hiện quyền tham gia quản lý nhà nước và xã hội khi thực hiện hành vi nào sau đây?",
    "options": [
     {
      "content": "Tìm hiểu đề án tái định cư.",
@@ -47706,7 +47701,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
-   "content": "Ông M là giám đốc; anh K và anh S là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh S cung cấp bằng chứng về việc mình đã tuyên dụng chị N vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông M đã chỉ đạo chị N ngụy tạo tình huống đế vu không anh S mắc sai phạm trong công việc. Dựa vào đó, ông M thực hiện quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh S. Nhân cơ hội này, chị N cố ý thanh toán không đủ các khoản phụ cấp cho anh S. Vì có quan hệ họ hàng và được anh S kể lại sự việc, anh K gửi đơn tới ông G là cán bộ có thẩm quyền đề nghị ông xem xét và giải quyết sự việc cho anh S. Do đã nhận 20 triệu đồng của ông M nên ông G hủy đơn của anh K Được anh K thông tin về việc làm của ông G, anh S bí mật tung tin đồn thất thiệt khiến uy tín của ông G bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
+   "content": "Ông M là giám đốc; anh K và anh S là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh S cung cấp bằng chứng về việc mình đã tuyên dụng chị N vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông M đã chỉ đạo chị N ngụy tạo tình huống đế vu không anh S mắc sai phạm trong công việc. Dựa vào đó, ông M thực hiện quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh S. Nhân cơ hội này, chị N cố ý thanh toán không đủ các khoản phụ cấp cho anh S. Vì có quan hệ họ hàng và được anh S kể lại sự việc, anh K gửi đơn tới ông G là cán bộ có thẩm quyền đề nghị ông xem xét và giải quyết sự việc cho anh S. Do đã nhận 20 triệu đồng của ông M nên ông G hủy đơn của anh K Được anh K thông tin về việc làm của ông G, anh S bí mật tung tin đồn thất thiệt khiến uy tín của ông G bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
    "options": [
     {
      "content": "Ông G, anh K và ông M.",
@@ -48246,7 +48241,7 @@
    "topic": "Quyền tự do và dân chủ",
    "lesson": "Nhân quyền",
    "difficulty": "HARD",
-   "content": "Ông B là giám đốc; anh H và anh A là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh A cung cấp bằng chứng về việc mình đã tuyển dụng chị C vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông B đã chỉ đạo chị C ngụy tạo tình huống để vu không anh A mắc sai phạm trong công việc. Dựa vào đó, ông B thực hiện quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh A. Nhân cơ hội này, chị C cố ý thanh toán không đủ các khoản phụ cấp cho anh Á. Vì có quan hệ họ hàng và được anh A kể lại sự việc, anh H gửi đơn tới ông P là cán bộ có thẩm quyền đề nghị ông xem xét và giải quyết sự việc cho anh A. Do đã nhận 20 triệu đồng của ông B nên ông P hủy đơn của anh H. Được anh H thông tin về việc làm của ông P, anh A bí mật tung tin đồn thất thiệt khiến uy tín của ông P bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
+   "content": "Ông B là giám đốc; anh H và anh A là nhân viên cùng làm việc tại doanh nghiệp nhà nước X. Khi bị anh A cung cấp bằng chứng về việc mình đã tuyển dụng chị C vào vị trí kế toán dù chị chưa đáp ứng đủ điều kiện theo quy định, ông B đã chỉ đạo chị C ngụy tạo tình huống để vu không anh A mắc sai phạm trong công việc. Dựa vào đó, ông B thực hiện quy trình và ra quyết định kỉ luật buộc thôi việc đối với anh A. Nhân cơ hội này, chị C cố ý thanh toán không đủ các khoản phụ cấp cho anh Á. Vì có quan hệ họ hàng và được anh A kể lại sự việc, anh H gửi đơn tới ông P là cán bộ có thẩm quyền đề nghị ông xem xét và giải quyết sự việc cho anh A. Do đã nhận 20 triệu đồng của ông B nên ông P hủy đơn của anh H. Được anh H thông tin về việc làm của ông P, anh A bí mật tung tin đồn thất thiệt khiến uy tín của ông P bị ảnh hưởng nghiêm trọng. Hành vi của những ai sau đây không phải là đối tượng có thể vừa bị khiếu nại vừa bị tố cáo?",
    "options": [
     {
      "content": "Ông B, ông P và chị C.",
@@ -48584,110 +48579,237 @@
    "title": "Giáo dục công dân – Đề minh họa 2019 (Bộ GD&ĐT) (39/40 câu)",
    "durationSec": 3000,
    "kind": "OPEN",
-   "rules": [
-    {
-     "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
-     "difficulty": "EASY",
-     "count": 12
-    },
-    {
-     "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
-     "difficulty": "MEDIUM",
-     "count": 18
-    },
-    {
-     "topic": "Đề minh họa 2019 (Bộ GD&ĐT)",
-     "difficulty": "HARD",
-     "count": 9
-    }
+   "rules": [],
+   "questionRefs": [
+    "vnhsge:MET_Civ_IE_2019_1",
+    "vnhsge:MET_Civ_IE_2019_2",
+    "vnhsge:MET_Civ_IE_2019_3",
+    "vnhsge:MET_Civ_IE_2019_4",
+    "vnhsge:MET_Civ_IE_2019_5",
+    "vnhsge:MET_Civ_IE_2019_6",
+    "vnhsge:MET_Civ_IE_2019_7",
+    "vnhsge:MET_Civ_IE_2019_8",
+    "vnhsge:MET_Civ_IE_2019_9",
+    "vnhsge:MET_Civ_IE_2019_10",
+    "vnhsge:MET_Civ_IE_2019_11",
+    "vnhsge:MET_Civ_IE_2019_12",
+    "vnhsge:MET_Civ_IE_2019_13",
+    "vnhsge:MET_Civ_IE_2019_14",
+    "vnhsge:MET_Civ_IE_2019_15",
+    "vnhsge:MET_Civ_IE_2019_16",
+    "vnhsge:MET_Civ_IE_2019_17",
+    "vnhsge:MET_Civ_IE_2019_18",
+    "vnhsge:MET_Civ_IE_2019_19",
+    "vnhsge:MET_Civ_IE_2019_20",
+    "vnhsge:MET_Civ_IE_2019_21",
+    "vnhsge:MET_Civ_IE_2019_22",
+    "vnhsge:MET_Civ_IE_2019_23",
+    "vnhsge:MET_Civ_IE_2019_24",
+    "vnhsge:MET_Civ_IE_2019_25",
+    "vnhsge:MET_Civ_IE_2019_26",
+    "vnhsge:MET_Civ_IE_2019_27",
+    "vnhsge:MET_Civ_IE_2019_28",
+    "vnhsge:MET_Civ_IE_2019_29",
+    "vnhsge:MET_Civ_IE_2019_30",
+    "vnhsge:MET_Civ_IE_2019_31",
+    "vnhsge:MET_Civ_IE_2019_32",
+    "vnhsge:MET_Civ_IE_2019_33",
+    "vnhsge:MET_Civ_IE_2019_34",
+    "vnhsge:MET_Civ_IE_2019_35",
+    "vnhsge:MET_Civ_IE_2019_37",
+    "vnhsge:MET_Civ_IE_2019_38",
+    "vnhsge:MET_Civ_IE_2019_39",
+    "vnhsge:MET_Civ_IE_2019_40"
    ]
   },
   {
    "title": "Giáo dục công dân – Đề minh họa 2020 (Bộ GD&ĐT)",
    "durationSec": 3000,
    "kind": "OPEN",
-   "rules": [
-    {
-     "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
-     "difficulty": "EASY",
-     "count": 15
-    },
-    {
-     "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
-     "difficulty": "MEDIUM",
-     "count": 17
-    },
-    {
-     "topic": "Đề minh họa 2020 (Bộ GD&ĐT)",
-     "difficulty": "HARD",
-     "count": 8
-    }
+   "rules": [],
+   "questionRefs": [
+    "vnhsge:MET_Civ_IE_2020_1",
+    "vnhsge:MET_Civ_IE_2020_2",
+    "vnhsge:MET_Civ_IE_2020_3",
+    "vnhsge:MET_Civ_IE_2020_4",
+    "vnhsge:MET_Civ_IE_2020_5",
+    "vnhsge:MET_Civ_IE_2020_6",
+    "vnhsge:MET_Civ_IE_2020_7",
+    "vnhsge:MET_Civ_IE_2020_8",
+    "vnhsge:MET_Civ_IE_2020_9",
+    "vnhsge:MET_Civ_IE_2020_10",
+    "vnhsge:MET_Civ_IE_2020_11",
+    "vnhsge:MET_Civ_IE_2020_12",
+    "vnhsge:MET_Civ_IE_2020_13",
+    "vnhsge:MET_Civ_IE_2020_14",
+    "vnhsge:MET_Civ_IE_2020_15",
+    "vnhsge:MET_Civ_IE_2020_16",
+    "vnhsge:MET_Civ_IE_2020_17",
+    "vnhsge:MET_Civ_IE_2020_18",
+    "vnhsge:MET_Civ_IE_2020_19",
+    "vnhsge:MET_Civ_IE_2020_20",
+    "vnhsge:MET_Civ_IE_2020_21",
+    "vnhsge:MET_Civ_IE_2020_22",
+    "vnhsge:MET_Civ_IE_2020_23",
+    "vnhsge:MET_Civ_IE_2020_24",
+    "vnhsge:MET_Civ_IE_2020_25",
+    "vnhsge:MET_Civ_IE_2020_26",
+    "vnhsge:MET_Civ_IE_2020_27",
+    "vnhsge:MET_Civ_IE_2020_28",
+    "vnhsge:MET_Civ_IE_2020_29",
+    "vnhsge:MET_Civ_IE_2020_30",
+    "vnhsge:MET_Civ_IE_2020_31",
+    "vnhsge:MET_Civ_IE_2020_32",
+    "vnhsge:MET_Civ_IE_2020_33",
+    "vnhsge:MET_Civ_IE_2020_34",
+    "vnhsge:MET_Civ_IE_2020_35",
+    "vnhsge:MET_Civ_IE_2020_36",
+    "vnhsge:MET_Civ_IE_2020_37",
+    "vnhsge:MET_Civ_IE_2020_38",
+    "vnhsge:MET_Civ_IE_2020_39",
+    "vnhsge:MET_Civ_IE_2020_40"
    ]
   },
   {
    "title": "Giáo dục công dân – Đề minh họa 2021 (Bộ GD&ĐT) (39/40 câu)",
    "durationSec": 3000,
    "kind": "OPEN",
-   "rules": [
-    {
-     "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
-     "difficulty": "EASY",
-     "count": 16
-    },
-    {
-     "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
-     "difficulty": "MEDIUM",
-     "count": 19
-    },
-    {
-     "topic": "Đề minh họa 2021 (Bộ GD&ĐT)",
-     "difficulty": "HARD",
-     "count": 4
-    }
+   "rules": [],
+   "questionRefs": [
+    "vnhsge:MET_Civ_IE_2021_1",
+    "vnhsge:MET_Civ_IE_2021_2",
+    "vnhsge:MET_Civ_IE_2021_3",
+    "vnhsge:MET_Civ_IE_2021_4",
+    "vnhsge:MET_Civ_IE_2021_5",
+    "vnhsge:MET_Civ_IE_2021_6",
+    "vnhsge:MET_Civ_IE_2021_7",
+    "vnhsge:MET_Civ_IE_2021_8",
+    "vnhsge:MET_Civ_IE_2021_9",
+    "vnhsge:MET_Civ_IE_2021_10",
+    "vnhsge:MET_Civ_IE_2021_11",
+    "vnhsge:MET_Civ_IE_2021_12",
+    "vnhsge:MET_Civ_IE_2021_13",
+    "vnhsge:MET_Civ_IE_2021_14",
+    "vnhsge:MET_Civ_IE_2021_15",
+    "vnhsge:MET_Civ_IE_2021_16",
+    "vnhsge:MET_Civ_IE_2021_17",
+    "vnhsge:MET_Civ_IE_2021_18",
+    "vnhsge:MET_Civ_IE_2021_19",
+    "vnhsge:MET_Civ_IE_2021_20",
+    "vnhsge:MET_Civ_IE_2021_21",
+    "vnhsge:MET_Civ_IE_2021_22",
+    "vnhsge:MET_Civ_IE_2021_23",
+    "vnhsge:MET_Civ_IE_2021_24",
+    "vnhsge:MET_Civ_IE_2021_25",
+    "vnhsge:MET_Civ_IE_2021_26",
+    "vnhsge:MET_Civ_IE_2021_27",
+    "vnhsge:MET_Civ_IE_2021_28",
+    "vnhsge:MET_Civ_IE_2021_29",
+    "vnhsge:MET_Civ_IE_2021_30",
+    "vnhsge:MET_Civ_IE_2021_31",
+    "vnhsge:MET_Civ_IE_2021_32",
+    "vnhsge:MET_Civ_IE_2021_33",
+    "vnhsge:MET_Civ_IE_2021_34",
+    "vnhsge:MET_Civ_IE_2021_35",
+    "vnhsge:MET_Civ_IE_2021_36",
+    "vnhsge:MET_Civ_IE_2021_37",
+    "vnhsge:MET_Civ_IE_2021_38",
+    "vnhsge:MET_Civ_IE_2021_40"
    ]
   },
   {
    "title": "Giáo dục công dân – Đề minh họa 2022 (Bộ GD&ĐT)",
    "durationSec": 3000,
    "kind": "OPEN",
-   "rules": [
-    {
-     "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
-     "difficulty": "EASY",
-     "count": 19
-    },
-    {
-     "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
-     "difficulty": "MEDIUM",
-     "count": 16
-    },
-    {
-     "topic": "Đề minh họa 2022 (Bộ GD&ĐT)",
-     "difficulty": "HARD",
-     "count": 5
-    }
+   "rules": [],
+   "questionRefs": [
+    "vnhsge:MET_Civ_IE_2022_1",
+    "vnhsge:MET_Civ_IE_2022_2",
+    "vnhsge:MET_Civ_IE_2022_3",
+    "vnhsge:MET_Civ_IE_2022_4",
+    "vnhsge:MET_Civ_IE_2022_5",
+    "vnhsge:MET_Civ_IE_2022_6",
+    "vnhsge:MET_Civ_IE_2022_7",
+    "vnhsge:MET_Civ_IE_2022_8",
+    "vnhsge:MET_Civ_IE_2022_9",
+    "vnhsge:MET_Civ_IE_2022_10",
+    "vnhsge:MET_Civ_IE_2022_11",
+    "vnhsge:MET_Civ_IE_2022_12",
+    "vnhsge:MET_Civ_IE_2022_13",
+    "vnhsge:MET_Civ_IE_2022_14",
+    "vnhsge:MET_Civ_IE_2022_15",
+    "vnhsge:MET_Civ_IE_2022_16",
+    "vnhsge:MET_Civ_IE_2022_17",
+    "vnhsge:MET_Civ_IE_2022_18",
+    "vnhsge:MET_Civ_IE_2022_19",
+    "vnhsge:MET_Civ_IE_2022_20",
+    "vnhsge:MET_Civ_IE_2022_21",
+    "vnhsge:MET_Civ_IE_2022_22",
+    "vnhsge:MET_Civ_IE_2022_23",
+    "vnhsge:MET_Civ_IE_2022_24",
+    "vnhsge:MET_Civ_IE_2022_25",
+    "vnhsge:MET_Civ_IE_2022_26",
+    "vnhsge:MET_Civ_IE_2022_27",
+    "vnhsge:MET_Civ_IE_2022_28",
+    "vnhsge:MET_Civ_IE_2022_29",
+    "vnhsge:MET_Civ_IE_2022_30",
+    "vnhsge:MET_Civ_IE_2022_31",
+    "vnhsge:MET_Civ_IE_2022_32",
+    "vnhsge:MET_Civ_IE_2022_33",
+    "vnhsge:MET_Civ_IE_2022_34",
+    "vnhsge:MET_Civ_IE_2022_35",
+    "vnhsge:MET_Civ_IE_2022_36",
+    "vnhsge:MET_Civ_IE_2022_37",
+    "vnhsge:MET_Civ_IE_2022_38",
+    "vnhsge:MET_Civ_IE_2022_39",
+    "vnhsge:MET_Civ_IE_2022_40"
    ]
   },
   {
    "title": "Giáo dục công dân – Đề minh họa 2023 (Bộ GD&ĐT) (39/40 câu)",
    "durationSec": 3000,
    "kind": "OPEN",
-   "rules": [
-    {
-     "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
-     "difficulty": "EASY",
-     "count": 19
-    },
-    {
-     "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
-     "difficulty": "MEDIUM",
-     "count": 14
-    },
-    {
-     "topic": "Đề minh họa 2023 (Bộ GD&ĐT)",
-     "difficulty": "HARD",
-     "count": 6
-    }
+   "rules": [],
+   "questionRefs": [
+    "vnhsge:MET_Civ_IE_2023_1",
+    "vnhsge:MET_Civ_IE_2023_2",
+    "vnhsge:MET_Civ_IE_2023_3",
+    "vnhsge:MET_Civ_IE_2023_4",
+    "vnhsge:MET_Civ_IE_2023_5",
+    "vnhsge:MET_Civ_IE_2023_6",
+    "vnhsge:MET_Civ_IE_2023_7",
+    "vnhsge:MET_Civ_IE_2023_8",
+    "vnhsge:MET_Civ_IE_2023_9",
+    "vnhsge:MET_Civ_IE_2023_10",
+    "vnhsge:MET_Civ_IE_2023_11",
+    "vnhsge:MET_Civ_IE_2023_12",
+    "vnhsge:MET_Civ_IE_2023_13",
+    "vnhsge:MET_Civ_IE_2023_14",
+    "vnhsge:MET_Civ_IE_2023_15",
+    "vnhsge:MET_Civ_IE_2023_16",
+    "vnhsge:MET_Civ_IE_2023_17",
+    "vnhsge:MET_Civ_IE_2023_18",
+    "vnhsge:MET_Civ_IE_2023_19",
+    "vnhsge:MET_Civ_IE_2023_20",
+    "vnhsge:MET_Civ_IE_2023_21",
+    "vnhsge:MET_Civ_IE_2023_22",
+    "vnhsge:MET_Civ_IE_2023_23",
+    "vnhsge:MET_Civ_IE_2023_24",
+    "vnhsge:MET_Civ_IE_2023_25",
+    "vnhsge:MET_Civ_IE_2023_26",
+    "vnhsge:MET_Civ_IE_2023_27",
+    "vnhsge:MET_Civ_IE_2023_28",
+    "vnhsge:MET_Civ_IE_2023_29",
+    "vnhsge:MET_Civ_IE_2023_30",
+    "vnhsge:MET_Civ_IE_2023_31",
+    "vnhsge:MET_Civ_IE_2023_33",
+    "vnhsge:MET_Civ_IE_2023_34",
+    "vnhsge:MET_Civ_IE_2023_35",
+    "vnhsge:MET_Civ_IE_2023_36",
+    "vnhsge:MET_Civ_IE_2023_37",
+    "vnhsge:MET_Civ_IE_2023_38",
+    "vnhsge:MET_Civ_IE_2023_39",
+    "vnhsge:MET_Civ_IE_2023_40"
    ]
   }
  ]

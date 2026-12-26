@@ -86,7 +86,9 @@ export class ExamTakeService {
         opensAt: exam.opensAt,
         closesAt: exam.closesAt,
         durationSec: exam.durationSec,
-        totalQuestions: exam.rules.reduce((s, r) => s + r.count, 0),
+        totalQuestions:
+          exam.questionIds.length ||
+          exam.rules.reduce((s, r) => s + r.count, 0),
         state,
         score: closed && attempt?.score != null ? attempt.score : null,
         grading: attempt?.status === ExamAttemptStatus.SUBMITTED,
@@ -123,19 +125,26 @@ export class ExamTakeService {
     if (state === 'CLOSED') throw new ConflictException('Kỳ thi đã đóng');
 
     const pools = await loadPools(this.prisma, exam.courseId);
-    const paper = buildPaper(
-      exam.rules,
-      (r) => pools.get(poolKey(r.topicId, r.difficulty)) ?? [],
-    );
-    if (!paper.ok) {
+    const paper = exam.questionIds.length
+      ? { ok: true as const, questionIds: exam.questionIds }
+      : buildPaper(
+          exam.rules,
+          (r) => pools.get(poolKey(r.topicId, r.difficulty)) ?? [],
+        );
+    if (!paper.ok)
       throw new ConflictException(
         'Kho câu hỏi không đủ để sinh đề, hãy báo giảng viên',
       );
-    }
     const questions = await this.prisma.question.findMany({
       where: { id: { in: paper.questionIds } },
       include: { options: { orderBy: { position: 'asc' } } },
     });
+    // Đề cố định có thể còn id câu đã bị xóa: báo rõ thay vì để byId.get(id)! văng lỗi 500
+    if (questions.length !== new Set(paper.questionIds).size) {
+      throw new ConflictException(
+        'Đề thi có câu hỏi không còn trong kho, hãy báo giảng viên',
+      );
+    }
     const byId = new Map(questions.map((q) => [q.id, q]));
 
     try {

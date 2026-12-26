@@ -21,6 +21,7 @@ import { memoryStorage } from 'multer';
 import { extname } from 'node:path';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { respondSse } from '../common/sse';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { AiService } from './ai.service';
@@ -76,9 +77,28 @@ export class AiController {
     @CurrentUser() actor: JwtPayload,
     @Id('courseId') courseId: string,
     @Body() dto: GenerateQuestionsDto,
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFile() file?: Express.Multer.File,
   ) {
     return this.ai.generateQuestions(actor, courseId, dto, file);
+  }
+
+  /** Như trên nhưng gửi từng câu ngay khi xong (SSE: question, done, error) */
+  @Roles(Role.INSTRUCTOR)
+  @Post('manage/courses/:courseId/ai/generate-questions/stream')
+  @UseInterceptors(SOURCE_UPLOAD)
+  generateStream(
+    @CurrentUser() actor: JwtPayload,
+    @Id('courseId') courseId: string,
+    @Body() dto: GenerateQuestionsDto,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Res() res: Response,
+  ) {
+    return respondSse(res, (send, signal) =>
+      this.ai.generateQuestions(actor, courseId, dto, file, {
+        onQuestion: (question) => send('question', question),
+        signal,
+      }),
+    );
   }
 
   /** Soạn nháp nội dung bài học; trả Markdown, không lưu */

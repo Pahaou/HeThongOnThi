@@ -10,6 +10,12 @@ export const LEVEL_SECTIONS: { level: CourseLevel | null; title: string; color: 
   { level: null, title: 'Khóa học khác', color: '#e65c00' },
 ]
 
+/** Lớp học viên khai (thông tin cá nhân), nhóm theo cấp */
+export const GRADE_GROUPS = [
+  { title: 'Trung học cơ sở', grades: [6, 7, 8, 9] },
+  { title: 'Trung học phổ thông', grades: [10, 11, 12] },
+]
+
 /** id của mục cấp học trên trang Khóa học, dùng làm #anchor */
 export const levelAnchor = (level: CourseLevel | null) => `level-${level ?? 'khac'}`
 
@@ -26,6 +32,8 @@ export interface CourseSummary {
   thumbnailUrl: string | null
   published: boolean
   level: CourseLevel | null
+  /** VND, 0 là miễn phí */
+  price: number
   instructor: InstructorRef
   lessonCount: number
   /** Câu hỏi đang dùng trong ngân hàng chung của khóa */
@@ -70,6 +78,7 @@ export interface CourseDetail {
   description: string
   thumbnailUrl: string | null
   published: boolean
+  price: number
   instructor: InstructorRef
   chapters: OutlineChapter[]
   canManage: boolean
@@ -143,6 +152,7 @@ export interface ManageCourse {
   thumbnailUrl: string | null
   published: boolean
   level: CourseLevel | null
+  price: number
   deleteRequestedAt: string | null
   instructor: InstructorRef
   chapters: ManageChapter[]
@@ -174,6 +184,8 @@ export interface ManageCourseRow {
   instructor: InstructorRef
   _count: { chapters: number }
 }
+
+export const formatPrice = (vnd: number) => `${vnd.toLocaleString('vi-VN')}đ`
 
 export function formatDuration(totalSec: number): string {
   if (totalSec <= 0) return ''

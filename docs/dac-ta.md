@@ -1,4 +1,4 @@
-# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI; 08/12/2026: vai trò và trạng thái tài khoản)
+# Đặc tả yêu cầu (bản nháp tuần 1, cập nhật 02/12/2026: mở rộng AI; 08/12/2026: vai trò và trạng thái tài khoản; 18/12/2026: đăng nhập Google, khóa học có phí)
 
 Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án chuyên ngành Công nghệ phần mềm, 14 tuần, một người thực hiện.
 
@@ -9,7 +9,9 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 
 **Tùy chọn (làm nếu còn thời gian):** giám sát qua camera.
 
-**Ngoài phạm vi:** thanh toán, ứng dụng di động, livestream.
+**Thêm 12/2026** ([spec](specs/google-va-payos.md), [thanh toán VNPay](specs/vnpay-thay-payos.md)): đăng nhập bằng Google (FR-33) và bán khóa học có phí qua VNPay sandbox (FR-34).
+
+**Ngoài phạm vi:** ứng dụng di động, livestream; hoàn tiền, mã giảm giá, hóa đơn VAT.
 
 ## 2. Tác nhân
 | Tác nhân | Mô tả |
@@ -37,7 +39,7 @@ Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện 
 | Duyệt, ngưng, mở lại tài khoản; xem danh sách người dùng | Không | Không | Không | Có |
 | Trợ lý AI chat | Không | Có | Có | Không |
 
-Ghi chú: khóa học đã có bài thi chính thức không xóa được (409), chỉ ẩn. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
+Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua không xóa được (409), chỉ ẩn. Khóa có phí: ghi danh khi chưa có đơn đã trả bị 402; người đã ghi danh trước khi khóa có giá vẫn học bình thường. Chỉ giảng viên chủ khóa đặt giá, admin chỉ xem. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
 
 ## 3. Yêu cầu chức năng
 | Mã | Yêu cầu | Tác nhân | GĐ |
@@ -74,6 +76,8 @@ Ghi chú: khóa học đã có bài thi chính thức không xóa được (409)
 | FR-30 | Phân tích sau thi thử từ số liệu thật, kèm kế hoạch ôn 7 ngày gắn với bài học và đề có trong hệ thống | Học viên | 7 |
 | FR-31 | *(mở rộng)* Tóm tắt bài học và tạo flashcard từ bài học | Học viên | 7 |
 | FR-32 | *(mở rộng)* Hỏi đáp trong bài học: trả lời chỉ dựa trên nội dung khóa học, kèm trích dẫn đoạn bài | Học viên | 7 |
+| FR-33 | Đăng nhập bằng Google (Google Identity Services); email Google phải đã xác minh; email trùng tài khoản có sẵn thì gắn vào tài khoản đó | Tất cả | 8 |
+| FR-34 | Giảng viên đặt giá khóa học (0 là miễn phí); học viên mua qua VNPay; chỉ ghi danh khi IPN có chữ ký hợp lệ | Học viên, giảng viên | 8 |
 
 ## 4. Yêu cầu phi chức năng
 | Mã | Yêu cầu | Cách kiểm chứng |

@@ -1,3 +1,4 @@
+import { API_BASE } from '../lib/api'
 import { useSite } from '../site/site-context'
 import { Mascot } from './Mascot'
 
@@ -32,7 +33,7 @@ export function SiteLogo({ size = 44, slogan = false }: { size?: number; slogan?
   const { site } = useSite()
   return (
     <>
-      {site.logoUrl ? <img className="logo-img" src={site.logoUrl} alt="" style={{ height: Math.round(size * 1.3) }} /> : <Logo size={size} />}
+      {site.logoUrl ? <img className="logo-img" src={API_BASE + site.logoUrl} alt="" style={{ height: Math.round(size * 1.3) }} /> : <Logo size={size} />}
       {slogan && site.slogan && <span className="logo-slogan">{site.slogan}</span>}
     </>
   )

@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import Markdown from 'react-markdown'
+import { MarkdownContent } from '../../components/MarkdownContent'
 import { api } from '../../lib/api'
 import { formatSize, type AttachmentInfo, type LessonType, type ManageLesson } from '../../lib/courses'
 import { Save, Sparkles, Trash, Upload, X } from 'lucide-react'
@@ -202,7 +202,7 @@ export function LessonEditor({
         {aiNotice && <p className="notice">{aiNotice}</p>}
         {preview ? (
           <div className="markdown preview">
-            {content ? <Markdown>{content}</Markdown> : <p className="muted">Chưa có nội dung.</p>}
+            {content ? <MarkdownContent>{content}</MarkdownContent> : <p className="muted">Chưa có nội dung.</p>}
           </div>
         ) : (
           <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={10} />

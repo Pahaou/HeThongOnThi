@@ -2288,6 +2288,33 @@
    "source": "MMLU-VI"
   },
   {
+   "ref": "mmlu:computer_security/test/62",
+   "topic": "Mật mã học",
+   "lesson": "Mật mã học",
+   "difficulty": "HARD",
+   "content": "Hãy cho $F: K \\times R \\to$ MF: K×R→M là một hàm số PRF an toàn. Đối với $m \\in$ Mm∈M xác định $E(k,m) = \\big[ r \\gets$ R,\\ $\\text{output } \\big(r,\\ F(k,r) \\oplus m\\big)\\ \\big]E(k,m)=[r←R$, output (r, F(k,r)⊕m) ]. Liệu EE có được bảo mật ngữ nghĩa theo CPA không?",
+   "options": [
+    {
+     "content": "Có, mỗi khi F là PRF an toàn",
+     "isCorrect": false
+    },
+    {
+     "content": "Không, luôn có một cuộc tấn công CPA trên hệ thống này",
+     "isCorrect": false
+    },
+    {
+     "content": "Có, nhưng chỉ khi R đủ lớn để r không bị lặp lại (w.h.p)",
+     "isCorrect": true
+    },
+    {
+     "content": "Nó phụ thuộc vào việc F được sử dụng như thế nào",
+     "isCorrect": false
+    }
+   ],
+   "explanation": "",
+   "source": "MMLU-VI"
+  },
+  {
    "ref": "mmlu:computer_security/test/85",
    "topic": "Bảo mật máy tính",
    "lesson": "An toàn thông tin",
@@ -4785,7 +4812,7 @@
     {
      "topic": "Hệ điều hành",
      "difficulty": "MEDIUM",
-     "count": 3
+     "count": 2
     },
     {
      "topic": "Hệ điều hành",
@@ -4800,7 +4827,7 @@
     {
      "topic": "Mạng máy tính",
      "difficulty": "MEDIUM",
-     "count": 4
+     "count": 3
     },
     {
      "topic": "Giao thức Internet",
@@ -4810,7 +4837,7 @@
     {
      "topic": "Giao thức Internet",
      "difficulty": "MEDIUM",
-     "count": 1
+     "count": 2
     },
     {
      "topic": "Bảo mật máy tính",
@@ -4835,7 +4862,7 @@
     {
      "topic": "Mật mã học",
      "difficulty": "MEDIUM",
-     "count": 1
+     "count": 2
     },
     {
      "topic": "Mật mã học",
@@ -4874,7 +4901,7 @@
     {
      "topic": "Hệ điều hành",
      "difficulty": "MEDIUM",
-     "count": 3
+     "count": 2
     },
     {
      "topic": "Hệ điều hành",
@@ -4889,7 +4916,7 @@
     {
      "topic": "Mạng máy tính",
      "difficulty": "MEDIUM",
-     "count": 4
+     "count": 3
     },
     {
      "topic": "Giao thức Internet",
@@ -4899,7 +4926,7 @@
     {
      "topic": "Giao thức Internet",
      "difficulty": "MEDIUM",
-     "count": 1
+     "count": 2
     },
     {
      "topic": "Bảo mật máy tính",
@@ -4924,7 +4951,7 @@
     {
      "topic": "Mật mã học",
      "difficulty": "MEDIUM",
-     "count": 1
+     "count": 2
     },
     {
      "topic": "Mật mã học",
@@ -4961,7 +4988,7 @@
     {
      "topic": "Hệ điều hành",
      "difficulty": "MEDIUM",
-     "count": 3
+     "count": 2
     },
     {
      "topic": "Hệ điều hành",
@@ -4976,7 +5003,7 @@
     {
      "topic": "Mạng máy tính",
      "difficulty": "MEDIUM",
-     "count": 4
+     "count": 3
     },
     {
      "topic": "Giao thức Internet",
@@ -4986,7 +5013,7 @@
     {
      "topic": "Giao thức Internet",
      "difficulty": "MEDIUM",
-     "count": 1
+     "count": 2
     },
     {
      "topic": "Bảo mật máy tính",
@@ -5011,7 +5038,7 @@
     {
      "topic": "Mật mã học",
      "difficulty": "MEDIUM",
-     "count": 1
+     "count": 2
     },
     {
      "topic": "Mật mã học",

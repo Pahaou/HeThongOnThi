@@ -63,11 +63,12 @@ const REQUEST_COURSE_SELECT = {
   title: true,
 } satisfies Prisma.CourseSelect;
 
-/** Khóa đã có bài thi chính thức thì không xóa được. */
+/** Khóa đã có bài thi chính thức hoặc đã có đơn mua (kể cả đơn hết hạn: tiền có thể đến muộn) thì không xóa được. */
 const deletable = (id: string) =>
   ({
     id,
     exams: { none: { candidates: { some: { attempt: { isNot: null } } } } },
+    orders: { none: {} },
   }) satisfies Prisma.CourseWhereInput;
 
 @Injectable()
@@ -233,6 +234,7 @@ export class ManageService {
         thumbnailUrl: dto.thumbnailUrl,
         level: dto.level,
         published: dto.published,
+        price: dto.price,
       },
     });
   }
@@ -241,10 +243,14 @@ export class ManageService {
     await this.assertCourse(actor, courseId, true);
     const keys = await this.storageKeys({ chapter: { courseId } });
     // Điều kiện nằm trong chính lệnh xóa để không có khoảng hở giữa kiểm tra và xóa
-    const { count } = await this.prisma.course.deleteMany({
-      where: deletable(courseId),
+    await this.prisma.$transaction(async (tx) => {
+      // Lượt ôn phải xóa trước: câu hỏi còn lượt làm thì DB không cho xóa
+      await tx.practiceAttempt.deleteMany({ where: { courseId } });
+      const { count } = await tx.course.deleteMany({
+        where: deletable(courseId),
+      });
+      assertDeletable(count);
     });
-    assertDeletable(count);
     await this.storage.remove(keys);
   }
 
@@ -494,7 +500,7 @@ export class ManageService {
 function assertDeletable(count: number) {
   if (count === 0) {
     throw new ConflictException(
-      'Khóa học đã có bài thi chính thức, không thể xóa. Hãy ẩn khóa học.',
+      'Khóa học đã có bài thi chính thức hoặc người mua, không thể xóa. Hãy ẩn khóa học.',
     );
   }
 }

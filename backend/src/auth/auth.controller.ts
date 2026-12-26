@@ -4,6 +4,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
+  Patch,
   Post,
   Req,
   Res,
@@ -15,7 +17,9 @@ import { AuthResult, AuthService } from './auth.service';
 import type { JwtPayload } from './auth.types';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
-import { LoginDto } from './dto/login.dto';
+import { GoogleLoginDto, LoginDto } from './dto/login.dto';
+import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
 import { RegisterDto } from './dto/register.dto';
 
 export const REFRESH_COOKIE = 'refresh_token';
@@ -42,6 +46,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     config: ConfigService,
+    @Inject(GOOGLE_VERIFIER) private readonly verifier: GoogleVerifier,
   ) {
     this.cookieBase = {
       httpOnly: true,
@@ -72,6 +77,24 @@ export class AuthController {
     return this.respond(await this.auth.login(dto), res);
   }
 
+  /** Client ID cho nút Google; null thì frontend ẩn nút */
+  @Public()
+  @Get('google')
+  googleConfig() {
+    return { clientId: this.verifier.clientId };
+  }
+
+  // Giới hạn chung theo IP: token Google không dò được như mật khẩu
+  @Public()
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  async googleLogin(
+    @Body() dto: GoogleLoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.respond(await this.auth.googleLogin(dto), res);
+  }
+
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
@@ -98,6 +121,25 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: JwtPayload) {
     return this.auth.me(user.sub);
+  }
+
+  /** Học viên/giảng viên tự sửa họ tên; học viên khai lớp đang học */
+  @Patch('me')
+  updateProfile(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.auth.updateProfile(user, dto);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  changePassword(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
+  ) {
+    return this.auth.changePassword(user.sub, dto, this.cookie(req));
   }
 
   private cookie(req: Request): string | undefined {

@@ -1,7 +1,9 @@
 import { TitleIcon } from '../components/TitleIcon'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { api } from '../lib/api'
+import { api, apiQuestionStream, type StreamedQuestion } from '../lib/api'
+import { MarkdownContent } from '../components/MarkdownContent'
+import { StreamedQuestions } from '../components/StreamedQuestions'
 import type { CourseDetail } from '../lib/courses'
 import type { Attempt, PracticeOptions } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS, type Difficulty, type QuestionType } from '../lib/questions'
@@ -42,6 +44,10 @@ export function PersonalSetsPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [streamed, setStreamed] = useState<StreamedQuestion[]>([])
+  /** Số câu đang được AI soạn; 0 khi không soạn */
+  const [creating, setCreating] = useState(0)
+  const abort = useRef<AbortController>(null)
 
   const loadSets = useCallback(
     (courseId: string) =>
@@ -78,24 +84,42 @@ export function PersonalSetsPage() {
   function onCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
+    const { signal } = (abort.current = new AbortController())
+    let shown = 0
+    setStreamed([])
+    setCreating(Number(form.get('count')))
     void run(
       () =>
-        api<{ id: string; created: number; skipped: number }>('/ai/personal-sets', {
-          method: 'POST',
-          body: JSON.stringify({
-            courseId: course!.id,
-            topicId: form.get('topicId'),
-            difficulty: form.get('difficulty'),
-            count: Number(form.get('count')),
-            ...(source === 'lesson' ? { lessonId: form.get('lessonId') } : { text: form.get('text') }),
-          }),
+        apiQuestionStream<{ id: string; created: number; skipped: number; duplicates: number }>(
+          '/ai/personal-sets/stream',
+          {
+            method: 'POST',
+            signal,
+            body: JSON.stringify({
+              courseId: course!.id,
+              topicId: form.get('topicId'),
+              difficulty: form.get('difficulty'),
+              count: Number(form.get('count')),
+              ...(source === 'lesson' ? { lessonId: form.get('lessonId') } : { text: form.get('text') }),
+            }),
+          },
+          (q) => {
+            shown++
+            setStreamed((cur) => [...cur, q])
+          },
+        ).catch(async (err: unknown) => {
+          // Dừng giữa chừng: bộ câu vẫn giữ các câu đã soạn xong
+          await loadSets(course!.id)
+          if (!signal.aborted) throw err
         }),
       async (r) => {
-        setNotice(`AI đã soạn ${r.created} câu${r.skipped ? `, bỏ ${r.skipped} câu lỗi hoặc trùng` : ''}.`)
+        if (!r) return setNotice(`Đã hủy.${shown ? ` Giữ lại ${shown} câu đã soạn xong trong bộ câu.` : ''}`)
+        const dropped = r.skipped + r.duplicates
         await loadSets(course!.id)
-        await openSet(r.id)
+        setOpen(await api<SetDetail>(`/ai/personal-sets/${r.id}`))
+        setNotice(`AI đã soạn ${r.created} câu${dropped ? `, bỏ ${dropped} câu lỗi hoặc trùng` : ''}.`)
       },
-    )
+    ).finally(() => setCreating(0))
   }
 
   const openSet = (id: string) => run(() => api<SetDetail>(`/ai/personal-sets/${id}`), setOpen)
@@ -175,9 +199,17 @@ export function PersonalSetsPage() {
         )}
         <div>
           <button type="submit" className="ai" disabled={busy || options.topics.length === 0}><Sparkles size={18} aria-hidden="true" />
-            {busy ? 'AI đang soạn...' : 'Soạn bằng AI'}
+            {creating > 0 ? 'AI đang soạn...' : 'Soạn bằng AI'}
           </button>
         </div>
+        {creating > 0 && (
+          <StreamedQuestions
+            questions={streamed}
+            count={creating}
+            reading={source === 'lesson' ? 'bài học' : 'ghi chú'}
+            onCancel={() => abort.current?.abort()}
+          />
+        )}
       </form>
 
       {sets.length === 0 && <p className="muted">Bạn chưa có bộ câu nào.</p>}
@@ -226,16 +258,16 @@ export function PersonalSetsPage() {
                   <span className="badge warn">AI tạo – chưa kiểm duyệt</span>
                   {q.reportedAt && <span className="badge wrong">Bạn đã báo sai</span>}
                 </div>
-                <p className="question-content pre-line">{q.content}</p>
+                <MarkdownContent className="question-content pre-line">{q.content}</MarkdownContent>
                 <ul className="answer-list">
                   {q.options.map((o, j) => (
                     <li key={o.id} className={o.isCorrect ? 'correct' : undefined}>
-                      <span className="option-letter">{LETTERS[j]}</span> {o.content}
+                      <span className="option-letter">{LETTERS[j]}</span> <MarkdownContent>{o.content}</MarkdownContent>
                       {o.isCorrect && <span className="sr-only"> (đúng)</span>}
                     </li>
                   ))}
                 </ul>
-                {q.explanation && <p className="muted small pre-line">Giải thích: {q.explanation}</p>}
+                {q.explanation && <div className="muted small pre-line">Giải thích: <MarkdownContent>{q.explanation}</MarkdownContent></div>}
                 {q.sourceExcerpt && (
                   <blockquote className="source-excerpt small">
                     <strong>Căn cứ:</strong> {q.sourceExcerpt}

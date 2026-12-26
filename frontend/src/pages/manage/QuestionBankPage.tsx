@@ -1,7 +1,8 @@
 import { TitleIcon } from '../../components/TitleIcon'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { api } from '../../lib/api'
+import { api, ApiError } from '../../lib/api'
+import { MarkdownContent } from '../../components/MarkdownContent'
 import type { ManageCourse } from '../../lib/courses'
 import {
   DIFFICULTY_LABEL,
@@ -12,6 +13,7 @@ import {
   type Question,
   type QuestionInput,
   type QuestionList,
+  type QuestionStatus,
   type Topic,
 } from '../../lib/questions'
 import { AiGeneratePanel } from './AiGeneratePanel'
@@ -240,9 +242,9 @@ export function QuestionBankPage() {
     }
   }
 
-  async function approve(question: Question) {
+  async function setStatus(question: Question, status: QuestionStatus) {
     try {
-      await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'ACTIVE' }) })
+      await api(`/manage/questions/${question.id}`, { method: 'PATCH', body: JSON.stringify({ status }) })
       await reloadAll()
     } catch (err) {
       setError((err as Error).message)
@@ -255,6 +257,11 @@ export function QuestionBankPage() {
       await api(`/manage/questions/${question.id}`, { method: 'DELETE' })
       await reloadAll()
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'QUESTION_IN_USE') {
+        if (await askConfirm('Câu này đã có lượt làm bài nên không xóa được. Chuyển sang lưu trữ để không dùng nữa?'))
+          await setStatus(question, 'ARCHIVED')
+        return
+      }
       setError((err as Error).message)
     }
   }
@@ -480,17 +487,17 @@ export function QuestionBankPage() {
                     {question.aiReview.note && <span className="small">{question.aiReview.note}</span>}
                   </div>
                 )}
-                <p className="question-content pre-line">{question.content}</p>
-                <ul className="answer-list bank-answers">
+                <MarkdownContent className="question-content pre-line">{question.content}</MarkdownContent>
+                <ul className="answer-list">
                   {question.options.map((o, i) => (
                     <li key={o.id} className={o.isCorrect ? 'correct' : undefined}>
-                      <span className="option-letter">{LETTERS[i]}</span> {o.content}
+                      <span className="option-letter">{LETTERS[i]}</span> <MarkdownContent>{o.content}</MarkdownContent>
                       {o.isCorrect && <span className="sr-only"> (đúng)</span>}
                     </li>
                   ))}
                 </ul>
                 {question.explanation && (
-                  <p className="muted small pre-line">Giải thích: {question.explanation}</p>
+                  <div className="muted small pre-line">Giải thích: <MarkdownContent>{question.explanation}</MarkdownContent></div>
                 )}
                 {question.suggestedExplanation && (
                   <div className="source-excerpt small">
@@ -513,7 +520,10 @@ export function QuestionBankPage() {
                 )}
                 <div className="row tight">
                   {question.status === 'DRAFT' && (
-                    <button className="ok" onClick={() => void approve(question)}><Check size={18} aria-hidden="true" /> Duyệt</button>
+                    <button className="ok" onClick={() => void setStatus(question, 'ACTIVE')}><Check size={18} aria-hidden="true" /> Duyệt</button>
+                  )}
+                  {question.status === 'ARCHIVED' && (
+                    <button className="secondary" onClick={() => void setStatus(question, 'ACTIVE')}>Dùng lại</button>
                   )}
                   <button className="secondary" onClick={() => setEditing(question.id)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
                   {/* Tách xa nút Sửa để khó bấm nhầm */}

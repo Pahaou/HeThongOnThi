@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
+import { MarkdownContent } from '../components/MarkdownContent'
 import { MockAnalysisPanel } from '../components/MockAnalysisPanel'
 import { ScoreRing } from '../components/ScoreRing'
 import { subjectOf } from '../lib/subjects'
@@ -55,7 +56,7 @@ function QuestionCard({
           </span>
         )}
       </div>
-      <p className="question-content pre-line">{question.content}</p>
+      <MarkdownContent className="question-content pre-line">{question.content}</MarkdownContent>
       <ul className="answer-list pick">
         {question.options.map((o, i) => {
           const cls = revealed
@@ -78,7 +79,7 @@ function QuestionCard({
                   onChange={() => pick(o.id)}
                 />
                 <span className="option-letter">{LETTERS[i]}</span>
-                <span>{o.content}</span>
+                <MarkdownContent>{o.content}</MarkdownContent>
               </label>
             </li>
           )
@@ -86,7 +87,7 @@ function QuestionCard({
       </ul>
       {revealed && question.explanation && (
         <p className="explanation pre-line">
-          <strong>Giải thích:</strong> {question.explanation}
+          <strong>Giải thích:</strong> <MarkdownContent>{question.explanation}</MarkdownContent>
         </p>
       )}
       {revealed && <AiExplainButton questionId={question.questionId} />}

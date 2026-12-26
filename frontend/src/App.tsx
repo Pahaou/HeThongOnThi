@@ -22,6 +22,7 @@ import {
   PencilLine,
   Route as RouteIcon,
   UserPlus,
+  UserRound,
   Users,
   X,
   type LucideIcon,
@@ -30,6 +31,7 @@ import { initials, ROLE_LABEL, type User } from './lib/api'
 import { SiteLogo } from './components/Logo'
 import { CoursesMenu } from './components/CoursesMenu'
 import { SiteFooter } from './components/SiteFooter'
+import { GradePrompt } from './components/GradePrompt'
 import { isAuthPage } from './lib/routes'
 import { SiteProvider } from './site/SiteProvider'
 
@@ -75,6 +77,7 @@ const QuestionBankPage = lazy(() =>
     default: m.QuestionBankPage,
   })),
 )
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const MyCoursesPage = lazy(() => import('./pages/MyCoursesPage').then((m) => ({ default: m.MyCoursesPage })))
 const PathDetailPage = lazy(() => import('./pages/PathDetailPage').then((m) => ({ default: m.PathDetailPage })))
 const PathsPage = lazy(() => import('./pages/PathsPage').then((m) => ({ default: m.PathsPage })))
@@ -267,6 +270,10 @@ function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
             <Mail size={18} aria-hidden="true" />
             <span>{user.email}</span>
           </div>
+          <Link className="account-row account-link" to="/account">
+            <UserRound size={18} aria-hidden="true" />
+            <span>Thông tin cá nhân{user.role === 'STUDENT' && user.grade ? ` · Lớp ${user.grade}` : ''}</span>
+          </Link>
           <button className="account-logout" onClick={onLogout}>
             <LogOut size={18} strokeWidth={2.5} aria-hidden="true" /> Đăng xuất
           </button>
@@ -354,6 +361,14 @@ function App() {
                 element={
                   <RequireAuth roles={['STUDENT']}>
                     <ExamTakePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/account"
+                element={
+                  <RequireAuth>
+                    <ProfilePage />
                   </RequireAuth>
                 }
               />
@@ -462,6 +477,7 @@ function App() {
           <AiChatWidget />
         </Suspense>
         <SignupPopup />
+        <GradePrompt />
         </SiteProvider>
       </AuthProvider>
     </BrowserRouter>

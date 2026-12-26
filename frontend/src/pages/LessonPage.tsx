@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Markdown from 'react-markdown'
+import { MarkdownContent } from '../components/MarkdownContent'
 import { Link, useNavigate, useParams } from 'react-router'
 import { CourseOutline } from '../components/CourseOutline'
 import { ProgressBar } from '../components/ProgressBar'
@@ -160,9 +160,7 @@ export function LessonPage() {
           />
         )}
         {lesson.content && (
-          <div className="markdown">
-            <Markdown>{lesson.content}</Markdown>
-          </div>
+          <MarkdownContent className="markdown">{lesson.content}</MarkdownContent>
         )}
 
         {lesson.attachments.length > 0 && (

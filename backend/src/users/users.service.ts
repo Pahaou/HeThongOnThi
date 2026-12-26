@@ -1,4 +1,5 @@
 import * as bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -96,5 +97,28 @@ export class UsersService {
         await tx.user.findUniqueOrThrow({ where: { id: userId } }),
       );
     });
+  }
+
+  /** Đặt mật khẩu tạm ngẫu nhiên và đăng xuất mọi thiết bị của người đó. */
+  async resetPassword(userId: string): Promise<{ password: string }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException();
+    if (user.role === Role.ADMIN) {
+      throw new BadRequestException(
+        'Không thể đặt lại mật khẩu tài khoản quản trị.',
+      );
+    }
+    const password = randomBytes(9).toString('base64url');
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS) },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+    return { password };
   }
 }

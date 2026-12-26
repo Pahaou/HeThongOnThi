@@ -2,6 +2,7 @@
  * Làm sạch một câu hỏi thô thành dạng chuẩn. Hàm thuần, không đọc file,
  * để unit test được (clean.spec.ts). Luật phương án dùng lại question-rules.ts.
  */
+import katex from 'katex';
 import { validateOptions } from '../../src/questions/question-rules';
 
 /** Một câu đã đọc từ nguồn, chưa làm sạch */
@@ -36,7 +37,7 @@ export type DropReason =
   | 'Không có đáp án'
   | 'Cần ảnh'
   | 'Cần Atlat hoặc biểu đồ'
-  | 'Có LaTeX'
+  | 'Công thức không hiển thị được'
   | 'Không tách được phương án'
   | 'Không qua luật phương án'
   | 'Phương án nhắc chữ cái';
@@ -49,6 +50,8 @@ export type CleanResult =
 export const LATEX =
   /\$|\\\(|\\\[|\\[a-zA-Z]+|\^\{|_\{|\^-?\d|[A-Za-z)]_\d/;
 const IMAGE_TEXT = /<img|!\[[^\]]*\]\(|\.(png|jpe?g|gif|svg|webp)\b|\\includegraphics/i;
+// Nhắc hình mà nguồn không kèm ảnh: không làm được
+const MISSING_FIGURE = /hình vẽ|như hình(?! thành| thức)|(?<!kiểu )hình bên|hình dưới|bảng biến thiên|bảng xét dấu|đồ thị bên/i;
 // Câu phải nhìn Atlat hoặc biểu đồ in kèm mới làm được
 const NEEDS_FIGURE = /Atlat|Cho biểu đồ|Theo biểu đồ|Biểu đồ trên|biểu đồ sau/i;
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -93,7 +96,8 @@ export function toPlain(text: string): string {
   s = s.replace(/_\{([0-9+\-()]+)\}|_([0-9])/g, (m, a?: string, b?: string) =>
     mapAll(a ?? b ?? '', SUB) ?? m,
   );
-  s = s.replace(/\^\{([0-9+\-()]+)\}|\^([0-9])/g, (m, a?: string, b?: string) =>
+  // Số mũ viết trần lấy cả số: 10^17, 10^-34
+  s = s.replace(/\^\{([0-9+\-()]+)\}|\^(-?[0-9]+)/g, (m, a?: string, b?: string) =>
     mapAll(a ?? b ?? '', SUP) ?? m,
   );
   // Bóc $...$ khi bên trong đã thành chữ thường (không còn lệnh LaTeX)
@@ -101,6 +105,123 @@ export function toPlain(text: string): string {
   // Ngoặc nhọn bọc chữ thường còn sót, vd. {NaOH}; còn lệnh LaTeX thì để nguyên cho bước sau bỏ câu
   if (/\\[a-zA-Z]/.test(s)) return s;
   return s.replace(/\{([^{}\\]*)\}/g, '$1');
+}
+
+// Công thức đúng cách hiển thị của giao diện (frontend/src/components/MathText.tsx):
+// sau $ mở và trước $ đóng không có khoảng trắng, sau $ đóng không phải chữ số, nên "$5 và $10" là tiền
+const SHOWN_MATH = /\$(?!\s)((?:[^$\\]|\\[^])+?)(?<!\s)\$(?!\d)/g;
+// Công thức trong nguồn: $$..$$, $..$, \(..\), \[..\], hoặc môi trường toán đứng một mình
+const RAW_MATH =
+  /\$\$([^]+?)\$\$|\$([^$]+)\$|\\\(([^]+?)\\\)|\\\[([^]+?)\\\]|(\\begin\{(align\*?|aligned|array|cases)\}[^]+?\\end\{\6\})/g;
+/** "$50" trong câu tiếng Anh là tiền, không phải công thức */
+const isMoney = (t: string) =>
+  /\$\d/.test(t) && !/[\\^{}]/.test(t) && t.search(SHOWN_MATH) < 0;
+
+/**
+ * Chuẩn hóa văn bản còn công thức về cú pháp $...$. Đoạn đơn giản vẫn đổi sang
+ * ký tự thường như toPlain, trừ khi keepMath (môn Toán: 1/2x dễ đọc nhầm).
+ */
+export function toMath(text: string, keepMath: boolean): string {
+  if (isMoney(text)) return text;
+  text = text.replace(/ /g, ' ');
+  let out = '';
+  let last = 0;
+  for (const m of text.matchAll(RAW_MATH)) {
+    out += bareText(text.slice(last, m.index), keepMath);
+    last = m.index + m[0].length;
+    const tex = fixTex(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5]).replace(
+      /^\{([^]+)\}$/,
+      '$1',
+    );
+    out += `$${tex}$`;
+  }
+  return out + bareText(text.slice(last), keepMath);
+}
+
+const fixTex = (tex: string) =>
+  tex
+    .replace(/\s+/g, ' ')
+    .replace(/(begin|end)\{align\*?\}/g, '$1{aligned}')
+    .replace(/\\mathbit/g, '\\boldsymbol')
+    .replace(/\^(-\d+)/g, '^{$1}')
+    .trim();
+
+/** Phần ngoài $: bỏ khung danh sách, đổi ký hiệu đơn giản, bọc công thức viết trần. */
+function bareText(text: string, keepMath: boolean): string {
+  const s = text
+    .replace(/\\(?:begin|end)\{(?:itemize|enumerate|center)\}(?:\[[^\]]*\])?/g, '')
+    .replace(/\\item\s*/g, '- ')
+    .replace(/\\section\*?\{([^{}]*)\}/g, '$1')
+    .replace(/\\%/g, '%')
+    // Chữ dính liền sau vi phân: "dxbằng"
+    .replace(/(d[xt])(?=bằng|là)/g, '$1 ')
+    // "\\\\" cuối dòng chỉ là ngắt dòng của LaTeX
+    .replace(/\\\\[ \t]*(?=\n|$)/g, '');
+  const plain = toPlain(s);
+  if (!LATEX.test(plain) && !(keepMath && /\\[a-zA-Z]/.test(s))) return plain.replace(/~/g, ' ');
+  // Giữ nguyên đầu dòng và nhãn "A. ", chỉ xét phần chữ giữa chúng
+  return s
+    .split(/((?:[\n\t]|^)[ \t]*(?:[A-D]\.[ \t]*)?)/)
+    .map((part, i) => (i % 2 ? part : wrapBare(part)))
+    .join('');
+}
+
+const TEXY = /\\[a-zA-Z{}]|[\^_{}]/;
+// Từ có thể đứng trong công thức: số, dấu, một chữ cái, tên hàm, biểu thức như f(x)=2
+const MATHY = /^(?:[-+=<>≤≥≠±×·*/|()[\];:,.\d]|(?<![a-zA-Z])(?:sin|cos|tan|cot|log|ln|lim|[a-zA-Z]|d[a-z])(?![a-zA-Z]))+$/;
+const depth = (s: string) =>
+  (s.match(/(?<!\\)\{|\\left/g)?.length ?? 0) - (s.match(/(?<!\\)\}|\\right(?![a-z])/g)?.length ?? 0);
+
+/** Bọc $...$ quanh các từ liền nhau là công thức; câu chữ xung quanh giữ nguyên. */
+function wrapBare(line: string): string {
+  const words = line.split(/([ \t]+)/);
+  let out = '';
+  for (let i = 0; i < words.length; i++) {
+    if (!words[i].trim()) {
+      out += words[i];
+      continue;
+    }
+    let j = i;
+    let end = -1;
+    let open = 0;
+    for (; j < words.length && (open > 0 || !words[j].trim() || TEXY.test(words[j]) || MATHY.test(words[j])); j++) {
+      open += depth(words[j]);
+      if (words[j].trim()) end = j;
+    }
+    // Ngoặc mở ở từ cuối thuộc về câu chữ phía sau: "... (t tính bằng s)"
+    while (end > i && /^\([^)]*$/.test(words[end]) && !TEXY.test(words[end])) end -= 2;
+    const run = end < i ? '' : words.slice(i, end + 1).join('');
+    if (!TEXY.test(run)) {
+      out += words[i];
+      continue;
+    }
+    const tail = /[.,;:]*$/.exec(run)![0];
+    const tex = run
+      .slice(0, run.length - tail.length)
+      .replace(/(?<![\\a-zA-Z])(sin|cos|tan|cot|log|ln|lim)(?![a-zA-Z])/g, '\\$1')
+      .replace(/\^(\d{2,})/g, '^{$1}');
+    out += `$${fixTex(tex)}$${tail}`;
+    i = end;
+  }
+  return out;
+}
+
+/** Mọi công thức KaTeX dựng được, ngoài công thức không còn lệnh LaTeX hay $ lẻ. */
+export function formulasOk(text: string): boolean {
+  if (isMoney(text)) return !LATEX.test(text.replace(/\$/g, ''));
+  for (const m of text.matchAll(SHOWN_MATH)) {
+    try {
+      katex.renderToString(m[1], {
+        throwOnError: true,
+        output: 'mathml',
+        // Chữ tiếng Việt lọt vào công thức là do tách sai
+        strict: (code: string) => (code === 'unicodeTextInMathMode' ? 'error' : 'ignore'),
+      });
+    } catch {
+      return false;
+    }
+  }
+  return !LATEX.test(text.replace(SHOWN_MATH, ''));
 }
 
 // Biểu thức nhiều ký tự trong phân số/căn thì bọc ngoặc: \frac{a+b}{2} → (a+b)/2
@@ -117,7 +238,7 @@ const SYMBOLS: Record<string, string> = {
 };
 
 /** "Câu 4: ..." / "CÂU 12:..." ở đầu câu hỏi hoặc lời giải */
-const stripNumber = (s: string) => s.replace(/^\s*c[âa]u\s*\d+\s*[:.]\s*/i, '');
+const stripNumber = (s: string) => s.replace(/^\s*c[âa]u\s*\d+\s*(?:[:.)]\s*|(?=\p{Lu}))/iu, '');
 // "A. ", "B) " ở đầu phương án
 const stripLetter = (s: string) => s.replace(/^\s*[A-F]\s*[.)]\s*/, '');
 
@@ -141,20 +262,25 @@ export function cleanQuestion(raw: RawQuestion): CleanResult {
       : String(raw.answer ?? '').trim().toUpperCase();
   if (!letter || !LETTERS.includes(letter)) return fail('Không có đáp án');
   if (raw.imageRef?.trim() || IMAGE_TEXT.test(raw.question)) return fail('Cần ảnh');
+  if (MISSING_FIGURE.test(raw.question)) return fail('Cần ảnh');
   if (NEEDS_FIGURE.test(raw.question)) return fail('Cần Atlat hoặc biểu đồ');
 
-  const question = stripNumber(toPlain(raw.question));
+  const keepMath = raw.subject === 'Mathematics';
+  // Đổi được hết sang ký tự thường thì dùng luôn (nội dung câu cũ không đổi, seed không tạo trùng)
+  const format = (t: string) => {
+    return toMath(t, keepMath);
+  };
+  const question = stripNumber(format(raw.question));
   let stem: string;
   let choices: string[];
   if (raw.choices?.length) {
     stem = question.trim();
-    choices = raw.choices.map((c) => stripLetter(toPlain(c)).trim());
+    choices = raw.choices.map((c) => stripLetter(format(c)).trim());
   } else {
     const split = splitInline(question);
     if (!split) return fail('Không tách được phương án');
     ({ stem, choices } = split);
   }
-  if ([stem, ...choices].some((t) => LATEX.test(t))) return fail('Có LaTeX');
 
   if (choices.some((c) => OPTION_LETTER_REF.test(c)) && !NAMED_LETTER.test(stem)) {
     return fail('Phương án nhắc chữ cái');
@@ -167,7 +293,7 @@ export function cleanQuestion(raw: RawQuestion): CleanResult {
     return fail('Không qua luật phương án');
   }
   const explanation = raw.explanation
-    ? explain(stripNumber(toPlain(raw.explanation)).trim(), choices[correct])
+    ? explain(stripNumber(format(raw.explanation)).trim(), choices[correct])
     : '';
   return {
     ok: true,
@@ -186,12 +312,12 @@ export function cleanQuestion(raw: RawQuestion): CleanResult {
 /**
  * Lời giải chỉ lấy từ nguồn. Phương án bị đảo khi ôn/thi nên dòng cuối "Chọn B"
  * đổi thành "Đáp án: <nội dung phương án đúng>"; còn nhắc chữ cái chỗ khác thì bỏ lời giải.
- * Còn công thức cũng bỏ lời giải, giữ câu (tính năng AI giải thích sẽ lo).
+ * Công thức hỏng cũng bỏ lời giải, giữ câu (tính năng AI giải thích sẽ lo).
  */
 function explain(text: string, correct: string): string {
   const lines = text.split('\n');
   const answerLine = ANSWER_LINE.test(lines[lines.length - 1]) ? lines.pop() : undefined;
   const body = lines.join('\n').trim();
-  if (LATEX.test(body) || EXPLANATION_LETTER_REF.test(body)) return '';
+  if (EXPLANATION_LETTER_REF.test(body)) return '';
   return answerLine === undefined ? body : [body, `Đáp án: ${correct}`].filter(Boolean).join('\n');
 }

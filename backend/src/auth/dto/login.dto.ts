@@ -19,3 +19,14 @@ export class LoginDto {
   @IsBoolean()
   remember?: boolean;
 }
+
+export class GoogleLoginDto {
+  /** ID token (JWT) do Google Identity Services trả về */
+  @IsString()
+  @MaxLength(4096)
+  credential!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  remember?: boolean;
+}

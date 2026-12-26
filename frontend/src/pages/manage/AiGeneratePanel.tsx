@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
-import { api } from '../../lib/api'
+import { useRef, useState, type FormEvent } from 'react'
+import { StreamedQuestions } from '../../components/StreamedQuestions'
+import { apiQuestionStream, type StreamedQuestion } from '../../lib/api'
 import { DIFFICULTY_LABEL, TYPE_LABEL, type QuestionType, type Topic } from '../../lib/questions'
 import { Sparkles } from 'lucide-react'
 
@@ -27,6 +28,9 @@ export function AiGeneratePanel({
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [types, setTypes] = useState<QuestionType[]>(['SINGLE', 'MULTIPLE', 'TRUE_FALSE'])
+  const [streamed, setStreamed] = useState<StreamedQuestion[]>([])
+  const [count, setCount] = useState(0)
+  const abort = useRef<AbortController>(null)
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -47,10 +51,18 @@ export function AiGeneratePanel({
     setBusy(true)
     setError(null)
     setMessage(null)
+    setStreamed([])
+    setCount(Number(form.get('count')))
+    const { signal } = (abort.current = new AbortController())
+    let shown = 0
     try {
-      const res = await api<{ created: number; skipped: number; duplicates: number }>(
-        `/manage/courses/${courseId}/ai/generate-questions`,
-        { method: 'POST', body },
+      const res = await apiQuestionStream<{ created: number; skipped: number; duplicates: number }>(
+        `/manage/courses/${courseId}/ai/generate-questions/stream`,
+        { method: 'POST', body, signal },
+        (q) => {
+          shown++
+          setStreamed((cur) => [...cur, q])
+        },
       )
       const dropped = [
         res.skipped ? `${res.skipped} câu sai định dạng` : '',
@@ -62,7 +74,10 @@ export function AiGeneratePanel({
       )
       onCreated(res.created)
     } catch (err) {
-      setError((err as Error).message)
+      if (signal.aborted) setMessage(`Đã hủy.${shown ? ` Giữ lại ${shown} câu đã soạn xong (đang chờ duyệt).` : ''}`)
+      else setError((err as Error).message)
+      // Câu đã hiện thì đã lưu ở trạng thái chờ duyệt, dù AI dừng hay bị hủy giữa chừng
+      if (shown) onCreated(shown)
     } finally {
       setBusy(false)
     }
@@ -145,9 +160,17 @@ export function AiGeneratePanel({
 
       {error && <p className="error">{error}</p>}
       {message && <p className="notice">{message}</p>}
+      {busy && (
+        <StreamedQuestions
+          questions={streamed}
+          count={count}
+          reading={kind === 'lesson' ? 'bài học' : 'tài liệu'}
+          onCancel={() => abort.current?.abort()}
+        />
+      )}
       <div>
         <button type="submit" className="ai" disabled={busy || topics.length === 0}><Sparkles size={18} aria-hidden="true" />
-          {busy ? 'AI đang soạn câu hỏi (có thể mất 1-2 phút)...' : 'Tạo câu hỏi'}
+          {busy ? 'AI đang soạn câu hỏi...' : 'Tạo câu hỏi'}
         </button>
       </div>
     </form>

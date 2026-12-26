@@ -166,6 +166,9 @@ describe('Stats & wrong notebook (e2e)', () => {
   });
 
   afterAll(async () => {
+    await prisma.practiceAttempt.deleteMany({
+      where: { course: { instructorId: instructor.id } },
+    });
     await prisma.course.deleteMany({ where: { instructorId: instructor.id } });
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     await app.close();
@@ -313,5 +316,49 @@ describe('Stats & wrong notebook (e2e)', () => {
       .set(as(fresh))
       .send({ courseId, count: 5 })
       .expect(400);
+  });
+
+  it('mức năng lực chủ đề tính trên 20 câu trả lời gần nhất; tổng vẫn tính toàn bộ lịch sử', async () => {
+    const learner = await createUser(Role.STUDENT);
+    await prisma.enrollment.create({
+      data: { userId: learner.id, courseId },
+    });
+    const questions = await prisma.question.findMany({
+      where: { topicId: topicA },
+      take: 5,
+    });
+    // 6 lượt ôn cũ sai hết (30 câu), rồi 4 lượt mới đúng hết trừ 2 câu (20 câu)
+    for (let round = 0; round < 10; round++) {
+      const recent = round >= 6;
+      await prisma.practiceAttempt.create({
+        data: {
+          userId: learner.id,
+          courseId,
+          mode: 'TOPIC',
+          title: 'Ôn',
+          totalCount: 5,
+          answers: {
+            create: questions.map((q, position) => ({
+              questionId: q.id,
+              position,
+              optionOrder: [],
+              isCorrect: recent && !(round === 9 && position < 2),
+              answeredAt: new Date(Date.now() - (10 - round) * 3_600_000),
+            })),
+          },
+        },
+      });
+    }
+    const s = await stats(learner);
+    expect(s.byTopic).toEqual([
+      expect.objectContaining({
+        name: 'A',
+        answered: 20,
+        correct: 18,
+        accuracy: 0.9,
+        level: 'STRONG',
+      }),
+    ]);
+    expect(s.total).toMatchObject({ answered: 50, correct: 18 });
   });
 });
