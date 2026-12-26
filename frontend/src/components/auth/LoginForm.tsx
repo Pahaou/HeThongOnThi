@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
@@ -106,7 +107,8 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         <Link to="/register">Đăng ký tài khoản</Link>
       </div>
 
-      <GoogleButton onCredential={(c) => void onGoogle(c)} />
+      {/* Google chặn đăng nhập trong WebView: app native ẩn nút (xem docs/da-nen-tang.md) */}
+      {!Capacitor.isNativePlatform() && <GoogleButton onCredential={(c) => void onGoogle(c)} />}
     </form>
   )
 }
