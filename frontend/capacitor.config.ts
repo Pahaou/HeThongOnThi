@@ -18,6 +18,10 @@ const config: CapacitorConfig = {
     allowNavigation: [new URL(url).hostname, 'sandbox.vnpayment.vn'],
     errorPath: 'index.html',
   },
+  plugins: {
+    // Mặc định plugin bật ngay khi mở app: chỉ bật trong lúc thi (exam-guard.ts)
+    PrivacyScreen: { enable: false },
+  },
 }
 
 export default config

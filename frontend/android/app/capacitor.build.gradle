@@ -8,6 +8,8 @@ android {
 }
 
 dependencies {
+    implementation project(':capacitor-community-keep-awake')
+    implementation project(':capacitor-community-privacy-screen')
     implementation project(':capacitor-app')
 
 }
