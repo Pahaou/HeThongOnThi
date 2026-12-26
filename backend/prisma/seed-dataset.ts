@@ -566,6 +566,11 @@ async function main() {
   ]);
   console.log(`Lộ trình: /paths/${index.path.slug} (${courseIds.length} khóa)`);
   await fillChapterQuestions(prisma);
+  // Khóa mẫu mở sẵn thì coi như đã duyệt, cùng luật với migration 20261226130000
+  await prisma.course.updateMany({
+    where: { published: true, reviewStatus: 'DRAFT', revisionOfId: null },
+    data: { reviewStatus: 'APPROVED' },
+  });
 }
 
 main()

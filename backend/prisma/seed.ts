@@ -3,7 +3,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
   Difficulty,
@@ -906,13 +906,26 @@ async function seedAiDemo(instructorId: string, studentId: string) {
 }
 
 /**
- * Logo, khẩu hiệu, banner mặc định cho máy mới. Đã có cấu hình (admin chỉnh ở
- * trang Giao diện) thì giữ nguyên. Ảnh chép vào UPLOAD_DIR/site như ảnh admin tải lên.
+ * Banner mặc định cho máy mới; logo dùng bản có sẵn trong giao diện. Đã có cấu hình
+ * (admin chỉnh ở trang Giao diện) thì giữ nguyên, trừ logo và khẩu hiệu do bản seed cũ
+ * cài thì gỡ. Ảnh chép vào UPLOAD_DIR/site như ảnh admin tải lên.
  */
 async function seedSiteSettings() {
-  if (await prisma.siteSetting.findUnique({ where: { id: 1 } })) return;
   const assets = resolve('prisma/seed-assets/site');
   const dir = resolve(process.env.UPLOAD_DIR ?? 'uploads', 'site');
+  const site = await prisma.siteSetting.findUnique({ where: { id: 1 } });
+  if (site) {
+    if (!site.logoKey || site.slogan !== 'Luyện đề chăm, thi đỗ dễ') return;
+    const oldLogo = await readFile(resolve(assets, 'logo.png'));
+    const logo = await readFile(resolve(dir, site.logoKey)).catch(() => null);
+    if (!logo?.equals(oldLogo)) return;
+    await prisma.siteSetting.update({
+      where: { id: 1 },
+      data: { logoKey: null, slogan: '' },
+    });
+    console.log('Giao diện: đã gỡ logo và khẩu hiệu cũ');
+    return;
+  }
   await mkdir(dir, { recursive: true });
   const install = async (file: string) => {
     const name = `${randomUUID()}.png`;
@@ -928,8 +941,6 @@ async function seedSiteSettings() {
   await prisma.siteSetting.create({
     data: {
       id: 1,
-      logoKey: await install('logo.png'),
-      slogan: 'Luyện đề chăm, thi đỗ dễ',
       banners: await Promise.all(
         banners.map(async ([file, link]) => ({
           image: await install(file),
@@ -938,7 +949,7 @@ async function seedSiteSettings() {
       ),
     },
   });
-  console.log('Giao diện mẫu: logo, khẩu hiệu, 4 banner');
+  console.log('Giao diện mẫu: 4 banner');
 }
 
 async function main() {
