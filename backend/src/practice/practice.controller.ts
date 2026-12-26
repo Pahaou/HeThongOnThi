@@ -117,6 +117,13 @@ export class PracticeController {
     return this.practice.startTopic(user, dto);
   }
 
+  /** Bài kiểm tra chương: 10 câu, đúng cả 10 thì hoàn thành chương. */
+  @UseGuards(OfficialExamLockGuard)
+  @Post('chapters/:id/check')
+  startChapterCheck(@CurrentUser() user: JwtPayload, @Id() id: string) {
+    return this.practice.startChapterCheck(user, id);
+  }
+
   @UseGuards(OfficialExamLockGuard)
   @Post('practice/mock')
   startMock(@CurrentUser() user: JwtPayload, @Body() dto: StartMockDto) {

@@ -18,6 +18,8 @@ erDiagram
     lessons ||--o{ attachments : has
     enrollments ||--o{ lesson_progress : tracks
     lessons ||--o{ lesson_progress : "tracked by"
+    enrollments ||--o{ chapter_progress : completes
+    chapters ||--o{ chapter_progress : "completed by"
 
     courses ||--o{ topics : has
     topics ||--o{ questions : tags
@@ -149,6 +151,11 @@ erDiagram
         timestamptz completed_at "null = chưa hoàn thành"
         timestamptz updated_at
     }
+    chapter_progress {
+        uuid enrollment_id PK "PK ghép với chapter_id"
+        uuid chapter_id PK
+        timestamptz completed_at "có bản ghi = học xong mọi bài và đúng 10/10 bài kiểm tra chương"
+    }
     topics {
         uuid id PK
         uuid course_id FK
@@ -179,7 +186,8 @@ erDiagram
         uuid user_id FK
         uuid course_id FK
         uuid blueprint_id FK "chỉ có với thi thử"
-        enum mode "TOPIC | MOCK (WEAKNESS ở GĐ4)"
+        uuid chapter_id FK "chỉ có với kiểm tra chương"
+        enum mode "TOPIC | MOCK | WEAKNESS | PERSONAL | ADAPTIVE | CHAPTER_CHECK"
         string title
         timestamptz started_at
         timestamptz deadline_at "server giữ giờ thi thử"

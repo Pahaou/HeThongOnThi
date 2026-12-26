@@ -175,6 +175,7 @@ export function CourseDetailPage() {
           slug={course.slug}
           chapters={course.chapters}
           completed={enrollment ? completed : undefined}
+          completedChapters={new Set(enrollment?.completedChapterIds)}
         />
       </div>
     </section>

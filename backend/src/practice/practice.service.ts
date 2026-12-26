@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -8,7 +9,7 @@ import {
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { JwtPayload } from '../auth/auth.types';
-import { canManageCourse } from '../courses/course-access';
+import { canManageCourse, CHAPTER_CHECK_COUNT } from '../courses/course-access';
 import {
   Difficulty,
   PracticeMode,
@@ -43,6 +44,10 @@ export interface PrewarmJob {
   questionIds: string[];
 }
 
+/** Chỉ lưu lựa chọn, chấm và lộ đáp án khi nộp. */
+const gradedOnSubmit = (mode: PracticeMode) =>
+  mode === PracticeMode.MOCK || mode === PracticeMode.CHAPTER_CHECK;
+
 const DIFFICULTY_TEXT: Record<Difficulty, string> = {
   EASY: 'dễ',
   MEDIUM: 'trung bình',
@@ -51,6 +56,7 @@ const DIFFICULTY_TEXT: Record<Difficulty, string> = {
 
 const ATTEMPT_INCLUDE = {
   course: { select: { id: true, slug: true, title: true } },
+  chapter: { select: { id: true, title: true } },
   answers: {
     orderBy: { position: 'asc' },
     include: {
@@ -301,6 +307,77 @@ export class PracticeService {
     return this.view(user, id);
   }
 
+  /**
+   * Kiểm tra chương: 10 câu ACTIVE từ các bài của chương, chỉ mở khi đã học xong mọi bài.
+   * Ưu tiên câu chưa có trong lần làm gần nhất. Bài đang dở thì trả lại đúng bài đó.
+   */
+  async startChapterCheck(user: JwtPayload, chapterId: string) {
+    const chapter = await this.prisma.chapter.findUnique({
+      where: { id: chapterId },
+    });
+    if (!chapter) throw new NotFoundException('Không tìm thấy chương');
+    await this.assertLearner(user, chapter.courseId);
+    await this.assertChapterLearned(user.sub, chapter);
+
+    const last = await this.prisma.practiceAttempt.findFirst({
+      where: { userId: user.sub, chapterId },
+      orderBy: { startedAt: 'desc' },
+      select: {
+        id: true,
+        submittedAt: true,
+        answers: { select: { questionId: true } },
+      },
+    });
+    if (last && !last.submittedAt) return this.view(user, last.id);
+
+    const pool = await this.prisma.question.findMany({
+      where: { lesson: { chapterId }, status: QuestionStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (pool.length < CHAPTER_CHECK_COUNT) {
+      throw new BadRequestException(
+        `Chương cần ít nhất ${CHAPTER_CHECK_COUNT} câu hỏi để kiểm tra, hiện có ${pool.length}`,
+      );
+    }
+    const seen = new Set(last?.answers.map((a) => a.questionId));
+    const ids = pool.map((q) => q.id);
+    const fresh = pickRandom(
+      ids.filter((id) => !seen.has(id)),
+      CHAPTER_CHECK_COUNT,
+    );
+    const reused = pickRandom(
+      ids.filter((id) => seen.has(id)),
+      CHAPTER_CHECK_COUNT - fresh.length,
+    );
+    try {
+      const id = await this.createAttempt(
+        user.sub,
+        chapter.courseId,
+        shuffle([...fresh, ...reused]),
+        {
+          mode: PracticeMode.CHAPTER_CHECK,
+          title: `Kiểm tra chương: ${chapter.title}`,
+          chapterId,
+        },
+      );
+      return await this.view(user, id);
+    } catch (e) {
+      // Hai request bắt đầu cùng lúc: request sau đụng chỉ mục duy nhất, dùng bài vừa tạo
+      if (
+        !(e instanceof Prisma.PrismaClientKnownRequestError) ||
+        e.code !== 'P2002'
+      ) {
+        throw e;
+      }
+      const open = await this.prisma.practiceAttempt.findFirst({
+        where: { userId: user.sub, chapterId, submittedAt: null },
+        select: { id: true },
+      });
+      if (!open) throw e;
+      return this.view(user, open.id);
+    }
+  }
+
   async startMock(user: JwtPayload, dto: StartMockDto) {
     const blueprint = await this.prisma.examBlueprint.findUnique({
       where: { id: dto.blueprintId },
@@ -346,7 +423,7 @@ export class PracticeService {
 
   /**
    * Ôn tập: chấm ngay và trả về đáp án + giải thích, mỗi câu trả lời một lần.
-   * Thi thử: chỉ lưu lựa chọn (đổi được tới khi nộp), không tiết lộ đúng sai.
+   * Thi thử, kiểm tra chương: chỉ lưu lựa chọn (đổi được tới khi nộp), không tiết lộ đúng sai.
    */
   async answer(
     user: JwtPayload,
@@ -377,7 +454,7 @@ export class PracticeService {
     }
     const key = { attemptId_questionId: { attemptId, questionId } };
 
-    if (attempt.mode === PracticeMode.MOCK) {
+    if (gradedOnSubmit(attempt.mode)) {
       await this.prisma.practiceAnswer.update({
         where: key,
         data: { selectedOptionIds, answeredAt: new Date() },
@@ -416,6 +493,13 @@ export class PracticeService {
   async submit(user: JwtPayload, attemptId: string) {
     const attempt = await this.loadOwn(user, attemptId);
     this.rejectAdaptive(attempt);
+    // Kiểm tra lại lúc nộp: giảng viên có thể vừa thêm bài vào chương
+    if (!attempt.submittedAt && attempt.chapter) {
+      await this.assertChapterLearned(user.sub, {
+        id: attempt.chapter.id,
+        courseId: attempt.courseId,
+      });
+    }
     return this.present(await this.grade(attempt));
   }
 
@@ -450,6 +534,7 @@ export class PracticeService {
       title: string;
       blueprintId?: string;
       setId?: string;
+      chapterId?: string;
       deadlineAt?: Date;
       spec?: Prisma.InputJsonValue;
     },
@@ -515,6 +600,28 @@ export class PracticeService {
           score: score10(correct, attempt.totalCount),
         },
       });
+      if (attempt.chapterId && correct === attempt.totalCount) {
+        const key = {
+          enrollmentId: (
+            await tx.enrollment.findUniqueOrThrow({
+              where: {
+                userId_courseId: {
+                  userId: attempt.userId,
+                  courseId: attempt.courseId,
+                },
+              },
+              select: { id: true },
+            })
+          ).id,
+          chapterId: attempt.chapterId,
+        };
+        // Làm lại sau khi đã hoàn thành thì giữ mốc đầu tiên
+        await tx.chapterProgress.upsert({
+          where: { enrollmentId_chapterId: key },
+          create: key,
+          update: {},
+        });
+      }
       return true;
     });
     const graded = await this.loadOwnById(attempt.id);
@@ -580,15 +687,15 @@ export class PracticeService {
   /** Dữ liệu trả về client; chỉ kèm đáp án đúng cho câu đã được chấm. */
   private present(attempt: AttemptWithAnswers) {
     const submitted = !!attempt.submittedAt;
-    // Thi thử và kiểm tra năng lực chỉ lộ đúng sai sau khi nộp
+    // Thi thử, kiểm tra chương và kiểm tra năng lực chỉ lộ đúng sai sau khi nộp
     const hidden =
-      attempt.mode === PracticeMode.MOCK ||
-      attempt.mode === PracticeMode.ADAPTIVE;
+      gradedOnSubmit(attempt.mode) || attempt.mode === PracticeMode.ADAPTIVE;
     return {
       id: attempt.id,
       mode: attempt.mode,
       title: attempt.title,
       course: attempt.course,
+      chapter: attempt.chapter,
       startedAt: attempt.startedAt,
       deadlineAt: attempt.deadlineAt,
       submittedAt: attempt.submittedAt,
@@ -640,6 +747,35 @@ export class PracticeService {
       where: { id: attemptId },
       include: ATTEMPT_INCLUDE,
     });
+  }
+
+  /** Kiểm tra chương cần ghi danh (nơi lưu tiến độ) và đã hoàn thành mọi bài của chương. */
+  private async assertChapterLearned(
+    userId: string,
+    chapter: { id: string; courseId: string },
+  ) {
+    const enrollment = await this.prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId: chapter.courseId } },
+      select: { id: true },
+    });
+    if (!enrollment) {
+      throw new ForbiddenException('Bạn cần ghi danh khóa học để kiểm tra');
+    }
+    const [total, done] = await Promise.all([
+      this.prisma.lesson.count({ where: { chapterId: chapter.id } }),
+      this.prisma.lessonProgress.count({
+        where: {
+          enrollmentId: enrollment.id,
+          completedAt: { not: null },
+          lesson: { chapterId: chapter.id },
+        },
+      }),
+    ]);
+    if (total === 0 || done < total) {
+      throw new ConflictException(
+        `Bạn cần hoàn thành mọi bài trong chương trước (đã xong ${done}/${total})`,
+      );
+    }
   }
 
   private assertLearner(user: JwtPayload, courseId: string) {

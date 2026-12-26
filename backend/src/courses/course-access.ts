@@ -2,6 +2,9 @@ import { ForbiddenException } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
 import { Role } from '../generated/prisma/client';
 
+/** Số câu của bài kiểm tra chương; chương có ít câu hơn thì chưa mở kiểm tra. */
+export const CHAPTER_CHECK_COUNT = 10;
+
 /** Chỉ giảng viên sở hữu khóa học mới được sửa nội dung, soạn câu hỏi và tổ chức thi. */
 export function canManageCourse(
   course: { instructorId: string },

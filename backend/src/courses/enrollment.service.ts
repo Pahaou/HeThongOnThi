@@ -16,6 +16,7 @@ export interface EnrollmentSummary {
   enrolledAt: Date;
   lastLessonId: string | null;
   completedLessonIds: string[];
+  completedChapterIds: string[];
   totalLessons: number;
   progressPercent: number;
 }
@@ -89,7 +90,7 @@ export class EnrollmentService {
   }
 
   async summary(enrollment: Enrollment): Promise<EnrollmentSummary> {
-    const [totalLessons, completed] = await Promise.all([
+    const [totalLessons, completed, chapters] = await Promise.all([
       this.prisma.lesson.count({
         where: { chapter: { courseId: enrollment.courseId } },
       }),
@@ -97,11 +98,16 @@ export class EnrollmentService {
         where: { enrollmentId: enrollment.id, completedAt: { not: null } },
         select: { lessonId: true },
       }),
+      this.prisma.chapterProgress.findMany({
+        where: { enrollmentId: enrollment.id },
+        select: { chapterId: true },
+      }),
     ]);
     return {
       enrolledAt: enrollment.enrolledAt,
       lastLessonId: enrollment.lastLessonId,
       completedLessonIds: completed.map((p) => p.lessonId),
+      completedChapterIds: chapters.map((p) => p.chapterId),
       totalLessons,
       progressPercent: percent(completed.length, totalLessons),
     };

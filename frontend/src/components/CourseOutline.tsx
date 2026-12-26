@@ -1,18 +1,21 @@
 import { Link } from 'react-router'
 import { formatDuration, type OutlineChapter } from '../lib/courses'
-import { CircleCheck, CirclePlay, FileText } from 'lucide-react'
+import { Check, CircleCheck, CirclePlay, FileText } from 'lucide-react'
 
 export function CourseOutline({
   slug,
   chapters,
   activeLessonId,
   completed,
+  completedChapters,
 }: {
   slug: string
   chapters: OutlineChapter[]
   activeLessonId?: string
   /** Id các bài đã hoàn thành; không truyền thì không hiện dấu tích */
   completed?: ReadonlySet<string>
+  /** Id các chương đã hoàn thành (học hết bài và qua bài kiểm tra chương) */
+  completedChapters?: ReadonlySet<string>
 }) {
   // mở sẵn chương đang học: chứa bài đang xem, hoặc chương đầu tiên chưa xong
   const open = Math.max(
@@ -22,8 +25,8 @@ export function CourseOutline({
   return (
     <ol className="outline">
       {chapters.map((ch, i) => {
-        // Chương học xong: ô tròn được tô kín như đã chọn đáp án
-        const chapterDone = !!completed && ch.lessons.length > 0 && ch.lessons.every((l) => completed.has(l.id))
+        // Chương hoàn thành: ô tròn được tô kín và đổi số thành dấu tích
+        const chapterDone = !!completedChapters?.has(ch.id)
         return (
         <li key={ch.id}>
           <details className="shell-chapter" open={i === open}>
@@ -34,10 +37,10 @@ export function CourseOutline({
               <path className="lid" d="M4 26 C0 10 12 2 20 2 C28 2 40 10 36 26 Q20 32 4 26 M20 29 V4 M12 28 L9 9 M28 28 L31 9" fill="#fbd0dc" />
             </svg>
             <span className={chapterDone ? 'chapter-bubble done' : 'chapter-bubble'} aria-hidden="true">
-              {i + 1}
+              {chapterDone ? <Check size={18} strokeWidth={3} /> : i + 1}
             </span>
             <span>
-              <span className="sr-only">Chương {i + 1}{chapterDone ? ', đã học xong' : ''}. </span>
+              <span className="sr-only">Chương {i + 1}{chapterDone ? ', đã hoàn thành' : ''}. </span>
               {ch.title}
             </span>
           </summary>

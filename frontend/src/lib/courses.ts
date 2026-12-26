@@ -67,6 +67,7 @@ export interface EnrollmentSummary {
   enrolledAt: string
   lastLessonId: string | null
   completedLessonIds: string[]
+  completedChapterIds: string[]
   totalLessons: number
   progressPercent: number
 }
@@ -124,6 +125,8 @@ export interface LessonDetail {
   progress: LessonProgress | null
   /** Số câu hỏi ôn tập gắn với bài này */
   reviewCount: number
+  /** Chương đủ câu hỏi để mở bài kiểm tra chương */
+  chapterCheckReady: boolean
 }
 
 // Dữ liệu cho trang soạn khóa học
