@@ -8,12 +8,12 @@ import {
 import { randomBytes } from 'node:crypto';
 import { JwtPayload } from '../auth/auth.types';
 import {
-  CourseRequestStatus,
+  IncidentFeature,
   LessonType,
   Prisma,
   Role,
-  UserStatus,
 } from '../generated/prisma/client';
+import { MaintenanceService } from '../incidents/maintenance.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   assertAdminOnlyPublished,
@@ -21,12 +21,9 @@ import {
   canViewCourse,
 } from './course-access';
 import { ChapterDto } from './dto/chapter.dto';
-import {
-  CreateCourseDto,
-  CreateCourseRequestDto,
-  RejectCourseRequestDto,
-  UpdateCourseDto,
-} from './dto/course.dto';
+import { CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
+import { DraftContentDto } from './dto/draft.dto';
+import { readyChapters } from './draft-content';
 import { CreateLessonDto, UpdateLessonDto } from './dto/lesson.dto';
 import { slugify } from './slug';
 import { StorageService } from './storage.service';
@@ -57,12 +54,6 @@ const COURSE_TREE_INCLUDE = {
   },
 } satisfies Prisma.CourseInclude;
 
-const REQUEST_COURSE_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-} satisfies Prisma.CourseSelect;
-
 /** Khóa đã có bài thi chính thức hoặc đã có đơn mua (kể cả đơn hết hạn: tiền có thể đến muộn) thì không xóa được. */
 const deletable = (id: string) =>
   ({
@@ -76,6 +67,7 @@ export class ManageService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly maintenance: MaintenanceService,
   ) {}
 
   // ---------- Khóa học ----------
@@ -91,19 +83,13 @@ export class ManageService {
     });
   }
 
-  /** Giảng viên tạo khóa của mình; admin tạo khóa đứng tên một giảng viên đang hoạt động (ADR-008). */
+  /** Chỉ giảng viên; khóa luôn đứng tên người gọi. Bị chặn khi chức năng đang bảo trì (ADR-009). */
   async createCourse(actor: JwtPayload, dto: CreateCourseDto) {
-    let instructorId = actor.sub;
-    if (actor.role === Role.ADMIN) {
-      if (!dto.instructorId) {
-        throw new BadRequestException('Chọn giảng viên phụ trách khóa học');
-      }
-      await this.assertActiveInstructor(dto.instructorId);
-      instructorId = dto.instructorId;
-    }
+    await this.maintenance.assertAvailable(IncidentFeature.COURSE_CREATE);
+    if (dto.draftId) return this.createFromDraft(actor, dto.draftId);
     return this.prisma.course.create({
       data: {
-        instructorId,
+        instructorId: actor.sub,
         title: dto.title.trim(),
         description: dto.description ?? '',
         thumbnailUrl: dto.thumbnailUrl,
@@ -113,90 +99,66 @@ export class ManageService {
     });
   }
 
-  // ---------- Yêu cầu tạo khóa ----------
-
-  createRequest(actor: JwtPayload, dto: CreateCourseRequestDto) {
-    return this.prisma.courseRequest.create({
-      data: {
-        instructorId: actor.sub,
-        title: dto.title.trim(),
-        description: dto.description ?? '',
-        note: dto.note ?? '',
-      },
+  /** Khóa dùng lại id của nháp, nên gửi lại khi mất phản hồi không tạo ra khóa thứ hai. */
+  private async createFromDraft(actor: JwtPayload, id: string) {
+    const created = () =>
+      this.prisma.course.findFirst({ where: { id, instructorId: actor.sub } });
+    const done = await created();
+    if (done) return done;
+    const draft = await this.prisma.courseDraft.findFirst({
+      where: { id, instructorId: actor.sub, courseId: null },
     });
-  }
-
-  /** Giảng viên thấy yêu cầu của mình; admin thấy tất cả, chờ duyệt lên đầu. */
-  listRequests(actor: JwtPayload) {
-    return this.prisma.courseRequest.findMany({
-      where: actor.role === Role.ADMIN ? {} : { instructorId: actor.sub },
-      orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
-      include: {
-        instructor: { select: { id: true, fullName: true, email: true } },
-        course: { select: REQUEST_COURSE_SELECT },
-      },
-    });
-  }
-
-  /** Duyệt: tạo khóa nháp đứng tên người gửi. Chỉ duyệt được yêu cầu đang chờ. */
-  async approveRequest(id: string) {
-    const req = await this.pendingRequest(id);
-    await this.assertActiveInstructor(req.instructorId);
-    const slug = await this.uniqueSlug(req.title);
-    return this.prisma.$transaction(async (tx) => {
-      // Chặn hai admin duyệt cùng lúc tạo hai khóa
-      const claimed = await tx.courseRequest.updateMany({
-        where: { id, status: CourseRequestStatus.PENDING },
-        data: { status: CourseRequestStatus.APPROVED, decidedAt: new Date() },
+    if (!draft) throw new NotFoundException('Không tìm thấy bản nháp');
+    const content = draft.content as unknown as DraftContentDto;
+    const chapters = readyChapters(content);
+    const title = content.title!.trim();
+    const slug = await this.uniqueSlug(title);
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const course = await tx.course.create({
+          data: {
+            id,
+            instructorId: actor.sub,
+            title,
+            description: content.description ?? '',
+            level: content.level,
+            slug,
+            chapters: { create: chapters },
+          },
+        });
+        await tx.courseDraft.delete({ where: { id } });
+        return course;
       });
-      if (claimed.count === 0) {
-        throw new ConflictException('Yêu cầu đã được xử lý');
-      }
-      const course = await tx.course.create({
-        data: {
-          instructorId: req.instructorId,
-          title: req.title,
-          description: req.description,
-          slug,
-        },
-      });
-      return tx.courseRequest.update({
-        where: { id },
-        data: { courseId: course.id },
-        include: { course: { select: REQUEST_COURSE_SELECT } },
-      });
-    });
-  }
-
-  async rejectRequest(id: string, dto: RejectCourseRequestDto) {
-    await this.pendingRequest(id);
-    const res = await this.prisma.courseRequest.updateMany({
-      where: { id, status: CourseRequestStatus.PENDING },
-      data: {
-        status: CourseRequestStatus.REJECTED,
-        adminNote: dto.adminNote?.trim() ?? '',
-        decidedAt: new Date(),
-      },
-    });
-    if (res.count === 0) throw new ConflictException('Yêu cầu đã được xử lý');
-    return this.prisma.courseRequest.findUniqueOrThrow({ where: { id } });
-  }
-
-  private async pendingRequest(id: string) {
-    const req = await this.prisma.courseRequest.findUnique({ where: { id } });
-    if (!req) throw new NotFoundException('Không tìm thấy yêu cầu');
-    if (req.status !== CourseRequestStatus.PENDING) {
-      throw new ConflictException('Yêu cầu đã được xử lý');
+    } catch (e) {
+      // Bấm hai lần cùng lúc: request kia đã tạo xong
+      const other = await created();
+      if (other) return other;
+      throw e;
     }
-    return req;
   }
 
-  private async assertActiveInstructor(userId: string) {
-    const u = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (u?.role !== Role.INSTRUCTOR || u.status !== UserStatus.ACTIVE) {
-      throw new BadRequestException(
-        'Giảng viên phụ trách không hợp lệ hoặc chưa hoạt động',
-      );
+  // ---------- Admin khóa khóa học vi phạm ----------
+
+  async lockCourse(courseId: string, reason: string) {
+    await this.assertExists(courseId);
+    return this.prisma.course.update({
+      where: { id: courseId },
+      data: { lockedAt: new Date(), lockReason: reason, published: false },
+    });
+  }
+
+  /** Mở khóa không tự công bố lại, để giảng viên hoặc admin xem lại nội dung trước. */
+  async unlockCourse(courseId: string) {
+    await this.assertExists(courseId);
+    return this.prisma.course.update({
+      where: { id: courseId },
+      data: { lockedAt: null, lockReason: '' },
+    });
+  }
+
+  private async assertExists(courseId: string) {
+    if (!(await this.prisma.course.count({ where: { id: courseId } }))) {
+      throw new NotFoundException('Không tìm thấy khóa học');
     }
   }
 
@@ -213,9 +175,14 @@ export class ManageService {
     courseId: string,
     dto: UpdateCourseDto,
   ) {
-    await this.assertCourse(actor, courseId, true);
+    const course = await this.assertCourse(actor, courseId, true);
     assertAdminOnlyPublished(dto, actor);
     if (dto.published) {
+      if (course.lockedAt) {
+        throw new ForbiddenException(
+          'Khóa học đang bị quản trị viên khóa, chưa công bố được',
+        );
+      }
       const lessons = await this.prisma.lesson.count({
         where: { chapter: { courseId } },
       });
@@ -227,7 +194,8 @@ export class ManageService {
     }
     // Không đổi slug khi đổi tên để link cũ vẫn dùng được
     return this.prisma.course.update({
-      where: { id: courseId },
+      // Điều kiện lặp lại ở lệnh ghi: admin khóa đúng lúc giảng viên bấm công bố
+      where: { id: courseId, ...(dto.published && { lockedAt: null }) },
       data: {
         title: dto.title?.trim(),
         description: dto.description,
@@ -239,15 +207,21 @@ export class ManageService {
     });
   }
 
+  /** Admin chỉ duyệt yêu cầu xóa của giảng viên, không tự xóa khóa. */
   async deleteCourse(actor: JwtPayload, courseId: string) {
-    await this.assertCourse(actor, courseId, true);
+    const course = await this.assertCourse(actor, courseId, true);
+    if (!course.deleteRequestedAt) {
+      throw new ConflictException(
+        'Giảng viên chưa gửi yêu cầu xóa khóa học này. Bạn có thể ẩn hoặc khóa.',
+      );
+    }
     const keys = await this.storageKeys({ chapter: { courseId } });
     // Điều kiện nằm trong chính lệnh xóa để không có khoảng hở giữa kiểm tra và xóa
     await this.prisma.$transaction(async (tx) => {
       // Lượt ôn phải xóa trước: câu hỏi còn lượt làm thì DB không cho xóa
       await tx.practiceAttempt.deleteMany({ where: { courseId } });
       const { count } = await tx.course.deleteMany({
-        where: deletable(courseId),
+        where: { ...deletable(courseId), deleteRequestedAt: { not: null } },
       });
       assertDeletable(count);
     });
@@ -299,7 +273,18 @@ export class ManageService {
   async deleteChapter(actor: JwtPayload, chapterId: string) {
     await this.assertChapter(actor, chapterId);
     const keys = await this.storageKeys({ chapterId });
-    await this.prisma.chapter.delete({ where: { id: chapterId } });
+    const lessons = await this.prisma.lesson.findMany({
+      where: { chapterId },
+      select: { id: true },
+    });
+    await this.prisma.$transaction([
+      this.prisma.courseDraft.deleteMany({
+        where: {
+          lessonKey: { in: [`new:${chapterId}`, ...lessons.map((l) => l.id)] },
+        },
+      }),
+      this.prisma.chapter.delete({ where: { id: chapterId } }),
+    ]);
     await this.storage.remove(keys);
   }
 
@@ -336,6 +321,7 @@ export class ManageService {
         title: dto.title.trim(),
         videoUrl: dto.type === LessonType.VIDEO ? dto.videoUrl : null,
         content: dto.content ?? '',
+        importantNote: dto.importantNote ?? '',
         durationSec: dto.durationSec ?? 0,
         position: (last._max.position ?? -1) + 1,
       },
@@ -359,6 +345,7 @@ export class ManageService {
         title: dto.title?.trim(),
         videoUrl: type === LessonType.VIDEO ? videoUrl : null,
         content: dto.content,
+        importantNote: dto.importantNote,
         durationSec: dto.durationSec,
       },
     });
@@ -367,7 +354,10 @@ export class ManageService {
   async deleteLesson(actor: JwtPayload, lessonId: string) {
     await this.assertLesson(actor, lessonId);
     const keys = await this.storageKeys({ id: lessonId });
-    await this.prisma.lesson.delete({ where: { id: lessonId } });
+    await this.prisma.$transaction([
+      this.prisma.courseDraft.deleteMany({ where: { lessonKey: lessonId } }),
+      this.prisma.lesson.delete({ where: { id: lessonId } }),
+    ]);
     await this.storage.remove(keys);
   }
 

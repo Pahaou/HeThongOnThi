@@ -15,7 +15,7 @@ interface StoredBanner {
 }
 
 /** Nhận diện ảnh theo byte đầu file, không tin tên hay mimetype client gửi. Không nhận SVG vì có thể chứa script. */
-function sniffImage(buf: Buffer): 'png' | 'jpg' | 'gif' | 'webp' | null {
+export function sniffImage(buf: Buffer): 'png' | 'jpg' | 'gif' | 'webp' | null {
   if (buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])))
     return 'png';
   if (buf.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'jpg';

@@ -46,6 +46,12 @@ erDiagram
     chat_conversations ||--o{ chat_messages : has
     users ||--o{ ai_reports : "nhận xét AI [GĐ7]"
 
+    users ||--o{ course_drafts : "soạn nháp"
+    courses ||--o{ course_drafts : "bài đang sửa"
+    incidents ||--o{ incident_reports : "gom báo lỗi"
+    users ||--o{ incident_reports : "mỗi người một dòng"
+    users ||--o{ notifications : nhận
+
     users {
         uuid id PK
         string email UK
@@ -75,6 +81,8 @@ erDiagram
         bool published "chỉ công bố khi có ít nhất một bài"
         int price "VND, 0 là miễn phí"
         timestamptz delete_requested_at "giảng viên xin xóa, chờ admin duyệt"
+        timestamptz locked_at "admin khóa vì vi phạm"
+        string lock_reason
     }
     orders {
         uuid id PK
@@ -114,6 +122,7 @@ erDiagram
         string title
         string video_url "YouTube hoặc mp4, bắt buộc với VIDEO"
         text content "markdown"
+        text important_note "hiện nổi bật ở đầu bài"
         int duration_sec
         int position
     }
@@ -340,6 +349,44 @@ erDiagram
         text content
         string model
         timestamptz created_at
+    }
+    course_drafts {
+        uuid id PK "trình duyệt sinh; khóa tạo ra dùng lại id này"
+        uuid instructor_id FK
+        uuid course_id FK "null = khóa chưa tạo"
+        string lesson_key "id bài, hoặc new:id chương; UK với course_id"
+        jsonb content
+        int version "chống hai tab ghi đè nhau"
+        uuid editor_id
+    }
+    incidents {
+        uuid id PK
+        enum feature "COURSE_CREATE | COURSE_EDIT | DRAFT_SAVE | ATTACHMENT_UPLOAD"
+        string error_code "một sự cố chưa khắc phục mỗi cặp feature, error_code"
+        enum status "NEW | IN_PROGRESS | RESOLVED"
+        timestamptz resolved_at
+    }
+    incident_reports {
+        uuid id PK
+        uuid incident_id FK "UK với user_id"
+        uuid user_id FK
+        text message
+        string image_key "UPLOAD_DIR/incidents, chỉ admin xem"
+        uuid draft_id "không khóa ngoại"
+        int report_count
+    }
+    feature_maintenance {
+        enum feature PK "có dòng = đang bảo trì"
+        string reason
+        timestamptz expected_end_at
+    }
+    notifications {
+        uuid id PK
+        uuid user_id FK
+        string title
+        text body
+        string link
+        timestamptz read_at
     }
 ```
 `questions_gd7` và `practice_attempts_gd7` không phải bảng mới: đó là các cột thêm vào `questions` và `practice_attempts` ở GĐ7, vẽ tách ra cho dễ đọc.

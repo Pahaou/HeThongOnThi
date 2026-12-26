@@ -117,6 +117,7 @@ export interface LessonDetail {
   type: LessonType
   videoUrl: string | null
   content: string
+  importantNote: string
   durationSec: number
   attachments: AttachmentInfo[]
   chapter: { id: string; title: string; course: { id: string; slug: string; title: string } }
@@ -132,6 +133,7 @@ export interface ManageLesson {
   type: LessonType
   videoUrl: string | null
   content: string
+  importantNote: string
   durationSec: number
   position: number
   attachments: AttachmentInfo[]
@@ -154,23 +156,10 @@ export interface ManageCourse {
   level: CourseLevel | null
   price: number
   deleteRequestedAt: string | null
+  lockedAt: string | null
+  lockReason: string
   instructor: InstructorRef
   chapters: ManageChapter[]
-}
-
-export type CourseRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
-
-/** Yêu cầu giảng viên gửi admin tạo khóa hộ */
-export interface CourseRequest {
-  id: string
-  title: string
-  description: string
-  note: string
-  status: CourseRequestStatus
-  adminNote: string
-  createdAt: string
-  instructor: InstructorRef & { email: string }
-  course: { id: string; slug: string; title: string } | null
 }
 
 export interface ManageCourseRow {
@@ -180,6 +169,9 @@ export interface ManageCourseRow {
   published: boolean
   /** Giảng viên đã xin xóa, chờ admin duyệt */
   deleteRequestedAt: string | null
+  /** Admin khóa vì vi phạm */
+  lockedAt: string | null
+  lockReason: string
   updatedAt: string
   instructor: InstructorRef
   _count: { chapters: number }

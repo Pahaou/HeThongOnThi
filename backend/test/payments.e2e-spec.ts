@@ -391,6 +391,10 @@ describe('Thanh toán khóa học qua VNPay (e2e)', () => {
       where: { id: order.id },
       data: { expiresAt: new Date(Date.now() - 60_000) },
     });
+    await prisma.course.update({
+      where: { id: c.id },
+      data: { deleteRequestedAt: new Date() },
+    });
     await http()
       .delete(`/api/manage/courses/${c.id}`)
       .set(as(admin))
@@ -407,6 +411,10 @@ describe('Thanh toán khóa học qua VNPay (e2e)', () => {
       .post(`/api/manage/courses/${c.id}/delete-request`)
       .set(as(teacher))
       .expect(409);
+    await prisma.course.update({
+      where: { id: c.id },
+      data: { deleteRequestedAt: new Date() },
+    });
     await http()
       .delete(`/api/manage/courses/${c.id}`)
       .set(as(admin))

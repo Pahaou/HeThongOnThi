@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { DraftsService } from './drafts.service';
 import { EnrollmentController } from './enrollment.controller';
 import { EnrollmentService } from './enrollment.service';
 import { ManageController } from './manage.controller';
@@ -19,7 +20,13 @@ import { attachmentMulterOptions } from './upload.config';
     }),
   ],
   controllers: [CatalogController, ManageController, EnrollmentController],
-  providers: [CatalogService, ManageService, StorageService, EnrollmentService],
+  providers: [
+    CatalogService,
+    ManageService,
+    DraftsService,
+    StorageService,
+    EnrollmentService,
+  ],
   exports: [EnrollmentService],
 })
 export class CoursesModule {}

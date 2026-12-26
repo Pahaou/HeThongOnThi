@@ -90,8 +90,13 @@ Nộp đề thi thử xong, bấm **Phân tích bằng AI** để có nhận xé
 
 Menu **Soạn khóa học** chứa các khóa của bạn; bạn không thấy hay sửa được khóa của giảng viên khác. Giảng viên vẫn ghi danh và ôn tập khóa của người khác như học viên, nhưng không có menu **Kỳ thi**: thi chính thức chỉ dành cho học viên, nên email giảng viên không thêm được làm thí sinh.
 
+### Tạo khóa học và lưu nháp
+Bấm **Tạo khóa học mới**, nhập tên, chương, mục và **Ghi chú quan trọng**. Nội dung tự lưu nháp lên máy chủ khi bạn ngừng gõ; dòng dưới cùng cho biết đã lưu chưa. Máy chủ không lưu được thì nháp giữ tạm trên trình duyệt đang dùng và tự gửi lại, đừng xóa dữ liệu trình duyệt lúc này. Nháp nằm ở đầu trang **Soạn khóa học**, bấm **Soạn tiếp** để mở lại. Bấm **Tạo khóa học** khi đã xong; giá, ảnh bìa và tài liệu đính kèm thêm sau bước này.
+
+Ô nhập sai được báo ngay dưới ô đó. Lỗi hệ thống có nút **Báo lỗi cho admin**: người gửi, thời gian, chức năng và mã lỗi gửi kèm tự động, bạn thêm mô tả và ảnh nếu muốn. Khi lỗi được khắc phục, mục **Thông báo** có nút **Tiếp tục tạo khóa học** để mở lại bản nháp.
+
 ### Soạn khóa học
-Tạo khóa, sửa thông tin chung (trong đó **Cấp học**: THCS, THPT hoặc khóa khác, quyết định khóa nằm ở mục nào trên trang Khóa học), thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. **✦ AI soạn nháp** (cạnh tab Nội dung): nhập tiêu đề bài, thêm yêu cầu hoặc tài liệu tham khảo (PDF, .txt, .md) nếu muốn, AI viết nháp nội dung bài vào ô Nội dung; nháp chưa được lưu, đọc và sửa xong mới bấm **Lưu bài học** (mặc định 10 lượt/24 giờ, đổi bằng `AI_LIMIT_DRAFT_LESSON`). Khóa chỉ hiện với học viên khi đã xuất bản. **Chuyển về nháp** để ẩn khóa.
+Sửa thông tin chung (trong đó **Cấp học**: THCS, THPT hoặc khóa khác, quyết định khóa nằm ở mục nào trên trang Khóa học), thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. **✦ AI soạn nháp** (cạnh tab Nội dung): nhập tiêu đề bài, thêm yêu cầu hoặc tài liệu tham khảo (PDF, .txt, .md) nếu muốn, AI viết nháp nội dung bài vào ô Nội dung; nháp chưa được lưu, đọc và sửa xong mới bấm **Lưu bài học** (mặc định 10 lượt/24 giờ, đổi bằng `AI_LIMIT_DRAFT_LESSON`). Khóa chỉ hiện với học viên khi đã xuất bản. **Chuyển về nháp** để ẩn khóa.
 
 ![Soạn khóa học](img/gv-soan-khoa-hoc.png)
 
@@ -161,7 +166,7 @@ Khi thí sinh mất kết nối hoặc gặp sự cố, vào trang chi tiết k�
 
 ## Quản trị
 
-Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học**, **Quản lý lộ trình** và **Giao diện**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
+Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học**, **Quản lý lộ trình**, **Sự cố** và **Giao diện**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
 
 ### Giao diện: logo, khẩu hiệu, banner
 Trang **Giao diện** (`/admin/site`):
@@ -190,7 +195,14 @@ Không có nút xóa tài khoản và không đổi được vai trò. Muốn ng
 **Quản lý khóa học** và **Quản lý lộ trình** liệt kê khóa học, lộ trình của mọi giảng viên, kể cả bản nháp. Quản trị có thể:
 - **Xem** nội dung (mở khóa để xem bài, mở lộ trình để xem các khóa).
 - **Ẩn** hoặc **Công bố**: một nút, nhãn đổi theo trạng thái hiện tại (khóa đang công bố thì nút là **Ẩn**, khóa đang ẩn thì nút là **Công bố**). Khóa bị ẩn thì học viên không thấy nữa, kể cả người đã ghi danh. Tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch.
-- **Xóa.** Khóa đã có bài thi chính thức không xóa được; hãy ẩn khóa đó.
+- **Khóa** khóa học vi phạm, kèm lý do. Khóa bị ẩn và giảng viên không tự công bố lại được cho tới khi quản trị bấm **Mở khóa**; giảng viên vẫn sửa được nội dung. Mở khóa xong cần bấm **Công bố** lại.
+- **Xóa lộ trình.** Khóa học thì chỉ xóa được khi giảng viên đã gửi yêu cầu.
 - **Duyệt yêu cầu xóa.** Giảng viên không tự xóa khóa học được, chỉ gửi yêu cầu ở cuối trang soạn khóa. Khóa được xin xóa có nhãn *Chờ duyệt xóa*: bấm **Duyệt xóa** để xóa vĩnh viễn, hoặc **Từ chối xóa** để giữ lại. Trong lúc chờ, khóa vẫn hoạt động bình thường.
 
-Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn hẳn thì ngưng tài khoản giảng viên đó.
+Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn thì dùng **Khóa**.
+
+### Sự cố và bảo trì
+Trang **Sự cố** (`/admin/incidents`) gom các báo lỗi cùng chức năng và cùng mã lỗi, sự cố nhiều giảng viên bị ảnh hưởng xếp trên.
+1. Bấm **Bắt đầu xử lý**.
+2. Cần chặn tạo khóa mới thì nhập lý do, giờ dự kiến xong (mặc định 2 giờ) rồi bấm **Bật bảo trì**. Giảng viên vẫn lưu nháp được, học viên vẫn học và thi bình thường. **Gia hạn / cập nhật** để đổi giờ. Hết giờ dự kiến, hệ thống nhắc ở mọi trang quản trị chứ không tự mở lại.
+3. Sửa xong thì bấm **Đã sửa xong, tắt bảo trì**, rồi bấm **Đã khắc phục**. Mọi giảng viên đã báo lỗi nhận thông báo trong web.

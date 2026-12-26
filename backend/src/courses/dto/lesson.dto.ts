@@ -30,6 +30,11 @@ export class CreateLessonDto {
   content?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  importantNote?: string;
+
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(24 * 60 * 60)
@@ -55,6 +60,11 @@ export class UpdateLessonDto {
   @IsString()
   @MaxLength(100_000)
   content?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  importantNote?: string;
 
   @IsOptional()
   @IsInt()

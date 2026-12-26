@@ -12,7 +12,7 @@ import {
   type LessonDetail,
   type LessonProgress,
 } from '../lib/courses'
-import { ArrowLeft, ArrowRight, CircleCheck, ListChecks } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleCheck, Lightbulb, ListChecks } from 'lucide-react'
 
 // Bài đọc: tự hoàn thành khi cuộn tới cuối bài và đã mở bài ít nhất chừng này
 const MIN_READ_MS = 10_000
@@ -159,6 +159,14 @@ export function LessonPage() {
               if (!completed.has(lessonId)) void saveProgress({ completed: true }).catch(() => {})
             }}
           />
+        )}
+        {lesson.importantNote && (
+          <aside className="important-note">
+            <strong>
+              <Lightbulb size={18} aria-hidden="true" /> Ghi chú quan trọng
+            </strong>
+            <p>{lesson.importantNote}</p>
+          </aside>
         )}
         {lesson.content && (
           <MarkdownContent className="markdown">{lesson.content}</MarkdownContent>

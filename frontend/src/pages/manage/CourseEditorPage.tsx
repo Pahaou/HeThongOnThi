@@ -4,7 +4,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
-import { LessonEditor, type LessonInput } from './LessonEditor'
+import type { LessonInput } from '../../lib/draft-saver'
+import { listDrafts } from '../../lib/drafts'
+import { useAuth } from '../../auth/auth-context'
+import { SystemError } from '../../components/SystemError'
+import { LessonEditor } from './LessonEditor'
 import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, EyeOff, FileText, ListChecks, Pencil, Plus, Rocket, Save, Trash } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
@@ -18,7 +22,11 @@ function moved<T extends { id: string }>(items: T[], i: number, delta: number): 
 export function CourseEditorPage() {
   const { id = '' } = useParams()
   const [course, setCourse] = useState<ManageCourse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth()
+  const userId = user!.id
+  const [error, setError] = useState<unknown>(null)
+  // Bài còn nháp chưa lưu, để giảng viên biết chỗ mở lại
+  const [draftKeys, setDraftKeys] = useState<string[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   // 'new:<chapterId>' khi đang thêm bài vào chương, hoặc id bài đang sửa
   const [editing, setEditing] = useState<string | null>(null)
@@ -26,12 +34,18 @@ export function CourseEditorPage() {
   const load = useCallback(() => {
     return api<ManageCourse>(`/manage/courses/${id}`)
       .then(setCourse)
-      .catch((e: Error) => setError(e.message))
+      .catch(setError)
   }, [id])
 
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    void listDrafts(userId).then(({ drafts }) =>
+      setDraftKeys(drafts.flatMap((d) => (d.courseId === id && d.lessonKey) || [])),
+    )
+  }, [userId, id, editing])
 
   async function run(action: () => Promise<unknown>, message?: string) {
     setError(null)
@@ -41,11 +55,12 @@ export function CourseEditorPage() {
       await load()
       if (message) setNotice(message)
     } catch (err) {
-      setError((err as Error).message)
+      setError(err)
     }
   }
 
-  if (!course) return error ? <p className="error">{error}</p> : <SeaState />
+  const errorBox = <SystemError error={error} feature="COURSE_EDIT" />
+  if (!course) return error ? errorBox : <SeaState />
 
   function onSaveInfo(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -135,15 +150,16 @@ export function CourseEditorPage() {
   async function createLesson(chapterId: string, input: LessonInput) {
     await api(`/manage/chapters/${chapterId}/lessons`, {
       method: 'POST',
-      body: JSON.stringify({ ...input, videoUrl: input.videoUrl ?? undefined }),
+      body: JSON.stringify({ ...input, videoUrl: input.type === 'VIDEO' ? input.videoUrl : undefined }),
     })
-    setEditing(null)
     await load()
   }
 
   async function updateLesson(lessonId: string, input: LessonInput) {
-    await api(`/manage/lessons/${lessonId}`, { method: 'PATCH', body: JSON.stringify(input) })
-    setEditing(null)
+    await api(`/manage/lessons/${lessonId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ ...input, videoUrl: input.type === 'VIDEO' ? input.videoUrl : null }),
+    })
     await load()
   }
 
@@ -168,11 +184,17 @@ export function CourseEditorPage() {
           <Link className="button secondary" to={`/manage/courses/${course.id}/questions`}><ListChecks size={18} aria-hidden="true" /> Ngân hàng câu hỏi</Link>
           <Link className="button secondary" to={`/manage/courses/${course.id}/exams`}><ClipboardList size={18} aria-hidden="true" /> Kỳ thi</Link>
           <Link className="button secondary" to={`/courses/${course.slug}`}><Eye size={18} aria-hidden="true" /> Xem như học viên</Link>
-          <button className={course.published ? 'secondary' : 'ok'} onClick={togglePublish}>{course.published ? <><EyeOff size={18} aria-hidden="true" /> Chuyển về nháp</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}</button>
+          <button className={course.published ? 'secondary' : 'ok'} onClick={togglePublish} disabled={!!course.lockedAt}>{course.published ? <><EyeOff size={18} aria-hidden="true" /> Chuyển về nháp</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}</button>
         </div>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {errorBox}
+      {course.lockedAt && (
+        <p className="draft-warning" role="alert">
+          Khóa học đang bị quản trị viên khóa, học viên không xem được. Lý do: {course.lockReason}. Bạn vẫn sửa được nội
+          dung, chỉ quản trị viên mở khóa lại được.
+        </p>
+      )}
       {notice && <p className="notice">{notice}</p>}
 
       <form className="card stack" onSubmit={onSaveInfo} key={course.id + course.title}>
@@ -238,9 +260,10 @@ export function CourseEditorPage() {
                   {editing === l.id ? (
                     <LessonEditor
                       courseId={course.id}
+                      lessonKey={l.id}
                       lesson={l}
                       onSave={(input) => updateLesson(l.id, input)}
-                      onCancel={() => setEditing(null)}
+                      onClose={() => setEditing(null)}
                       onAttachmentsChange={() => void load()}
                     />
                   ) : (
@@ -252,7 +275,8 @@ export function CourseEditorPage() {
                         )}
                         {l.attachments.length > 0 && (
                           <span className="muted small"> · {l.attachments.length} tài liệu</span>
-                        )}
+                        )}{' '}
+                        {draftKeys.includes(l.id) && <span className="badge warn">Có nháp chưa lưu</span>}
                       </span>
                       <div className="row tight">
                         <button className="icon" title="Lên" disabled={li === 0} onClick={() => moveLesson(ch, li, -1)}><ArrowUp size={18} aria-hidden="true" /></button>
@@ -272,9 +296,14 @@ export function CourseEditorPage() {
             </ol>
 
             {editing === `new:${ch.id}` ? (
-              <LessonEditor courseId={course.id} onSave={(input) => createLesson(ch.id, input)} onCancel={() => setEditing(null)} />
+              <LessonEditor
+                courseId={course.id}
+                lessonKey={`new:${ch.id}`}
+                onSave={(input) => createLesson(ch.id, input)}
+                onClose={() => setEditing(null)}
+              />
             ) : (
-              <button className="secondary" onClick={() => setEditing(`new:${ch.id}`)}><Plus size={18} aria-hidden="true" /> Thêm bài học
+              <button className="secondary" onClick={() => setEditing(`new:${ch.id}`)}><Plus size={18} aria-hidden="true" /> {draftKeys.includes(`new:${ch.id}`) ? 'Soạn tiếp bài đang nháp' : 'Thêm bài học'}
               </button>
             )}
           </div>

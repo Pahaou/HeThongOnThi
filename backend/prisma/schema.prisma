@@ -57,6 +57,9 @@ model User {
   orders            Order[]
   streak            UserStreak?
   studyDays         StudyDay[]
+  courseDrafts      CourseDraft[]
+  incidentReports   IncidentReport[]
+  notifications     Notification[]
 
   @@map("users")
 }
@@ -105,6 +108,9 @@ model Course {
   price             Int                  @default(0)
   // Có giá trị: giảng viên đã xin xóa, chờ admin duyệt
   deleteRequestedAt DateTime?            @map("delete_requested_at") @db.Timestamptz
+  // Có giá trị: admin khóa vì vi phạm, giảng viên không tự công bố lại được
+  lockedAt          DateTime?            @map("locked_at") @db.Timestamptz
+  lockReason        String               @default("") @map("lock_reason")
   createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz
   instructor        User                 @relation(fields: [instructorId], references: [id])
@@ -118,6 +124,7 @@ model Course {
   exams             Exam[]
   questionSets      QuestionSet[]
   requests          CourseRequest[]
+  drafts            CourseDraft[]
   orders            Order[]
 
   @@index([instructorId])
@@ -131,7 +138,7 @@ enum CourseRequestStatus {
   REJECTED
 }
 
-// Giảng viên không tự tạo được khóa thì gửi yêu cầu; admin duyệt thì khóa được tạo đứng tên người gửi
+// Đã ngừng dùng từ ADR-009 (admin không tạo khóa hộ nữa); giữ bảng để không mất dữ liệu cũ
 model CourseRequest {
   id           String              @id @default(uuid()) @db.Uuid
   instructorId String              @map("instructor_id") @db.Uuid
@@ -164,22 +171,23 @@ model Chapter {
 }
 
 model Lesson {
-  id          String           @id @default(uuid()) @db.Uuid
-  chapterId   String           @map("chapter_id") @db.Uuid
-  type        LessonType
-  title       String
+  id            String           @id @default(uuid()) @db.Uuid
+  chapterId     String           @map("chapter_id") @db.Uuid
+  type          LessonType
+  title         String
   // VIDEO: URL YouTube hoặc file mp4; READING: để trống
-  videoUrl    String?          @map("video_url")
+  videoUrl      String?          @map("video_url")
   // Nội dung markdown: bài đọc, hoặc ghi chú kèm video
-  content     String           @default("")
-  durationSec Int              @default(0) @map("duration_sec")
-  position    Int
-  chapter     Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  attachments Attachment[]
-  progress    LessonProgress[]
-  lastOf      Enrollment[]
-  questions   Question[]
-  sets        QuestionSet[]
+  content       String           @default("")
+  importantNote String           @default("") @map("important_note")
+  durationSec   Int              @default(0) @map("duration_sec")
+  position      Int
+  chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  attachments   Attachment[]
+  progress      LessonProgress[]
+  lastOf        Enrollment[]
+  questions     Question[]
+  sets          QuestionSet[]
 
   @@index([chapterId, position])
   @@map("lessons")
@@ -866,4 +874,98 @@ model StudyDay {
 
   @@id([userId, date])
   @@map("study_days")
+}
+
+/// Bản nháp soạn khóa học. course_id trống: khóa chưa tạo (khóa tạo ra dùng lại id của nháp);
+/// có course_id và lesson_key: phần đang sửa của một bài trong khóa đã có.
+model CourseDraft {
+  id           String   @id @db.Uuid
+  instructorId String   @map("instructor_id") @db.Uuid
+  courseId     String?  @map("course_id") @db.Uuid
+  // id bài đang sửa, hoặc "new:<id chương>" khi thêm bài mới
+  lessonKey    String?  @map("lesson_key")
+  content      Json
+  // Chống hai tab ghi đè nhau: chỉ nhận bản ghi từ tab ghi gần nhất hoặc tab đã đọc đúng version
+  version      Int      @default(1)
+  editorId     String   @map("editor_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  instructor   User     @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  course       Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, lessonKey])
+  @@index([instructorId, updatedAt])
+  @@map("course_drafts")
+}
+
+enum IncidentFeature {
+  COURSE_CREATE
+  COURSE_EDIT
+  DRAFT_SAVE
+  ATTACHMENT_UPLOAD
+}
+
+enum IncidentStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+/// Sự cố gom từ các báo lỗi cùng chức năng và mã lỗi.
+/// Chỉ mục incidents_one_open (một sự cố chưa khắc phục mỗi cặp) có điều kiện nên nằm trong migration.
+model Incident {
+  id         String           @id @default(uuid()) @db.Uuid
+  feature    IncidentFeature
+  errorCode  String           @map("error_code")
+  status     IncidentStatus   @default(NEW)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  resolvedAt DateTime?        @map("resolved_at") @db.Timestamptz
+  reports    IncidentReport[]
+
+  @@index([status])
+  @@map("incidents")
+}
+
+/// Mỗi giảng viên một dòng trong một sự cố; báo lại thì tăng report_count
+model IncidentReport {
+  id          String   @id @default(uuid()) @db.Uuid
+  incidentId  String   @map("incident_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  message     String   @default("")
+  imageKey    String?  @map("image_key")
+  // Bản nháp đang mở lúc lỗi, để mở lại khi khắc phục xong. Không khóa ngoại: nháp có thể chỉ nằm trên trình duyệt
+  draftId     String?  @map("draft_id") @db.Uuid
+  reportCount Int      @default(1) @map("report_count")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  incident    Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([incidentId, userId])
+  @@index([userId])
+  @@map("incident_reports")
+}
+
+/// Có dòng = chức năng đang bảo trì; admin tắt thì xóa dòng
+model FeatureMaintenance {
+  feature       IncidentFeature @id
+  reason        String
+  startedAt     DateTime        @default(now()) @map("started_at") @db.Timestamptz
+  expectedEndAt DateTime        @map("expected_end_at") @db.Timestamptz
+
+  @@map("feature_maintenance")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime? @map("read_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
 }

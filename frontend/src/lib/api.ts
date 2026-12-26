@@ -49,6 +49,16 @@ export class ApiError extends Error {
   }
 }
 
+/** Mã lỗi hệ thống để báo admin; null nếu là lỗi nhập liệu, hết quyền hay đang bảo trì (không cần báo). */
+export function systemErrorCode(error: unknown): string | null {
+  if (error instanceof ApiError) {
+    if (error.status < 500 || error.code === 'FEATURE_MAINTENANCE') return null
+    return error.code ?? `HTTP_${error.status}`
+  }
+  // fetch ném TypeError khi mất mạng hoặc không tới được server
+  return error instanceof TypeError ? 'NETWORK' : 'CLIENT_ERROR'
+}
+
 // Access token chỉ nằm trong bộ nhớ, không lưu localStorage để tránh bị XSS đọc.
 // Khi tải lại trang, refresh token trong cookie httpOnly sẽ cấp token mới.
 let accessToken: string | null = null

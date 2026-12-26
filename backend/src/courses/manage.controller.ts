@@ -21,20 +21,24 @@ import { Role } from '../generated/prisma/client';
 import { ChapterDto, ReorderDto } from './dto/chapter.dto';
 import {
   CreateCourseDto,
-  CreateCourseRequestDto,
-  RejectCourseRequestDto,
+  LockCourseDto,
   UpdateCourseDto,
 } from './dto/course.dto';
+import { SaveDraftDto } from './dto/draft.dto';
 import { CreateLessonDto, UpdateLessonDto } from './dto/lesson.dto';
+import { DraftsService } from './drafts.service';
 import { ManageService } from './manage.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 
-/** API cho giảng viên soạn khóa học. Admin xem danh sách, ẩn/hiện, xóa, tạo khóa cho giảng viên và duyệt yêu cầu tạo khóa. */
+/** API cho giảng viên soạn khóa học. Admin chỉ xem danh sách, ẩn/hiện, khóa/mở khóa và duyệt yêu cầu xóa. */
 @Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class ManageController {
-  constructor(private readonly manage: ManageService) {}
+  constructor(
+    private readonly manage: ManageService,
+    private readonly drafts: DraftsService,
+  ) {}
 
   @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Get('courses')
@@ -42,36 +46,46 @@ export class ManageController {
     return this.manage.listCourses(actor);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Post('courses')
   createCourse(@CurrentUser() actor: JwtPayload, @Body() dto: CreateCourseDto) {
     return this.manage.createCourse(actor, dto);
   }
 
-  @Post('course-requests')
-  createRequest(
+  @Roles(Role.ADMIN)
+  @Put('courses/:id/lock')
+  lockCourse(@Id() id: string, @Body() dto: LockCourseDto) {
+    return this.manage.lockCourse(id, dto.reason);
+  }
+
+  @Roles(Role.ADMIN)
+  @Delete('courses/:id/lock')
+  unlockCourse(@Id() id: string) {
+    return this.manage.unlockCourse(id);
+  }
+
+  @Get('course-drafts')
+  listDrafts(@CurrentUser() actor: JwtPayload) {
+    return this.drafts.list(actor.sub);
+  }
+
+  @Get('course-drafts/:id')
+  getDraft(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.drafts.get(actor.sub, id);
+  }
+
+  @Put('course-drafts/:id')
+  saveDraft(
     @CurrentUser() actor: JwtPayload,
-    @Body() dto: CreateCourseRequestDto,
+    @Id() id: string,
+    @Body() dto: SaveDraftDto,
   ) {
-    return this.manage.createRequest(actor, dto);
+    return this.drafts.save(actor, id, dto);
   }
 
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
-  @Get('course-requests')
-  listRequests(@CurrentUser() actor: JwtPayload) {
-    return this.manage.listRequests(actor);
-  }
-
-  @Roles(Role.ADMIN)
-  @Post('course-requests/:id/approve')
-  approveRequest(@Id() id: string) {
-    return this.manage.approveRequest(id);
-  }
-
-  @Roles(Role.ADMIN)
-  @Post('course-requests/:id/reject')
-  rejectRequest(@Id() id: string, @Body() dto: RejectCourseRequestDto) {
-    return this.manage.rejectRequest(id, dto);
+  @Delete('course-drafts/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteDraft(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.drafts.remove(actor.sub, id);
   }
 
   @Get('courses/:id')
@@ -89,7 +103,7 @@ export class ManageController {
     return this.manage.updateCourse(actor, id, dto);
   }
 
-  /** Chỉ admin xóa thật; giảng viên gửi yêu cầu xóa khóa của mình. */
+  /** Duyệt yêu cầu xóa mà giảng viên đã gửi. */
   @Roles(Role.ADMIN)
   @Delete('courses/:id')
   @HttpCode(HttpStatus.NO_CONTENT)

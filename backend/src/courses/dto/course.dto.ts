@@ -34,35 +34,20 @@ export class CreateCourseDto {
   @IsEnum(CourseLevel)
   level?: CourseLevel;
 
-  /** Chỉ admin gửi: giảng viên phụ trách, khóa đứng tên người này. */
+  /** Tạo khóa từ bản nháp: tên, mô tả, chương và bài lấy từ nháp trên server. */
   @IsOptional()
   @IsUUID()
-  instructorId?: string;
+  draftId?: string;
 }
 
-/** Giảng viên gửi admin khi không tự tạo được khóa. */
-export class CreateCourseRequestDto {
+export class LockCourseDto {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString()
   @MinLength(1)
-  @MaxLength(200)
-  title!: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(5000)
-  description?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(2000)
-  note?: string;
-}
-
-export class RejectCourseRequestDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(2000)
-  adminNote?: string;
+  @MaxLength(500)
+  reason!: string;
 }
 
 export class UpdateCourseDto {

@@ -185,7 +185,7 @@ describe('Quyền theo vai trò (e2e)', () => {
       expect((paths.body as { id: string }[]).map((x) => x.id)).toContain(p.id);
     });
 
-    it('khóa: ẩn/hiện được, đổi nội dung thì 403, xóa 204', async () => {
+    it('khóa: ẩn/hiện được, đổi nội dung thì 403, chỉ xóa khi giảng viên xin', async () => {
       const c = await createCourse(teacherA, true);
       await http()
         .patch(`/api/manage/courses/${c.id}`)
@@ -207,6 +207,14 @@ describe('Quyền theo vai trò (e2e)', () => {
         .set(as(admin))
         .send({ published: true })
         .expect(200);
+      await http()
+        .delete(`/api/manage/courses/${c.id}`)
+        .set(as(admin))
+        .expect(409);
+      await http()
+        .post(`/api/manage/courses/${c.id}/delete-request`)
+        .set(as(teacherA))
+        .expect(204);
       await http()
         .delete(`/api/manage/courses/${c.id}`)
         .set(as(admin))
@@ -265,6 +273,7 @@ describe('Quyền theo vai trò (e2e)', () => {
       const p = await createPath(teacherA);
       const calls: [string, string, object?][] = [
         ['post', '/api/manage/paths', { title: 'Mới' }],
+        ['post', '/api/manage/courses', { title: 'Mới' }],
         ['post', `/api/manage/courses/${c.id}/chapters`, { title: 'Mới' }],
         ['patch', `/api/manage/lessons/${c.lessonId}`, { title: 'Sửa' }],
         ['put', `/api/manage/paths/${p.id}/courses`, { courseIds: [c.id] }],
@@ -481,6 +490,12 @@ describe('Quyền theo vai trò (e2e)', () => {
       '%s nhận 409, điểm thi còn nguyên',
       async (who) => {
         const c = await courseWithAttempt(teacherA);
+        if (who === 'admin') {
+          await prisma.course.update({
+            where: { id: c.id },
+            data: { deleteRequestedAt: new Date() },
+          });
+        }
         await (
           who === 'admin'
             ? http().delete(`/api/manage/courses/${c.id}`).set(as(admin))

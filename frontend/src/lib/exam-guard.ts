@@ -4,6 +4,7 @@ import { PrivacyScreen } from '@capacitor-community/privacy-screen'
 import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from './api'
+import { newUuid } from './uuid'
 
 /**
  * Chống gian lận lớp 1: phát hiện rời trang/cửa sổ, thoát toàn màn hình,
@@ -45,16 +46,6 @@ const NATIVE = Capacitor.isNativePlatform()
 /** Rời app ngắn hơn ngưỡng này (vd. từ chối cuộc gọi đến) chỉ ghi tham khảo, không tính vi phạm */
 const BACKGROUND_GRACE_MS = 5000
 
-/** randomUUID chỉ có trên HTTPS/localhost; demo qua http://IP-LAN thì tự tạo UUID v4 */
-function eventId(): string {
-  if (window.isSecureContext) return crypto.randomUUID()
-  const b = crypto.getRandomValues(new Uint8Array(16))
-  b[6] = (b[6] & 0x0f) | 0x40
-  b[8] = (b[8] & 0x3f) | 0x80
-  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
-}
-
 export function useExamGuard(
   examId: string,
   sessionId: string,
@@ -82,7 +73,7 @@ export function useExamGuard(
       // Bản cũ trong localStorage có thể chưa có id: gán thêm để vẫn chống trùng được từ nay
       queue.current = (JSON.parse(localStorage.getItem(storageKey) ?? '[]') as GuardEvent[]).map((e) => ({
         ...e,
-        id: e.id ?? eventId(),
+        id: e.id ?? newUuid(),
       }))
     } catch {
       queue.current = []
@@ -124,7 +115,7 @@ export function useExamGuard(
 
   const record = useCallback(
     (type: GuardEventType, detail?: string, at = nowRef.current()) => {
-      queue.current.push({ id: eventId(), type, clientAt: new Date(at).toISOString(), detail })
+      queue.current.push({ id: newUuid(), type, clientAt: new Date(at).toISOString(), detail })
       persist()
       const text = WARN_TEXT[type]
       if (text) setWarning(`${text}. Sự việc đã được ghi lại.`)

@@ -366,6 +366,10 @@ describe('Courses (e2e)', () => {
 
     // Xóa khóa học thì file trên đĩa cũng bị xóa
     const admin = await userToken(Role.ADMIN);
+    await prisma.course.update({
+      where: { id: course.id },
+      data: { deleteRequestedAt: new Date() },
+    });
     await http()
       .delete(`/api/manage/courses/${course.id}`)
       .set(as(admin))

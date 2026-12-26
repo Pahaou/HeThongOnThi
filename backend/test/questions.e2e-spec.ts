@@ -479,6 +479,10 @@ describe('Question bank (e2e)', () => {
       .expect(201);
 
     const admin = await createUser(Role.ADMIN);
+    await prisma.course.update({
+      where: { id: course.id },
+      data: { deleteRequestedAt: new Date() },
+    });
     await http()
       .delete(`/api/manage/courses/${course.id}`)
       .set(as(admin))
@@ -621,6 +625,10 @@ describe('Question bank (e2e)', () => {
       await practised((q.body as Question).id, course.id);
 
       const admin = await createUser(Role.ADMIN);
+      await prisma.course.update({
+        where: { id: course.id },
+        data: { deleteRequestedAt: new Date() },
+      });
       await http()
         .delete(`/api/manage/courses/${course.id}`)
         .set(as(admin))

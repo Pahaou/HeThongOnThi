@@ -19,7 +19,7 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | Khách | Xem danh sách khóa học, đăng ký tài khoản |
 | Học viên | Học, ôn tập, thi thử, thi chính thức |
 | Giảng viên | Quản lý khóa học, câu hỏi, kỳ thi; giám thị; duyệt câu hỏi AI |
-| Admin | Duyệt giảng viên, ngưng và mở lại tài khoản; xem, ẩn/hiện, xóa khóa học và lộ trình |
+| Admin | Duyệt giảng viên, ngưng và mở lại tài khoản; xem, ẩn/hiện, khóa khóa học; duyệt yêu cầu xóa khóa; ẩn/hiện, xóa lộ trình; xử lý sự cố và bảo trì |
 
 Tự đăng ký chỉ tạo được tài khoản học viên; tài khoản giảng viên do admin cấp. Vai trò không đổi được; không ai tự đăng ký làm admin. Tài khoản có trạng thái `PENDING`, `ACTIVE` hoặc `DISABLED` ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)): học viên đăng ký xong và giảng viên được admin cấp đều dùng ngay; `PENDING` chỉ còn ở tài khoản giảng viên tự đăng ký từ trước khi bỏ chức năng này, tài khoản bị ngưng không đăng nhập được (403 `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`). Hệ thống không có chức năng xóa tài khoản.
 
@@ -34,12 +34,15 @@ Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện 
 | Thi chính thức | Không | Có | Không | Không |
 | Tạo, sửa khóa học, lộ trình, câu hỏi, đề ôn, kỳ thi; giám thị, kết quả kỳ thi | Không | Không | Của mình | Không |
 | Ẩn/hiện khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
-| Xóa khóa học | Không | Không | Gửi yêu cầu xóa khóa của mình, chờ admin duyệt | Của mọi người |
+| Khóa, mở khóa khóa học vi phạm | Không | Không | Không | Của mọi người |
+| Xóa khóa học | Không | Không | Gửi yêu cầu xóa khóa của mình, chờ admin duyệt | Chỉ khi giảng viên đã gửi yêu cầu |
+| Báo lỗi hệ thống | Không | Không | Có | Không |
+| Xử lý sự cố, bật/tắt bảo trì tạo khóa học | Không | Không | Không | Có |
 | Xóa lộ trình | Không | Không | Của mình | Của mọi người |
 | Duyệt, ngưng, mở lại tài khoản; xem danh sách người dùng | Không | Không | Không | Có |
 | Trợ lý AI chat | Không | Có | Có | Không |
 
-Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua không xóa được (409), chỉ ẩn. Khóa có phí: ghi danh khi chưa có đơn đã trả bị 402; người đã ghi danh trước khi khóa có giá vẫn học bình thường. Chỉ giảng viên chủ khóa đặt giá, admin chỉ xem. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
+Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua không xóa được (409), chỉ ẩn. Khóa có phí: ghi danh khi chưa có đơn đã trả bị 402; người đã ghi danh trước khi khóa có giá vẫn học bình thường. Chỉ giảng viên chủ khóa đặt giá, admin chỉ xem. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Khóa bị admin khóa thì giảng viên không công bố lại được. Khi bảo trì tạo khóa học, `POST /manage/courses` trả 503, lưu nháp và việc học, thi vẫn chạy ([ADR-009](decisions/ADR-009-su-co-bao-tri-va-luu-nhap.md)). Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
 
 ## 3. Yêu cầu chức năng
 | Mã | Yêu cầu | Tác nhân | GĐ |

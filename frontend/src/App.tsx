@@ -20,6 +20,7 @@ import {
   Menu,
   PencilLine,
   Route as RouteIcon,
+  Siren,
   UserRound,
   Users,
   Waves,
@@ -33,6 +34,8 @@ import { Ocean } from './ocean/Ocean'
 import { setEffects, useEffectsOn } from './ocean/settings'
 import { SeaState } from './components/SeaState'
 import { GradePrompt } from './components/GradePrompt'
+import { MaintenanceReminder } from './components/Maintenance'
+import { NotificationBell } from './components/NotificationBell'
 import { StreakBanner, StreakFlame } from './components/streak/Streak'
 import { StreakProvider } from './components/streak/StreakProvider'
 import { isAuthPage } from './lib/routes'
@@ -59,6 +62,14 @@ const CourseEditorPage = lazy(() =>
   import('./pages/manage/CourseEditorPage').then((m) => ({
     default: m.CourseEditorPage,
   })),
+)
+const NewCoursePage = lazy(() =>
+  import('./pages/manage/NewCoursePage').then((m) => ({
+    default: m.NewCoursePage,
+  })),
+)
+const AdminIncidentsPage = lazy(() =>
+  import('./pages/AdminIncidentsPage').then((m) => ({ default: m.AdminIncidentsPage })),
 )
 const ManageCoursesPage = lazy(() =>
   import('./pages/manage/ManageCoursesPage').then((m) => ({
@@ -218,7 +229,9 @@ function Header() {
             {isAdmin && <NavItem to="/admin/users" icon={Users} color="#0ea5e9" label="Người dùng" />}
             {isAdmin && <NavItem to="/manage" end icon={Library} color="#ff7f50" label="Quản lý khóa học" />}
             {isAdmin && <NavItem to="/manage/paths" icon={Map} color="#14b8a6" label="Quản lý lộ trình" />}
+            {isAdmin && <NavItem to="/admin/incidents" icon={Siren} color="#ef4444" label="Sự cố" />}
             {isAdmin && <NavItem to="/admin/site" icon={Palette} color="#e65c00" label="Giao diện" />}
+            {user?.role === 'INSTRUCTOR' && <NotificationBell />}
             <StreakFlame />
             {user ? (
               <AccountMenu user={user} onLogout={() => void logout()} />
@@ -324,6 +337,7 @@ function App() {
         <Header />
         <Main>
           <StreakBanner />
+          <MaintenanceReminder />
           <Suspense fallback={<SeaState />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -507,6 +521,22 @@ function App() {
                 element={
                   <RequireAuth roles={['ADMIN']}>
                     <AdminUsersPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin/incidents"
+                element={
+                  <RequireAuth roles={['ADMIN']}>
+                    <AdminIncidentsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/manage/courses/new"
+                element={
+                  <RequireAuth roles={['INSTRUCTOR']}>
+                    <NewCoursePage />
                   </RequireAuth>
                 }
               />
