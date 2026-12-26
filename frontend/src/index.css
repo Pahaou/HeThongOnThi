@@ -807,7 +807,7 @@ button.icon {
 
 @media (max-width: 900px) {
   .learn {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .learn-side {
@@ -837,6 +837,8 @@ button.icon {
 
 .markdown {
   line-height: 1.7;
+  /* Công thức, đường dẫn dài không có khoảng trắng: ngắt dòng thay vì tràn ngang */
+  overflow-wrap: break-word;
 }
 
 .markdown img {
@@ -999,6 +1001,10 @@ button.icon {
 @media (max-width: 560px) {
   .lesson-review {
     flex-wrap: wrap;
+  }
+  /* Chữ chiếm hết hàng cạnh icon (28px + khoảng cách 14px), nút xuống hàng dưới */
+  .lesson-review > div {
+    flex-basis: calc(100% - 42px);
   }
 }
 
@@ -3128,8 +3134,10 @@ select:hover {
   font-weight: 800;
 }
 /* ---------- Trang học bài: nội dung sinh động ---------- */
-.learn {
-  grid-template-columns: minmax(0, 1fr) 360px;
+@media (min-width: 901px) {
+  .learn {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
 }
 
 /* Bài học nằm trong một tờ giấy trắng, dễ đọc trên nền chấm */

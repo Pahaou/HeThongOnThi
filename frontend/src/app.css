@@ -54,7 +54,10 @@ main.container > :not(.bare, .sea-state, dialog, .streak-banner) {
 
 /* ---------- Mobile: thanh tab dưới đáy ---------- */
 @media (max-width: 960px) {
-  .app { flex-direction: column; }
+  /* App điện thoại: chừa thanh giờ/pin ngoài vùng cuộn, thanh dính trong trang cũng không chui xuống dưới */
+  .app { flex-direction: column; padding-top: env(safe-area-inset-top); }
+  /* Link quay lại: nới vùng bấm lên khoảng 44px, không đổi bố cục */
+  main :is(.back, .page-head p) a, .learn-main > p:first-child a { padding-block: 13px; }
   .app > main, .app > main.container { height: auto; min-height: 0; order: 1; }
   .app .topbar { order: 2; flex-direction: row; width: 100%; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--border); z-index: 45; }
   .app .topbar > .brand, .app .menu-toggle, .copyright { display: none; }
