@@ -227,9 +227,13 @@ export function LessonPage() {
           ) : (
             <span />
           )}
-          {next && (
+          {next ? (
             <Link className="button ok" to={`/learn/${slug}/${next.id}`}>
               Bài tiếp <ArrowRight size={16} />
+            </Link>
+          ) : (
+            <Link className="button ok" to="/my-courses">
+              Quay lại các khóa học
             </Link>
           )}
         </nav>
