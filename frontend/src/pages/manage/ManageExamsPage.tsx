@@ -5,33 +5,63 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import { toLocalInput, type ManageExamRow } from '../../lib/exams'
 import { formatDateTime, type ManageBlueprint } from '../../lib/practice'
-import { ArrowLeft, Plus, X } from 'lucide-react'
+import type { Topic } from '../../lib/questions'
+import { BlueprintForm } from './BlueprintsPage'
+import { ArrowLeft, Plus, RotateCcw, X } from 'lucide-react'
 
 export function ManageExamsPage() {
   const { id: courseId = '' } = useParams()
   const navigate = useNavigate()
   const [exams, setExams] = useState<ManageExamRow[] | null>(null)
-  const [blueprints, setBlueprints] = useState<ManageBlueprint[]>([])
+  const [examsError, setExamsError] = useState<string | null>(null)
+  // null = chưa tải được, khác với [] = khóa chưa có ma trận
+  const [blueprints, setBlueprints] = useState<ManageBlueprint[] | null>(null)
+  const [blueprintsError, setBlueprintsError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+  const [blueprintId, setBlueprintId] = useState('')
+  // Có giá trị = đang mở form tạo ma trận
+  const [topics, setTopics] = useState<Topic[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(
-    () =>
-      Promise.all([
-        api<ManageExamRow[]>(`/manage/courses/${courseId}/exams`),
-        api<ManageBlueprint[]>(`/manage/courses/${courseId}/blueprints`),
-      ])
-        .then(([e, b]) => {
-          setExams(e)
-          setBlueprints(b)
-        })
-        .catch((err: Error) => setError(err.message)),
-    [courseId],
-  )
+  // Tải độc lập: một danh sách lỗi thì danh sách kia vẫn dùng được
+  const loadExams = useCallback(() => {
+    setExamsError(null)
+    return api<ManageExamRow[]>(`/manage/courses/${courseId}/exams`)
+      .then(setExams)
+      .catch((err: Error) => setExamsError(err.message))
+  }, [courseId])
+  const loadBlueprints = useCallback(() => {
+    setBlueprintsError(null)
+    return api<ManageBlueprint[]>(`/manage/courses/${courseId}/blueprints`)
+      .then(setBlueprints)
+      .catch((err: Error) => setBlueprintsError(err.message))
+  }, [courseId])
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void loadExams()
+    void loadBlueprints()
+  }, [loadExams, loadBlueprints])
+
+  async function openBlueprintForm() {
+    setError(null)
+    try {
+      setTopics(await api<Topic[]>(`/manage/courses/${courseId}/topics`))
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
+  /** Lưu ma trận xong thì chọn sẵn ma trận đó và mở form kỳ thi. */
+  async function saveBlueprint(body: object) {
+    const created = await api<{ id: string }>(`/manage/courses/${courseId}/blueprints`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    await loadBlueprints()
+    setBlueprintId(created.id)
+    setTopics(null)
+    setCreating(true)
+  }
 
   async function onCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -71,19 +101,50 @@ export function ManageExamsPage() {
           Kỳ thi chính thức
         </h1>
         </div>
-        <button className={creating ? 'secondary' : 'ok'} onClick={() => setCreating((v) => !v)} disabled={blueprints.length === 0}>
-          {creating ? <><X size={18} aria-hidden="true" /> Đóng</> : <><Plus size={18} aria-hidden="true" /> Tạo kỳ thi</>}
-        </button>
+        {blueprints?.length === 0 ? (
+          <button className="ok" onClick={() => void openBlueprintForm()} disabled={!!topics}>
+            <Plus size={18} aria-hidden="true" /> Tạo ma trận đề trước
+          </button>
+        ) : (
+          <button className={creating ? 'secondary' : 'ok'} onClick={() => setCreating((v) => !v)} disabled={!blueprints}>
+            {creating ? <><X size={18} aria-hidden="true" /> Đóng</> : <><Plus size={18} aria-hidden="true" /> Tạo kỳ thi</>}
+          </button>
+        )}
       </div>
-      {error && <p className="error">{error}</p>}
-      {blueprints.length === 0 && exams && (
-        <p className="muted">
-          Cần có ít nhất một{' '}
-          <Link to={`/manage/courses/${courseId}/blueprints`}>đề thi thử (ma trận đề)</Link> để làm khung cho kỳ thi.
-        </p>
+      {error && <p className="error" role="alert">{error}</p>}
+      {blueprintsError && (
+        <div className="row" role="alert">
+          <p className="error">Không tải được ma trận đề: {blueprintsError}</p>
+          <button className="secondary" onClick={() => void loadBlueprints()}>
+            <RotateCcw size={18} aria-hidden="true" /> Thử lại
+          </button>
+        </div>
+      )}
+      {blueprints?.length === 0 && !topics && (
+        <SeaState kind="empty">
+          Khóa này chưa có ma trận đề để làm khung cho kỳ thi. Bấm “Tạo ma trận đề trước” để tạo ngay tại đây.
+        </SeaState>
       )}
 
-      {creating && (
+      {topics?.length === 0 && (
+        <p className="notice">
+          Khóa học chưa có chủ đề nào.{' '}
+          <Link to={`/manage/courses/${courseId}/questions`}>Thêm câu hỏi vào ngân hàng</Link> trước.
+        </p>
+      )}
+      {topics && topics.length > 0 && (
+        <div className="card">
+          <h2>Ma trận đề mới</h2>
+          <BlueprintForm
+            topics={topics}
+            hint="Ma trận lưu ở dạng bản nháp trong mục Đề thi thử, học viên chưa thấy. Kỳ thi dùng được ngay."
+            onSave={saveBlueprint}
+            onCancel={() => setTopics(null)}
+          />
+        </div>
+      )}
+
+      {creating && blueprints && blueprints.length > 0 && (
         <form className="card question-form" onSubmit={onCreate}>
           <h2>Kỳ thi mới</h2>
           <div className="row">
@@ -93,7 +154,12 @@ export function ManageExamsPage() {
             </label>
             <label className="grow">
               Ma trận đề (chép từ đề thi thử)
-              <select name="blueprintId" required>
+              <select
+                name="blueprintId"
+                required
+                value={blueprintId || blueprints[0].id}
+                onChange={(e) => setBlueprintId(e.target.value)}
+              >
                 {blueprints.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.title} ({b.totalQuestions} câu){b.ready ? '' : ' - kho thiếu câu'}
@@ -123,13 +189,24 @@ export function ManageExamsPage() {
             Mỗi thí sinh nhận một đề ngẫu nhiên theo ma trận, thứ tự câu khác nhau. Thí sinh vào muộn thì hạn nộp bị cắt ở giờ
             đóng đề.
           </p>
-          <div>
+          <div className="row">
             <button type="submit" className="ok"><Plus size={18} aria-hidden="true" /> Tạo kỳ thi</button>
+            <button type="button" className="secondary" onClick={() => void openBlueprintForm()} disabled={!!topics}>
+              <Plus size={18} aria-hidden="true" /> Tạo ma trận mới
+            </button>
           </div>
         </form>
       )}
 
-      {!exams && <SeaState />}
+      {!exams && !examsError && <SeaState />}
+      {examsError && (
+        <SeaState kind="error">
+          Không tải được danh sách kỳ thi: {examsError}{' '}
+          <button className="secondary" onClick={() => void loadExams()}>
+            <RotateCcw size={18} aria-hidden="true" /> Thử lại
+          </button>
+        </SeaState>
+      )}
       {exams?.length === 0 && !creating && <p className="muted">Chưa có kỳ thi nào.</p>}
       {exams && exams.length > 0 && (
         <div className="card table-wrap">

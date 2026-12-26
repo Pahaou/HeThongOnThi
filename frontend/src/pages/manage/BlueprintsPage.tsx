@@ -143,10 +143,11 @@ function AiBlueprintPanel({ courseId, onUse }: { courseId: string; onUse: (s: Su
   )
 }
 
-function BlueprintForm({
+export function BlueprintForm({
   blueprint,
   initial,
   topics,
+  hint = 'Sau khi lưu, đề chuyển về bản nháp. Kiểm tra số câu trong kho rồi bấm Công bố.',
   onSave,
   onCancel,
 }: {
@@ -154,6 +155,7 @@ function BlueprintForm({
   /** Ma trận AI đề xuất, điền sẵn vào form đề mới */
   initial?: Suggestion
   topics: Topic[]
+  hint?: string
   onSave: (body: { title: string; durationSec: number; rules: BlueprintRule[] }) => Promise<void>
   onCancel: () => void
 }) {
@@ -258,7 +260,7 @@ function BlueprintForm({
           </button>
         </div>
       </fieldset>
-      <p className="muted small">Sau khi lưu, đề chuyển về bản nháp. Kiểm tra số câu trong kho rồi bấm Công bố.</p>
+      <p className="muted small">{hint}</p>
 
       {error && <p className="error">{error}</p>}
       <div className="row">
