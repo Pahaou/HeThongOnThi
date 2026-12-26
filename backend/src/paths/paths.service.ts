@@ -12,13 +12,20 @@ import {
   canViewCourse,
 } from '../courses/course-access';
 import { slugify } from '../courses/slug';
-import { Role } from '../generated/prisma/client';
+import { PracticeMode, Prisma, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CreatePathDto,
   SetPathCoursesDto,
+  UnlockRuleDto,
   UpdatePathDto,
 } from './dto/path.dto';
+
+/** V1 chỉ có một loại luật mở khóa (docs/specs/kiem-tra-thich-ung.md, path-unlock) */
+export interface UnlockRule {
+  type: 'ADAPTIVE_SCORE';
+  minScore: number;
+}
 
 const COURSE_CARD_SELECT = {
   id: true,
@@ -90,31 +97,54 @@ export class PathsService {
       throw new NotFoundException('Không tìm thấy lộ trình');
     }
 
-    const visible = path.courses
-      .map((pc) => pc.course)
-      .filter((c) => c.published || canViewCourse(c, viewer));
-    const progress = viewer
-      ? await this.progressByCourse(
-          viewer.sub,
-          visible.map((c) => c.id),
-        )
-      : new Map<string, { enrolled: boolean; completed: number }>();
+    const visibleRows = path.courses.filter(
+      (pc) => pc.course.published || canViewCourse(pc.course, viewer),
+    );
+    const visible = visibleRows.map((pc) => pc.course);
+    const [progress, best] = viewer
+      ? await Promise.all([
+          this.progressByCourse(
+            viewer.sub,
+            visible.map((c) => c.id),
+          ),
+          this.bestAdaptiveScores(
+            viewer.sub,
+            visible.map((c) => c.id),
+          ),
+        ])
+      : [
+          new Map<string, { enrolled: boolean; completed: number }>(),
+          new Map<string, number>(),
+        ];
 
     let totalLessons = 0;
     let completedLessons = 0;
-    const courses = visible.map(({ chapters, instructorId: _, ...course }) => {
-      const lessons = chapters.reduce((s, c) => s + c._count.lessons, 0);
-      const p = progress.get(course.id);
-      totalLessons += lessons;
-      completedLessons += p?.completed ?? 0;
-      return {
-        ...course,
-        totalLessons: lessons,
-        enrolled: p?.enrolled ?? false,
-        completedLessons: p?.completed ?? 0,
-        progressPercent: percent(p?.completed ?? 0, lessons),
-      };
-    });
+    const courses = visible.map(
+      ({ chapters, instructorId: _, ...course }, i) => {
+        const lessons = chapters.reduce((s, c) => s + c._count.lessons, 0);
+        const p = progress.get(course.id);
+        // Khóa mềm: chỉ ẩn nút vào học trên trang này, ghi danh và học từ danh mục vẫn được.
+        // Khóa liền trước tính theo danh sách người xem thấy.
+        const unlockRule = (visibleRows[i].unlockRule ??
+          null) as UnlockRule | null;
+        const prevBestScore =
+          i > 0 ? (best.get(visible[i - 1].id) ?? null) : null;
+        totalLessons += lessons;
+        completedLessons += p?.completed ?? 0;
+        return {
+          ...course,
+          totalLessons: lessons,
+          enrolled: p?.enrolled ?? false,
+          completedLessons: p?.completed ?? 0,
+          progressPercent: percent(p?.completed ?? 0, lessons),
+          unlockRule,
+          prevBestScore,
+          locked:
+            !!unlockRule &&
+            (prevBestScore === null || prevBestScore < unlockRule.minScore),
+        };
+      },
+    );
 
     const { courses: _courses, ...info } = path;
     return {
@@ -125,6 +155,25 @@ export class PathsService {
       completedLessons,
       progressPercent: viewer ? percent(completedLessons, totalLessons) : null,
     };
+  }
+
+  /** Điểm dự đoán cao nhất (bài kiểm tra năng lực đã xong) theo khóa. */
+  private async bestAdaptiveScores(userId: string, courseIds: string[]) {
+    const rows = await this.prisma.practiceAttempt.groupBy({
+      by: ['courseId'],
+      where: {
+        userId,
+        courseId: { in: courseIds },
+        mode: PracticeMode.ADAPTIVE,
+        submittedAt: { not: null },
+      },
+      _max: { score: true },
+    });
+    return new Map(
+      rows
+        .filter((r) => r._max.score !== null)
+        .map((r) => [r.courseId, r._max.score!]),
+    );
   }
 
   private async progressByCourse(userId: string, courseIds: string[]) {
@@ -242,6 +291,15 @@ export class PathsService {
       );
     }
 
+    // Luật mở khóa đi theo khóa khi đổi thứ tự; khóa lên đầu thì không còn khóa trước nên bỏ luật
+    const rules = new Map(
+      (
+        await this.prisma.learningPathCourse.findMany({
+          where: { pathId },
+          select: { courseId: true, unlockRule: true },
+        })
+      ).map((r) => [r.courseId, r.unlockRule]),
+    );
     await this.prisma.$transaction([
       this.prisma.learningPathCourse.deleteMany({ where: { pathId } }),
       this.prisma.learningPathCourse.createMany({
@@ -249,6 +307,11 @@ export class PathsService {
           pathId,
           courseId,
           position,
+          unlockRule:
+            position > 0
+              ? ((rules.get(courseId) ?? undefined) as
+                  Prisma.InputJsonValue | undefined)
+              : undefined,
         })),
       }),
       // Cập nhật updatedAt để lộ trình vừa sửa lên đầu danh sách quản lý
@@ -257,6 +320,34 @@ export class PathsService {
         data: { updatedAt: new Date() },
       }),
     ]);
+    return this.getManaged(actor, pathId);
+  }
+
+  /** Đặt hoặc bỏ luật mở khóa của một khóa trong lộ trình (khóa đầu tiên không đặt được). */
+  async setUnlockRule(
+    actor: JwtPayload,
+    pathId: string,
+    courseId: string,
+    dto: UnlockRuleDto,
+  ) {
+    await this.assertPath(actor, pathId);
+    const row = await this.prisma.learningPathCourse.findUnique({
+      where: { pathId_courseId: { pathId, courseId } },
+    });
+    if (!row) throw new NotFoundException('Khóa học không có trong lộ trình');
+    if (row.position === 0 && dto.minScore !== null) {
+      throw new BadRequestException(
+        'Khóa đầu tiên của lộ trình không có khóa trước để đặt điều kiện mở khóa',
+      );
+    }
+    const rule: UnlockRule | null =
+      dto.minScore === null
+        ? null
+        : { type: 'ADAPTIVE_SCORE', minScore: dto.minScore };
+    await this.prisma.learningPathCourse.update({
+      where: { pathId_courseId: { pathId, courseId } },
+      data: { unlockRule: rule ? { ...rule } : Prisma.DbNull },
+    });
     return this.getManaged(actor, pathId);
   }
 

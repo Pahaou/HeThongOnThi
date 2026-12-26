@@ -12,6 +12,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "irt:calibrate": "ts-node scripts/irt-calibrate.ts",
     "lint": "eslint \"{src,test,prisma}/**/*.ts\" --fix",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "jest --watch",
@@ -20,6 +21,7 @@
     "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json --runInBand",
     "seed": "ts-node prisma/seed.ts && ts-node prisma/seed-dataset.ts",
     "seed:dataset": "ts-node prisma/seed-dataset.ts",
+    "irt:simulate": "ts-node scripts/irt-simulate.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

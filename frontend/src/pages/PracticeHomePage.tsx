@@ -12,7 +12,7 @@ import {
   type PracticeOptions,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/questions'
-import { ArrowLeft, ChartColumn, NotebookPen, Play, Sparkles, Target, Timer } from 'lucide-react'
+import { ArrowLeft, ChartColumn, Gauge, NotebookPen, Play, Sparkles, Target, Timer } from 'lucide-react'
 import { askConfirm } from '../lib/dialog'
 
 export function PracticeHomePage() {
@@ -104,6 +104,7 @@ export function PracticeHomePage() {
         </h1>
         </div>
         <div className="row">
+          <Link className="button secondary" to={`/courses/${course.slug}/adaptive`}><Gauge size={18} aria-hidden="true" /> Kiểm tra năng lực</Link>
           <Link className="button secondary" to={`/courses/${course.slug}/personal`}><Sparkles size={18} aria-hidden="true" /> Bộ câu của tôi (AI)</Link>
           <Link className="button secondary" to={`/courses/${course.slug}/stats`}><ChartColumn size={18} aria-hidden="true" /> Năng lực của tôi</Link>
           <Link className="button secondary" to={`/courses/${course.slug}/wrong`}><NotebookPen size={18} aria-hidden="true" /> Sổ tay câu sai</Link>
@@ -256,14 +257,16 @@ export function PracticeHomePage() {
                 {history.map((h) => (
                   <tr key={h.id}>
                     <td>{h.title}</td>
-                    <td>{h.mode === 'MOCK' ? 'Thi thử' : 'Ôn tập'}</td>
+                    <td>{h.mode === 'MOCK' ? 'Thi thử' : h.mode === 'ADAPTIVE' ? 'Kiểm tra năng lực' : 'Ôn tập'}</td>
                     <td>{formatDateTime(h.startedAt)}</td>
                     <td>
                       {h.submittedAt ? (
                         <>
                           <strong>{h.score ?? 0}</strong>/10{' '}
                           <span className="muted small">
-                            ({h.correctCount}/{h.totalCount} câu)
+                            {h.mode === 'ADAPTIVE'
+                              ? '(điểm dự đoán trên ngân hàng câu hỏi của khóa)'
+                              : `(${h.correctCount}/${h.totalCount} câu)`}
                           </span>
                         </>
                       ) : (

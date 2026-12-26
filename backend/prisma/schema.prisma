@@ -248,11 +248,13 @@ model LearningPath {
 }
 
 model LearningPathCourse {
-  pathId   String       @map("path_id") @db.Uuid
-  courseId String       @map("course_id") @db.Uuid
-  position Int
-  path     LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
-  course   Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  pathId     String       @map("path_id") @db.Uuid
+  courseId   String       @map("course_id") @db.Uuid
+  position   Int
+  // Khóa mềm trên trang lộ trình: { type: 'ADAPTIVE_SCORE', minScore }, null = mở sẵn
+  unlockRule Json?        @map("unlock_rule")
+  path       LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  course     Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@id([pathId, courseId])
   @@index([courseId])
@@ -301,50 +303,63 @@ model Topic {
 }
 
 model Question {
-  id                   String            @id @default(uuid()) @db.Uuid
-  courseId             String            @map("course_id") @db.Uuid
-  topicId              String            @map("topic_id") @db.Uuid
+  id                   String               @id @default(uuid()) @db.Uuid
+  courseId             String               @map("course_id") @db.Uuid
+  topicId              String               @map("topic_id") @db.Uuid
   // Bài học liên quan, để AI giải thích dựa trên nội dung bài (giai đoạn 4)
-  lessonId             String?           @map("lesson_id") @db.Uuid
-  createdById          String            @map("created_by_id") @db.Uuid
+  lessonId             String?              @map("lesson_id") @db.Uuid
+  createdById          String               @map("created_by_id") @db.Uuid
   type                 QuestionType
   difficulty           Difficulty
   content              String
-  explanation          String            @default("")
-  source               QuestionSource    @default(MANUAL)
-  status               QuestionStatus    @default(ACTIVE)
+  explanation          String               @default("")
+  source               QuestionSource       @default(MANUAL)
+  status               QuestionStatus       @default(ACTIVE)
   // GĐ7 (ADR-006): có giá trị = câu cá nhân của học viên, status PERSONAL; null = ngân hàng chung.
   // DB kiểm tra: status = PERSONAL khi và chỉ khi owner_id có giá trị
-  ownerId              String?           @map("owner_id") @db.Uuid
-  setId                String?           @map("set_id") @db.Uuid
+  ownerId              String?              @map("owner_id") @db.Uuid
+  setId                String?              @map("set_id") @db.Uuid
   // Đoạn tài liệu làm căn cứ cho câu AI sinh, để giảng viên đối chiếu khi duyệt
-  sourceExcerpt        String?           @map("source_excerpt")
+  sourceExcerpt        String?              @map("source_excerpt")
   // Giải thích AI đề xuất cho câu còn thiếu, chờ giảng viên duyệt mới chép vào explanation
-  suggestedExplanation String?           @map("suggested_explanation")
+  suggestedExplanation String?              @map("suggested_explanation")
   // Học viên đề xuất câu cá nhân này cho giảng viên (câu này là bản chép, DRAFT)
-  proposedById         String?           @map("proposed_by_id") @db.Uuid
+  proposedById         String?              @map("proposed_by_id") @db.Uuid
   // Học viên báo câu cá nhân sai
-  reportedAt           DateTime?         @map("reported_at") @db.Timestamptz
-  reportNote           String?           @map("report_note")
-  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz
-  course               Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  topic                Topic             @relation(fields: [topicId], references: [id], onDelete: NoAction)
-  lesson               Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
-  createdBy            User              @relation("QuestionCreatedBy", fields: [createdById], references: [id])
-  owner                User?             @relation("QuestionOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  proposedBy           User?             @relation("QuestionProposedBy", fields: [proposedById], references: [id], onDelete: SetNull)
-  set                  QuestionSet?      @relation(fields: [setId], references: [id], onDelete: Cascade)
+  reportedAt           DateTime?            @map("reported_at") @db.Timestamptz
+  reportNote           String?              @map("report_note")
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  course               Course               @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic                Topic                @relation(fields: [topicId], references: [id], onDelete: NoAction)
+  lesson               Lesson?              @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  createdBy            User                 @relation("QuestionCreatedBy", fields: [createdById], references: [id])
+  owner                User?                @relation("QuestionOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  proposedBy           User?                @relation("QuestionProposedBy", fields: [proposedById], references: [id], onDelete: SetNull)
+  set                  QuestionSet?         @relation(fields: [setId], references: [id], onDelete: Cascade)
   options              QuestionOption[]
   answers              PracticeAnswer[]
   aiExplanation        AiExplanation?
   aiReview             AiQuestionReview?
+  calibration          QuestionCalibration?
 
   @@index([courseId, status])
   @@index([ownerId])
   @@index([setId])
   @@index([topicId, difficulty])
   @@map("questions")
+}
+
+/// Độ khó IRT đã hiệu chỉnh từ lần trả lời đầu tiên của học viên. Tách khỏi questions để không đổi updatedAt.
+model QuestionCalibration {
+  questionId   String   @id @map("question_id") @db.Uuid
+  difficultyB  Float    @map("difficulty_b")
+  // Số lần trả lời đầu tiên (mỗi học viên một lần) đã dùng để hiệu chỉnh
+  responses    Int
+  calibratedAt DateTime @default(now()) @map("calibrated_at") @db.Timestamptz
+  question     Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("question_calibrations")
 }
 
 model QuestionOption {
@@ -398,6 +413,8 @@ enum PracticeMode {
   WEAKNESS
   // Ôn bộ câu cá nhân do AI sinh (GĐ7)
   PERSONAL
+  // Kiểm tra thích ứng IRT: chọn từng câu theo năng lực, dừng sau 15–20 câu
+  ADAPTIVE
 }
 
 model PracticeAttempt {
@@ -425,6 +442,7 @@ model PracticeAttempt {
   blueprint    ExamBlueprint?   @relation(fields: [blueprintId], references: [id], onDelete: SetNull)
   answers      PracticeAnswer[]
 
+  // Chỉ mục duy nhất có điều kiện practice_attempts_one_open_adaptive (một bài ADAPTIVE đang làm mỗi học viên mỗi khóa) nằm trong migration
   @@index([userId, courseId, startedAt])
   @@map("practice_attempts")
 }
@@ -479,7 +497,7 @@ model Exam {
   durationSec    Int             @map("duration_sec")
   shuffleOptions Boolean         @default(true) @map("shuffle_options")
   // Nguồn đề cố định (đề thật VNHSGE); mảng rỗng thì sinh theo ExamRule như trước.
-  questionIds    String[]         @default([]) @map("question_ids") @db.Uuid
+  questionIds    String[]        @default([]) @map("question_ids") @db.Uuid
   status         ExamStatus      @default(DRAFT)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
@@ -817,6 +835,7 @@ model Order {
   user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   course    Course      @relation(fields: [courseId], references: [id], onDelete: Restrict)
 
+  // Chỉ mục duy nhất có điều kiện orders_one_paid (một đơn PAID mỗi học viên mỗi khóa) nằm trong migration
   @@index([userId, courseId])
   @@index([courseId])
   @@map("orders")

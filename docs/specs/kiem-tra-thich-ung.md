@@ -27,7 +27,7 @@ Mọi hàm đều thuần: không dùng Prisma, không dùng Nest, không có I/
 
 - **Mô hình: 1PL (Rasch)**, xác suất làm đúng `P = 1 / (1 + e^-(θ - b))`, với θ là năng lực của học viên và b là độ khó của câu.
   - Lý do chọn 1PL thay vì 2PL: mỗi câu chỉ cần ước lượng một tham số, nên 30 lượt làm là đủ ổn. Tham số độ phân biệt `a` của 2PL cần vài trăm lượt mới đáng tin.
-  - Code vẫn nhận `a` (mặc định 1), để sau này nâng lên 2PL không phải viết lại (xem mục Ngoài phạm vi).
+  - V1 không có tham số `a` trong code (YAGNI). Khi nâng lên 2PL thì thêm `a` vào `prob`, `information` và `calibrate` (xem mục Ngoài phạm vi).
 - **Độ khó ban đầu lấy từ nhãn:** EASY → b = −1, MEDIUM → b = 0, HARD → b = +1.
 - **Ước lượng năng lực:** dùng EAP (kỳ vọng hậu nghiệm) với prior θ ~ N(0, 1), tính trên lưới θ từ −4 đến +4, bước 0,05.
   - Sai số chuẩn SE là độ lệch chuẩn hậu nghiệm.
@@ -39,14 +39,14 @@ Mọi hàm đều thuần: không dùng Prisma, không dùng Nest, không có I/
   - Không lặp câu trong cùng một bài.
 - **Điều kiện dừng:**
   - Làm ít nhất 15 câu, nhiều nhất 20 câu.
-  - Từ câu 15 trở đi, dừng ngay khi SE ≤ 0,35 (tương đương độ tin cậy khoảng 0,88).
+  - Từ câu 15 trở đi, dừng ngay khi SE ≤ 0,45 (tương đương độ tin cậy khoảng 0,8). *(Sửa lúc code 18/12/2026: bản duyệt ghi 0,35, nhưng mỗi câu 1PL cho tối đa 0,25 đơn vị thông tin nên phương sai hậu nghiệm ≈ 1/(1 + 0,25n). Đạt 0,35 cần từ 29 câu, tức là luôn chạy hết 20 câu. Mô phỏng thử xác nhận mọi bài đều 20 câu. Với 0,45, học viên có câu hỏi khớp năng lực dừng ở 16–17 câu.)*
   - Hết câu để hỏi thì cũng dừng.
 - **Điểm dự đoán trên ngân hàng câu hỏi của khóa:** `điểm = 10 × trung bình P(θ) trên toàn bộ câu ACTIVE của ngân hàng chung của khóa`. Đây là điểm kỳ vọng khi làm toàn bộ ngân hàng của khóa. Nó **không** phải điểm thi THPT hay điểm của kỳ thi bên ngoài; giao diện và báo cáo luôn ghi đủ tên này.
   - Khoảng sai số 95% lấy từ phân vị 2,5% và 97,5% của điểm trên phân phối hậu nghiệm của θ. Điểm là hàm tăng theo θ nên phân vị tính đúng.
   - Làm tròn 1 chữ số thập phân.
 - **Chủ đề kéo điểm xuống:** với mỗi chủ đề t, tính:
   - `điểm mất_t = 10 × (số câu của t / tổng số câu) × (1 − p̂_t)`.
-  - p̂_t là tỉ lệ đúng của chính học viên ở chủ đề t, "co" về giá trị IRT kỳ vọng: `p̂_t = (đúng_t + 5 × kỳ vọng_t) / (đã làm_t + 5)`. Ít dữ liệu thì tin vào mô hình, nhiều dữ liệu thì tin vào thực tế.
+  - p̂_t = kỳ vọng của mô hình trên các câu của chủ đề t tại θ̂ + (số câu đúng − tổng P của các câu t đã làm) / (số câu t đã làm + 5). Tức là chỉ "co" phần lệch giữa thực tế và mô hình về 0 khi ít dữ liệu. *(Sửa lúc code 18/12/2026: công thức cũ co tỉ lệ đúng thô về kỳ vọng. Vì bài thích ứng chọn câu ở mức học viên đúng khoảng 50%, công thức cũ báo sai rằng học viên giỏi yếu ở mọi chủ đề.)*
   - Dữ liệu là các câu trong bài kiểm tra cộng với 20 câu gần nhất mỗi chủ đề ở các lần ôn khác, cùng quy ước với `mastery.ts`.
   - Trả về 3 chủ đề mất nhiều điểm nhất, kèm số điểm mất.
 - **Hiệu chỉnh độ khó** (gọi khi câu có từ 30 lượt làm trở lên, chỉ đếm lần trả lời đầu tiên):
@@ -111,7 +111,7 @@ Script ghi kết quả ra `docs/do-irt/<ngày>-mo-phong.json` (kèm seed). Tài 
 - `LearningPathCourse` thêm cột `unlock_rule` (JSON, null = mở sẵn). V1 chỉ có một loại: `{ "type": "ADAPTIVE_SCORE", "minScore": 6 }`, nghĩa là mở khóa này khi **điểm dự đoán cao nhất** của học viên ở **khóa đứng ngay trước trong lộ trình** đạt từ `minScore` trở lên. Dùng điểm cao nhất, không dùng điểm gần nhất, để một lần làm kém không khóa lại khóa đã mở.
   - Kiểm tra bằng DTO: `minScore` từ 0 đến 10, bước 0,5.
   - Khóa đầu tiên của lộ trình không được đặt luật.
-- Người quản lý lộ trình đặt luật qua `PUT /api/manage/paths/:id/courses/:courseId/unlock-rule` với body `{ minScore }` hoặc `null`. Endpoint mới, không đổi định dạng của `setCourses` đang có.
+- Người quản lý lộ trình đặt luật qua `PUT /api/manage/paths/:id/courses/:courseId/unlock-rule` với body `{ minScore }`; gửi `{ minScore: null }` để bỏ luật. *(Sửa lúc code: body JSON chỉ là `null` bị bộ đọc JSON của Express từ chối.)* Endpoint mới, không đổi định dạng của `setCourses` đang có.
 - **`setCourses` giữ luật theo `courseId`.** Hiện `setCourses` xóa hết rồi tạo lại các dòng; sau khi sửa, luật của khóa còn trong danh sách được giữ nguyên khi đổi thứ tự. Khóa bị chuyển lên vị trí đầu thì bị xóa luật, vì không có khóa trước. Khóa bị bỏ khỏi lộ trình thì mất luật theo dòng của nó.
 - `GET /api/paths/:slug` trả thêm cho mỗi khóa: `locked`, `unlockRule`, `prevBestScore` (điểm dự đoán cao nhất ở khóa trước, nếu có). Trang lộ trình hiện ổ khóa kèm dòng "Cần điểm dự đoán trên ngân hàng câu hỏi của khóa X từ 6 — Kiểm tra ngay".
 

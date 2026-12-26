@@ -116,11 +116,13 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
     });
+    // Luôn so một lần để thời gian phản hồi như nhau. Tài khoản chỉ có Google (không có
+    // mật khẩu) luôn bị từ chối, kể cả khi mật khẩu gửi lên khớp với hash giả.
     const ok = await bcrypt.compare(
       dto.password,
       user?.passwordHash ?? DUMMY_HASH,
     );
-    if (!user || !ok) {
+    if (!user?.passwordHash || !ok) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     }
     // Kiểm trạng thái sau mật khẩu để người lạ không dò được email nào bị ngưng

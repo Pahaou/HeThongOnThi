@@ -7,7 +7,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { api } from '../lib/api'
 import { formatDuration, formatPrice, type CourseDetail } from '../lib/courses'
 import { subjectOf } from '../lib/subjects'
-import { ArrowLeft, BookOpen, GraduationCap, LogIn, Play, ShoppingCart, Target } from 'lucide-react'
+import { ArrowLeft, BookOpen, Gauge, GraduationCap, LogIn, Play, ShoppingCart, Target } from 'lucide-react'
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams()
@@ -159,7 +159,10 @@ export function CourseDetailPage() {
           <div className="row">
             {action}
             {(enrollment || course.canManage) && (
-              <Link className="button secondary" to={`/courses/${course.slug}/practice`}><Target size={18} aria-hidden="true" /> Ôn tập và thi thử</Link>
+              <>
+                <Link className="button secondary" to={`/courses/${course.slug}/practice`}><Target size={18} aria-hidden="true" /> Ôn tập và thi thử</Link>
+                <Link className="button secondary" to={`/courses/${course.slug}/adaptive`}><Gauge size={18} aria-hidden="true" /> Kiểm tra năng lực</Link>
+              </>
             )}
           </div>
         )}

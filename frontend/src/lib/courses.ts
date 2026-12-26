@@ -240,6 +240,17 @@ export interface PathCourse {
   enrolled: boolean
   completedLessons: number
   progressPercent: number
+  unlockRule: UnlockRule | null
+  /** Khóa mềm: chỉ ẩn nút vào học trên trang lộ trình */
+  locked: boolean
+  /** Điểm dự đoán cao nhất của người xem ở khóa liền trước */
+  prevBestScore: number | null
+}
+
+/** Mở khi điểm dự đoán trên ngân hàng câu hỏi của khóa liền trước đạt minScore */
+export interface UnlockRule {
+  type: 'ADAPTIVE_SCORE'
+  minScore: number
 }
 
 export interface PathDetail {
@@ -273,6 +284,7 @@ export interface ManagePath {
   published: boolean
   courses: {
     position: number
+    unlockRule: UnlockRule | null
     course: { id: string; slug: string; title: string; published: boolean; instructor: InstructorRef }
   }[]
 }

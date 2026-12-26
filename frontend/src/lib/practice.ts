@@ -1,6 +1,6 @@
 import type { Difficulty, QuestionType } from './questions'
 
-export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL'
+export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL' | 'ADAPTIVE'
 
 export interface PracticeOptions {
   topics: { id: string; name: string; counts: Record<Difficulty, number> }[]
@@ -132,3 +132,22 @@ export interface WrongList {
   resolvedCount: number
   items: WrongItem[]
 }
+
+/** Kết quả kiểm tra năng lực (điểm dự đoán trên ngân hàng câu hỏi của khóa, thang 10) */
+export interface AdaptiveResult {
+  attemptId: string
+  predicted: number
+  low: number
+  high: number
+  weakTopics: { topicId: string; name: string; pointsLost: number }[]
+}
+
+export interface AdaptiveLatest {
+  latest: (AdaptiveResult & { submittedAt: string }) | null
+  bestScore: number | null
+  inProgressId: string | null
+  nextAllowedAt: string | null
+}
+
+/** Điểm kiểu Việt Nam: 7,4 */
+export const formatScore = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 1 })
