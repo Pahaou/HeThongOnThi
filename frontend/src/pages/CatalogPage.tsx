@@ -1,12 +1,12 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { BannerSlider } from '../components/BannerSlider'
 import { CourseCover } from '../components/CourseCover'
 import { subjectOf } from '../lib/subjects'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { api, initials } from '../lib/api'
+import { api } from '../lib/api'
 import { formatPrice, LEVEL_SECTIONS, levelAnchor, type CourseList, type CourseSummary } from '../lib/courses'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CirclePlay, Search } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 
 // shortcut: lấy tối đa 50 khóa mỗi trang rồi chia mục trên trình duyệt; nhiều hơn thì mỗi mục gọi API riêng theo cấp.
 const PAGE_SIZE = 50
@@ -48,10 +48,13 @@ export function CatalogPage() {
     <section>
       <BannerSlider />
       <div className="page-head">
-        <h1>
-          <TitleIcon icon={BookOpen} color="#0ea5e9" />
-          Khóa học
-        </h1>
+        <div>
+          <h1>
+            <Eyebrow>Rạn san hô</Eyebrow>
+            Khóa học
+          </h1>
+          <p className="muted">Mỗi khóa là một rạn san hô. Chọn độ sâu phù hợp rồi bơi vào.</p>
+        </div>
         <form className="search" onSubmit={onSearch}>
           <input name="q" type="search" placeholder="Tìm khóa học..." defaultValue={q} key={q} />
           <button type="submit" className="info"><Search size={18} aria-hidden="true" /> Tìm</button>
@@ -114,28 +117,21 @@ function CourseCard({ course: c }: { course: CourseSummary }) {
         {c.thumbnailUrl ? <img src={c.thumbnailUrl} alt="" /> : <CourseCover slug={c.slug} />}
       </div>
       <div className="course-card-body">
-        <h3>{c.title}</h3>
-        {c.price > 0 && <p className="badge card-price">{formatPrice(c.price)}</p>}
-        <p className="muted card-teacher">
-          <span className="card-avatar" aria-hidden="true">
-            {initials(c.instructor.fullName)}
-          </span>
-          {c.instructor.fullName}
+        <p className="course-meta">
+          <span className="course-subject">{subjectOf(c.slug).label}</span>
+          {c.level && <span className="depth-badge">{c.level}</span>}
         </p>
-        <div className="card-foot">
-          <ul className="card-stats">
-            <li>
-              <CirclePlay size={17} className="stat-lesson" aria-hidden="true" />
-              <b>{c.lessonCount.toLocaleString('vi-VN')}</b> Bài giảng
-            </li>
-            <li>
-              <CircleHelp size={17} className="stat-question" aria-hidden="true" />
-              <b>{c.questionCount.toLocaleString('vi-VN')}</b> Câu hỏi
-            </li>
-          </ul>
-          <span className="card-go" aria-hidden="true">
-            Vào học <ArrowRight size={15} />
+        <h3>{c.title}</h3>
+        {c.description && <p className="muted small clamp-3">{c.description}</p>}
+        <div className="course-foot">
+          <span>
+            <BookOpen size={16} aria-hidden="true" /> {c.lessonCount.toLocaleString('vi-VN')} bài học
           </span>
+          {c.price > 0 ? (
+            <b className="card-price">{formatPrice(c.price)}</b>
+          ) : (
+            <span>{c.questionCount.toLocaleString('vi-VN')} câu hỏi</span>
+          )}
         </div>
       </div>
     </Link>

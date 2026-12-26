@@ -1,316 +1,250 @@
 /**
- * Cảnh 3D của hero trang giới thiệu (chỉ nạp qua React.lazy, three nằm trong chunk riêng).
- * Bàn học nhìn từ trên xuống: phiếu trả lời in mực đỏ, bút chì 2B lần lượt tô từng câu,
- * đồng hồ bấm giờ, chồng sách màu môn. Chất liệu nhám kiểu đất sét, nền sáng như app.
+ * Cảnh 3D trang chủ theo bản thiết kế Vương quốc Cá Heo (chỉ nạp qua React.lazy, three nằm trong chunk riêng):
+ * trời bình minh, mặt trời, mặt biển gợn, cá heo nhảy vòng cung bắn vòng sóng, bên dưới bong bóng, đàn cá
+ * và đáy cát. Cuộn trang thì camera lặn xuống.
  */
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
+import { Canvas, useFrame } from '@react-three/fiber'
 import type { MotionValue } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { sceneDpr } from './scene-budget'
 
 export interface SceneColors {
-  primary: string
-  graphite: string
-  books: [string, string, string]
+  sky: string
+  sun: string
+  water: string
+  dolphin: string
+  belly: string
+  ink: string
+  coral: string
+  sand: string
+  depth: [string, string, string, string]
 }
 
 interface Props {
   active: boolean
   mobile: boolean
   reducedMotion: boolean
-  /** Tiến độ cuộn ra khỏi hero, 0..1 */
+  /** 0 = mặt nước, 1 = đã lặn sâu */
   scroll: MotionValue<number>
   colors: SceneColors
 }
 
-// Phiếu: ảnh 512×720 px in lên mặt giấy rộng SHEET_W đơn vị
-const TEX_W = 512
-const TEX_H = 720
-const SHEET_W = 1.9
-const SHEET_H = (SHEET_W * TEX_H) / TEX_W
-const ROWS = 10
-const CHOICES = [1, 3, 0, 2, 1, 2, 0, 3, 1, 0] // đáp án được tô ở mỗi câu (A=0..D=3)
-const bubblePx = (row: number, col: number) => [150 + col * 90, 150 + row * 54] as const
-const toSheet = (px: number, py: number) => [(px / TEX_W - 0.5) * SHEET_W, (py / TEX_H - 0.5) * SHEET_H] as const
-const STEP = 1.1 // giây cho mỗi câu: di chuyển, tô, nhấc bút
-const PAUSE = 1.6 // dừng khi tô xong cả phiếu rồi làm lại
+const CYCLE = 4.6
+const LEAP = 0.45
+const X = 2.2
+const H = 1.7
+const DIVE = 5
 
 export default function HeroScene({ active, mobile, reducedMotion, scroll, colors }: Props) {
-  // 0: đủ · 1: hạ dpr · 2: tắt bóng đổ động
-  const [degrade, setDegrade] = useState(0)
-  const [lo, hi] = sceneDpr(mobile)
-  // Vài khung đầu sau khi vẽ lại chậm giả: không tính là máy yếu
-  const activeSince = useRef(performance.now())
-  useEffect(() => {
-    if (active) activeSince.current = performance.now()
-  }, [active])
-
+  const [ready, setReady] = useState(false)
   return (
-    <Canvas
-      dpr={degrade >= 1 ? [lo, lo] : [lo, hi]}
-      frameloop={active ? 'always' : 'never'}
-      camera={{ fov: 34, position: [0, 5, 5.8] }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-    >
-      <PerformanceMonitor
-        onDecline={() => {
-          if (performance.now() - activeSince.current > 1000) setDegrade((d) => Math.min(d + 1, 2))
-        }}
-      />
-      <hemisphereLight args={['#ffffff', '#c9d2e6', 1.1]} />
-      <directionalLight position={[-3, 6, 3]} intensity={1.6} />
-      <Environment resolution={64} frames={1} environmentIntensity={0.5}>
-        <Lightformer form="rect" intensity={2} position={[-3, 4, 2]} scale={[5, 3, 1]} />
-        <Lightformer form="rect" intensity={1} position={[4, 2, -2]} scale={[3, 2, 1]} />
-      </Environment>
-      <Rig scroll={scroll} parallax={!reducedMotion}>
-        <AnswerSheet colors={colors} animate={!reducedMotion} />
-        <Stopwatch color={colors.primary} spin={!reducedMotion} />
-        <Books colors={colors.books} />
-      </Rig>
-      <ContactShadows
-        position={[0, -0.001, 0]}
-        opacity={0.35}
-        scale={9}
-        blur={2.4}
-        far={2}
-        resolution={512}
-        frames={degrade >= 2 || reducedMotion ? 1 : Infinity}
-      />
-    </Canvas>
+    <div aria-hidden="true" className="landing-hero-scene" data-scene-ready={ready || undefined}>
+      <Canvas
+        dpr={sceneDpr(mobile)}
+        frameloop={reducedMotion ? 'demand' : active ? 'always' : 'never'}
+        camera={{ fov: 40, position: [0, 1.5, 7.2], near: 0.1, far: 60 }}
+        gl={{ antialias: !mobile, powerPreference: 'high-performance' }}
+        onCreated={() => setReady(true)}
+      >
+        <fog attach="fog" args={[colors.sky, 10, 34]} />
+        <hemisphereLight args={[colors.sky, colors.depth[3], 1.5]} />
+        <directionalLight color={colors.sun} intensity={2.4} position={[-6, 4, -6]} />
+        <directionalLight color="#ffffff" intensity={0.9} position={[4, 6, 6]} />
+        <mesh position={[-5.5, 2.1, -20]}>
+          <circleGeometry args={[2.1, 40]} />
+          <meshBasicMaterial color={colors.sun} fog={false} />
+        </mesh>
+        <Rig scroll={scroll} colors={colors} mobile={mobile} still={reducedMotion} />
+        <Water color={colors.water} mobile={mobile} still={reducedMotion} />
+        <Dolphin colors={colors} still={reducedMotion} />
+        <Deep colors={colors} mobile={mobile} still={reducedMotion} />
+      </Canvas>
+    </div>
   )
 }
 
-/** Cả bàn nghiêng nhẹ theo chuột (±6°, đuổi mềm); camera lùi theo cuộn. */
-function Rig({ scroll, parallax, children }: { scroll: MotionValue<number>; parallax: boolean; children: React.ReactNode }) {
-  const group = useRef<THREE.Group>(null)
-  const pointer = useRef({ x: 0, y: 0 })
-  const { camera } = useThree()
-  const MAX = (6 * Math.PI) / 180
-
-  useEffect(() => {
-    if (!parallax) return
-    const onMove = (e: PointerEvent) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
-  }, [parallax])
-
-  useFrame((_, dt) => {
-    const g = group.current
-    if (!g) return
-    const k = 1 - Math.exp(-dt * 6)
-    g.rotation.y += (pointer.current.x * MAX - g.rotation.y) * k
-    g.rotation.x += (pointer.current.y * MAX * 0.5 - g.rotation.x) * k
-    const back = parallax ? scroll.get() * 1.4 : 0 // reduced motion: không lùi theo cuộn
-    camera.position.set(0, 5 + back * 0.6, 5.8 + back)
-    camera.lookAt(0, 0, 0.15)
+/** Camera lặn theo cuộn (làm mượt), nền và sương đổi màu từ trời xuống các tầng sâu */
+function Rig({ scroll, colors, mobile, still }: { scroll: MotionValue<number>; colors: SceneColors; mobile: boolean; still: boolean }) {
+  const stops = useMemo(() => [colors.sky, ...colors.depth].map((c) => new THREE.Color(c)), [colors])
+  const bg = useMemo(() => new THREE.Color(colors.sky), [colors.sky])
+  const depth = useRef(0)
+  useFrame(({ camera, scene }, dt) => {
+    const target = still ? 0 : THREE.MathUtils.clamp(scroll.get(), 0, 1)
+    depth.current += (target - depth.current) * (1 - Math.exp(-6 * Math.min(dt, 0.05)))
+    const u = depth.current
+    camera.position.set(0, 1.5 - u * DIVE, mobile ? 9.5 : 7.2)
+    camera.lookAt(0, 0.5 - u * 4.4, 0)
+    const f = u * (stops.length - 1)
+    const i = Math.min(Math.floor(f), stops.length - 2)
+    bg.copy(stops[i]).lerp(stops[i + 1], f - i)
+    scene.background = bg
+    scene.fog?.color.copy(bg)
   })
-
-  return <group ref={group}>{children}</group>
+  return null
 }
 
-/** Mặt in của phiếu: vẽ bằng canvas, mực đỏ như phiếu thi thật. */
-function useSheetTexture(ink: string) {
-  return useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = TEX_W
-    c.height = TEX_H
-    const g = c.getContext('2d')!
-    g.fillStyle = '#fffdf8'
-    g.fillRect(0, 0, TEX_W, TEX_H)
-    g.strokeStyle = ink
-    g.fillStyle = ink
-    g.lineWidth = 3
-    g.strokeRect(24, 24, TEX_W - 48, TEX_H - 48)
-    g.font = '900 30px Nunito, sans-serif'
-    g.textAlign = 'center'
-    g.fillText('PHIẾU TRẢ LỜI TRẮC NGHIỆM', TEX_W / 2, 78)
-    g.lineWidth = 2
-    g.beginPath()
-    g.moveTo(40, 104)
-    g.lineTo(TEX_W - 40, 104)
-    g.stroke()
-    g.font = '800 20px Nunito, sans-serif'
-    for (let r = 0; r < ROWS; r++) {
-      const [, y] = bubblePx(r, 0)
-      g.textAlign = 'right'
-      g.fillText(String(r + 1), 96, y + 7)
-      for (let col = 0; col < 4; col++) {
-        const [x] = bubblePx(r, col)
-        g.beginPath()
-        g.arc(x, y, 17, 0, Math.PI * 2)
-        g.stroke()
-        g.textAlign = 'center'
-        g.font = '700 15px Nunito, sans-serif'
-        g.fillText('ABCD'[col], x, y + 5)
-        g.font = '800 20px Nunito, sans-serif'
-      }
-    }
-    const tex = new THREE.CanvasTexture(c)
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.anisotropy = 4
-    return tex
-  }, [ink])
-}
-
-function AnswerSheet({ colors, animate }: { colors: SceneColors; animate: boolean }) {
-  const texture = useSheetTexture(colors.primary)
-  useEffect(() => () => texture.dispose(), [texture])
-  const marks = useRef<THREE.Mesh[]>([])
-  const pencil = useRef<THREE.Group>(null)
-  const targets = useMemo(() => CHOICES.map((col, r) => toSheet(...bubblePx(r, col))), [])
-
+function Water({ color, mobile, still }: { color: string; mobile: boolean; still: boolean }) {
+  const ref = useRef<THREE.Mesh>(null)
+  const drawn = useRef(false)
+  const seg = mobile ? 28 : 56
   useFrame(({ clock }) => {
-    const cycle = ROWS * STEP + PAUSE
-    const t = animate ? clock.elapsedTime % cycle : ROWS * STEP
-    const row = Math.min(Math.floor(t / STEP), ROWS - 1)
-    const phase = t >= ROWS * STEP ? 1 : (t % STEP) / STEP
-    // Ô đã tô: các câu trước, và câu hiện tại khi đã tô được hơn nửa
-    const filled = t >= ROWS * STEP ? ROWS : row + (phase > 0.62 ? 1 : 0)
-    marks.current.forEach((m, i) => {
-      if (m) m.visible = i < filled
-    })
-    const p = pencil.current
-    if (!p) return
-    const [tx, tz] = targets[row]
-    const [px, pz] = row > 0 ? targets[row - 1] : [tx + 0.5, tz + 0.4]
-    let x = tx
-    let z = tz
-    let lift = 0
-    if (phase < 0.45) {
-      // Di chuyển tới câu tiếp theo, nhấc bút lên giữa đường
-      const e = 1 - (1 - phase / 0.45) ** 3
-      x = px + (tx - px) * e
-      z = pz + (tz - pz) * e
-      lift = Math.sin(e * Math.PI) * 0.12
-    } else if (phase < 0.85) {
-      // Tô ô: ngòi chì đi vòng nhỏ trong ô
-      const a = ((phase - 0.45) / 0.4) * Math.PI * 6
-      x = tx + Math.cos(a) * 0.022
-      z = tz + Math.sin(a) * 0.016
-    } else {
-      lift = ((phase - 0.85) / 0.15) * 0.06
+    const mesh = ref.current
+    if (!mesh || (still && drawn.current)) return
+    drawn.current = true
+    const t = still ? 0 : clock.elapsedTime
+    const pos = mesh.geometry.getAttribute('position')
+    for (let i = 0; i < pos.count; i++) {
+      pos.setZ(i, Math.sin(pos.getX(i) * 0.7 + t * 0.9) * 0.11 + Math.cos(pos.getY(i) * 0.9 + t * 1.2) * 0.07)
     }
-    p.position.set(x, 0.012 + lift, z)
+    pos.needsUpdate = true
+    mesh.geometry.computeVertexNormals()
   })
-
   return (
-    <group position={[0.15, 0, 0.05]} rotation={[0, -0.12, 0]}>
-      {/* Tờ giấy có độ dày, mặt trên in phiếu */}
-      <mesh position={[0, 0.004, 0]}>
-        <boxGeometry args={[SHEET_W, 0.008, SHEET_H]} />
-        <meshStandardMaterial color="#fffdf8" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.0085, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[SHEET_W, SHEET_H]} />
-        <meshStandardMaterial map={texture} roughness={0.85} />
-      </mesh>
-      {targets.map(([x, z], i) => (
-        <mesh
-          key={i}
-          ref={(m) => {
-            if (m) marks.current[i] = m
-          }}
-          position={[x, 0.0095, z]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          visible={false}
-        >
-          <circleGeometry args={[(15 / TEX_W) * SHEET_W, 24]} />
-          <meshStandardMaterial color={colors.graphite} roughness={0.55} metalness={0.25} />
+    <mesh ref={ref} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[44, 36, seg, seg]} />
+      <meshStandardMaterial color={color} roughness={0.4} metalness={0.05} transparent opacity={0.86} side={THREE.DoubleSide} flatShading />
+    </mesh>
+  )
+}
+
+/** Cá heo: 45% chu kỳ nhảy vòng cung trên mặt nước, còn lại bơi ngược về dưới nước; vòng sóng lúc lao lên và lúc rơi xuống */
+function Dolphin({ colors, still }: { colors: SceneColors; still: boolean }) {
+  const body = useRef<THREE.Group>(null)
+  const ringUp = useRef<THREE.Mesh>(null)
+  const ringDown = useRef<THREE.Mesh>(null)
+  useFrame(({ clock }) => {
+    const g = body.current
+    if (!g) return
+    if (still) {
+      g.position.set(0, 0.22, 0)
+      g.rotation.set(0, 0, 0.12)
+      return
+    }
+    const p = (clock.elapsedTime % CYCLE) / CYCLE
+    if (p < LEAP) {
+      const e = p / LEAP
+      g.position.set(THREE.MathUtils.lerp(-X, X, e), Math.sin(Math.PI * e) * H - 0.35, 0)
+      g.rotation.set(0, 0, Math.atan((Math.cos(Math.PI * e) * H * Math.PI) / (X * 2)))
+    } else {
+      const e = (p - LEAP) / 0.55
+      g.position.set(THREE.MathUtils.lerp(X, -X, e), -0.9 - Math.sin(Math.PI * e) * 0.5, -0.6 * Math.sin(Math.PI * e))
+      g.rotation.set(0, Math.PI, Math.sin(e * Math.PI * 4) * 0.06)
+    }
+    const splash = (ring: THREE.Mesh | null, start: number) => {
+      if (!ring) return
+      const k = (p - start) / 0.3
+      ring.visible = k > 0 && k < 1
+      if (!ring.visible) return
+      ring.scale.setScalar(0.6 + k * 3.2)
+      ;(ring.material as THREE.MeshBasicMaterial).opacity = 0.75 * (1 - k)
+    }
+    splash(ringUp.current, 0.03)
+    splash(ringDown.current, 0.42)
+  })
+  const skin = <meshStandardMaterial color={colors.dolphin} roughness={1} metalness={0} />
+  return (
+    <>
+      <group ref={body}>
+        <mesh rotation-z={Math.PI / 2}>
+          <capsuleGeometry args={[0.33, 0.95, 8, 18]} />
+          {skin}
+        </mesh>
+        <mesh rotation-z={Math.PI / 2} position={[0.08, -0.09, 0]} scale={[0.92, 0.92, 0.86]}>
+          <capsuleGeometry args={[0.31, 0.85, 8, 18]} />
+          <meshStandardMaterial color={colors.belly} roughness={1} metalness={0} />
+        </mesh>
+        {/* mõm, đuôi */}
+        <mesh rotation-z={-Math.PI / 2} position={[0.98, -0.04, 0]}>
+          <coneGeometry args={[0.13, 0.5, 14]} />
+          {skin}
+        </mesh>
+        <mesh rotation-z={Math.PI / 2} position={[-0.92, 0, 0]}>
+          <coneGeometry args={[0.24, 0.7, 14]} />
+          {skin}
+        </mesh>
+        {/* hai thùy đuôi, vây lưng */}
+        {[-1, 1].map((s) => (
+          <mesh key={s} rotation-x={(s * Math.PI) / 2} rotation-z={0.5} position={[-1.3, 0, s * 0.17]} scale={[1, 1, 0.28]}>
+            <coneGeometry args={[0.17, 0.42, 4]} />
+            {skin}
+          </mesh>
+        ))}
+        <mesh position={[-0.12, 0.42, 0]} rotation-z={0.55} scale={[1, 1, 0.28]}>
+          <coneGeometry args={[0.16, 0.42, 4]} />
+          {skin}
+        </mesh>
+        {/* vây ngực, mắt */}
+        {[-1, 1].map((s) => (
+          <group key={s}>
+            <mesh position={[0.3, -0.22, s * 0.3]} rotation-x={s * 1.1} rotation-z={0.5} scale={[1, 1, 0.3]}>
+              <coneGeometry args={[0.1, 0.34, 4]} />
+              {skin}
+            </mesh>
+            <mesh position={[0.66, 0.08, s * 0.25]}>
+              <sphereGeometry args={[0.045, 10, 10]} />
+              <meshStandardMaterial color={colors.ink} roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      {[ringUp, ringDown].map((ref, i) => (
+        <mesh key={i} ref={ref} visible={false} rotation-x={-Math.PI / 2} position={[(i ? 1 : -1) * 1.91, 0.14, 0]}>
+          <ringGeometry args={[0.42, 0.5, 40]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.7} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       ))}
-      <group ref={pencil}>
-        <Pencil />
-      </group>
-    </group>
+    </>
   )
 }
 
-/** Bút chì 2B lục giác, ngòi ở gốc toạ độ, nghiêng về phía người viết. */
-function Pencil() {
-  return (
-    <group rotation={[0.55, 0, -0.5]}>
-      <mesh position={[0, 0.03, 0]}>
-        <coneGeometry args={[0.012, 0.06, 12]} />
-        <meshStandardMaterial color="#2b3040" roughness={0.4} metalness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.12, 0]}>
-        <cylinderGeometry args={[0.045, 0.012, 0.12, 6]} />
-        <meshStandardMaterial color="#e8c595" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.88, 0]}>
-        <cylinderGeometry args={[0.052, 0.052, 1.4, 6]} />
-        <meshStandardMaterial color="#f5b82e" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 1.64, 0]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.12, 24]} />
-        <meshStandardMaterial color="#c8ccd4" roughness={0.35} metalness={0.8} />
-      </mesh>
-      <mesh position={[0, 1.76, 0]}>
-        <cylinderGeometry args={[0.05, 0.05, 0.12, 24]} />
-        <meshStandardMaterial color="#f08a9b" roughness={0.75} />
-      </mesh>
-    </group>
-  )
-}
-
-function Stopwatch({ color, spin }: { color: string; spin: boolean }) {
-  const hand = useRef<THREE.Mesh>(null)
-  useFrame((_, dt) => {
-    if (spin && hand.current) hand.current.rotation.z -= dt * 1.2
+/** Dưới nước: bong bóng nổi lên, đàn cá bơi vòng, đáy cát */
+function Deep({ colors, mobile, still }: { colors: SceneColors; mobile: boolean; still: boolean }) {
+  const bubbles = useRef<THREE.Group>(null)
+  const fish = useRef<THREE.Group>(null)
+  const nBubbles = mobile ? 6 : 14
+  const nFish = mobile ? 5 : 12
+  // giả ngẫu nhiên cố định để mỗi lần vẽ như nhau
+  const seed = useMemo(() => Array.from({ length: 16 }, (_, i) => (((Math.sin(i * 12.9898) * 43758.5453) % 1) + 1) % 1), [])
+  useFrame(({ clock }) => {
+    const t = still ? 0 : clock.elapsedTime
+    bubbles.current?.children.forEach((b, i) => {
+      const r = seed[i] ?? 0.5
+      b.position.y = -5.2 + ((t * (0.35 + r * 0.4) + r * 5) % 5)
+      b.position.x = (r - 0.5) * 9 + Math.sin(t + i) * 0.12
+    })
+    fish.current?.children.forEach((f, i) => {
+      const r = seed[i] ?? 0.5
+      const a = t * (0.18 + r * 0.12) + i * 0.7
+      const rad = 3.2 + r * 2.2
+      f.position.set(Math.cos(a) * rad, -1.8 - r * 2.4 + Math.sin(t + i) * 0.1, Math.sin(a) * rad * 0.5 - 1.5)
+      f.rotation.y = -a
+    })
   })
   return (
-    <group position={[-1.45, 0.5, -0.7]} rotation={[-0.35, 0.45, 0]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.5, 0.5, 0.2, 48]} />
-        <meshStandardMaterial color={color} roughness={0.55} />
-      </mesh>
-      <mesh position={[0, 0, 0.101]}>
-        <circleGeometry args={[0.42, 48]} />
-        <meshStandardMaterial color="#fffdf8" roughness={0.8} />
-      </mesh>
-      <mesh ref={hand} position={[0, 0, 0.106]}>
-        <boxGeometry args={[0.025, 0.34, 0.01]} />
-        <meshStandardMaterial color="#2b3040" />
-      </mesh>
-      <mesh position={[0, 0.6, 0]}>
-        <cylinderGeometry args={[0.07, 0.07, 0.16, 16]} />
-        <meshStandardMaterial color="#c8ccd4" roughness={0.35} metalness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.7, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 0.06, 24]} />
-        <meshStandardMaterial color={color} roughness={0.55} />
-      </mesh>
-    </group>
-  )
-}
-
-function Books({ colors }: { colors: [string, string, string] }) {
-  const books: { size: [number, number, number]; y: number; rot: number }[] = [
-    { size: [1.25, 0.2, 0.92], y: 0.1, rot: 0.05 },
-    { size: [1.15, 0.18, 0.86], y: 0.29, rot: -0.12 },
-    { size: [1.2, 0.2, 0.9], y: 0.48, rot: 0.08 },
-  ]
-  return (
-    <group position={[1.6, 0, -0.9]} rotation={[0, -0.35, 0]}>
-      {books.map((b, i) => (
-        <group key={i} position={[0, b.y, 0]} rotation={[0, b.rot, 0]}>
-          <mesh>
-            <boxGeometry args={b.size} />
-            <meshStandardMaterial color={colors[i]} roughness={0.65} />
+    <>
+      <group ref={bubbles}>
+        {Array.from({ length: nBubbles }, (_, i) => (
+          <mesh key={i} position={[0, -3, -1 - (seed[i] ?? 0.5) * 3]}>
+            <sphereGeometry args={[0.05 + (seed[i] ?? 0.5) * 0.07, 10, 10]} />
+            <meshStandardMaterial color="#ffffff" transparent opacity={0.45} roughness={0.2} />
           </mesh>
-          {/* Khối giấy lòi ra ở mép trước, mỏng hơn bìa để thấy bìa trên/dưới */}
-          <mesh position={[0.025, 0, 0]}>
-            <boxGeometry args={[b.size[0] - 0.04, b.size[1] - 0.05, b.size[2] - 0.04]} />
-            <meshStandardMaterial color="#f4efe2" roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
-    </group>
+        ))}
+      </group>
+      <group ref={fish}>
+        {Array.from({ length: nFish }, (_, i) => (
+          <group key={i}>
+            <mesh rotation-x={Math.PI / 2} scale={[0.6, 1, 1]}>
+              <coneGeometry args={[0.09, 0.3, 8]} />
+              <meshStandardMaterial color={i % 3 === 0 ? colors.sun : colors.coral} roughness={1} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -6.4, 0]}>
+        <planeGeometry args={[44, 36]} />
+        <meshStandardMaterial color={colors.sand} roughness={1} />
+      </mesh>
+    </>
   )
 }

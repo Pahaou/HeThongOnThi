@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Gauge, Send, Target } from 'lucide-react'
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import {
@@ -142,7 +142,7 @@ export function AdaptivePage() {
           </Link>
         </p>
         <h1>
-          <TitleIcon icon={Gauge} color="#0e7490" />
+          <Eyebrow>Đo độ sâu</Eyebrow>
           Kiểm tra năng lực
         </h1>
       </div>

@@ -1,4 +1,4 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { WeaknessCard } from '../components/WeaknessCard'
@@ -99,7 +99,7 @@ export function PracticeHomePage() {
             <Link to={`/courses/${course.slug}`}><ArrowLeft size={16} /> {course.title}</Link>
           </p>
           <h1>
-          <TitleIcon icon={Target} color="#e5484d" />
+          <Eyebrow>Trường huấn luyện cá heo</Eyebrow>
           Ôn tập và thi thử
         </h1>
         </div>

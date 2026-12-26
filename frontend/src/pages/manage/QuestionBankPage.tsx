@@ -1,4 +1,4 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '../../lib/api'
@@ -19,7 +19,7 @@ import {
 import { AiGeneratePanel } from './AiGeneratePanel'
 import { ImportPanel } from './ImportPanel'
 import { QuestionForm } from './QuestionForm'
-import { ArrowLeft, Ban, Check, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, FileSpreadsheet, ListChecks, Pencil, Plus, Search, Sparkles, Trash, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Ban, Check, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, FileSpreadsheet, Pencil, Plus, Search, Sparkles, Trash, TriangleAlert } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
 export function QuestionBankPage() {
@@ -278,7 +278,7 @@ export function QuestionBankPage() {
             <Link to={`/manage/courses/${courseId}`}><ArrowLeft size={16} /> {course?.title ?? 'Khóa học'}</Link>
           </p>
           <h1>
-          <TitleIcon icon={ListChecks} color="#0ea5e9" />
+          <Eyebrow>Kho ngọc trai</Eyebrow>
           Ngân hàng câu hỏi
         </h1>
         </div>

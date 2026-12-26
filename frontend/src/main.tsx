@@ -11,6 +11,8 @@ import '@fontsource/nunito/800.css'
 import '@fontsource/nunito/900.css'
 import './index.css'
 import 'katex/dist/katex.min.css'
+// Giao diện Vương quốc Cá Heo: nạp sau cùng để phủ lên các lớp cũ trong index.css
+import './theme.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

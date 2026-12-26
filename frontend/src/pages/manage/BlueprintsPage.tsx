@@ -1,10 +1,10 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { BlueprintRule, ManageBlueprint } from '../../lib/practice'
 import { DIFFICULTY_LABEL, type Difficulty, type Topic } from '../../lib/questions'
-import { ArrowLeft, Check, ClipboardList, EyeOff, Pencil, Plus, Rocket, Save, Sparkles, Trash, X } from 'lucide-react'
+import { ArrowLeft, Check, EyeOff, Pencil, Plus, Rocket, Save, Sparkles, Trash, X } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
 /** Ma trận AI đề xuất, đã được server kiểm tra; giảng viên sửa rồi tự lưu */
@@ -325,7 +325,7 @@ export function BlueprintsPage() {
             <Link to={`/manage/courses/${courseId}/questions`}>Ngân hàng câu hỏi</Link>
           </p>
           <h1>
-          <TitleIcon icon={ClipboardList} color="#a78bfa" />
+          <Eyebrow>Bản đồ đề thi</Eyebrow>
           Đề thi thử
         </h1>
         </div>

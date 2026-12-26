@@ -1,11 +1,11 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
 import type { ManagePathRow } from '../../lib/courses'
-import { ArrowRight, EyeOff, Library, Map, Plus, Rocket, Trash } from 'lucide-react'
+import { ArrowRight, EyeOff, Library, Plus, Rocket, Trash } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
 export function ManagePathsPage() {
@@ -76,7 +76,7 @@ export function ManagePathsPage() {
     <section className="stack">
       <div className="page-head">
         <h1>
-          <TitleIcon icon={Map} color="#14b8a6" />
+          <Eyebrow>Hải trình</Eyebrow>
           Quản lý lộ trình
         </h1>
         <Link to="/manage" className="button secondary" style={{ '--ic': '#ff7f50' } as CSSProperties}>

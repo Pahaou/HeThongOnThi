@@ -1,9 +1,9 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
 import type { CourseList, ManageCourseRow, ManagePath } from '../../lib/courses'
-import { ArrowDown, ArrowLeft, ArrowUp, Ban, Eye, EyeOff, Plus, Rocket, Route, Save, Trash } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Ban, Eye, EyeOff, Plus, Rocket, Save, Trash } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 import { formatScore } from '../../lib/practice'
 
@@ -137,7 +137,7 @@ export function PathEditorPage() {
             <Link to="/manage/paths"><ArrowLeft size={16} /> Quản lý lộ trình</Link>
           </p>
           <h1>
-          <TitleIcon icon={Route} color="#14b8a6" />
+          <Eyebrow>Hải trình</Eyebrow>
           {path.title}
         </h1>
         </div>

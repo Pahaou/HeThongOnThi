@@ -1,5 +1,5 @@
-import { TitleIcon } from '../components/TitleIcon'
-import { UserPlus, Users } from 'lucide-react'
+import { Eyebrow } from '../components/Eyebrow'
+import { UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api, ROLE_LABEL, type User } from '../lib/api'
 import { scrollToError } from '../lib/scroll-to-error'
@@ -111,7 +111,7 @@ export function AdminUsersPage() {
   return (
     <section className="card">
       <h1>
-          <TitleIcon icon={Users} color="#0ea5e9" />
+          <Eyebrow>Hải đăng điều hành</Eyebrow>
           Người dùng
         </h1>
       <h2>Cấp tài khoản giảng viên</h2>

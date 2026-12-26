@@ -1,4 +1,4 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { AiExplainButton } from '../components/AiExplainButton'
@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import { formatDateTime, type Attempt, type WrongList } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
-import { ArrowLeft, Check, NotebookPen, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Check, RotateCcw } from 'lucide-react'
 
 const RETRY_COUNT = 20
 
@@ -66,7 +66,7 @@ export function WrongNotebookPage() {
             <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
           </p>
           <h1>
-          <TitleIcon icon={NotebookPen} color="#ff7f50" />
+          <Eyebrow>Vỏ sò cần mở lại</Eyebrow>
           Sổ tay câu sai
         </h1>
           <p className="muted small">

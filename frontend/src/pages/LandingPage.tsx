@@ -1,9 +1,10 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { BookOpen, ClipboardCheck, Library, LogIn, Timer, UserPlus } from 'lucide-react'
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Clock } from 'lucide-react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BannerSlider } from '../components/BannerSlider'
-import { ExamPreview } from '../landing/ExamPreview'
+import { Mascot } from '../components/Mascot'
+import type { SceneColors } from '../landing/HeroScene'
 
 // three/R3F chỉ nằm trong chunk này, các trang khác không phải tải
 const HeroScene = lazy(() => import('../landing/HeroScene'))
@@ -31,49 +32,59 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
-function cssColor(name: string, fallback: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+// Bảng màu cảnh 3D của bản thiết kế
+const SCENE_COLORS: SceneColors = {
+  sky: '#fde9cf',
+  sun: '#ffc46b',
+  water: '#38bdf8',
+  dolphin: '#38a3d9',
+  belly: '#e8f6fd',
+  ink: '#0b2540',
+  coral: '#e8604c',
+  sand: '#f4e4c1',
+  depth: ['#7dd3fc', '#0ea5e9', '#0369a1', '#062a4a'],
 }
 
-/** Ảnh tĩnh của phiếu và bút chì: hiện khi đang tải cảnh 3D, máy không có WebGL hoặc cảnh lỗi. */
+/** Ảnh tĩnh cá heo nhảy: hiện khi đang tải cảnh 3D, máy không có WebGL hoặc cảnh lỗi. */
 function Poster() {
+  return <Mascot size={220} pose="jump" className="hero-poster" />
+}
+
+/** Ba lớp sóng trôi, tô màu của phần bên dưới để hai section nối liền */
+function Waves({ fill }: { fill: string }) {
   return (
-    <svg className="hero-poster" viewBox="0 0 400 400" aria-hidden="true">
-      <g transform="rotate(-8 200 200)">
-        <rect x="110" y="50" width="190" height="280" rx="6" className="poster-sheet" />
-        <rect x="130" y="72" width="150" height="10" rx="3" className="poster-ink" />
-        {Array.from({ length: 28 }, (_, i) => (
-          <circle
-            key={i}
-            cx={150 + (i % 4) * 36}
-            cy={110 + Math.floor(i / 4) * 31}
-            r="10"
-            className={[1, 7, 8, 14, 17, 23, 26].includes(i) ? 'poster-dot on' : 'poster-dot'}
-          />
-        ))}
-      </g>
-      <g transform="rotate(38 300 250)">
-        <rect x="290" y="110" width="22" height="190" rx="3" className="poster-pencil" />
-        <polygon points="290,300 312,300 301,326" className="poster-wood" />
-      </g>
-    </svg>
+    <div className="ocean-waves" aria-hidden="true">
+      {['w1', 'w2', 'w3'].map((w) => (
+        <svg key={w} className={w} viewBox="0 0 2400 90" preserveAspectRatio="none">
+          <path d="M0 40 Q150 6 300 40 T600 40 T900 40 T1200 40 T1500 40 T1800 40 T2100 40 T2400 40 V90 H0 Z" fill={fill} />
+        </svg>
+      ))}
+    </div>
   )
 }
+
+/** Ba chặng: học → ôn → thi, mỗi chặng một tư thế cá heo; nội dung theo tính năng thật */
+const STAGES = [
+  { zone: 'Thư viện Ngọc Trai', title: '1. Học', pose: 'read', text: 'Bài học theo chương, có cá heo AI giải thích khi bạn vướng.' },
+  { zone: 'Trường Huấn luyện', title: '2. Ôn', pose: 'swim', text: 'Luyện theo chủ đề, sổ câu sai tự ghi lại chỗ hay nhầm, AI soạn bộ câu theo điểm yếu.' },
+  { zone: 'Đấu trường', title: '3. Thi', pose: 'jump', text: 'Thi thử như thật, có điểm và lời giải ngay khi nộp bài, AI nhận xét và gợi ý ôn tiếp.' },
+] as const
+
+const SAMPLE_OPTIONS = ['(2; +∞)', '(−∞; +∞)', '(−∞; 2)', '(0; 4)']
+
+// Bong bóng nổi ở phần lời mời: vị trí, cỡ, thời gian cố định
+const BUBBLES = Array.from({ length: 10 }, (_, i) => ({
+  left: `${(i * 37) % 100}%`,
+  size: 8 + ((i * 7) % 18),
+  duration: `${9 + ((i * 5) % 8)}s`,
+  delay: `${-((i * 3) % 9)}s`,
+}))
 
 export function LandingPage() {
   const reduced = !!useReducedMotion()
   const heroRef = useRef<HTMLElement>(null)
-  const previewRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(true)
-  const [env] = useState(() => ({
-    webgl: hasWebGL(),
-    mobile: window.matchMedia('(max-width: 768px)').matches,
-    colors: {
-      primary: cssColor('--primary', '#cc3339'),
-      graphite: '#2b3040', // phiếu luôn là giấy trắng: vết chì luôn đậm, kể cả chế độ tối
-      books: [cssColor('--subject-civics', '#2563eb'), cssColor('--subject-geography', '#047857'), cssColor('--subject-history', '#c2410c')] as [string, string, string],
-    },
-  }))
+  const [env] = useState(() => ({ webgl: hasWebGL(), mobile: window.matchMedia('(max-width: 768px)').matches }))
 
   // Dừng vẽ khi hero khuất hoặc tab bị ẩn
   useEffect(() => {
@@ -93,11 +104,9 @@ export function LandingPage() {
     }
   }, [])
 
-  const { scrollYProgress: heroOut } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
-  const sceneOpacity = useTransform(heroOut, [0, 0.8], [1, 0])
-  const { scrollYProgress: previewIn } = useScroll({ target: previewRef, offset: ['start end', 'start 0.45'] })
-  const previewY = useTransform(previewIn, [0, 1], [24, 0])
-  const previewOpacity = useTransform(previewIn, [0, 1], [0, 1])
+  // Cuộn hết 60% màn hình thì camera lặn tới đáy
+  const { scrollY } = useScroll()
+  const dive = useTransform(scrollY, (y) => y / (window.innerHeight * 0.6))
 
   // Vào trang một lần: tiêu đề đi trước và xa hơn, phụ đề và nút theo sau (bước không đều)
   const enter = (delay: number, distance: number) =>
@@ -107,87 +116,111 @@ export function LandingPage() {
 
   return (
     <div className="landing">
-      <div className="landing-wrap">
-        <BannerSlider />
-      </div>
-      <section className="landing-hero" ref={heroRef}>
-        <div className="landing-wrap landing-hero-grid">
-          <div className="landing-hero-copy">
-            <motion.h1 {...enter(0, 28)}>Học, ôn và thi trắc nghiệm trực tuyến cho học sinh THPT và sinh viên CNTT</motion.h1>
-            <motion.p className="landing-lead" {...enter(0.08, 16)}>
-              Ôn theo chương, thi thử có giờ, thi chính thức có giám sát. Rớt mạng giữa giờ thi, bài làm vẫn được lưu trên máy và
-              tự gửi khi có mạng lại.
-            </motion.p>
-            <motion.div className="landing-actions" {...enter(0.13, 12)}>
-              <Link className="button ok" to="/register"><UserPlus size={18} aria-hidden="true" /> Đăng ký miễn phí</Link>
-              <Link className="button secondary" to="/login"><LogIn size={18} aria-hidden="true" /> Đăng nhập</Link>
-            </motion.div>
+      {/* Hero dính 150svh: bình minh trên biển 3D, cuộn thì lặn xuống; thẻ chào nổi bên trái */}
+      <section className="landing-hero" ref={heroRef} aria-labelledby="hero-title">
+        <div className="landing-hero-sticky">
+          {env.webgl ? (
+            <SceneBoundary fallback={<Poster />}>
+              <Suspense fallback={<Poster />}>
+                <HeroScene active={active} mobile={env.mobile} reducedMotion={reduced} scroll={dive} colors={SCENE_COLORS} />
+              </Suspense>
+            </SceneBoundary>
+          ) : (
+            <Poster />
+          )}
+          <div className="landing-hero-inner">
+            <div className="card landing-hero-card">
+              <motion.p className="zone-tag" {...enter(0, 12)}>Cổng Vương quốc</motion.p>
+              <motion.h1 id="hero-title" {...enter(0.04, 28)}>Chào mừng đến Vương quốc Cá Heo</motion.h1>
+              <motion.p {...enter(0.1, 16)}>Học, ôn và thi cùng cá heo AI – lặn càng sâu, kiến thức càng vững</motion.p>
+              <motion.div className="landing-actions" {...enter(0.15, 12)}>
+                <Link className="button" to="/courses">Khám phá khóa học</Link>
+                <Link className="button coral" to="/register">Đăng ký miễn phí</Link>
+              </motion.div>
+            </div>
           </div>
-          <motion.div className="landing-hero-visual" style={reduced ? undefined : { opacity: sceneOpacity }}>
-            {env.webgl ? (
-              <SceneBoundary fallback={<Poster />}>
-                <Suspense fallback={<Poster />}>
-                  <HeroScene
-                    active={active}
-                    mobile={env.mobile}
-                    reducedMotion={reduced}
-                    scroll={heroOut}
-                    colors={env.colors}
-                  />
-                </Suspense>
-              </SceneBoundary>
-            ) : (
-              <Poster />
-            )}
-          </motion.div>
         </div>
       </section>
 
-      <section className="landing-section">
-        <div className="landing-wrap landing-split">
+      <section className="landing-arena" aria-labelledby="arena-title">
+        <div className="landing-arena-grid">
           <div>
-            <h2>Phòng thi chỉ có câu hỏi và đồng hồ</h2>
+            <p className="arena-tag">Đấu trường Thủy Cung</p>
+            <h2 id="arena-title">Phòng thi chỉ có câu hỏi và đồng hồ</h2>
             <p>
-              Chọn đáp án bằng phím A–H, chuyển câu bằng mũi tên, đánh dấu câu cần xem lại. Đồng hồ đổi màu khi còn năm phút. Mỗi
-              lựa chọn được lưu ngay, kể cả khi mất mạng.
+              Không bong bóng, không cá bơi, không âm thanh. Khi vào làm bài, mọi thứ lặng xuống để bạn tập trung; mỗi lựa chọn được
+              lưu ngay, thi trên điện thoại cũng được giám sát như trên máy tính.
             </p>
+            <Link className="button pearl" to="/exams">Xem các kỳ thi</Link>
           </div>
-          {/* Đo cuộn trên khung đứng yên; chỉ phần bên trong trượt, để phép đo không đuổi theo chính nó */}
-          <div ref={previewRef}>
-            <motion.div style={reduced ? undefined : { y: previewY, opacity: previewOpacity }}>
-              <ExamPreview />
-            </motion.div>
+          {/* Mẫu câu hỏi chỉ để xem */}
+          <div className="card arena-sample" aria-hidden="true">
+            <div className="arena-sample-top">
+              <span>Câu 3 / 40</span>
+              <b>
+                <Clock size={16} /> 38:12
+              </b>
+            </div>
+            <p>Hàm số y = x² − 4x + 5 nghịch biến trên khoảng nào?</p>
+            <ul>
+              {SAMPLE_OPTIONS.map((o, i) => (
+                <li key={o} className="exam-option" aria-checked={i === 2}>
+                  <b>{'ABCD'[i]}</b>
+                  {o}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+        <Waves fill="var(--background)" />
       </section>
 
-      <section className="landing-section landing-steps-section">
-        <div className="landing-wrap">
-          <h2>Học trước, ôn sau, rồi mới thi</h2>
-          <ol className="landing-steps">
-            <li>
-              <BookOpen size={28} aria-hidden="true" />
-              <h3>Học theo chương</h3>
-              <p>Mỗi chương có bài đọc. Đánh dấu bài đã học để theo dõi tiến độ.</p>
-            </li>
-            <li>
-              <ClipboardCheck size={28} aria-hidden="true" />
-              <h3>Ôn theo chủ đề</h3>
-              <p>Đề ôn chọn câu theo chủ đề và độ khó. Nộp xong xem đúng sai từng câu và lời giải.</p>
-            </li>
-            <li>
-              <Timer size={28} aria-hidden="true" />
-              <h3>Thi có lịch</h3>
-              <p>Kỳ thi mở theo giờ, đề cố định cho mỗi thí sinh, chấm tự động sau khi nộp.</p>
-            </li>
+      <section className="landing-steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">Ba chặng bơi tới đích</h2>
+        <div className="landing-steps-track">
+          <svg viewBox="0 0 900 40" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M0 20 Q75 0 150 20 T300 20 T450 20 T600 20 T750 20 T900 20"
+              fill="none"
+              stroke="var(--input)"
+              strokeWidth="3"
+              strokeDasharray="2 9"
+              strokeLinecap="round"
+            />
+          </svg>
+          <ol>
+            {STAGES.map((st) => (
+              <li key={st.title} className="card-pearl landing-step">
+                <Mascot size={96} pose={st.pose} />
+                <p className="zone-tag">{st.zone}</p>
+                <h3>{st.title}</h3>
+                <p>{st.text}</p>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
 
-      <section className="landing-section landing-close">
-        <div className="landing-wrap">
-          <h2>Chọn một khóa học và bắt đầu ôn</h2>
-          <Link className="button" to="/courses"><Library size={18} aria-hidden="true" /> Xem thư viện khóa học</Link>
+      <div className="landing-banners">
+        <BannerSlider />
+      </div>
+
+      <section className="landing-cta" aria-labelledby="cta-title">
+        <div className="ocean-bubbles" aria-hidden="true">
+          {BUBBLES.map((b, i) => (
+            <span
+              key={i}
+              style={{ left: b.left, width: b.size, height: b.size, animationDuration: b.duration, animationDelay: b.delay } as CSSProperties}
+            />
+          ))}
+        </div>
+        <div className="landing-cta-inner">
+          <Mascot size={150} pose="jump" crown />
+          <div className="card">
+            <h2 id="cta-title">Sẵn sàng lặn xuống chưa?</h2>
+            <p>Tạo tài khoản miễn phí và bắt đầu hải trình đầu tiên hôm nay.</p>
+            <Link className="button" to="/register">Đăng ký miễn phí</Link>
+          </div>
         </div>
       </section>
     </div>

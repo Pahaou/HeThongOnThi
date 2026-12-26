@@ -1,4 +1,4 @@
-import { TitleIcon } from '../../components/TitleIcon'
+import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
@@ -13,7 +13,7 @@ import {
 import { formatDateTime } from '../../lib/practice'
 import { DIFFICULTY_LABEL } from '../../lib/questions'
 import { ExamSummaryPanel } from './ExamSummaryPanel'
-import { ArrowLeft, ClipboardCheck, EyeOff, Monitor, Rocket, Save, Timer, Trash, UserMinus, UserPlus } from 'lucide-react'
+import { ArrowLeft, EyeOff, Monitor, Rocket, Save, Timer, Trash, UserMinus, UserPlus } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
 function attemptStatus(r: ExamResultRow): string {
@@ -134,7 +134,7 @@ export function ExamDetailPage() {
             <Link to={`/manage/courses/${exam.courseId}/exams`}><ArrowLeft size={16} /> Kỳ thi của khóa</Link>
           </p>
           <h1>
-          <TitleIcon icon={ClipboardCheck} color="#ff7f50" />
+          <Eyebrow>Đấu trường thủy cung</Eyebrow>
           {exam.title}
         </h1>
           <p className="muted small">

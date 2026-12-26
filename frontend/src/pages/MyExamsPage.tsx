@@ -1,10 +1,11 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
+import { ShellBadge } from '../components/ShellBadge'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../lib/api'
 import { STATE_LABEL, type MyExam } from '../lib/exams'
 import { formatDateTime } from '../lib/practice'
-import { ClipboardCheck, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { askConfirm } from '../lib/dialog'
 
 export function MyExamsPage() {
@@ -34,7 +35,7 @@ export function MyExamsPage() {
     <section className="stack">
       <div className="page-head">
         <h1>
-          <TitleIcon icon={ClipboardCheck} color="#ff7f50" />
+          <Eyebrow>Đấu trường thủy cung</Eyebrow>
           Kỳ thi của tôi
         </h1>
       </div>
@@ -63,10 +64,7 @@ export function MyExamsPage() {
             )}
             {e.state === 'SUBMITTED' &&
               (e.score !== null ? (
-                <span className="exam-score">
-                  {e.score}
-                  <span>/10</span>
-                </span>
+                <ShellBadge label={`Điểm ${e.score} trên 10`}>{e.score}</ShellBadge>
               ) : (
                 <span className="muted small">Điểm công bố sau khi kỳ thi đóng</span>
               ))}

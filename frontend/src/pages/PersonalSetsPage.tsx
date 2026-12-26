@@ -1,4 +1,4 @@
-import { TitleIcon } from '../components/TitleIcon'
+import { Eyebrow } from '../components/Eyebrow'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, apiQuestionStream, type StreamedQuestion } from '../lib/api'
@@ -136,7 +136,7 @@ export function PersonalSetsPage() {
             <Link to={`/courses/${course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập {course.title}</Link>
           </p>
           <h1>
-          <TitleIcon icon={Sparkles} color="#1c7079" />
+          <Eyebrow>Cá heo AI soạn đề</Eyebrow>
           Bộ câu của tôi
         </h1>
           <p className="muted small">
