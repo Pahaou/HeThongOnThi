@@ -69,7 +69,7 @@ Mỗi công nghệ: vai trò trong hệ thống, lý do chọn, phương án đ�
 |---|---|---|
 | 5.1 Triển khai | Cụm production Docker + Caddy trên máy cá nhân; các bước, kiểm tra sau triển khai | trien-khai.md mục 2–3b |
 | 5.2 Sao lưu, rollback | Diễn tập rollback 24 giây, khôi phục 10 bảng khớp | trien-khai.md mục 5–6 |
-| 5.3 Đối chiếu yêu cầu | Bảng FR/NFR → đạt/chưa → bằng chứng (test, ảnh, số đo) | dac-ta.md, tasks/todo.md |
+| 5.3 Đối chiếu yêu cầu | Bảng FR/NFR → đạt/chưa → bằng chứng (test, ảnh, số đo) | dac-ta.md |
 | 5.4 Giới hạn đã biết | Rate limit trong bộ nhớ chỉ đúng với 1 instance; giới hạn đăng nhập qua Caddy chưa đo trên VPS (T5); camera đã cắt; chưa đo chất lượng AI trên Gemini (số đo cũ là của Ollama); gói miễn phí không được gửi thông tin cá nhân, cần key trả phí khi có học viên thật; chat không tra web (chat chạy Ollama khi `CHAT_PROVIDER=ollama`) | ADR-004, ADR-007, todo.md, hieu-nang.md |
 
 ## Kết luận và hướng phát triển (`07-ket-luan.md`, ~2 trang)
