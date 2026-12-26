@@ -2,7 +2,8 @@ import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
-import { Role, UserStatus } from '../generated/prisma/client';
+import { NotificationType, Role, UserStatus } from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { Mailer } from './mailer';
 import { addDays, toDbDate, vnDate, vnHour } from './streak-date';
@@ -21,6 +22,7 @@ export class StreakReminderProcessor
     private readonly prisma: PrismaService,
     private readonly mailer: Mailer,
     private readonly config: ConfigService,
+    private readonly notifications: NotificationsService,
     @InjectQueue(STREAK_REMINDER_QUEUE) private readonly queue: Queue,
   ) {
     super();
@@ -38,9 +40,8 @@ export class StreakReminderProcessor
     await this.run();
   }
 
-  /** Gửi cho người đang có chuỗi, bật nhắc, đã tới giờ chọn và hôm nay chưa học. */
+  /** Gửi chuông, thông báo đẩy và email (nếu có SMTP) cho người đang có chuỗi, bật nhắc, đã tới giờ chọn và hôm nay chưa học. */
   async run(now = new Date()): Promise<number> {
-    if (!this.mailer.enabled) return 0;
     const today = toDbDate(vnDate(now));
     const notRemindedToday = {
       OR: [{ lastRemindedDate: null }, { lastRemindedDate: { lt: today } }],
@@ -61,12 +62,23 @@ export class StreakReminderProcessor
     ).replace(/\/$/, '');
     let sent = 0;
     for (const s of due) {
-      // Đánh dấu trước khi gửi: job chạy chồng nhau cũng chỉ một email mỗi ngày
+      // Đánh dấu trước khi gửi: job chạy chồng nhau cũng chỉ nhắc một lần mỗi ngày
       const { count } = await this.prisma.userStreak.updateMany({
         where: { userId: s.userId, ...notRemindedToday },
         data: { lastRemindedDate: today },
       });
       if (count === 0) continue;
+      sent++;
+      await this.notifications.send([
+        {
+          userId: s.userId,
+          type: NotificationType.STREAK,
+          title: `Ngọn lửa ${s.current} ngày của bạn đang chờ`,
+          body: 'Học một bài ngắn hôm nay là giữ được chuỗi.',
+          link: '/courses',
+        },
+      ]);
+      if (!this.mailer.enabled) continue;
       try {
         await this.mailer.send(
           s.user.email,
@@ -75,13 +87,8 @@ export class StreakReminderProcessor
             `Bạn đang có chuỗi ${s.current} ngày học. Khi nào rảnh, học một bài ngắn là giữ được chuỗi nhé: ${url}/streak\n\n` +
             `Không muốn nhận nhắc nữa? Bạn tắt được ở chính trang trên.\n\nQuizAce`,
         );
-        sent++;
       } catch (e) {
         this.logger.warn(`Không gửi được email nhắc học: ${String(e)}`);
-        await this.prisma.userStreak.update({
-          where: { userId: s.userId },
-          data: { lastRemindedDate: s.lastRemindedDate },
-        });
       }
     }
     return sent;

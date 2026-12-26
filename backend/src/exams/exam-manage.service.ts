@@ -394,7 +394,7 @@ export class ExamManageService {
   private async assertExam(actor: JwtPayload, examId: string) {
     const exam = await this.prisma.exam.findUnique({
       where: { id: examId },
-      include: { course: { select: { instructorId: true } } },
+      include: { course: { select: { instructorId: true, deletedAt: true } } },
     });
     if (!exam) throw new NotFoundException('Không tìm thấy kỳ thi');
     if (!canManageCourse(exam.course, actor)) {

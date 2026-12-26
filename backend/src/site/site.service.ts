@@ -28,6 +28,20 @@ export function sniffImage(buf: Buffer): 'png' | 'jpg' | 'gif' | 'webp' | null {
   return null;
 }
 
+export async function storeImage(dir: string, file: { buffer: Buffer }) {
+  const ext = sniffImage(file.buffer);
+  if (!ext) {
+    throw new BadRequestException('Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF');
+  }
+  const name = `${randomUUID()}.${ext}`;
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, name), file.buffer);
+  return name;
+}
+
+export const removeImage = (dir: string, name: string) =>
+  unlink(join(dir, name)).catch(() => undefined);
+
 const fileUrl = (name: string) => `/api/site/files/${name}`;
 
 @Injectable()
@@ -86,20 +100,13 @@ export class SiteService {
     const unused = [old.logo, ...old.banners.map((b) => b.image)].filter(
       (n): n is string => !!n && !keep.has(n),
     );
-    await Promise.all(
-      unused.map((n) => unlink(join(this.dir, n)).catch(() => undefined)),
-    );
+    await Promise.all(unused.map((n) => removeImage(this.dir, n)));
     return this.get();
   }
 
   async saveImage(file: Express.Multer.File | undefined) {
     if (!file) throw new BadRequestException('Chưa chọn ảnh');
-    const ext = sniffImage(file.buffer);
-    if (!ext)
-      throw new BadRequestException('Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF');
-    const name = `${randomUUID()}.${ext}`;
-    await mkdir(this.dir, { recursive: true });
-    await writeFile(join(this.dir, name), file.buffer);
+    const name = await storeImage(this.dir, file);
     return { name, url: fileUrl(name) };
   }
 

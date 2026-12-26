@@ -16,6 +16,43 @@ export const REVEALED_ATTEMPT = {
   ],
 } satisfies Prisma.PracticeAttemptWhereInput;
 
+/**
+ * Lượt làm mà học viên được xem đáp án đúng. Hẹp hơn REVEALED_ATTEMPT: bài kiểm tra chương chưa đúng hết
+ * thì chỉ biết câu nào sai, vì làm lại vẫn đúng 10 câu đó.
+ */
+export const ANSWERS_SHOWN = {
+  AND: [
+    REVEALED_ATTEMPT,
+    { OR: [{ mode: { not: PracticeMode.CHAPTER_CHECK } }, { score: 10 }] },
+  ],
+} satisfies Prisma.PracticeAttemptWhereInput;
+
+/** Như ANSWERS_SHOWN, cho SQL thô với practice_attempts đặt tên là a */
+export const ANSWERS_SHOWN_SQL = Prisma.sql`((a.mode <> 'ADAPTIVE' OR a.submitted_at IS NOT NULL) AND (a.mode <> 'CHAPTER_CHECK' OR a.score = 10))`;
+
+/** Câu nằm trong bài thi chưa nộp của học viên: không nơi nào được cho xem đáp án hay giải thích. */
+export async function openTestQuestionIds(
+  prisma: PrismaService,
+  userId: string,
+): Promise<Set<string>> {
+  const rows = await prisma.practiceAnswer.findMany({
+    where: {
+      attempt: {
+        userId,
+        submittedAt: null,
+        OR: [
+          {
+            mode: { in: [PracticeMode.CHAPTER_CHECK, PracticeMode.FINAL_TEST] },
+          },
+          { mode: PracticeMode.MOCK, deadlineAt: { gt: new Date() } },
+        ],
+      },
+    },
+    select: { questionId: true },
+  });
+  return new Set(rows.map((r) => r.questionId));
+}
+
 /** Như REVEALED_ATTEMPT, cho SQL thô với practice_attempts đặt tên là a */
 export const REVEALED_ATTEMPT_SQL = Prisma.sql`(a.mode <> 'ADAPTIVE' OR a.submitted_at IS NOT NULL)`;
 

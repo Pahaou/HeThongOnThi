@@ -20,6 +20,8 @@ erDiagram
     lessons ||--o{ lesson_progress : "tracked by"
     enrollments ||--o{ chapter_progress : completes
     chapters ||--o{ chapter_progress : "completed by"
+    chapters ||--o{ chapter_questions : "10 câu cố định"
+    questions ||--o{ chapter_questions : "dùng trong"
 
     courses ||--o{ topics : has
     topics ||--o{ questions : tags
@@ -53,12 +55,22 @@ erDiagram
     incidents ||--o{ incident_reports : "gom báo lỗi"
     users ||--o{ incident_reports : "mỗi người một dòng"
     users ||--o{ notifications : nhận
+    users ||--o{ conversations : "nhắn với admin"
+    conversations ||--o{ messages : gồm
+    incidents ||--o{ conversations : "chat từng người báo"
+    courses ||--o{ conversations : "duyệt đăng, duyệt xóa"
+    users ||--o{ push_subscriptions : "thiết bị nhận thông báo đẩy"
+    users ||--o| link_codes : "mã liên kết Google, Facebook"
 
     users {
         uuid id PK
         string email UK
         string password_hash "null: tài khoản chỉ đăng nhập bằng Google"
         string google_id UK "sub của Google, gắn khi đăng nhập Google lần đầu"
+        string facebook_id UK
+        string avatar "sea:1-12 hoặc file:tên ảnh"
+        boolean avatar_custom "người dùng tự đổi, Google không ghi đè"
+        enum[] muted_notifications
         string full_name
         enum role "STUDENT | INSTRUCTOR | ADMIN"
         enum status "PENDING | ACTIVE | DISABLED"
@@ -80,11 +92,15 @@ erDiagram
         string title
         text description
         string thumbnail_url
-        bool published "chỉ công bố khi có ít nhất một bài"
+        bool published "đang hiện với học viên"
         int price "VND, 0 là miễn phí"
         timestamptz delete_requested_at "giảng viên xin xóa, chờ admin duyệt"
         timestamptz locked_at "admin khóa vì vi phạm"
         string lock_reason
+        enum review_status "DRAFT | PENDING | APPROVED | REJECTED"
+        string reject_reason
+        uuid revision_of_id FK "có giá trị: bản sửa ẩn của khóa này"
+        timestamptz deleted_at "xóa mềm"
     }
     orders {
         uuid id PK
@@ -116,6 +132,7 @@ erDiagram
         uuid course_id FK
         string title
         int position
+        uuid source_id "trong bản sửa: chương gốc"
     }
     lessons {
         uuid id PK
@@ -127,12 +144,13 @@ erDiagram
         text important_note "hiện nổi bật ở đầu bài"
         int duration_sec
         int position
+        uuid source_id "trong bản sửa: bài gốc"
     }
     attachments {
         uuid id PK
         uuid lesson_id FK
         string file_name "tên gốc, giữ tiếng Việt"
-        string storage_key UK "tên ngẫu nhiên trên đĩa"
+        string storage_key "tên ngẫu nhiên trên đĩa, bản sửa dùng chung với khóa gốc"
         string mime_type
         int size
     }
@@ -143,6 +161,7 @@ erDiagram
         uuid last_lesson_id FK "học tiếp từ chỗ dừng"
         timestamptz enrolled_at
         timestamptz updated_at "sắp xếp Khóa học của tôi"
+        timestamptz completed_at "lần đầu nộp bài test cuối khóa"
     }
     lesson_progress {
         uuid enrollment_id PK "PK ghép với lesson_id"
@@ -155,6 +174,11 @@ erDiagram
         uuid enrollment_id PK "PK ghép với chapter_id"
         uuid chapter_id PK
         timestamptz completed_at "có bản ghi = học xong mọi bài và đúng 10/10 bài kiểm tra chương"
+    }
+    chapter_questions {
+        uuid chapter_id PK "PK ghép với question_id"
+        uuid question_id PK
+        int position
     }
     topics {
         uuid id PK
@@ -187,7 +211,7 @@ erDiagram
         uuid course_id FK
         uuid blueprint_id FK "chỉ có với thi thử"
         uuid chapter_id FK "chỉ có với kiểm tra chương"
-        enum mode "TOPIC | MOCK | WEAKNESS | PERSONAL | ADAPTIVE | CHAPTER_CHECK"
+        enum mode "TOPIC | MOCK | WEAKNESS | PERSONAL | ADAPTIVE | CHAPTER_CHECK | FINAL_TEST"
         string title
         timestamptz started_at
         timestamptz deadline_at "server giữ giờ thi thử"
@@ -369,7 +393,7 @@ erDiagram
     }
     incidents {
         uuid id PK
-        enum feature "COURSE_CREATE | COURSE_EDIT | DRAFT_SAVE | ATTACHMENT_UPLOAD"
+        enum feature "COURSE_CREATE | COURSE_EDIT | DRAFT_SAVE | ATTACHMENT_UPLOAD | LESSON | PRACTICE | EXAM | PAYMENT"
         string error_code "một sự cố chưa khắc phục mỗi cặp feature, error_code"
         enum status "NEW | IN_PROGRESS | RESOLVED"
         timestamptz resolved_at
@@ -378,8 +402,6 @@ erDiagram
         uuid id PK
         uuid incident_id FK "UK với user_id"
         uuid user_id FK
-        text message
-        string image_key "UPLOAD_DIR/incidents, chỉ admin xem"
         uuid draft_id "không khóa ngoại"
         int report_count
     }
@@ -391,10 +413,42 @@ erDiagram
     notifications {
         uuid id PK
         uuid user_id FK
+        enum type "COURSE | INCIDENT | MESSAGE | STREAK | EXAM_RESULT | PROGRESS | CORAL | COURSE_UPDATE"
         string title
         text body
         string link
         timestamptz read_at
+    }
+    conversations {
+        uuid id PK
+        uuid user_id FK
+        enum kind "PUBLISH_REVIEW | DELETE_REVIEW | BUG | OTHER"
+        enum status "OPEN | CLOSED"
+        string subject
+        uuid course_id FK "UK với kind"
+        uuid incident_id FK "UK với user_id"
+        int user_unread
+        int admin_unread "chung cho mọi admin"
+    }
+    messages {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK "null: hệ thống ghi thay"
+        boolean from_admin
+        text body
+        string image_key "chỉ chủ cuộc trò chuyện và admin xem"
+    }
+    push_subscriptions {
+        uuid id PK
+        uuid user_id FK
+        string endpoint UK
+    }
+    link_codes {
+        uuid user_id PK "mỗi người một mã đang chờ"
+        string account_id "google:id hoặc facebook:id"
+        string code_hash
+        int attempts "tối đa 5"
+        timestamptz sent_at
     }
 ```
 `questions_gd7` và `practice_attempts_gd7` không phải bảng mới: đó là các cột thêm vào `questions` và `practice_attempts` ở GĐ7, vẽ tách ra cho dễ đọc.
@@ -410,7 +464,7 @@ erDiagram
 - **Đơn hàng VNPay**: chỉ IPN có chữ ký đúng mới chuyển đơn `PENDING → PAID`, bằng một lệnh cập nhật có điều kiện `status = PENDING` trong cùng giao dịch với ghi danh, nên webhook gửi lặp hoặc gửi cùng lúc chỉ ghi danh một lần. Khóa ngoại của `orders` là `RESTRICT`: đơn là chứng từ tiền, không xóa theo khóa học hay người dùng; khóa đã có đơn (kể cả đơn chờ hết hạn) thì không xóa được, chỉ ẩn.
 
 ## Trạng thái tài khoản (xem ADR-008)
-- `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký và giảng viên do admin cấp đều vào thẳng `ACTIVE`; `PENDING` chỉ còn ở giảng viên tự đăng ký trước khi bỏ chức năng này. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.
+- `users.status`: `PENDING` (giảng viên chờ admin duyệt), `ACTIVE`, `DISABLED` (admin ngưng). Học viên đăng ký và giảng viên do admin cấp vào thẳng `ACTIVE`; giảng viên tự đăng ký là `PENDING`. Mặc định cột là `ACTIVE`, nên tài khoản có từ trước migration `20261208150000_account_status` đều `ACTIVE`.
 - `users.last_active_at` cập nhật mỗi lần cấp phiên (học viên đăng ký xong, đăng nhập, làm mới phiên). Migration điền giá trị đầu từ phiên gần nhất trong `refresh_tokens`; người chưa có phiên nào thì `null` và trang Người dùng tính từ `created_at`.
 - Vai trò (`role`) không đổi sau khi tạo; không có API đổi vai trò.
 

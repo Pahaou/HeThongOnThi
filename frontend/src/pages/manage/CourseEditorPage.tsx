@@ -1,15 +1,16 @@
 import { SeaState } from '../../components/SeaState'
 import { Eyebrow } from '../../components/Eyebrow'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../lib/api'
-import { formatDuration, type ManageChapter, type ManageCourse } from '../../lib/courses'
+import { CHAPTER_CHECK_COUNT, formatDuration, isApproved, reviewBadge, type ManageChapter, type ManageCourse } from '../../lib/courses'
 import type { LessonInput } from '../../lib/draft-saver'
 import { listDrafts } from '../../lib/drafts'
 import { useAuth } from '../../auth/auth-context'
 import { SystemError } from '../../components/SystemError'
+import { ChapterQuestions } from './ChapterQuestions'
 import { LessonEditor } from './LessonEditor'
-import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, EyeOff, FileText, ListChecks, Pencil, Plus, Rocket, Save, Trash } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, CirclePlay, ClipboardList, Eye, FileText, ListChecks, Pencil, Plus, Save, Send, Trash, Undo2 } from 'lucide-react'
 import { askConfirm } from '../../lib/dialog'
 
 /** Đổi chỗ phần tử i với i+delta, trả về danh sách id theo thứ tự mới. */
@@ -21,6 +22,7 @@ function moved<T extends { id: string }>(items: T[], i: number, delta: number): 
 
 export function CourseEditorPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const [course, setCourse] = useState<ManageCourse | null>(null)
   const { user } = useAuth()
   const userId = user!.id
@@ -60,7 +62,18 @@ export function CourseEditorPage() {
   }
 
   const errorBox = <SystemError error={error} feature="COURSE_EDIT" />
-  if (!course) return error ? errorBox : <SeaState />
+  // Mở bản sửa là đổi id trên cùng trang: chờ dữ liệu của đúng khóa
+  if (course?.id !== id) return error ? errorBox : <SeaState />
+
+  const approved = isApproved(course)
+  const pending = course.reviewStatus === 'PENDING'
+  const isRevision = !!course.revisionOfId
+  const revision = course.revisions[0]
+  const badge = reviewBadge(course)
+  // Câu hỏi và kỳ thi thuộc khóa đang đăng, bản sửa chỉ chứa nội dung
+  const liveId = course.revisionOfId ?? course.id
+  const usedQuestions = new Set(course.chapters.flatMap((c) => c.fixedQuestions.map((f) => f.question.id)))
+  const short = course.chapters.filter((c) => c.fixedQuestions.length !== CHAPTER_CHECK_COUNT)
 
   function onSaveInfo(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -82,23 +95,39 @@ export function CourseEditorPage() {
     )
   }
 
-  function togglePublish() {
-    void run(
-      () =>
-        api(`/manage/courses/${course!.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ published: !course!.published }),
-        }),
-      course!.published ? 'Đã chuyển về bản nháp' : 'Đã công bố khóa học',
-    )
+  const submit = () =>
+    run(() => api(`/manage/courses/${course.id}/submit`, { method: 'POST' }), 'Đã gửi duyệt')
+  const withdraw = () =>
+    run(() => api(`/manage/courses/${course.id}/submit`, { method: 'DELETE' }), 'Đã rút yêu cầu duyệt, bạn sửa tiếp được')
+
+  async function openRevision() {
+    setError(null)
+    setNotice(null)
+    try {
+      const { id } = await api<{ id: string }>(`/manage/courses/${course!.id}/revision`, { method: 'POST' })
+      void navigate(`/manage/courses/${id}`)
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  async function discardRevision() {
+    if (!(await askConfirm('Bỏ bản sửa này? Mọi thay đổi trong bản sửa sẽ mất, khóa đang đăng không đổi.'))) return
+    setError(null)
+    try {
+      await api(`/manage/revisions/${course!.id}`, { method: 'DELETE' })
+      void navigate(`/manage/courses/${course!.revisionOfId}`)
+    } catch (err) {
+      setError(err)
+    }
   }
 
   async function toggleDeleteRequest() {
-    const pending = !!course!.deleteRequestedAt
-    if (!pending && !await askConfirm(`Gửi yêu cầu xóa khóa học "${course!.title}" cùng toàn bộ chương, bài học và tài liệu?`)) return
+    const asked = !!course!.deleteRequestedAt
+    if (!asked && !await askConfirm(`Gửi yêu cầu xóa khóa học "${course!.title}" cùng toàn bộ chương, bài học và tài liệu?`)) return
     void run(
-      () => api(`/manage/courses/${course!.id}/delete-request`, { method: pending ? 'DELETE' : 'POST' }),
-      pending ? 'Đã rút yêu cầu xóa' : 'Đã gửi yêu cầu xóa. Khóa học chỉ bị xóa khi admin duyệt.',
+      () => api(`/manage/courses/${course!.id}/delete-request`, { method: asked ? 'DELETE' : 'POST' }),
+      asked ? 'Đã rút yêu cầu xóa' : 'Đã gửi yêu cầu xóa. Khóa học chỉ được gỡ khi admin duyệt.',
     )
   }
 
@@ -176,27 +205,67 @@ export function CourseEditorPage() {
             <Link to="/manage"><ArrowLeft size={16} /> Quản lý khóa học</Link>
           </p>
           <h1>
-          <Eyebrow>Xưởng soạn bài</Eyebrow>
+          <Eyebrow>{isRevision ? 'Bản sửa' : 'Xưởng soạn bài'}</Eyebrow>
           {course.title}
         </h1>
         </div>
         <div className="row">
-          <Link className="button secondary" to={`/manage/courses/${course.id}/questions`}><ListChecks size={18} aria-hidden="true" /> Ngân hàng câu hỏi</Link>
-          <Link className="button secondary" to={`/manage/courses/${course.id}/exams`}><ClipboardList size={18} aria-hidden="true" /> Kỳ thi</Link>
+          <Link className="button secondary" to={`/manage/courses/${liveId}/questions`}><ListChecks size={18} aria-hidden="true" /> Ngân hàng câu hỏi</Link>
+          <Link className="button secondary" to={`/manage/courses/${liveId}/exams`}><ClipboardList size={18} aria-hidden="true" /> Kỳ thi</Link>
           <Link className="button secondary" to={`/courses/${course.slug}`}><Eye size={18} aria-hidden="true" /> Xem như học viên</Link>
-          <button className={course.published ? 'secondary' : 'ok'} onClick={togglePublish} disabled={!!course.lockedAt}>{course.published ? <><EyeOff size={18} aria-hidden="true" /> Chuyển về nháp</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}</button>
         </div>
       </div>
 
       {errorBox}
+      <div className="card stack">
+        <div className="row">
+          <h2>Duyệt đăng</h2>
+          <span className={badge.className}>{badge.text}</span>
+        </div>
+        {course.reviewStatus === 'REJECTED' && (
+          <p className="draft-warning" role="alert">
+            Quản trị viên từ chối. Lý do: {course.rejectReason}. Sửa xong bạn gửi duyệt lại được.
+          </p>
+        )}
+        <p className="muted">
+          {pending
+            ? 'Đang chờ quản trị viên duyệt nên nội dung tạm khóa. Muốn sửa thì rút yêu cầu duyệt.'
+            : approved
+              ? revision
+                ? 'Khóa học có một bản sửa. Học viên vẫn thấy nội dung dưới đây cho đến khi bản sửa được duyệt.'
+                : 'Muốn thay đổi, hãy tạo bản sửa. Học viên vẫn thấy nội dung dưới đây cho đến khi bản sửa được duyệt.'
+              : isRevision
+                ? 'Học viên vẫn thấy bản cũ cho đến khi bản sửa này được duyệt.'
+                : 'Học viên chỉ thấy khóa học sau khi quản trị viên duyệt.'}
+        </p>
+        {short.length > 0 && (
+          <p className="draft-warning">
+            Mỗi chương cần đúng {CHAPTER_CHECK_COUNT} câu kiểm tra. Còn thiếu:{' '}
+            {short.map((c) => `${c.title} (${c.fixedQuestions.length}/${CHAPTER_CHECK_COUNT})`).join(', ')}.
+          </p>
+        )}
+        <div className="row">
+          {pending ? (
+            <button type="button" className="secondary" onClick={() => void withdraw()}><Undo2 size={18} aria-hidden="true" /> Rút yêu cầu duyệt</button>
+          ) : approved ? (
+            <button type="button" className="ok" onClick={() => void openRevision()}><Pencil size={18} aria-hidden="true" /> {revision ? `Mở bản sửa (${reviewBadge({ ...revision, published: false, lockedAt: null }).text})` : 'Sửa khóa học'}</button>
+          ) : (
+            <button type="button" className="ok" onClick={() => void submit()}><Send size={18} aria-hidden="true" /> {course.reviewStatus === 'REJECTED' ? 'Gửi duyệt lại' : 'Gửi duyệt'}</button>
+          )}
+          {isRevision && (
+            <button type="button" className="danger" onClick={() => void discardRevision()}><Trash size={18} aria-hidden="true" /> Bỏ bản sửa</button>
+          )}
+        </div>
+      </div>
       {course.lockedAt && (
         <p className="draft-warning" role="alert">
           Khóa học đang bị quản trị viên khóa, học viên không xem được. Lý do: {course.lockReason}. Bạn vẫn sửa được nội
-          dung, chỉ quản trị viên mở khóa lại được.
+          dung và gửi duyệt, chỉ quản trị viên mở khóa lại được.
         </p>
       )}
       {notice && <p className="notice">{notice}</p>}
 
+      <fieldset className="editor-lock stack" disabled={approved || pending}>
       <form className="card stack" onSubmit={onSaveInfo} key={course.id + course.title}>
         <h2>Thông tin chung</h2>
         <label>
@@ -225,9 +294,6 @@ export function CourseEditorPage() {
         </label>
         <div className="row">
           <button type="submit" className="ok"><Save size={18} aria-hidden="true" /> Lưu thông tin</button>
-          <span className={course.published ? 'badge ok' : 'badge'}>
-            {course.published ? 'Đã công bố' : 'Bản nháp'}
-          </span>
         </div>
       </form>
 
@@ -306,6 +372,16 @@ export function CourseEditorPage() {
               <button className="secondary" onClick={() => setEditing(`new:${ch.id}`)}><Plus size={18} aria-hidden="true" /> {draftKeys.includes(`new:${ch.id}`) ? 'Soạn tiếp bài đang nháp' : 'Thêm bài học'}
               </button>
             )}
+
+            <ChapterQuestions
+              chapter={ch}
+              bankCourseId={liveId}
+              used={usedQuestions}
+              readOnly={approved || pending}
+              onChange={(questionIds) =>
+                run(() => api(`/manage/chapters/${ch.id}/questions`, { method: 'PUT', body: JSON.stringify({ questionIds }) }))
+              }
+            />
           </div>
         ))}
 
@@ -315,17 +391,19 @@ export function CourseEditorPage() {
         </form>
       </div>
 
-      <div className="card danger-zone">
+      </fieldset>
+
+      {!isRevision && <div className="card danger-zone">
         <h2>Xóa khóa học</h2>
         <p className="muted">
           {course.deleteRequestedAt
             ? 'Đã gửi yêu cầu xóa, đang chờ admin duyệt. Khóa học vẫn hoạt động bình thường cho đến khi được duyệt.'
-            : 'Khóa học cùng toàn bộ chương, bài học và tài liệu sẽ bị xóa vĩnh viễn sau khi admin duyệt.'}
+            : 'Khóa học được gỡ khỏi hệ thống sau khi admin duyệt. Kết quả của học viên vẫn được giữ.'}
         </p>
         <button className={course.deleteRequestedAt ? 'secondary' : 'danger'} onClick={toggleDeleteRequest}><Trash size={18} aria-hidden="true" />
           {course.deleteRequestedAt ? 'Rút yêu cầu xóa' : 'Gửi yêu cầu xóa'}
         </button>
-      </div>
+      </div>}
     </section>
   )
 }

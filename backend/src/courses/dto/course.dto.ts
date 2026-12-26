@@ -3,6 +3,7 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUrl,
@@ -40,7 +41,8 @@ export class CreateCourseDto {
   draftId?: string;
 }
 
-export class LockCourseDto {
+/** Lý do bắt buộc khi admin khóa, từ chối duyệt hoặc từ chối xóa. */
+export class ReasonDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
@@ -48,6 +50,12 @@ export class LockCourseDto {
   @MinLength(1)
   @MaxLength(500)
   reason!: string;
+}
+
+export class ApproveCourseDto {
+  /** Bản admin đã xem: giảng viên rút lại sửa rồi gửi lại thì duyệt bị chặn. */
+  @IsISO8601()
+  updatedAt!: string;
 }
 
 export class UpdateCourseDto {

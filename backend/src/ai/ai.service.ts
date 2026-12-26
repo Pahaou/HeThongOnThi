@@ -17,7 +17,12 @@ import {
   QuestionStatus,
   Role,
 } from '../generated/prisma/client';
-import { assertLearner, REVEALED_ATTEMPT } from '../practice/learner-access';
+import {
+  ANSWERS_SHOWN,
+  assertLearner,
+  openTestQuestionIds,
+  REVEALED_ATTEMPT,
+} from '../practice/learner-access';
 import { MAX_PAPER_QUESTIONS } from '../practice/dto/practice.dto';
 import { loadPools, poolKey } from '../practice/question-pool';
 import { PracticeService } from '../practice/practice.service';
@@ -710,7 +715,7 @@ export class AiService {
       include: {
         options: { orderBy: { position: 'asc' } },
         lesson: { select: { title: true, content: true } },
-        course: { select: { instructorId: true } },
+        course: { select: { instructorId: true, deletedAt: true } },
         aiExplanation: true,
       },
     });
@@ -719,12 +724,21 @@ export class AiService {
       where: {
         questionId,
         isCorrect: { not: null },
-        attempt: { userId: user.sub, ...REVEALED_ATTEMPT },
+        attempt: { userId: user.sub, ...ANSWERS_SHOWN },
       },
       select: { questionId: true },
     });
+    if ((await openTestQuestionIds(this.prisma, user.sub)).has(questionId)) {
+      throw new ForbiddenException(
+        'Câu này đang nằm trong bài kiểm tra bạn chưa nộp',
+      );
+    }
     // Chỉ giải thích câu đã được chấm, để không lộ đáp án câu chưa làm
-    if (!answered && !canManageCourse(question.course, user)) {
+    if (
+      !answered &&
+      question.ownerId !== user.sub &&
+      !canManageCourse(question.course, user)
+    ) {
       throw new ForbiddenException(
         'Bạn cần làm câu này trước khi xem giải thích',
       );

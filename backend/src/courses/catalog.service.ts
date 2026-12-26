@@ -140,6 +140,7 @@ ${r.description}`).includes(needle),
                 title: true,
                 published: true,
                 instructorId: true,
+                deletedAt: true,
               },
             },
           },
@@ -164,10 +165,10 @@ ${r.description}`).includes(needle),
       this.prisma.question.count({
         where: { lessonId, status: QuestionStatus.ACTIVE },
       }),
-      this.prisma.question.count({
+      this.prisma.chapterQuestion.count({
         where: {
-          lesson: { chapterId: lesson.chapterId },
-          status: QuestionStatus.ACTIVE,
+          chapterId: lesson.chapterId,
+          question: { status: QuestionStatus.ACTIVE },
         },
       }),
     ]);
@@ -175,7 +176,7 @@ ${r.description}`).includes(needle),
       ...lesson,
       reviewCount,
       // Chương đủ câu hỏi để mở bài kiểm tra chương
-      chapterCheckReady: chapterQuestions >= CHAPTER_CHECK_COUNT,
+      chapterCheckReady: chapterQuestions === CHAPTER_CHECK_COUNT,
       progress: progress && {
         positionSec: progress.positionSec,
         completed: progress.completedAt !== null,

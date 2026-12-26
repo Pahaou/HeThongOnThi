@@ -583,38 +583,6 @@ thead th {
   position: relative;
   height: 150svh;
 }
-.landing-hero-scene {
-  position: absolute;
-  inset: 0;
-}
-.landing-hero-card {
-  max-width: 36rem;
-  padding: 24px;
-  background: color-mix(in oklab, var(--card) 85%, transparent);
-  backdrop-filter: blur(12px);
-}
-@media (min-width: 640px) {
-  .landing-hero-card {
-    padding: 32px;
-  }
-}
-.landing-hero-card h1 {
-  margin: 8px 0 0;
-  color: var(--foreground);
-  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3rem);
-  line-height: 1.25;
-}
-.landing-hero-card p:not(.zone-tag) {
-  margin: 16px 0 0;
-  color: var(--muted-foreground);
-  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
-}
-.landing-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
 .landing-arena {
   position: relative;
   background: var(--deep);
@@ -741,38 +709,6 @@ thead th {
 .landing-step p {
   margin: 8px 0 0;
   color: var(--muted-foreground);
-}
-.landing-cta {
-  position: relative;
-  overflow: hidden;
-  background: var(--ocean-gradient);
-}
-.landing-cta-inner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 64px 16px;
-  text-align: center;
-}
-.landing-cta .card {
-  margin-top: 16px;
-  padding: 24px 32px;
-}
-.landing-cta h2 {
-  margin: 0;
-  font-size: 1.875rem;
-}
-.landing-cta .card p {
-  margin: 8px 0 20px;
-  color: var(--muted-foreground);
-}
-.landing-banners {
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 48px 16px 0;
 }
 
 /* ---------- Đăng nhập/đăng ký ---------- */

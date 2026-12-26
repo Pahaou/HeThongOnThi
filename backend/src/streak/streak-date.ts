@@ -15,6 +15,18 @@ export const addDays = (day: string, n: number) =>
 export const toDbDate = (day: string) => new Date(day);
 export const fromDbDate = (d: Date) => d.toISOString().slice(0, 10);
 
+/** Mốc lớn lên của san hô, tính bằng ngày trong chuỗi (khớp frontend/src/lib/coral.ts) */
+export const CORAL_STAGES: [days: number, name: string][] = [
+  [1, 'Hạt giống'],
+  [20, 'Nảy mầm'],
+  [50, 'San hô nhỏ'],
+  [100, 'San hô có nhánh'],
+  [150, 'San hô nhiều nhánh'],
+  [200, 'San hô lớn'],
+  [250, 'San hô rực rỡ'],
+  [300, 'San hô khổng lồ'],
+];
+
 /** Từ các ngày đã học (tăng dần, không trùng): chuỗi kết thúc ở ngày cuối và chuỗi dài nhất. */
 export function summarize(days: string[]) {
   let current = 0;

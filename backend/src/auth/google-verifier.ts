@@ -1,22 +1,25 @@
 import { OAuth2Client } from 'google-auth-library';
 
-export interface GoogleProfile {
+export interface SocialProfile {
   sub: string;
   email?: string;
   emailVerified: boolean;
   name?: string;
+  picture?: string;
 }
 
-/** Xác minh ID token của Google Identity Services; e2e thay bằng bản giả */
-export interface GoogleVerifier {
-  /** null: chưa đặt GOOGLE_CLIENT_ID, tắt đăng nhập Google */
+/** Xác minh token đăng nhập của Google hoặc Facebook; e2e thay bằng bản giả */
+export interface SocialVerifier {
+  /** null: chưa cấu hình, tắt cách đăng nhập này */
   readonly clientId: string | null;
-  verify(idToken: string): Promise<GoogleProfile>;
+  verify(token: string): Promise<SocialProfile>;
+  /** Tải ảnh đại diện; ném lỗi khi không lấy được */
+  picture(url: string): Promise<Buffer>;
 }
 
 export const GOOGLE_VERIFIER = Symbol('GOOGLE_VERIFIER');
 
-export function googleVerifier(clientId: string | undefined): GoogleVerifier {
+export function googleVerifier(clientId: string | undefined): SocialVerifier {
   const client = new OAuth2Client();
   return {
     clientId: clientId || null,
@@ -33,7 +36,19 @@ export function googleVerifier(clientId: string | undefined): GoogleVerifier {
         email: p.email,
         emailVerified: p.email_verified === true,
         name: p.name,
+        picture: p.picture,
       };
+    },
+    async picture(url) {
+      const { protocol, hostname } = new URL(url);
+      if (protocol !== 'https:' || !hostname.endsWith('.googleusercontent.com'))
+        throw new Error('Ảnh không nằm trên máy chủ Google');
+      const res = await fetch(url, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw new Error(`Google trả ${res.status}`);
+      return Buffer.from(await res.arrayBuffer());
     },
   };
 }

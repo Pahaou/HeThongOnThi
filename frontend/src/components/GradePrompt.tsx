@@ -4,14 +4,14 @@ import { GraduationCap } from 'lucide-react'
 import { useAuth } from '../auth/auth-context'
 import { api, type User } from '../lib/api'
 import { GRADE_GROUPS } from '../lib/courses'
-import { isAuthPage } from '../lib/routes'
+import { isAuthPage, isExamTake } from '../lib/routes'
 
 // "Để sau": không hỏi lại trong phiên trình duyệt này
 const LATER_KEY = 'grade-prompt-later'
 
 /** Học viên chưa khai lớp: hỏi một lần sau khi đăng nhập (sửa lại ở trang Thông tin cá nhân). */
 export function GradePrompt() {
-  const { user, updateUser } = useAuth()
+  const { user, updateUser, welcome } = useAuth()
   const { pathname } = useLocation()
   const ref = useRef<HTMLDialogElement>(null)
   const [later, setLater] = useState(() => sessionStorage.getItem(LATER_KEY) === '1')
@@ -22,8 +22,10 @@ export function GradePrompt() {
     user?.role === 'STUDENT' &&
     user.grade === null &&
     !later &&
+    // đợi đóng popup chào mừng rồi mới hỏi
+    !welcome &&
     !isAuthPage(pathname) &&
-    !/^\/exams\/[^/]+\/take$/.test(pathname)
+    !isExamTake(pathname)
 
   useEffect(() => {
     const d = ref.current

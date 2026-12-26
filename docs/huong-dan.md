@@ -16,9 +16,19 @@ Khách mở trang chủ `/` thấy phần giới thiệu, kèm nút **Đăng ký
 
 ![Trang chủ cho khách](img/trang-chu.png)
 
-Trang **Đăng ký** chỉ tạo tài khoản học viên, đăng ký xong dùng ngay. Giảng viên không tự đăng ký được: quản trị viên cấp tài khoản rồi gửi email và mật khẩu cho giảng viên (xem mục [Quản trị](#quản-trị)). Vai trò không đổi được. Học viên chưa khai lớp sẽ được hỏi **Bạn đang học lớp mấy?** (lớp 6–12) ngay sau khi vào; bấm *Để sau* thì phiên đó không hỏi lại.
+Trang **Đăng ký** cho chọn vai trò. **Học viên** đăng ký xong dùng ngay. **Giảng viên** phải chờ quản trị viên duyệt rồi mới đăng nhập được. Vai trò không đổi được. Học viên chưa khai lớp sẽ được hỏi **Bạn đang học lớp mấy?** (lớp 6–12) ngay sau khi vào; bấm *Để sau* thì phiên đó không hỏi lại.
 
-Menu tài khoản (bấm vào tên ở góc phải) có **Thông tin cá nhân** (`/account`): sửa họ tên, lớp đang học (học viên) và đổi mật khẩu. Đổi mật khẩu xong, mọi thiết bị khác bị đăng xuất, máy đang dùng vẫn giữ phiên. Email dùng để đăng nhập nên không đổi được.
+**Đăng nhập bằng Google hoặc Facebook:** lần đầu, hệ thống hỏi vai trò rồi tạo tài khoản. Email đã có tài khoản QuizAce thì nhập mật khẩu cũ, hoặc lấy mã 6 số qua email, để liên kết; dữ liệu học tập giữ nguyên.
+
+Menu tài khoản (bấm vào tên ở góc phải) có **Thông tin cá nhân** (`/account`): sửa họ tên, lớp đang học (học viên) và đổi mật khẩu. Bấm biểu tượng máy ảnh ở góc ảnh đại diện để chọn avatar Vương quốc biển hoặc tải ảnh của bạn lên (JPG, PNG, WEBP, tối đa 5MB) rồi kéo, phóng to để cắt. Đổi mật khẩu xong, mọi thiết bị khác bị đăng xuất, máy đang dùng vẫn giữ phiên. Email dùng để đăng nhập nên không đổi được.
+
+### Thông báo và hộp thư
+**Chuông** báo điểm bài thi, hoàn thành chương và khóa học, san hô lên mốc mới, nội dung mới của khóa đang học, tin nhắn từ quản trị viên và lời nhắc giữ chuỗi. Giảng viên nhận kết quả duyệt khóa, sự cố đã khắc phục và tin nhắn. Tắt từng loại hoặc bật thông báo trên điện thoại ở **Thông tin cá nhân**. Trên iPhone phải thêm web vào Màn hình chính trước.
+
+**Hộp thư** (trong menu tài khoản) để nhắn quản trị viên, gửi kèm ảnh được. Trang gặp lỗi hệ thống thì có nút **Báo lỗi cho admin**.
+
+### San hô theo chuỗi
+Cạnh ngọn lửa chuỗi ngày học có một cây san hô lớn dần ở các mốc 1, 20, 50, 100, 150, 200, 250 và 300 ngày. Bấm vào cây để xem tất cả các mốc. Mất chuỗi thì cây về hạt giống, mốc cao nhất từng đạt vẫn được lưu.
 
 ### Tìm và ghi danh khóa học
 Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đăng nhập) liệt kê các khóa đã xuất bản, chia thành hai mục **Trung học phổ thông** và **Trung học cơ sở** (khóa không thuộc cấp nào nằm ở mục **Khóa học khác** cuối trang). Mở một khóa rồi bấm **Ghi danh miễn phí**. Khóa đã ghi danh nằm ở **Khóa học của tôi**. Menu **Lộ trình** gom nhiều khóa theo thứ tự nên học.
@@ -26,13 +36,15 @@ Menu **Khóa học** (danh mục ở `/courses`, xem được cả khi chưa đ�
 ![Danh mục khóa học](img/hv-danh-muc.png)
 
 ### Học bài
-Bài học có thể là bài đọc, video hoặc tệp đính kèm. Bài đọc tự được đánh dấu hoàn thành khi cuộn tới cuối bài (mở bài ít nhất 10 giây), bài video khi xem gần hết (90%). Cuối bài có khung **Câu hỏi ôn tập** (tối đa 10 câu lấy từ các câu giảng viên gắn với bài đó, có giải thích ngay sau mỗi câu); bài chưa có câu gắn thì không hiện khung này. Sau đó bấm **Bài tiếp →**. Tiến độ được lưu theo từng bài.
+Bài học có thể là bài đọc, video hoặc tệp đính kèm. Bài đọc tự được đánh dấu hoàn thành khi cuộn tới cuối bài (mở bài ít nhất 10 giây), bài video khi xem gần hết (90%). Cuối bài có khung **Câu hỏi ôn tập** (tối đa 10 câu lấy từ các câu giảng viên gắn với bài đó, biết đúng sai ngay sau mỗi câu); bài chưa có câu gắn thì không hiện khung này. Sau đó bấm **Bài tiếp →**. Tiến độ được lưu theo từng bài.
+
+Học hết các mục của chương thì mở **Kiểm tra chương**: 10 câu giảng viên đã chọn, đúng cả 10 mới hoàn thành chương. Làm lại không giới hạn, vẫn 10 câu đó nhưng đổi thứ tự; bài chưa đạt chỉ cho biết câu nào sai. Hoàn thành mọi chương thì mở **Bài test cuối khóa** ở trang khóa học, nộp bài là hoàn thành khóa, hệ thống giữ điểm cao nhất.
 
 ![Bài học](img/hv-bai-hoc.png)
 
 ### Ôn tập và thi thử
 Trong khóa học, mở **Ôn tập và thi thử**:
-- **Ôn tập theo chủ đề:** chọn chủ đề, độ khó, số câu rồi bấm **Bắt đầu ôn tập**. Mỗi câu bấm **Kiểm tra** để xem đúng hay sai ngay. Bấm **✦ AI giải thích** để xem vì sao.
+- **Ôn tập theo chủ đề:** chọn chủ đề, độ khó, số câu rồi bấm **Bắt đầu ôn tập**. Mỗi câu bấm **Kiểm tra** để xem đúng hay sai ngay. Bấm **Giải thích bằng AI** để xem vì sao.
 - **Thi thử:** đề theo ma trận của giảng viên, có giới hạn thời gian. Bấm **Bắt đầu thi**, kết quả có sau khi nộp.
 - **Gợi ý ôn theo điểm yếu:** sau khi đã làm bài, hệ thống chọn câu ở các chủ đề còn yếu và câu bạn từng làm sai.
 
@@ -96,7 +108,9 @@ Bấm **Tạo khóa học mới**, nhập tên, chương, mục và **Ghi chú q
 Ô nhập sai được báo ngay dưới ô đó. Lỗi hệ thống có nút **Báo lỗi cho admin**: người gửi, thời gian, chức năng và mã lỗi gửi kèm tự động, bạn thêm mô tả và ảnh nếu muốn. Khi lỗi được khắc phục, mục **Thông báo** có nút **Tiếp tục tạo khóa học** để mở lại bản nháp.
 
 ### Soạn khóa học
-Sửa thông tin chung (trong đó **Cấp học**: THCS, THPT hoặc khóa khác, quyết định khóa nằm ở mục nào trên trang Khóa học), thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. **✦ AI soạn nháp** (cạnh tab Nội dung): nhập tiêu đề bài, thêm yêu cầu hoặc tài liệu tham khảo (PDF, .txt, .md) nếu muốn, AI viết nháp nội dung bài vào ô Nội dung; nháp chưa được lưu, đọc và sửa xong mới bấm **Lưu bài học** (mặc định 10 lượt/24 giờ, đổi bằng `AI_LIMIT_DRAFT_LESSON`). Khóa chỉ hiện với học viên khi đã xuất bản. **Chuyển về nháp** để ẩn khóa.
+Sửa thông tin chung (trong đó **Cấp học**: THCS, THPT hoặc khóa khác, quyết định khóa nằm ở mục nào trên trang Khóa học), thêm chương và bài học (bài đọc, video, tệp). Dùng **↑ ↓** để đổi thứ tự. **Xem như học viên** để xem trước. **✦ AI soạn nháp** (cạnh tab Nội dung): nhập tiêu đề bài, thêm yêu cầu hoặc tài liệu tham khảo (PDF, .txt, .md) nếu muốn, AI viết nháp nội dung bài vào ô Nội dung; nháp chưa được lưu, đọc và sửa xong mới bấm **Lưu bài học** (mặc định 10 lượt/24 giờ, đổi bằng `AI_LIMIT_DRAFT_LESSON`). Soạn xong bấm **Gửi duyệt**: mỗi chương cần có ít nhất một mục và đúng 10 câu trong khung **Câu kiểm tra chương** (chọn từ Ngân hàng câu hỏi; thiếu thì trang báo rõ chương nào), và không còn mục nào có nhãn *Có nháp chưa lưu*. Khóa chỉ hiện với học viên sau khi quản trị duyệt; trong lúc chờ nội dung tạm khóa, muốn sửa thì **Rút yêu cầu duyệt**. Bị từ chối thì lý do hiện ở đầu trang và trong **Thông báo**, sửa xong gửi lại được.
+
+Khóa đã đăng thì không sửa thẳng: bấm **Sửa khóa học** để mở **bản sửa** rồi gửi duyệt. Học viên vẫn thấy bản cũ đến khi bản sửa được duyệt; tiến độ của các mục còn giữ lại không đổi. Bỏ một mục trong bản sửa chính là yêu cầu xóa mục đó. **Bỏ bản sửa** nếu không cần nữa.
 
 ![Soạn khóa học](img/gv-soan-khoa-hoc.png)
 
@@ -166,7 +180,7 @@ Khi thí sinh mất kết nối hoặc gặp sự cố, vào trang chi tiết k�
 
 ## Quản trị
 
-Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học**, **Quản lý lộ trình**, **Sự cố** và **Giao diện**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
+Tài khoản quản trị không học hay soạn bài. Menu chỉ có **Người dùng**, **Quản lý khóa học**, **Quản lý lộ trình**, **Hộp thư & Báo cáo** và **Giao diện**. Tài khoản này có sẵn từ lúc cài (xem `ADMIN_EMAIL` và `ADMIN_PASSWORD`), không đăng ký được và không đổi được vai trò.
 
 ### Giao diện: logo, khẩu hiệu, banner
 Trang **Giao diện** (`/admin/site`):
@@ -183,7 +197,7 @@ Trang **Người dùng** (`/admin/users`) liệt kê mọi tài khoản.
 
 ![Trang Người dùng của quản trị](img/admin-nguoi-dung.png)
 
-- **Chờ duyệt:** chỉ còn ở giảng viên tự đăng ký từ trước khi bỏ chức năng này; nhãn *Chờ duyệt* nằm đầu danh sách, bật nút gạt để duyệt.
+- **Chờ duyệt:** giảng viên tự đăng ký có nhãn *Chờ duyệt* và nằm đầu danh sách; bật nút gạt để duyệt.
 - **Ngưng:** tắt nút gạt, xác nhận. Các phiên đăng nhập của người đó bị thu hồi, nên không làm mới được phiên nữa, và đăng nhập sẽ thấy "Tài khoản đã bị ngưng hoạt động. Hãy liên hệ quản trị viên để mở lại." Dữ liệu học tập và điểm vẫn còn. Tab đang mở vẫn dùng được tối đa 15 phút cho tới khi access token hết hạn, hoặc cho tới khi tải lại trang. Học viên đang làm bài thi chính thức thì chưa ngưng được, hệ thống báo lỗi; thử lại sau khi họ nộp bài.
 - **Mở lại:** bật nút gạt, người đó đăng nhập lại bình thường.
 - **Đặt lại mật khẩu** (khi người dùng quên): bấm nút ở dòng của học viên hoặc giảng viên, xác nhận. Hệ thống hiện một mật khẩu tạm **đúng một lần**; hãy chép gửi cho họ và nhắc đổi ở **Thông tin cá nhân**. Mật khẩu cũ hết hiệu lực ngay, mọi thiết bị của họ phải đăng nhập lại trong tối đa 15 phút. Tài khoản quản trị không có nút này.
@@ -194,15 +208,19 @@ Không có nút xóa tài khoản và không đổi được vai trò. Muốn ng
 ### Khóa học và lộ trình
 **Quản lý khóa học** và **Quản lý lộ trình** liệt kê khóa học, lộ trình của mọi giảng viên, kể cả bản nháp. Quản trị có thể:
 - **Xem** nội dung (mở khóa để xem bài, mở lộ trình để xem các khóa).
-- **Ẩn** hoặc **Công bố**: một nút, nhãn đổi theo trạng thái hiện tại (khóa đang công bố thì nút là **Ẩn**, khóa đang ẩn thì nút là **Công bố**). Khóa bị ẩn thì học viên không thấy nữa, kể cả người đã ghi danh. Tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch.
-- **Khóa** khóa học vi phạm, kèm lý do. Khóa bị ẩn và giảng viên không tự công bố lại được cho tới khi quản trị bấm **Mở khóa**; giảng viên vẫn sửa được nội dung. Mở khóa xong cần bấm **Công bố** lại.
+- **Duyệt đăng.** Khóa và bản sửa chờ duyệt xếp đầu danh sách. Bấm **Xem bản chờ duyệt** để đọc, rồi **Duyệt** (bản sửa thì hộp thoại liệt kê những gì đã thêm, sửa, xóa) hoặc **Từ chối** kèm lý do.
+- **Ẩn** hoặc **Hiện** khóa đã đăng (lộ trình thì nút là **Ẩn** hoặc **Công bố**). Khóa bị ẩn thì học viên không thấy nữa, kể cả người đã ghi danh. Tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch.
+- **Khóa** khóa học vi phạm, kèm lý do. Khóa bị ẩn cho tới khi quản trị bấm **Mở khóa**; giảng viên vẫn sửa được nội dung qua bản sửa. Mở khóa xong cần bấm **Hiện** lại.
 - **Xóa lộ trình.** Khóa học thì chỉ xóa được khi giảng viên đã gửi yêu cầu.
-- **Duyệt yêu cầu xóa.** Giảng viên không tự xóa khóa học được, chỉ gửi yêu cầu ở cuối trang soạn khóa. Khóa được xin xóa có nhãn *Chờ duyệt xóa*: bấm **Duyệt xóa** để xóa vĩnh viễn, hoặc **Từ chối xóa** để giữ lại. Trong lúc chờ, khóa vẫn hoạt động bình thường.
+- **Duyệt yêu cầu xóa.** Giảng viên không tự xóa khóa học được, chỉ gửi yêu cầu ở cuối trang soạn khóa. Khóa được xin xóa có nhãn *Chờ duyệt xóa*: bấm **Duyệt xóa** để gỡ khóa khỏi hệ thống (kết quả của học viên vẫn được giữ trong cơ sở dữ liệu), hoặc **Từ chối xóa** kèm lý do để giữ lại. Trong lúc chờ, khóa vẫn hoạt động bình thường.
 
-Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên cũng công bố lại được khóa mà quản trị đã ẩn; muốn chặn thì dùng **Khóa**.
+Quản trị không tạo hay sửa khóa học, lộ trình, câu hỏi, đề thi, kỳ thi; việc đó thuộc giảng viên sở hữu. Giảng viên không tự hiện lại được khóa mà quản trị đã ẩn hoặc khóa.
+
+### Hộp thư & Báo cáo
+Trang **Hộp thư & Báo cáo** (`/inbox`) chứa mọi cuộc trò chuyện với giảng viên và học viên. Số cạnh tên mục là số tin chưa đọc; quản trị viên không có chuông. Lọc theo loại, trạng thái, vai trò hoặc tìm theo tên, email. Cuộc trò chuyện về duyệt bài có link xem bài và nút **Duyệt**, **Từ chối**.
 
 ### Sự cố và bảo trì
-Trang **Sự cố** (`/admin/incidents`) gom các báo lỗi cùng chức năng và cùng mã lỗi, sự cố nhiều giảng viên bị ảnh hưởng xếp trên.
+Thẻ **Sự cố** trong **Hộp thư & Báo cáo** gom các báo lỗi cùng chức năng và cùng mã lỗi, sự cố nhiều người bị ảnh hưởng xếp trên. Trả lời riêng từng người trong hộp thư, hoặc gửi một phản hồi cho tất cả người trong sự cố.
 1. Bấm **Bắt đầu xử lý**.
-2. Cần chặn tạo khóa mới thì nhập lý do, giờ dự kiến xong (mặc định 2 giờ) rồi bấm **Bật bảo trì**. Giảng viên vẫn lưu nháp được, học viên vẫn học và thi bình thường. **Gia hạn / cập nhật** để đổi giờ. Hết giờ dự kiến, hệ thống nhắc ở mọi trang quản trị chứ không tự mở lại.
-3. Sửa xong thì bấm **Đã sửa xong, tắt bảo trì**, rồi bấm **Đã khắc phục**. Mọi giảng viên đã báo lỗi nhận thông báo trong web.
+2. Cần chặn tạo khóa mới thì nhập lý do, giờ dự kiến xong (mặc định 2 giờ) rồi bấm **Bật bảo trì**. Giảng viên vẫn lưu nháp được, học viên vẫn học và thi bình thường. **Gia hạn / cập nhật** để đổi giờ. Hết giờ dự kiến, mục này ghi **Quá hạn** chứ không tự mở lại.
+3. Sửa xong thì bấm **Đã sửa xong, tắt bảo trì**, rồi bấm **Đã khắc phục**. Mọi người đã báo lỗi nhận thông báo.

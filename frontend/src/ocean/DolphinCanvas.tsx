@@ -88,14 +88,14 @@ function Dolphin({ still, calm }: Props) {
     x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, placed: false,
     yaw: 0, pitch: 0, phase: 0, retarget: 0, scale: 100,
     flip: -1, shake: -1, hop: -1, nextFlip: 25, blink: 2, bubble: 6,
-    mouseX: -1, mouseY: -1, mouseAt: 0, hover: false, zone: null as Element | null, look: 0, shine: 0,
+    mouseX: -1, mouseY: -1, mouseAt: 0, left: 0, top: 0, hover: false, zone: null as Element | null, look: 0, shine: 0,
   })
 
   useEffect(() => {
     const s = state.current
     const move = (e: PointerEvent) => {
-      s.mouseX = e.clientX
-      s.mouseY = e.clientY
+      s.mouseX = e.clientX - s.left
+      s.mouseY = e.clientY - s.top
       s.mouseAt = performance.now()
     }
     const down = (e: PointerEvent) => {
@@ -108,7 +108,7 @@ function Dolphin({ still, calm }: Props) {
       if ((e as CustomEvent<boolean>).detail) {
         s.hop = 0
         s.flip = 0
-        emit(s.x, s.y, 18)
+        emit(s.x + s.left, s.y + s.top, 18)
       } else s.shake = 0
     }
     const redraw = () => invalidate()
@@ -127,7 +127,7 @@ function Dolphin({ still, calm }: Props) {
     }
   }, [still, invalidate])
 
-  useFrame(({ size }, delta) => {
+  useFrame(({ size, gl }, delta) => {
     const g = root.current
     if (!g) return
     const s = state.current
@@ -136,9 +136,14 @@ function Dolphin({ still, calm }: Props) {
     const t = time.value
 
     if (!s.zone?.isConnected) s.zone = document.querySelector('[data-dolphin-zone]')
-    const rect = s.zone?.getBoundingClientRect()
+    // mọi tọa độ tính trong khung biển (cạnh menu), không theo cửa sổ
+    const frame = gl.domElement.getBoundingClientRect()
+    s.left = frame.left
+    s.top = frame.top
+    const box = s.zone?.getBoundingClientRect()
+    const rect = box && { left: box.left - s.left, top: box.top - s.top, width: box.width, height: box.height }
     const zone =
-      rect && rect.width > 120 && rect.bottom > 60 && rect.top < size.height - 60
+      rect && rect.width > 120 && rect.top + rect.height > 60 && rect.top < size.height - 60
         ? rect
         : { left: size.width * 0.72, top: size.height * 0.5, width: size.width * 0.26, height: size.height * 0.34 }
     const inZone = zone === rect
@@ -254,7 +259,7 @@ function Dolphin({ still, calm }: Props) {
     s.bubble -= dt
     if (s.bubble < 0) {
       s.bubble = 5 + Math.random() * 8
-      if (!calm) emit(s.x + dir * s.scale * 1.3, s.y, 4)
+      if (!calm) emit(s.left + s.x + dir * s.scale * 1.3, s.top + s.y, 4)
     }
   })
 

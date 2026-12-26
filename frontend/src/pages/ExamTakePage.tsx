@@ -1,3 +1,4 @@
+import { SystemError } from '../components/SystemError'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { clearLocal, loadLocal, markSynced, saveLocal, type LocalAnswer } from '../lib/answer-store'
@@ -34,7 +35,7 @@ function sessionIdFor(examId: string): string {
 export function ExamTakePage() {
   const { id = '' } = useParams()
   const [view, setView] = useState<ExamAttemptView | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const [remaining, setRemaining] = useState<number | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [offline, setOffline] = useState(!navigator.onLine)
@@ -125,7 +126,7 @@ export function ExamTakePage() {
       } else if (e.code === 'ATTEMPT_SUBMITTED') {
         await reload().catch(() => {})
       } else {
-        setError(e.message)
+        setError(e)
       }
       return false
     } finally {
@@ -147,7 +148,7 @@ export function ExamTakePage() {
   useEffect(() => {
     start()
       .then(() => flush())
-      .catch((e: Error) => (e instanceof ApiError ? setError(e.message) : setOffline(true)))
+      .catch((e: Error) => (e instanceof ApiError ? setError(e) : setOffline(true)))
   }, [start, flush])
 
   // Tự lưu định kỳ, gửi bù ngay khi có mạng lại, cảnh báo nếu đóng trang khi còn câu chưa gửi
@@ -198,7 +199,7 @@ export function ExamTakePage() {
       } else if (e.code === 'SESSION_REPLACED') {
         setSessionLost(true)
       } else {
-        setError(e.message)
+        setError(e)
       }
     } finally {
       submitting_.current = false
@@ -314,7 +315,7 @@ export function ExamTakePage() {
   if (error && !view) {
     return (
       <div className="card stack">
-        <p className="error">{error}</p>
+        <SystemError error={error} feature="EXAM" />
         <div>
           <Link className="button secondary" to="/exams"><ArrowLeft size={18} aria-hidden="true" /> Về danh sách kỳ thi</Link>
         </div>
@@ -434,7 +435,7 @@ export function ExamTakePage() {
           <p>
             <strong>Bài thi đang được mở ở thiết bị hoặc tab khác.</strong> Tab này tạm dừng ghi bài để hai nơi không ghi đè nhau.
           </p>
-          <button onClick={() => void start().then(() => flush()).catch((e: Error) => setError(e.message))}><Play size={18} aria-hidden="true" /> Tiếp tục làm ở đây</button>
+          <button onClick={() => void start().then(() => flush()).catch(setError)}><Play size={18} aria-hidden="true" /> Tiếp tục làm ở đây</button>
         </div>
       )}
       {offline && !sessionLost && (
@@ -484,7 +485,7 @@ export function ExamTakePage() {
         ))}
       </nav>
 
-      {error && <p className="error">{error}</p>}
+      <SystemError error={error} feature="EXAM" />
 
       {view.questions.map((q, i) => {
         const multi = q.type === 'MULTIPLE'

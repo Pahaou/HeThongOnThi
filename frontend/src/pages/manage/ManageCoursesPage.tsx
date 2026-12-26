@@ -7,12 +7,13 @@ import { Link } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
 import { scrollToError } from '../../lib/scroll-to-error'
-import type { ManageCourseRow } from '../../lib/courses'
+import { isApproved, reviewBadge, type CourseRevision, type ManageCourseRow } from '../../lib/courses'
 import { isCourseContent, type DraftRow } from '../../lib/draft-saver'
 import { listDrafts, removeDraft } from '../../lib/drafts'
 import { formatDateTime, useMaintenance } from '../../lib/incidents'
-import { ArrowRight, Ban, EyeOff, Lock, LockOpen, Map, Pencil, Plus, Rocket, Trash } from 'lucide-react'
-import { askConfirm, askText } from '../../lib/dialog'
+import { ArrowRight, Ban, Check, Eye, EyeOff, Lock, LockOpen, Map, Pencil, Plus, Rocket, Trash } from 'lucide-react'
+import { askConfirm } from '../../lib/dialog'
+import { askReason, decideDelete, reviewCourse } from '../../lib/reviews'
 
 const draftTitle = (d: DraftRow) => (isCourseContent(d.content) && d.content.title.trim()) || 'Chưa đặt tên'
 
@@ -20,7 +21,7 @@ export function ManageCoursesPage() {
   const { user } = useAuth()
   const [courses, setCourses] = useState<ManageCourseRow[] | null>(null)
   const [error, setError] = useState<unknown>(null)
-  // Admin không tạo hay soạn nội dung: chỉ ẩn/hiện, khóa/mở khóa và duyệt yêu cầu xóa (ADR-009)
+  // Admin không tạo hay soạn nội dung: chỉ duyệt, ẩn/hiện, khóa/mở khóa và duyệt xóa (ADR-009, ADR-010)
   const isAdmin = user?.role === 'ADMIN'
   // id đang xử lý, để chặn bấm lặp
   const [busy, setBusy] = useState<string | null>(null)
@@ -28,8 +29,9 @@ export function ManageCoursesPage() {
   const { maintenance } = useMaintenance(!isAdmin)
   const instructorId = isAdmin ? null : user?.id
 
+  const load = () => api<ManageCourseRow[]>('/manage/courses').then(setCourses)
   useEffect(() => {
-    void api<ManageCourseRow[]>('/manage/courses').then(setCourses).catch(setError)
+    void load().catch(setError)
     if (instructorId) {
       void listDrafts(instructorId).then(({ drafts, error }) => {
         setDrafts(drafts.filter((d) => !d.courseId))
@@ -55,42 +57,40 @@ export function ManageCoursesPage() {
 
   const setPublished = (c: ManageCourseRow) =>
     run(c, async () => {
-      const { published } = await api<ManageCourseRow>(`/manage/courses/${c.id}`, {
+      const { published, reviewStatus } = await api<ManageCourseRow>(`/manage/courses/${c.id}`, {
         method: 'PATCH',
         body: JSON.stringify({ published: !c.published }),
       })
-      patchRow(c.id, { published })
+      patchRow(c.id, { published, reviewStatus })
     })
 
-  async function toggleLock(c: ManageCourseRow) {
-    let reason = ''
-    if (!c.lockedAt) {
-      const typed = await askText(`Lý do khóa "${c.title}" (giảng viên sẽ thấy):`)
-      if (typed === null) return
-      reason = typed.trim()
-      if (!reason) return setError(new Error('Nhập lý do khóa để giảng viên biết cần sửa gì'))
-    }
-    await run(c, async () => {
-      const { lockedAt, lockReason, published } = await api<ManageCourseRow>(`/manage/courses/${c.id}/lock`, {
+  const toggleLock = (c: ManageCourseRow) =>
+    run(c, async () => {
+      const reason = c.lockedAt ? '' : await askReason(`Lý do khóa "${c.title}" (giảng viên sẽ thấy):`)
+      if (reason === null) return
+      const { lockedAt, lockReason, published, reviewStatus } = await api<ManageCourseRow>(`/manage/courses/${c.id}/lock`, {
         method: c.lockedAt ? 'DELETE' : 'PUT',
         ...(!c.lockedAt && { body: JSON.stringify({ reason }) }),
       })
-      patchRow(c.id, { lockedAt, lockReason, published })
+      patchRow(c.id, { lockedAt, lockReason, published, reviewStatus })
     })
-  }
 
-  async function remove(c: ManageCourseRow) {
-    if (!(await askConfirm(`Xóa khóa học "${c.title}"? Học viên sẽ mất quyền truy cập và không khôi phục được.`))) return
-    await run(c, async () => {
-      await api(`/manage/courses/${c.id}`, { method: 'DELETE' })
-      setCourses((list) => list?.filter((x) => x.id !== c.id) ?? null)
-    })
-  }
-
-  const rejectDelete = (c: ManageCourseRow) =>
+  const settleDelete = (c: ManageCourseRow, approve: boolean) =>
     run(c, async () => {
-      await api(`/manage/courses/${c.id}/delete-request`, { method: 'DELETE' })
-      patchRow(c.id, { deleteRequestedAt: null })
+      if (await decideDelete(c.title, c.id, approve)) await load()
+    })
+
+  // Thứ đang chờ duyệt của một dòng: bản sửa, hoặc chính khóa chưa đăng
+  const pendingOf = (c: ManageCourseRow): CourseRevision | undefined =>
+    [...c.revisions, c].find((x) => x.reviewStatus === 'PENDING')
+
+  const review = (c: ManageCourseRow, target: CourseRevision, approve: boolean) =>
+    run(c, async () => {
+      try {
+        await reviewCourse(c.title, c.id, target, approve)
+      } finally {
+        await load()
+      }
     })
 
   async function dropDraft(d: DraftRow) {
@@ -101,6 +101,9 @@ export function ManageCoursesPage() {
     })
   }
 
+  // Admin thấy việc chờ duyệt trước
+  const rows = isAdmin && courses ? [...courses].sort((a, b) => +!!pendingOf(b) - +!!pendingOf(a)) : courses
+  const reviews = courses?.filter(pendingOf).length ?? 0
   const deleteRequests = courses?.filter((c) => c.deleteRequestedAt).length ?? 0
 
   return (
@@ -167,10 +170,11 @@ export function ManageCoursesPage() {
       {!courses && !error && <SeaState />}
       {courses?.length === 0 && <p className="muted">{isAdmin ? 'Chưa có khóa học nào.' : 'Bạn chưa có khóa học nào.'}</p>}
 
+      {isAdmin && reviews > 0 && <p className="notice">Có {reviews} khóa học đang chờ duyệt đăng.</p>}
       {isAdmin && deleteRequests > 0 && (
         <p className="notice">Có {deleteRequests} khóa học giảng viên xin xóa, đang chờ duyệt.</p>
       )}
-      {courses && courses.length > 0 && (
+      {rows && rows.length > 0 && (
         <div className="card table-wrap">
           <table>
             <thead>
@@ -183,7 +187,10 @@ export function ManageCoursesPage() {
               </tr>
             </thead>
             <tbody>
-              {courses.map((c) => (
+              {rows.map((c) => {
+                const pending = pendingOf(c)
+                const badge = reviewBadge(c)
+                return (
                 <tr key={c.id}>
                   <td>
                     <Link to={isAdmin ? `/courses/${c.slug}` : `/manage/courses/${c.id}`}>{c.title}</Link>
@@ -191,17 +198,26 @@ export function ManageCoursesPage() {
                   {isAdmin && (
                     <td>
                       <div className="row">
-                        <button type="button" className="secondary" disabled={busy === c.id || !!c.lockedAt} aria-label={`${c.published ? 'Ẩn' : 'Công bố'} ${c.title}`} onClick={() => void setPublished(c)}>
-                          {c.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Công bố</>}
-                        </button>
+                        {pending && (
+                          <>
+                            <Link className="button secondary" to={`/courses/${pending.slug}`} aria-label={`Xem bản chờ duyệt của ${c.title}`}><Eye size={16} aria-hidden="true" /> Xem bản chờ duyệt</Link>
+                            <button type="button" className="ok" disabled={busy === c.id} aria-label={`Duyệt ${c.title}`} onClick={() => void review(c, pending, true)}><Check size={16} aria-hidden="true" /> Duyệt</button>
+                            <button type="button" className="danger" disabled={busy === c.id} aria-label={`Từ chối ${c.title}`} onClick={() => void review(c, pending, false)}><Ban size={16} aria-hidden="true" /> Từ chối</button>
+                          </>
+                        )}
+                        {isApproved(c) && (
+                          <button type="button" className="secondary" disabled={busy === c.id || !!c.lockedAt} aria-label={`${c.published ? 'Ẩn' : 'Hiện'} ${c.title}`} onClick={() => void setPublished(c)}>
+                            {c.published ? <><EyeOff size={18} aria-hidden="true" /> Ẩn</> : <><Rocket size={18} aria-hidden="true" /> Hiện</>}
+                          </button>
+                        )}
                         <button type="button" className={c.lockedAt ? 'secondary' : 'danger'} disabled={busy === c.id} aria-label={`${c.lockedAt ? 'Mở khóa' : 'Khóa'} ${c.title}`} onClick={() => void toggleLock(c)}>
                           {c.lockedAt ? <><LockOpen size={16} aria-hidden="true" /> Mở khóa</> : <><Lock size={16} aria-hidden="true" /> Khóa</>}
                         </button>
                         {c.deleteRequestedAt && (
-                          <button type="button" className="danger" disabled={busy === c.id} aria-label={`Duyệt xóa ${c.title}`} onClick={() => void remove(c)}><Trash size={16} aria-hidden="true" /> Duyệt xóa</button>
+                          <button type="button" className="danger" disabled={busy === c.id} aria-label={`Duyệt xóa ${c.title}`} onClick={() => void settleDelete(c, true)}><Trash size={16} aria-hidden="true" /> Duyệt xóa</button>
                         )}
                         {c.deleteRequestedAt && (
-                          <button type="button" className="secondary" disabled={busy === c.id} aria-label={`Từ chối xóa ${c.title}`} onClick={() => void rejectDelete(c)}><Ban size={18} aria-hidden="true" /> Từ chối xóa</button>
+                          <button type="button" className="secondary" disabled={busy === c.id} aria-label={`Từ chối xóa ${c.title}`} onClick={() => void settleDelete(c, false)}><Ban size={18} aria-hidden="true" /> Từ chối xóa</button>
                         )}
                       </div>
                     </td>
@@ -209,14 +225,17 @@ export function ManageCoursesPage() {
                   {isAdmin && <td>{c.instructor.fullName}</td>}
                   <td>{c._count.chapters}</td>
                   <td>
-                    <span className={c.published ? 'badge ok' : 'badge'}>
-                      {c.published ? 'Đã công bố' : 'Bản nháp'}
-                    </span>
-                    {c.lockedAt && <span className="badge wrong" title={c.lockReason}>Bị khóa</span>}
+                    <span className={badge.className} title={c.lockReason || c.rejectReason || undefined}>{badge.text}</span>
+                    {c.revisions.map((r) => (
+                      <span key={r.id} className="badge warn" title={r.rejectReason || undefined}>
+                        Bản sửa: {reviewBadge({ ...r, published: false, lockedAt: null }).text}
+                      </span>
+                    ))}
                     {c.deleteRequestedAt && <span className="badge wrong">Chờ duyệt xóa</span>}
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>

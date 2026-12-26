@@ -244,7 +244,7 @@ describe('Practice & mock exam (e2e)', () => {
     await startTopic({ lessonId: randomUUID(), count: 2 }).expect(400);
   });
 
-  it('ôn tập: không lộ đáp án trước khi trả lời, trả lời xong thấy giải thích', async () => {
+  it('ôn tập: không lộ đáp án trước khi trả lời, trả lời xong biết đúng sai', async () => {
     const res = await startTopic({ topicIds: [topicA], count: 3 }).expect(201);
     const attempt = res.body as Attempt;
     expect(attempt.mode).toBe('TOPIC');
@@ -258,10 +258,9 @@ describe('Practice & mock exam (e2e)', () => {
       q1.questionId,
       correctOf.get(q1.questionId)!,
     ).expect(200);
-    expect(right.body).toMatchObject({
-      isCorrect: true,
-      explanation: 'Giải thích mẫu',
-    });
+    expect(right.body).toMatchObject({ isCorrect: true });
+    // Lời giải không tự hiện, học viên bấm "Giải thích bằng AI" mới có
+    expect(right.body).not.toHaveProperty('explanation');
     await answer(
       attempt.id,
       q1.questionId,
@@ -580,10 +579,12 @@ describe('Practice & mock exam (e2e)', () => {
         submittedAt: new Date(),
       },
     });
-    // Chạy hết các route: sau lệnh "thi thử" học viên đang làm thi thử mà vẫn không bị khóa
+    // Chạy hết các route: sau lệnh "thi thử" học viên đang làm thi thử mà vẫn không bị khóa,
+    // chỉ riêng câu nằm trong đề thi thử chưa nộp là không chấm ngay được
     for (const [name, call] of calls) {
       const res = await call();
-      expect([name, res.status < 300]).toEqual([name, true]);
+      if (name === 'trả lời') expect([200, 409]).toContain(res.status);
+      else expect([name, res.status < 300]).toEqual([name, true]);
     }
   });
 });

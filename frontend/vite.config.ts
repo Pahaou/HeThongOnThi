@@ -30,10 +30,12 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Nhận và mở thông báo đẩy
+        importScripts: ['push-sw.js'],
         // Chỉ cache app shell (file build). API và WebSocket luôn đi mạng: dữ liệu thi không được cũ
         globPatterns: ['**/*.{js,css,html,svg,png}'],
         // Cảnh 3D cá heo (~1 MB): tải khi mở mới có
-        globIgnores: ['**/DolphinCanvas-*.js'],
+        globIgnores: ['**/DolphinCanvas-*.js', 'push-sw.js'],
         navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
         // Font có nhiều subset: chỉ cache file trình duyệt thực sự tải
         runtimeCaching: [{ urlPattern: /\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts' } }],

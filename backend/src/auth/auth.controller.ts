@@ -9,18 +9,24 @@ import {
   Post,
   Req,
   Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { CookieOptions, Request, Response } from 'express';
+import { memoryStorage } from 'multer';
+import { MAX_SITE_IMAGE_BYTES } from '../site/site.service';
 import { AuthResult, AuthService } from './auth.service';
 import type { JwtPayload } from './auth.types';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
-import { GoogleLoginDto, LoginDto } from './dto/login.dto';
-import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier';
+import { SocialCodeDto, SocialLoginDto, LoginDto } from './dto/login.dto';
+import { FACEBOOK_VERIFIER } from './facebook-verifier';
+import { GOOGLE_VERIFIER, type SocialVerifier } from './google-verifier';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto';
-import { RegisterDto } from './dto/register.dto';
+import { SelfRegisterDto } from './dto/register.dto';
 
 export const REFRESH_COOKIE = 'refresh_token';
 // Giới hạn chặt cho các route dễ bị dò mật khẩu: đếm theo IP + email, vì cả
@@ -33,8 +39,10 @@ const AUTH_THROTTLE = {
     limit: 10,
     ttl: 60_000,
     getTracker: (req: Record<string, any>) => {
-      const email = (req.body as { email?: unknown } | undefined)?.email;
-      return `ip:${String(req.ip)}:${typeof email === 'string' ? email.toLowerCase() : ''}`;
+      const body = req.body as Record<string, unknown> | undefined;
+      // Đăng nhập Google, Facebook không gửi email: đếm theo token của từng người
+      const who = body?.email ?? body?.credential;
+      return `ip:${String(req.ip)}:${typeof who === 'string' ? who.toLowerCase() : ''}`;
     },
   },
 };
@@ -46,7 +54,8 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     config: ConfigService,
-    @Inject(GOOGLE_VERIFIER) private readonly verifier: GoogleVerifier,
+    @Inject(GOOGLE_VERIFIER) private readonly verifier: SocialVerifier,
+    @Inject(FACEBOOK_VERIFIER) private readonly facebook: SocialVerifier,
   ) {
     this.cookieBase = {
       httpOnly: true,
@@ -60,10 +69,11 @@ export class AuthController {
   @Throttle(AUTH_THROTTLE)
   @Post('register')
   async register(
-    @Body() dto: RegisterDto,
+    @Body() dto: SelfRegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.respond(await this.auth.register(dto), res);
+    const result = await this.auth.register(dto);
+    return result ? this.respond(result, res) : { pending: true };
   }
 
   @Public()
@@ -84,15 +94,50 @@ export class AuthController {
     return { clientId: this.verifier.clientId };
   }
 
-  // Giới hạn chung theo IP: token Google không dò được như mật khẩu
   @Public()
+  @Throttle(AUTH_THROTTLE)
   @Post('google')
   @HttpCode(HttpStatus.OK)
   async googleLogin(
-    @Body() dto: GoogleLoginDto,
+    @Body() dto: SocialLoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.respond(await this.auth.googleLogin(dto), res);
+    return this.respond(await this.auth.socialLogin('google', dto), res);
+  }
+
+  /** Gửi mã liên kết tới email của tài khoản đã có */
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('google/code')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  sendLinkCode(@Body() dto: SocialCodeDto) {
+    return this.auth.sendLinkCode('google', dto.credential);
+  }
+
+  /** App ID để web mở trang đăng nhập Facebook; null: chưa cấu hình */
+  @Public()
+  @Get('facebook')
+  facebookConfig() {
+    return { clientId: this.facebook.clientId };
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('facebook')
+  @HttpCode(HttpStatus.OK)
+  async facebookLogin(
+    @Body() dto: SocialLoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.respond(await this.auth.socialLogin('facebook', dto), res);
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('facebook/code')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  sendFacebookLinkCode(@Body() dto: SocialCodeDto) {
+    return this.auth.sendLinkCode('facebook', dto.credential);
   }
 
   @Public()
@@ -130,6 +175,20 @@ export class AuthController {
     @Body() dto: UpdateProfileDto,
   ) {
     return this.auth.updateProfile(user, dto);
+  }
+
+  @Post('me/avatar')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: MAX_SITE_IMAGE_BYTES, files: 1 },
+    }),
+  )
+  uploadAvatar(
+    @CurrentUser() user: JwtPayload,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ) {
+    return this.auth.uploadAvatar(user.sub, file);
   }
 
   @Post('change-password')

@@ -506,7 +506,7 @@ describe('Quyền theo vai trò (e2e)', () => {
           .expect(409)
           .expect((res) => {
             expect((res.body as { message: string }).message).toBe(
-              'Khóa học đã có bài thi chính thức hoặc người mua, không thể xóa. Hãy ẩn khóa học.',
+              'Khóa học đã có bài thi chính thức hoặc người mua, không thể xóa. Quản trị viên có thể ẩn khóa học.',
             );
           });
         const attempt = await prisma.examAttempt.findUnique({
@@ -544,8 +544,12 @@ describe('Quyền theo vai trò (e2e)', () => {
         .delete(`${url}/delete-request`)
         .set(as(teacherB))
         .expect(403);
-      // Admin từ chối
-      await http().delete(`${url}/delete-request`).set(as(admin)).expect(204);
+      // Admin từ chối thì phải nêu lý do
+      const reject = (body: object, u = admin) =>
+        http().post(`${url}/delete-request/reject`).set(as(u)).send(body);
+      await reject({ reason: 'x' }, teacherA).expect(403);
+      await reject({ reason: ' ' }).expect(400);
+      await reject({ reason: 'Còn học viên đang học' }).expect(204);
       expect(await requestedAt()).toBeNull();
 
       // Giảng viên gửi lại rồi admin duyệt

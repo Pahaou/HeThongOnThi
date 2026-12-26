@@ -1,9 +1,9 @@
-import { Check, Image, Play, Wrench } from 'lucide-react'
+import { Check, MessageCircle, MessagesSquare, Play, Wrench } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Eyebrow } from '../components/Eyebrow'
+import { Link } from 'react-router'
 import { SeaState } from '../components/SeaState'
-import { api, downloadFile } from '../lib/api'
-import { askConfirm } from '../lib/dialog'
+import { api } from '../lib/api'
+import { askConfirm, askText } from '../lib/dialog'
 import {
   FEATURE_LABEL,
   formatDateTime,
@@ -26,7 +26,8 @@ function toLocalInput(d: Date) {
 }
 const inTwoHours = () => toLocalInput(new Date(Date.now() + 2 * 3600_000))
 
-export function AdminIncidentsPage() {
+/** Tab Sự cố và bảo trì trong Hộp thư & Báo cáo. */
+export function AdminIncidents() {
   const { data: incidents, refresh } = usePolled<Incident[]>('/incidents')
   const { maintenance, refresh: refreshMaintenance } = useMaintenance()
   const [busy, setBusy] = useState(false)
@@ -57,23 +58,25 @@ export function AdminIncidentsPage() {
     const status = i.status === 'NEW' ? 'IN_PROGRESS' : 'RESOLVED'
     if (
       status === 'RESOLVED' &&
-      !(await askConfirm(`Chuyển sang Đã khắc phục và gửi thông báo cho ${i.affected} giảng viên bị ảnh hưởng?`))
+      !(await askConfirm(`Chuyển sang Đã khắc phục và gửi thông báo cho ${i.affected} người bị ảnh hưởng?`))
     )
       return
     await run(
       () => api(`/incidents/${i.id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-      status === 'RESOLVED' ? `Đã khắc phục. ${i.affected} giảng viên nhận được thông báo.` : 'Đã chuyển sang Đang xử lý.',
+      status === 'RESOLVED' ? `Đã khắc phục. ${i.affected} người nhận được thông báo.` : 'Đã chuyển sang Đang xử lý.',
     )
+  }
+
+  async function replyAll(i: Incident) {
+    const body = (await askText(`Phản hồi gửi tới ${i.affected} người trong sự cố này:`))?.trim()
+    if (!body) return
+    await run(() => api(`/incidents/${i.id}/reply`, { method: 'POST', body: JSON.stringify({ body }) }), `Đã gửi cho ${i.affected} người.`)
   }
 
   const blocked = (i: Incident) => i.status === 'IN_PROGRESS' && i.feature === 'COURSE_CREATE' && !!maintenance
 
   return (
-    <section className="stack">
-      <h1>
-        <Eyebrow>Trạm cứu hộ</Eyebrow>
-        Sự cố và bảo trì
-      </h1>
+    <div className="stack">
       {error && (
         <p className="error" role="alert">
           {error}
@@ -111,7 +114,7 @@ export function AdminIncidentsPage() {
             <span className={STATUS[i.status].cls}>{STATUS[i.status].label}</span>
           </div>
           <p>
-            <strong>{i.affected} giảng viên bị ảnh hưởng</strong>, báo lần đầu {formatDateTime(i.createdAt)}
+            <strong>{i.affected} người bị ảnh hưởng</strong>, báo lần đầu {formatDateTime(i.createdAt)}
             {i.resolvedAt && `, khắc phục ${formatDateTime(i.resolvedAt)}`}
           </p>
           <details>
@@ -121,19 +124,12 @@ export function AdminIncidentsPage() {
                 <li key={r.id}>
                   <strong>{r.user.fullName}</strong> ({r.user.email}), {formatDateTime(r.updatedAt)}
                   {r.reportCount > 1 && `, báo ${r.reportCount} lần`}
-                  {r.message && <p>{r.message}</p>}
-                  {r.hasImage && (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() =>
-                        void downloadFile(`/incidents/reports/${r.id}/image`, `bao-loi-${r.id}`).catch((e: Error) =>
-                          setError(e.message),
-                        )
-                      }
-                    >
-                      <Image size={16} aria-hidden="true" /> Tải ảnh chụp màn hình
-                    </button>
+                  {r.conversationId && (
+                    <p>
+                      <Link to={`/inbox/${r.conversationId}`}>
+                        <MessageCircle size={16} aria-hidden="true" /> Xem mô tả, ảnh và chat riêng
+                      </Link>
+                    </p>
                   )}
                 </li>
               ))}
@@ -152,12 +148,15 @@ export function AdminIncidentsPage() {
                   </>
                 )}
               </button>
+              <button type="button" className="secondary" disabled={busy} onClick={() => void replyAll(i)}>
+                <MessagesSquare size={16} aria-hidden="true" /> Trả lời tất cả {i.affected} người
+              </button>
               {blocked(i) && <span className="muted small">Tắt bảo trì trước rồi mới chuyển sang Đã khắc phục.</span>}
             </div>
           )}
         </article>
       ))}
-    </section>
+    </div>
   )
 }
 
@@ -193,7 +192,7 @@ function MaintenanceForm({
     <form className="card stack" onSubmit={submit} noValidate>
       <div className="incident-head">
         <h2>Bảo trì chức năng tạo khóa học</h2>
-        <span className={maintenance ? 'badge warn' : 'badge ok'}>{maintenance ? 'Đang bảo trì' : 'Đang hoạt động'}</span>
+        <span className={overdue ? 'badge wrong' : maintenance ? 'badge warn' : 'badge ok'}>{overdue ? 'Quá hạn' : maintenance ? 'Đang bảo trì' : 'Đang hoạt động'}</span>
       </div>
       {overdue && <p className="draft-warning">Đã quá giờ dự kiến. Hãy gia hạn, hoặc tắt bảo trì nếu đã sửa xong.</p>}
       <label>

@@ -12,11 +12,16 @@ import { JwtPayload } from '../auth/auth.types';
 import { canManageCourse, CHAPTER_CHECK_COUNT } from '../courses/course-access';
 import {
   Difficulty,
+  NotificationType,
   PracticeMode,
   Prisma,
   QuestionStatus,
   QuestionType,
 } from '../generated/prisma/client';
+import {
+  NotificationsService,
+  type Notice,
+} from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   StartMockDto,
@@ -30,7 +35,7 @@ import {
   score10,
   shuffle,
 } from './grading';
-import { assertLearner } from './learner-access';
+import { assertLearner, openTestQuestionIds } from './learner-access';
 import { loadPools, optionOrders, poolKey } from './question-pool';
 import { StreakService } from '../streak/streak.service';
 import { StatsService } from './stats.service';
@@ -46,7 +51,9 @@ export interface PrewarmJob {
 
 /** Chỉ lưu lựa chọn, chấm và lộ đáp án khi nộp. */
 const gradedOnSubmit = (mode: PracticeMode) =>
-  mode === PracticeMode.MOCK || mode === PracticeMode.CHAPTER_CHECK;
+  mode === PracticeMode.MOCK ||
+  mode === PracticeMode.CHAPTER_CHECK ||
+  mode === PracticeMode.FINAL_TEST;
 
 const DIFFICULTY_TEXT: Record<Difficulty, string> = {
   EASY: 'dễ',
@@ -66,7 +73,6 @@ const ATTEMPT_INCLUDE = {
           type: true,
           difficulty: true,
           content: true,
-          explanation: true,
           ownerId: true,
           topic: { select: { id: true, name: true } },
           options: { select: { id: true, content: true, isCorrect: true } },
@@ -88,6 +94,7 @@ export class PracticeService {
     private readonly prisma: PrismaService,
     private readonly stats: StatsService,
     private readonly streaks: StreakService,
+    private readonly notifications: NotificationsService,
     @InjectQueue(AI_EXPLANATION_QUEUE)
     private readonly explanationQueue: Queue<PrewarmJob>,
   ) {}
@@ -308,8 +315,8 @@ export class PracticeService {
   }
 
   /**
-   * Kiểm tra chương: 10 câu ACTIVE từ các bài của chương, chỉ mở khi đã học xong mọi bài.
-   * Ưu tiên câu chưa có trong lần làm gần nhất. Bài đang dở thì trả lại đúng bài đó.
+   * Kiểm tra chương: đúng 10 câu cố định giảng viên đã chọn, chỉ mở khi đã học xong mọi bài.
+   * Làm lại vẫn 10 câu đó, chỉ đảo thứ tự. Bài đang dở thì trả lại đúng bài đó.
    */
   async startChapterCheck(user: JwtPayload, chapterId: string) {
     const chapter = await this.prisma.chapter.findUnique({
@@ -319,50 +326,92 @@ export class PracticeService {
     await this.assertLearner(user, chapter.courseId);
     await this.assertChapterLearned(user.sub, chapter);
 
-    const last = await this.prisma.practiceAttempt.findFirst({
-      where: { userId: user.sub, chapterId },
-      orderBy: { startedAt: 'desc' },
-      select: {
-        id: true,
-        submittedAt: true,
-        answers: { select: { questionId: true } },
-      },
-    });
-    if (last && !last.submittedAt) return this.view(user, last.id);
-
-    const pool = await this.prisma.question.findMany({
-      where: { lesson: { chapterId }, status: QuestionStatus.ACTIVE },
+    const open = await this.prisma.practiceAttempt.findFirst({
+      where: { userId: user.sub, chapterId, submittedAt: null },
       select: { id: true },
     });
-    if (pool.length < CHAPTER_CHECK_COUNT) {
+    if (open) return this.view(user, open.id);
+
+    const fixed = await this.prisma.chapterQuestion.findMany({
+      where: { chapterId, question: { status: QuestionStatus.ACTIVE } },
+      select: { questionId: true },
+    });
+    if (fixed.length !== CHAPTER_CHECK_COUNT) {
       throw new BadRequestException(
-        `Chương cần ít nhất ${CHAPTER_CHECK_COUNT} câu hỏi để kiểm tra, hiện có ${pool.length}`,
+        `Chương cần đúng ${CHAPTER_CHECK_COUNT} câu kiểm tra, hiện có ${fixed.length}`,
       );
     }
-    const seen = new Set(last?.answers.map((a) => a.questionId));
-    const ids = pool.map((q) => q.id);
-    const fresh = pickRandom(
-      ids.filter((id) => !seen.has(id)),
-      CHAPTER_CHECK_COUNT,
+    return this.openTest(
+      user,
+      chapter.courseId,
+      fixed.map((q) => q.questionId),
+      {
+        mode: PracticeMode.CHAPTER_CHECK,
+        title: `Kiểm tra chương: ${chapter.title}`,
+        chapterId,
+      },
     );
-    const reused = pickRandom(
-      ids.filter((id) => seen.has(id)),
-      CHAPTER_CHECK_COUNT - fresh.length,
+  }
+
+  /** Bài test cuối khóa: gom mọi câu cố định của các chương, mở khi đã hoàn thành hết các chương. */
+  async startFinalTest(user: JwtPayload, courseId: string) {
+    await this.assertLearner(user, courseId);
+    const open = await this.prisma.practiceAttempt.findFirst({
+      where: {
+        userId: user.sub,
+        courseId,
+        mode: PracticeMode.FINAL_TEST,
+        submittedAt: null,
+      },
+      select: { id: true },
+    });
+    if (open) return this.view(user, open.id);
+
+    const [chapters, done] = await Promise.all([
+      this.prisma.chapter.findMany({
+        where: { courseId },
+        select: { id: true, fixedQuestions: { select: { questionId: true } } },
+      }),
+      this.prisma.chapterProgress.findMany({
+        where: { enrollment: { userId: user.sub, courseId } },
+        select: { chapterId: true },
+      }),
+    ]);
+    const completed = new Set(done.map((d) => d.chapterId));
+    const left = chapters.filter((c) => !completed.has(c.id)).length;
+    if (chapters.length === 0 || left > 0) {
+      throw new ConflictException(
+        `Bạn cần hoàn thành tất cả các chương trước (còn ${left} chương)`,
+      );
+    }
+    const ids = new Set(
+      chapters.flatMap((c) => c.fixedQuestions.map((q) => q.questionId)),
     );
+    if (ids.size === 0) {
+      throw new BadRequestException('Khóa học chưa có câu kiểm tra nào');
+    }
+    return this.openTest(user, courseId, [...ids], {
+      mode: PracticeMode.FINAL_TEST,
+      title: 'Bài test cuối khóa',
+    });
+  }
+
+  /** Tạo bài với câu đã đảo thứ tự; hai request cùng lúc thì chỉ mục duy nhất giữ lại một bài. */
+  private async openTest(
+    user: JwtPayload,
+    courseId: string,
+    questionIds: string[],
+    data: { mode: PracticeMode; title: string; chapterId?: string },
+  ) {
     try {
       const id = await this.createAttempt(
         user.sub,
-        chapter.courseId,
-        shuffle([...fresh, ...reused]),
-        {
-          mode: PracticeMode.CHAPTER_CHECK,
-          title: `Kiểm tra chương: ${chapter.title}`,
-          chapterId,
-        },
+        courseId,
+        shuffle(questionIds),
+        data,
       );
       return await this.view(user, id);
     } catch (e) {
-      // Hai request bắt đầu cùng lúc: request sau đụng chỉ mục duy nhất, dùng bài vừa tạo
       if (
         !(e instanceof Prisma.PrismaClientKnownRequestError) ||
         e.code !== 'P2002'
@@ -370,7 +419,13 @@ export class PracticeService {
         throw e;
       }
       const open = await this.prisma.practiceAttempt.findFirst({
-        where: { userId: user.sub, chapterId, submittedAt: null },
+        where: {
+          userId: user.sub,
+          courseId,
+          mode: data.mode,
+          chapterId: data.chapterId ?? null,
+          submittedAt: null,
+        },
         select: { id: true },
       });
       if (!open) throw e;
@@ -422,8 +477,8 @@ export class PracticeService {
   }
 
   /**
-   * Ôn tập: chấm ngay và trả về đáp án + giải thích, mỗi câu trả lời một lần.
-   * Thi thử, kiểm tra chương: chỉ lưu lựa chọn (đổi được tới khi nộp), không tiết lộ đúng sai.
+   * Ôn tập: chấm ngay và trả về đáp án, mỗi câu trả lời một lần.
+   * Thi thử, kiểm tra chương, test cuối khóa: chỉ lưu lựa chọn (đổi được tới khi nộp), không tiết lộ đúng sai.
    */
   async answer(
     user: JwtPayload,
@@ -466,6 +521,11 @@ export class PracticeService {
     if (selectedOptionIds.length === 0) {
       throw new BadRequestException('Chọn ít nhất một phương án');
     }
+    if ((await openTestQuestionIds(this.prisma, user.sub)).has(questionId)) {
+      throw new ConflictException(
+        'Câu này đang nằm trong bài kiểm tra bạn chưa nộp. Hãy nộp bài đó trước',
+      );
+    }
     const correctIds = question.options
       .filter((o) => o.isCorrect)
       .map((o) => o.id);
@@ -485,7 +545,6 @@ export class PracticeService {
     return {
       isCorrect,
       correctOptionIds: correctIds,
-      explanation: question.explanation,
     };
   }
 
@@ -600,7 +659,16 @@ export class PracticeService {
           score: score10(correct, attempt.totalCount),
         },
       });
+      const { userId, courseId, course } = attempt;
+      const scored = `Bạn được ${correct}/${attempt.totalCount} câu.`;
+      let notice: Omit<Notice, 'userId'> | null = null;
       if (attempt.chapterId && correct === attempt.totalCount) {
+        notice = {
+          type: NotificationType.PROGRESS,
+          title: `Hoàn thành chương: ${attempt.chapter?.title ?? ''}`,
+          body: `${scored} Học tiếp chương sau nhé.`,
+          link: `/courses/${course.slug}`,
+        };
         const key = {
           enrollmentId: (
             await tx.enrollment.findUniqueOrThrow({
@@ -622,6 +690,33 @@ export class PracticeService {
           update: {},
         });
       }
+      if (attempt.mode === PracticeMode.FINAL_TEST) {
+        const { count } = await tx.enrollment.updateMany({
+          where: { userId, courseId, completedAt: null },
+          data: { completedAt: new Date() },
+        });
+        if (count) {
+          notice = {
+            type: NotificationType.PROGRESS,
+            title: `Hoàn thành khóa học: ${course.title}`,
+            body: `${scored} Chúc mừng bạn!`,
+            link: `/practice/${attempt.id}`,
+          };
+        }
+      }
+      if (
+        !notice &&
+        (attempt.mode === PracticeMode.FINAL_TEST ||
+          attempt.mode === PracticeMode.MOCK)
+      ) {
+        notice = {
+          type: NotificationType.EXAM_RESULT,
+          title: `Kết quả: ${attempt.title}`,
+          body: scored,
+          link: `/practice/${attempt.id}`,
+        };
+      }
+      if (notice) await this.notifications.send([{ ...notice, userId }], tx);
       return true;
     });
     const graded = await this.loadOwnById(attempt.id);
@@ -651,7 +746,9 @@ export class PracticeService {
     const questionIds = attempt.answers
       .filter((a) => a.isCorrect === false)
       .map((a) => a.questionId);
-    if (questionIds.length === 0) return;
+    // Kiểm tra chương chưa đạt thì chưa được xem giải thích
+    if (questionIds.length === 0 || attempt.mode === PracticeMode.CHAPTER_CHECK)
+      return;
     this.explanationQueue
       .add(
         'prewarm',
@@ -685,11 +782,16 @@ export class PracticeService {
   }
 
   /** Dữ liệu trả về client; chỉ kèm đáp án đúng cho câu đã được chấm. */
-  private present(attempt: AttemptWithAnswers) {
+  private async present(attempt: AttemptWithAnswers) {
+    const testing = await openTestQuestionIds(this.prisma, attempt.userId);
     const submitted = !!attempt.submittedAt;
     // Thi thử, kiểm tra chương và kiểm tra năng lực chỉ lộ đúng sai sau khi nộp
     const hidden =
       gradedOnSubmit(attempt.mode) || attempt.mode === PracticeMode.ADAPTIVE;
+    // Kiểm tra chương chưa đúng hết: chỉ báo câu nào sai, vì làm lại vẫn 10 câu này
+    const retake =
+      attempt.mode === PracticeMode.CHAPTER_CHECK &&
+      attempt.correctCount < attempt.totalCount;
     return {
       id: attempt.id,
       mode: attempt.mode,
@@ -724,10 +826,12 @@ export class PracticeService {
           answered: !!a.answeredAt,
           ...(revealed && {
             isCorrect: a.isCorrect ?? false,
-            correctOptionIds: q.options
-              .filter((o) => o.isCorrect)
-              .map((o) => o.id),
-            explanation: q.explanation,
+            ...(!retake &&
+              !testing.has(q.id) && {
+                correctOptionIds: q.options
+                  .filter((o) => o.isCorrect)
+                  .map((o) => o.id),
+              }),
           }),
         };
       }),

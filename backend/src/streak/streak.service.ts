@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Role } from '../generated/prisma/client';
+import { NotificationType, Role } from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   addDays,
+  CORAL_STAGES,
   fromDbDate,
   summarize,
   toDbDate,
@@ -13,7 +15,10 @@ import {
 export class StreakService {
   private readonly logger = new Logger(StreakService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   /**
    * Ghi nhận một hoạt động học. Gọi bao nhiêu lần trong ngày cũng chỉ tính một.
@@ -44,11 +49,30 @@ export class StreakService {
           ...summarize(days),
           lastStudyDate: toDbDate(days[days.length - 1]),
         };
+        const old = await tx.userStreak.findUnique({ where: { userId } });
         await tx.userStreak.upsert({
           where: { userId },
           create: { userId, ...data },
           update: data,
         });
+        // Ngày đầu đã có màn thắp lửa nên chỉ báo từ mốc thứ hai
+        const stage = CORAL_STAGES.slice(1).find(
+          ([days]) => days === data.current && days !== old?.current,
+        );
+        if (stage) {
+          await this.notifications.send(
+            [
+              {
+                userId,
+                type: NotificationType.CORAL,
+                title: `San hô của bạn lên mốc mới: ${stage[1]}`,
+                body: `Chuỗi ${stage[0]} ngày học liên tiếp. Vào xem cây san hô của bạn.`,
+                link: '/streak',
+              },
+            ],
+            tx,
+          );
+        }
       });
     } catch (e) {
       this.logger.error(`Không ghi được chuỗi ngày học: ${String(e)}`);

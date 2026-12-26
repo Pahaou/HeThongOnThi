@@ -1,3 +1,4 @@
+import { refersToOtherOptions } from '../practice/question-pool';
 import {
   BadRequestException,
   ConflictException,
@@ -166,9 +167,11 @@ export class ExamTakeService {
               const snapshot: QuestionSnapshot = {
                 type: q.type,
                 content: q.content,
-                // Câu đúng/sai giữ thứ tự "Đúng" rồi "Sai"
+                // Câu đúng/sai và câu có "Cả A và B đúng" giữ nguyên thứ tự
                 options:
-                  exam.shuffleOptions && q.type !== QuestionType.TRUE_FALSE
+                  exam.shuffleOptions &&
+                  q.type !== QuestionType.TRUE_FALSE &&
+                  !options.some((o) => refersToOtherOptions(o.content))
                     ? shuffle(options)
                     : options,
               };

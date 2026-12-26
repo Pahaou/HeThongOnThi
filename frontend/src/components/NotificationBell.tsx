@@ -1,14 +1,15 @@
-import { Bell } from 'lucide-react'
+import { Bell, CheckCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { api } from '../lib/api'
 import { formatDateTime, usePolled, type AppNotification } from '../lib/incidents'
 
 export function NotificationBell() {
-  const { data, refresh } = usePolled<AppNotification[]>('/notifications')
+  const { data, refresh } = usePolled<{ unread: number; items: AppNotification[] }>('/notifications')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const location = useLocation()
+  const navigate = useNavigate()
   useEffect(() => setOpen(false), [location.key])
   useEffect(() => {
     if (!open) return
@@ -21,16 +22,20 @@ export function NotificationBell() {
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
-      // Đóng khung mới tải lại, để lúc đang xem còn phân biệt được thông báo mới
-      void refresh().catch(() => {})
     }
-  }, [open, refresh])
+  }, [open])
 
-  const unread = data?.filter((n) => !n.readAt).length ?? 0
+  const unread = data?.unread ?? 0
 
-  function toggle() {
-    if (!open && unread) void api<void>('/notifications/read', { method: 'POST' }).catch(() => {})
-    setOpen(!open)
+  /** Không truyền id: đánh dấu tất cả. */
+  const markRead = (id?: string) =>
+    api<void>('/notifications/read', { method: 'POST', body: JSON.stringify({ id }) })
+      .then(refresh)
+      .catch(() => {})
+
+  function choose(n: AppNotification) {
+    if (!n.readAt) void markRead(n.id)
+    if (n.link) void navigate(n.link)
   }
 
   return (
@@ -41,28 +46,36 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-controls="bell-pop"
         aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}
-        onClick={toggle}
+        onClick={() => {
+          if (!open) void refresh().catch(() => {})
+          setOpen(!open)
+        }}
       >
         <span className="bell-icon">
           <Bell size={20} strokeWidth={2.5} aria-hidden="true" />
-          {unread > 0 && <span className="bell-count">{unread}</span>}
+          {unread > 0 && <span className="bell-count">{unread > 99 ? '99+' : unread}</span>}
         </span>
         Thông báo
       </button>
       {open && (
         <div id="bell-pop" className="account-pop bell-pop">
-          {!data?.length && <p className="muted">Chưa có thông báo nào.</p>}
-          {data?.map((n) => (
-            <article key={n.id} className={n.readAt ? undefined : 'unread'}>
+          <div className="bell-head">
+            <strong>Thông báo</strong>
+            {unread > 0 && (
+              <button type="button" className="link small" onClick={() => void markRead()}>
+                <CheckCheck size={16} aria-hidden="true" /> Đánh dấu đã đọc tất cả
+              </button>
+            )}
+          </div>
+          {!data?.items.length && <p className="muted">Chưa có thông báo nào.</p>}
+          {data?.items.map((n) => (
+            <button key={n.id} type="button" className={n.readAt ? 'bell-item' : 'bell-item unread'} onClick={() => choose(n)}>
               <strong>{n.title}</strong>
+              {!n.readAt && <span className="sr-only"> (chưa đọc)</span>}
               <p>{n.body}</p>
               <p className="muted small">{formatDateTime(n.createdAt)}</p>
-              {n.link && (
-                <Link className="button sm" to={n.link}>
-                  {n.link.startsWith('/manage/courses/new') ? 'Tiếp tục tạo khóa học' : 'Tiếp tục soạn khóa học'}
-                </Link>
-              )}
-            </article>
+              {n.link?.startsWith('/manage/courses/new') && <span className="button sm">Tiếp tục tạo khóa học</span>}
+            </button>
           ))}
         </div>
       )}

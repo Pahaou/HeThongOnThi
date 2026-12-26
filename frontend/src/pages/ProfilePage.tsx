@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { KeyRound, Save } from 'lucide-react'
 import { useAuth } from '../auth/auth-context'
+import { AvatarPicker } from '../components/AvatarPicker'
 import { Eyebrow } from '../components/Eyebrow'
-import { api, initials, ROLE_LABEL, type User } from '../lib/api'
+import { NotificationSettings } from '../components/NotificationSettings'
+import { api, ROLE_LABEL, type User } from '../lib/api'
 import { GRADE_GROUPS } from '../lib/courses'
 
 /** Thông tin cá nhân: sửa họ tên, lớp (học viên) và đổi mật khẩu. */
@@ -68,9 +70,7 @@ export function ProfilePage() {
 
       <form className="card stack" onSubmit={onSave}>
         <div className="profile-head">
-          <span className={`avatar lg role-${user.role.toLowerCase()}`} aria-hidden="true">
-            {initials(user.fullName)}
-          </span>
+          <AvatarPicker />
           <div>
             <strong>{user.fullName}</strong>
             <span className={`role-chip role-${user.role.toLowerCase()}`}>{ROLE_LABEL[user.role]}</span>
@@ -116,9 +116,11 @@ export function ProfilePage() {
         </div>
       </form>
 
+      {user.role !== 'ADMIN' && <NotificationSettings role={user.role} />}
+
       {user?.googleOnly ? (
         <p className="card muted">
-          Bạn đăng nhập bằng Google nên tài khoản chưa có mật khẩu. Cần mật khẩu thì nhờ quản trị viên đặt lại.
+          Bạn đăng nhập bằng Google hoặc Facebook nên tài khoản chưa có mật khẩu. Cần mật khẩu thì nhờ quản trị viên đặt lại.
         </p>
       ) : (
         <form className="card stack" onSubmit={onChangePassword}>

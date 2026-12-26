@@ -1,3 +1,4 @@
+import { SystemError } from '../components/SystemError'
 import { SeaState } from '../components/SeaState'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MarkdownContent } from '../components/MarkdownContent'
@@ -24,7 +25,7 @@ export function LessonPage() {
   const [course, setCourse] = useState<CourseDetail | null>(null)
   const [lesson, setLesson] = useState<LessonDetail | null>(null)
   const [completed, setCompleted] = useState<Set<string>>(new Set())
-  const [error, setError] = useState<{ status?: number; message: string } | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const [startingReview, setStartingReview] = useState(false)
@@ -35,7 +36,7 @@ export function LessonPage() {
         setCourse(c)
         setCompleted(new Set(c.enrollment?.completedLessonIds))
       })
-      .catch((e: Error) => setError({ message: e.message }))
+      .catch(setError)
   }, [slug])
 
   const enrolled = !!course?.enrollment
@@ -45,9 +46,7 @@ export function LessonPage() {
     setError(null)
     api<LessonDetail>(`/lessons/${lessonId}`)
       .then(setLesson)
-      .catch((e: Error) =>
-        setError({ status: e instanceof ApiError ? e.status : undefined, message: e.message }),
-      )
+      .catch(setError)
   }, [lessonId])
 
   // Vừa mở bài thì ghi lại là bài gần nhất, để nút "Học tiếp" mở đúng chỗ
@@ -99,7 +98,7 @@ export function LessonPage() {
 
   const ordered = useMemo(() => course?.chapters.flatMap((c) => c.lessons) ?? [], [course])
 
-  if (error?.status === 403) {
+  if (error instanceof ApiError && error.status === 403) {
     return (
       <div className="card stack">
         <h1>Bạn chưa ghi danh khóa học này</h1>
@@ -110,7 +109,7 @@ export function LessonPage() {
       </div>
     )
   }
-  if (error) return <p className="error">{error.message}</p>
+  if (error) return <SystemError error={error} feature="LESSON" />
   if (!course || !lesson) return <SeaState />
 
   const index = ordered.findIndex((l) => l.id === lessonId)
@@ -140,7 +139,7 @@ export function LessonPage() {
       if (next) qs.set('next', next.id)
       navigate(`/practice/${attempt.id}?${qs}`)
     } catch (e) {
-      setError({ message: (e as Error).message })
+      setError(e)
       setStartingReview(false)
     }
   }
@@ -186,9 +185,7 @@ export function LessonPage() {
                   <button
                     className="link"
                     onClick={() =>
-                      void downloadFile(`/attachments/${a.id}/download`, a.fileName).catch(
-                        (e: Error) => setError({ message: e.message }),
-                      )
+                      void downloadFile(`/attachments/${a.id}/download`, a.fileName).catch(setError)
                     }
                   >
                     {a.fileName}
@@ -222,8 +219,8 @@ export function LessonPage() {
             <div>
               <h2>Câu hỏi ôn tập</h2>
               <p className="muted small">
-                Làm {Math.min(lesson.reviewCount, REVIEW_COUNT)} câu để ôn lại kiến thức vừa học, có
-                giải thích ngay sau mỗi câu.
+                Làm {Math.min(lesson.reviewCount, REVIEW_COUNT)} câu để ôn lại kiến thức vừa học, biết
+                đúng sai ngay sau mỗi câu.
               </p>
             </div>
             <button className="ok" onClick={() => void startReview()} disabled={startingReview}>
@@ -241,9 +238,9 @@ export function LessonPage() {
                 {chapterDone
                   ? 'Bạn đã hoàn thành chương này.'
                   : !lesson.chapterCheckReady
-                    ? 'Chưa đủ câu hỏi. Bài kiểm tra sẽ mở khi giảng viên bổ sung câu hỏi cho chương.'
+                    ? 'Chưa đủ câu hỏi. Bài kiểm tra sẽ mở khi giảng viên chọn đủ 10 câu cho chương.'
                     : chapterLearned
-                      ? 'Làm 10 câu, đúng cả 10 thì hoàn thành chương. Sai câu nào thì làm lại từ đầu với bộ câu mới.'
+                      ? 'Làm 10 câu, đúng cả 10 thì hoàn thành chương. Làm lại bao nhiêu lần cũng được, vẫn 10 câu này nhưng đổi thứ tự.'
                       : 'Hoàn thành mọi bài trong chương để mở bài kiểm tra.'}
               </p>
             </div>

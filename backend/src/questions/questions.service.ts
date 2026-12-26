@@ -259,6 +259,15 @@ export class QuestionsService {
       }));
     // Đổi loại câu hỏi mà không gửi phương án mới thì vẫn phải hợp lệ
     assertOptions(type, options);
+    const archived = !!dto.status && dto.status !== QuestionStatus.ACTIVE;
+    if (
+      archived ||
+      type !== question.type ||
+      (dto.content ?? question.content).trim() !== question.content ||
+      (dto.options && (await this.optionsChanged(questionId, dto.options)))
+    ) {
+      await this.assertNotReviewed(questionId);
+    }
 
     const data: Prisma.QuestionUncheckedUpdateInput = {
       topicId: dto.topicId,
@@ -275,6 +284,10 @@ export class QuestionsService {
           : undefined,
     };
 
+    if (archived) {
+      // Khóa còn nháp: câu lưu trữ tự rời bài kiểm tra chương
+      await this.prisma.chapterQuestion.deleteMany({ where: { questionId } });
+    }
     if (!dto.options) {
       await this.prisma.question.update({ where: { id: questionId }, data });
     } else {
@@ -323,6 +336,7 @@ export class QuestionsService {
   /** Câu đã có lượt ôn hoặc nằm trong bài thi thì chỉ lưu trữ được, để giữ lịch sử làm bài. */
   async remove(actor: JwtPayload, questionId: string) {
     const question = await this.assertQuestion(actor, questionId);
+    await this.assertNotReviewed(questionId);
     await this.assertExamsStillCovered(question);
     // Đề cố định (Exam.questionIds) không có khóa ngoại: xóa câu ở đây thì thí sinh vào thi gặp lỗi
     const fixed = await this.prisma.exam.findFirst({
@@ -349,6 +363,45 @@ export class QuestionsService {
       });
     }
     await this.prisma.question.delete({ where: { id: questionId } });
+  }
+
+  private async optionsChanged(
+    questionId: string,
+    next: { content: string; isCorrect: boolean }[],
+  ) {
+    const old = await this.prisma.questionOption.findMany({
+      where: { questionId },
+      orderBy: { position: 'asc' },
+    });
+    const key = (list: typeof next) =>
+      JSON.stringify(list.map((o) => [o.content.trim(), o.isCorrect]));
+    return key(old) !== key(next);
+  }
+
+  /** Câu kiểm tra chương của khóa đã đăng hoặc chờ duyệt: đổi nội dung phải qua bản sửa. */
+  private async assertNotReviewed(questionId: string) {
+    const used = await this.prisma.chapterQuestion.findFirst({
+      where: {
+        questionId,
+        chapter: {
+          course: {
+            deletedAt: null,
+            OR: [
+              { published: true },
+              { reviewStatus: { in: ['APPROVED', 'PENDING'] } },
+            ],
+          },
+        },
+      },
+      select: { chapter: { select: { title: true } } },
+    });
+    if (used) {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'QUESTION_IN_CHAPTER_CHECK',
+        message: `Câu này nằm trong bài kiểm tra của chương "${used.chapter.title}" đã duyệt. Hãy thay câu khác trong bản sửa của khóa học và gửi duyệt trước.`,
+      });
+    }
   }
 
   // ---------- Import Excel ----------

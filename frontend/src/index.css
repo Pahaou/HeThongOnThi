@@ -1056,7 +1056,7 @@ button.icon {
 
 /* ---------- Ngân hàng câu hỏi ---------- */
 .sr-only {
-  position: absolute;
+  position: absolute !important;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -2444,6 +2444,17 @@ label.choice {
 .confirm-dialog p {
   margin: 0 0 16px;
   overflow-wrap: anywhere;
+  white-space: pre-line;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+/* Khóa cả phần soạn khi khóa học đã đăng hoặc đang chờ duyệt */
+.editor-lock {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
 }
 
 .confirm-dialog-actions {
@@ -2597,10 +2608,6 @@ label.choice {
 }
 
 /* ===== Trang chủ cho khách (/) ===== */
-.landing-wrap {
-  width: min(1200px, 100% - 32px);
-  margin-inline: auto;
-}
 
 /* main không có .container (trang tràn viền, đăng nhập): tự chứa margin của con, để
    dòng "Đang tải..." của Suspense không kéo cả main xuống rồi nhảy lên khi trang tải xong */
@@ -4597,4 +4604,19 @@ button.ai,
   align-items: center;
   gap: 8px;
   margin: 0;
+}
+
+.chapter-questions > summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  font-weight: 600;
+}
+
+.fixed-questions > li {
+  margin-bottom: 1rem;
+}
+
+.chapter-questions .lesson-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

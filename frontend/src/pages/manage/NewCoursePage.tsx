@@ -331,7 +331,7 @@ function DraftForm({
           <Rocket size={18} aria-hidden="true" />{' '}
           {maintenance ? 'Đang bảo trì' : creating ? 'Đang tạo...' : 'Tạo khóa học'}
         </button>
-        <span className="muted small">Khóa mới ở trạng thái nháp, học viên chỉ thấy khi bạn công bố.</span>
+        <span className="muted small">Khóa mới ở trạng thái nháp, học viên chỉ thấy sau khi bạn gửi duyệt và quản trị viên đồng ý.</span>
       </div>
     </form>
   )

@@ -7,7 +7,12 @@ import {
   QuestionStatus,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { assertLearner, REVEALED_ATTEMPT_SQL } from './learner-access';
+import {
+  ANSWERS_SHOWN_SQL,
+  assertLearner,
+  openTestQuestionIds,
+  REVEALED_ATTEMPT_SQL,
+} from './learner-access';
 import { accuracy, masteryLevel, RECENT_ANSWERS } from './mastery';
 
 interface TopicRow {
@@ -129,7 +134,7 @@ export class StatsService {
   /**
    * Sổ tay câu sai: câu từng làm sai ít nhất một lần, kèm số lần sai và
    * đã khắc phục chưa (lần làm gần nhất đúng). Câu đã được chấm nên trả
-   * kèm đáp án đúng và giải thích.
+   * kèm đáp án đúng.
    */
   async wrongQuestions(
     user: JwtPayload,
@@ -147,7 +152,6 @@ export class StatsService {
         difficulty: true,
         status: true,
         content: true,
-        explanation: true,
         topic: { select: { id: true, name: true } },
         options: {
           orderBy: { position: 'asc' },
@@ -187,8 +191,9 @@ export class StatsService {
   }
 
   /** Câu sai nhiều lần và mới sai gần đây xếp trước. */
-  private wrongRows(userId: string, courseId: string) {
-    return this.prisma.$queryRaw<WrongRow[]>`
+  private async wrongRows(userId: string, courseId: string) {
+    const testing = await openTestQuestionIds(this.prisma, userId);
+    const rows = await this.prisma.$queryRaw<WrongRow[]>`
       WITH graded AS (
         SELECT pa.question_id, pa.is_correct,
                COALESCE(pa.answered_at, a.submitted_at, a.started_at) AS at
@@ -198,7 +203,7 @@ export class StatsService {
         WHERE a.user_id = ${userId}::uuid
           AND a.course_id = ${courseId}::uuid
           AND pa.is_correct IS NOT NULL
-          AND ${REVEALED_ATTEMPT_SQL}
+          AND ${ANSWERS_SHOWN_SQL}
           AND q.owner_id IS NULL
       )
       SELECT question_id,
@@ -210,5 +215,6 @@ export class StatsService {
       GROUP BY question_id
       HAVING count(*) FILTER (WHERE NOT is_correct) > 0
       ORDER BY wrong_count DESC, last_wrong_at DESC`;
+    return rows.filter((r) => !testing.has(r.question_id));
   }
 }

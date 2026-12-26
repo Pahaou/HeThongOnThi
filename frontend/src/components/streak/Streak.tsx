@@ -2,6 +2,8 @@ import { Flame } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { isWorking } from '../../lib/routes'
 import { useStreak, WEEKDAYS } from '../../lib/streak'
+import { Coral } from './Coral'
+import { CoralGrowth } from './CoralGrowth'
 
 /** Ngọn lửa trên thanh menu */
 export function StreakFlame() {
@@ -12,6 +14,7 @@ export function StreakFlame() {
     <Link to="/streak" className={streak.studiedToday ? 'streak-chip lit' : 'streak-chip'} aria-label={label} title={label}>
       <Flame size={20} strokeWidth={2.5} aria-hidden="true" />
       {streak.current}
+      <Coral days={streak.current} size={36} />
     </Link>
   )
 }
@@ -44,6 +47,7 @@ export function StreakCard() {
           <span className="muted small">Kỷ lục: {streak.longest} ngày</span>
         </div>
       </div>
+      <CoralGrowth current={streak.current} longest={streak.longest} />
       <ol className="streak-week">
         {streak.week.map((d, i) => (
           <li key={d.date} className={d.date === streak.today ? 'today' : undefined}>

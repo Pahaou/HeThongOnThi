@@ -13,7 +13,7 @@ import {
   Prisma,
   Role,
 } from '../generated/prisma/client';
-import { assertLearner } from '../practice/learner-access';
+import { assertLearner, openTestQuestionIds } from '../practice/learner-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   AI_DISABLED_MESSAGE,
@@ -260,8 +260,14 @@ export class ChatService {
       }
       // Kiểm tra năng lực chưa kết thúc: không đưa đúng sai vào ngữ cảnh
       const revealed =
-        attempt.mode !== PracticeMode.ADAPTIVE || !!attempt.submittedAt;
-      const lines = (revealed ? attempt.answers : []).map((a, i) => {
+        attempt.mode === PracticeMode.CHAPTER_CHECK
+          ? attempt.score === 10
+          : attempt.mode !== PracticeMode.ADAPTIVE || !!attempt.submittedAt;
+      const testing = await openTestQuestionIds(this.prisma, user.sub);
+      const shown = revealed
+        ? attempt.answers.filter((a) => !testing.has(a.questionId))
+        : [];
+      const lines = shown.map((a, i) => {
         const opts = a.question.options;
         const text = (ids: string[]) =>
           opts

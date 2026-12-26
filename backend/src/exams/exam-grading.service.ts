@@ -1,7 +1,12 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Queue } from 'bullmq';
-import { ExamAttemptStatus } from '../generated/prisma/client';
+import {
+  ExamAttemptStatus,
+  NotificationType,
+  Prisma,
+} from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 import { score10 } from '../practice/grading';
 import { PrismaService } from '../prisma/prisma.service';
 import { StreakService } from '../streak/streak.service';
@@ -27,6 +32,7 @@ export class ExamGradingService implements OnModuleInit {
     @InjectQueue(GRADING_QUEUE) private readonly queue: Queue,
     private readonly proctor: ProctorService,
     private readonly streaks: StreakService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async onModuleInit() {
@@ -135,6 +141,48 @@ export class ExamGradingService implements OnModuleInit {
     if (graded) await this.notifyProctor(attemptId);
   }
 
+  /** Báo điểm khi kỳ thi đã đóng (trước đó học viên chưa được xem điểm), mỗi bài một lần. */
+  private async notifyResults(scope: Prisma.ExamAttemptWhereInput) {
+    const now = new Date();
+    const rows = await this.prisma.examAttempt.findMany({
+      where: {
+        AND: [scope, { candidate: { exam: { closesAt: { lt: now } } } }],
+        status: ExamAttemptStatus.GRADED,
+        resultNotifiedAt: null,
+      },
+      take: 500,
+      select: {
+        id: true,
+        correctCount: true,
+        totalCount: true,
+        candidate: {
+          select: { userId: true, exam: { select: { title: true } } },
+        },
+      },
+    });
+    for (const a of rows) {
+      await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.examAttempt.updateMany({
+          where: { id: a.id, resultNotifiedAt: null },
+          data: { resultNotifiedAt: now },
+        });
+        if (count === 0) return;
+        await this.notifications.send(
+          [
+            {
+              userId: a.candidate.userId,
+              type: NotificationType.EXAM_RESULT,
+              title: `Kết quả thi: ${a.candidate.exam.title}`,
+              body: `Bạn được ${a.correctCount ?? 0}/${a.totalCount} câu.`,
+              link: '/exams',
+            },
+          ],
+          tx,
+        );
+      });
+    }
+  }
+
   /**
    * Tự nộp bài đã quá hạn + thời gian chờ đồng bộ, và xếp hàng lại bài đã
    * nộp mà chưa chấm. Truyền examId để chỉ quét một kỳ thi.
@@ -163,6 +211,8 @@ export class ExamGradingService implements OnModuleInit {
       select: { id: true },
     });
     for (const a of stuck) await this.enqueue(a.id);
+
+    await this.notifyResults(scope);
 
     if (overdue.length || stuck.length) {
       this.logger.log(

@@ -1,5 +1,6 @@
 import { SeaState } from '../components/SeaState'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import { StreakCard } from '../components/streak/Streak'
 import { api } from '../lib/api'
@@ -105,7 +106,7 @@ export function StreakPage() {
         <h2>Nhắc nhở</h2>
         <label className="streak-setting">
           <input type="checkbox" checked={streak.remindEnabled} onChange={(e) => void save({ remindEnabled: e.target.checked })} />
-          Gửi email nhắc khi mình chưa học
+          Nhắc giữ chuỗi khi hôm đó mình chưa học (tối đa 1 lần mỗi ngày)
         </label>
         <label className="streak-setting">
           Giờ nhắc (giờ Việt Nam)
@@ -121,6 +122,9 @@ export function StreakPage() {
             ))}
           </select>
         </label>
+        <p className="muted small">
+          Nhắc bằng chuông trên web. Muốn nhận trên điện thoại thì bật ở <Link to="/account">Thông tin cá nhân</Link>.
+        </p>
         <p className="muted small" role="status">
           {message}
         </p>

@@ -29,7 +29,7 @@ function loadScript(): Promise<void> {
 
 /**
  * Nút do Google vẽ (Google Identity Services không cho nút tự vẽ gọi luồng này).
- * Server chưa đặt GOOGLE_CLIENT_ID thì không hiện gì, kể cả dòng "hoặc".
+ * Server chưa đặt GOOGLE_CLIENT_ID thì không hiện gì.
  */
 export function GoogleButton({ onCredential }: { onCredential: (credential: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
@@ -74,11 +74,6 @@ export function GoogleButton({ onCredential }: { onCredential: (credential: stri
 
   if (!clientId) return null
   return (
-    <>
-      <div className="login-divider">
-        <span>hoặc</span>
-      </div>
-      <div ref={box} className="login-google" />
-    </>
+    <div ref={box} className="login-google" />
   )
 }

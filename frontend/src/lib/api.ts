@@ -6,16 +6,6 @@ export type Role = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
 
 export const ROLE_LABEL: Record<Role, string> = { STUDENT: 'Học viên', INSTRUCTOR: 'Giảng viên', ADMIN: 'Quản trị' }
 
-// Chữ cái avatar: 2 chữ đầu của 2 từ cuối họ tên ("Nguyễn Văn An" → "VA")
-export const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'DISABLED'
 
 export interface User {
@@ -26,7 +16,9 @@ export interface User {
   status: UserStatus
   /** Lớp học viên đang học (6–12); null = chưa khai */
   grade: number | null
-  /** Chưa có mật khẩu, chỉ đăng nhập được bằng Google */
+  /** "sea:<số>": avatar biển, "file:<tên>": ảnh đã tải lên */
+  avatar: string
+  /** Chưa có mật khẩu, chỉ đăng nhập được bằng Google hoặc Facebook */
   googleOnly: boolean
   lastActiveAt: string | null
   createdAt: string
@@ -150,10 +142,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data
 }
 
+/** Tải nội dung cần đăng nhập (ảnh trong hộp thư, tài liệu). */
+export const fetchBlob = async (path: string) => (await request(path, {}, true)).blob()
+
 /** Tải file cần đăng nhập: lấy blob rồi kích hoạt lưu file ở trình duyệt. */
 export async function downloadFile(path: string, fileName: string): Promise<void> {
-  const res = await request(path, {}, true)
-  const url = URL.createObjectURL(await res.blob())
+  const url = URL.createObjectURL(await fetchBlob(path))
   const a = document.createElement('a')
   a.href = url
   a.download = fileName

@@ -18,26 +18,29 @@ import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
-import { ChapterDto, ReorderDto } from './dto/chapter.dto';
+import { ChapterDto, ChapterQuestionsDto, ReorderDto } from './dto/chapter.dto';
 import {
+  ApproveCourseDto,
   CreateCourseDto,
-  LockCourseDto,
+  ReasonDto,
   UpdateCourseDto,
 } from './dto/course.dto';
 import { SaveDraftDto } from './dto/draft.dto';
 import { CreateLessonDto, UpdateLessonDto } from './dto/lesson.dto';
 import { DraftsService } from './drafts.service';
 import { ManageService } from './manage.service';
+import { ReviewService } from './review.service';
 
 const Id = (name = 'id') => Param(name, ParseUUIDPipe);
 
-/** API cho giảng viên soạn khóa học. Admin chỉ xem danh sách, ẩn/hiện, khóa/mở khóa và duyệt yêu cầu xóa. */
+/** API cho giảng viên soạn khóa học. Admin chỉ xem, duyệt đăng, ẩn/hiện, khóa/mở khóa và duyệt xóa. */
 @Roles(Role.INSTRUCTOR)
 @Controller('manage')
 export class ManageController {
   constructor(
     private readonly manage: ManageService,
     private readonly drafts: DraftsService,
+    private readonly review: ReviewService,
   ) {}
 
   @Roles(Role.INSTRUCTOR, Role.ADMIN)
@@ -53,7 +56,7 @@ export class ManageController {
 
   @Roles(Role.ADMIN)
   @Put('courses/:id/lock')
-  lockCourse(@Id() id: string, @Body() dto: LockCourseDto) {
+  lockCourse(@Id() id: string, @Body() dto: ReasonDto) {
     return this.manage.lockCourse(id, dto.reason);
   }
 
@@ -117,12 +120,63 @@ export class ManageController {
     return this.manage.requestDelete(actor, id);
   }
 
-  /** Giảng viên rút lại, hoặc admin từ chối. */
-  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   @Delete('courses/:id/delete-request')
   @HttpCode(HttpStatus.NO_CONTENT)
   clearDeleteRequest(@CurrentUser() actor: JwtPayload, @Id() id: string) {
     return this.manage.clearDeleteRequest(actor, id);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('courses/:id/delete-request/reject')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  rejectDelete(@Id() id: string, @Body() dto: ReasonDto) {
+    return this.manage.rejectDelete(id, dto.reason);
+  }
+
+  // ---------- Duyệt đăng (ADR-010) ----------
+
+  @Post('courses/:id/submit')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  submit(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.review.submit(actor, id);
+  }
+
+  @Delete('courses/:id/submit')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  withdraw(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.review.withdraw(actor, id);
+  }
+
+  @Post('courses/:id/revision')
+  openRevision(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.review.openRevision(actor, id);
+  }
+
+  /** :id là id của bản sửa. */
+  @Delete('revisions/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  discardRevision(@CurrentUser() actor: JwtPayload, @Id() id: string) {
+    return this.review.discardRevision(actor, id);
+  }
+
+  @Roles(Role.ADMIN)
+  @Get('revisions/:id/changes')
+  changes(@Id() id: string) {
+    return this.review.changes(id);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('courses/:id/approve')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  approve(@Id() id: string, @Body() dto: ApproveCourseDto) {
+    return this.review.approve(id, dto.updatedAt);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('courses/:id/reject')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  reject(@Id() id: string, @Body() dto: ReasonDto) {
+    return this.review.reject(id, dto.reason);
   }
 
   @Post('courses/:id/chapters')
@@ -176,6 +230,23 @@ export class ManageController {
     @Body() dto: ReorderDto,
   ) {
     return this.manage.reorderLessons(actor, id, dto.ids);
+  }
+
+  @Put('chapters/:id/questions')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  setChapterQuestions(
+    @CurrentUser() actor: JwtPayload,
+    @Id() id: string,
+    @Body() dto: ChapterQuestionsDto,
+  ) {
+    return this.manage.setChapterQuestions(actor, id, dto.questionIds);
+  }
+
+  /** Admin xem câu kiểm tra kèm đáp án trước khi duyệt. */
+  @Roles(Role.ADMIN)
+  @Get('courses/:id/chapter-questions')
+  chapterQuestions(@Id() id: string) {
+    return this.manage.chapterQuestions(id);
   }
 
   @Patch('lessons/:id')

@@ -8,7 +8,7 @@ interface ExplainResult {
   note?: string
 }
 
-/** Nút "AI giải thích" cho câu đã được chấm; AI không phản hồi thì hiện giải thích dự phòng. */
+/** Nút "Giải thích bằng AI" cho câu đã được chấm; AI không phản hồi thì hiện giải thích dự phòng. */
 export function AiExplainButton({ questionId }: { questionId: string }) {
   const [result, setResult] = useState<ExplainResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -30,7 +30,7 @@ export function AiExplainButton({ questionId }: { questionId: string }) {
     return (
       <div className="ai-box" aria-live="polite">
         <span className={result.source === 'AI' ? 'badge ai' : 'badge'}>
-          {result.source === 'AI' ? '✦ AI giải thích' : 'Giải thích dự phòng'}
+          {result.source === 'AI' ? '✦ Giải thích bằng AI' : 'Giải thích dự phòng'}
         </span>
         {result.note && <span className="muted small"> {result.note}</span>}
         <p className="pre-line">{result.content}</p>
@@ -43,7 +43,7 @@ export function AiExplainButton({ questionId }: { questionId: string }) {
   return (
     <div>
       <button className="ai" onClick={() => void load()} disabled={loading}>
-        {loading ? 'AI đang giải thích...' : <><Sparkles size={18} aria-hidden="true" /> AI giải thích</>}
+        {loading ? 'AI đang giải thích...' : <><Sparkles size={18} aria-hidden="true" /> Giải thích bằng AI</>}
       </button>
       {error && <p className="error small">{error}</p>}
     </div>

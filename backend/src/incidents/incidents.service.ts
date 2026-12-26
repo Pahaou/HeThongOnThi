@@ -1,21 +1,22 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { uploadDir } from '../courses/storage.service';
 import {
+  ConversationKind,
+  ConversationStatus,
   IncidentFeature,
   IncidentStatus,
+  NotificationType,
   Prisma,
+  Role,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { sniffImage } from '../site/site.service';
+import { InboxService } from '../inbox/inbox.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { removeImage, storeImage } from '../site/site.service';
 import { ReportDto } from './incidents.dto';
 import { MaintenanceService } from './maintenance.service';
 
@@ -24,44 +25,51 @@ const NEXT: Partial<Record<IncidentStatus, IncidentStatus>> = {
   IN_PROGRESS: IncidentStatus.RESOLVED,
 };
 
+const FEATURE_LABEL: Record<IncidentFeature, string> = {
+  COURSE_CREATE: 'Tạo khóa học',
+  COURSE_EDIT: 'Soạn khóa học',
+  DRAFT_SAVE: 'Lưu nháp',
+  ATTACHMENT_UPLOAD: 'Tài liệu đính kèm',
+  LESSON: 'Học bài',
+  PRACTICE: 'Luyện tập và kiểm tra',
+  EXAM: 'Thi',
+  PAYMENT: 'Ghi danh và thanh toán',
+};
+
 const INCLUDE = {
   reports: {
     orderBy: { createdAt: 'asc' },
     include: { user: { select: { id: true, fullName: true, email: true } } },
   },
+  conversations: { select: { id: true, userId: true } },
   _count: { select: { reports: true } },
 } satisfies Prisma.IncidentInclude;
 
 @Injectable()
 export class IncidentsService {
-  /** Tách khỏi ảnh giao diện (công khai): ảnh báo lỗi chỉ admin xem */
-  private readonly dir: string;
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly maintenance: MaintenanceService,
-    config: ConfigService,
-  ) {
-    this.dir = join(uploadDir(config), 'incidents');
-  }
+    private readonly inbox: InboxService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   async report(
     userId: string,
     dto: ReportDto,
     file: Express.Multer.File | undefined,
   ) {
-    const imageKey = file && (await this.saveImage(file));
-    let replaced: string | null = null;
+    const { dir } = this.inbox;
+    const imageKey = file && (await storeImage(dir, file));
     try {
-      replaced = await this.attach(userId, dto, imageKey);
+      await this.attach(userId, dto, imageKey);
     } catch (e) {
-      if (imageKey) await this.removeImage(imageKey);
+      if (imageKey) await removeImage(dir, imageKey);
       throw e;
     }
-    if (replaced && imageKey) await this.removeImage(replaced);
   }
 
-  /** Gộp vào sự cố đang mở cùng chức năng và mã lỗi; trả về ảnh cũ của người báo, nếu có. */
+  /** Gộp vào sự cố đang mở cùng chức năng và mã lỗi, kèm một tin trong cuộc trò chuyện riêng của người báo. */
   private attach(userId: string, dto: ReportDto, imageKey?: string) {
     const { feature, errorCode } = dto;
     return this.prisma.$transaction(async (tx) => {
@@ -79,26 +87,19 @@ export class IncidentsService {
           FOR UPDATE`;
         id = rows[0]?.id;
       }
-      const key = { incidentId_userId: { incidentId: id, userId } };
-      const old = await tx.incidentReport.findUnique({ where: key });
       await tx.incidentReport.upsert({
-        where: key,
-        create: {
-          incidentId: id,
-          userId,
-          message: dto.message ?? '',
-          draftId: dto.draftId,
-          imageKey,
-        },
-        // Báo lại mà bỏ trống thì giữ mô tả và ảnh đã gửi
-        update: {
-          message: dto.message || undefined,
-          draftId: dto.draftId,
-          imageKey,
-          reportCount: { increment: 1 },
-        },
+        where: { incidentId_userId: { incidentId: id, userId } },
+        create: { incidentId: id, userId, draftId: dto.draftId },
+        update: { draftId: dto.draftId, reportCount: { increment: 1 } },
       });
-      return old?.imageKey ?? null;
+      const subject = `Lỗi ${FEATURE_LABEL[feature]} (${errorCode})`;
+      await this.inbox.post(tx, {
+        to: { userId, kind: ConversationKind.BUG, subject, incidentId: id },
+        senderId: userId,
+        fromAdmin: false,
+        body: dto.message || subject,
+        imageKey,
+      });
     });
   }
 
@@ -117,12 +118,12 @@ export class IncidentsService {
         include: INCLUDE,
       }),
     ]);
-    return [...open, ...resolved].map(({ _count, ...i }) => ({
+    return [...open, ...resolved].map(({ _count, conversations, ...i }) => ({
       ...i,
       affected: _count.reports,
-      reports: i.reports.map(({ imageKey, ...r }) => ({
+      reports: i.reports.map((r) => ({
         ...r,
-        hasImage: !!imageKey,
+        conversationId: conversations.find((c) => c.userId === r.userId)?.id,
       })),
     }));
   }
@@ -160,7 +161,20 @@ export class IncidentsService {
   private async notifyAffected(tx: Prisma.TransactionClient, id: string) {
     const reports = await tx.incidentReport.findMany({
       where: { incidentId: id },
+      include: { user: { select: { role: true } } },
     });
+    const conversations = new Map<string, string>();
+    for (const c of await tx.conversation.findMany({
+      where: { incidentId: id },
+    })) {
+      conversations.set(c.userId, c.id);
+      await this.inbox.post(tx, {
+        to: c.id,
+        fromAdmin: true,
+        body: 'Sự cố đã được khắc phục. Cảm ơn bạn đã báo lỗi.',
+        status: ConversationStatus.CLOSED,
+      });
+    }
     const userIds = reports.map((r) => r.userId);
     const drafts = await tx.courseDraft.findMany({
       where: { instructorId: { in: userIds } },
@@ -174,6 +188,9 @@ export class IncidentsService {
       select: { id: true },
     });
     const link = (r: (typeof reports)[number]) => {
+      if (r.user.role !== Role.INSTRUCTOR) {
+        return `/inbox/${conversations.get(r.userId) ?? ''}`;
+      }
       if (made.some((c) => c.id === r.draftId)) {
         return `/manage/courses/${r.draftId}`;
       }
@@ -183,36 +200,18 @@ export class IncidentsService {
       const draftId = r.draftId ?? mine.find((d) => !d.courseId)?.id;
       return `/manage/courses/new${draftId ? `?draft=${draftId}` : ''}`;
     };
-    await tx.notification.createMany({
-      data: reports.map((r) => ({
+    await this.notifications.send(
+      reports.map((r) => ({
         userId: r.userId,
+        type: NotificationType.INCIDENT,
         title: 'Sự cố bạn báo đã được khắc phục',
-        body: 'Cảm ơn bạn đã báo lỗi. Bạn có thể mở lại bản nháp và soạn tiếp.',
+        body:
+          r.user.role === Role.INSTRUCTOR
+            ? 'Cảm ơn bạn đã báo lỗi. Bạn có thể mở lại bản nháp và soạn tiếp.'
+            : 'Cảm ơn bạn đã báo lỗi. Bạn thử lại được rồi.',
         link: link(r),
       })),
-    });
-  }
-
-  async imagePath(reportId: string) {
-    const r = await this.prisma.incidentReport.findUnique({
-      where: { id: reportId },
-    });
-    if (!r?.imageKey) throw new NotFoundException('Không tìm thấy ảnh');
-    return join(this.dir, r.imageKey);
-  }
-
-  private async saveImage(file: Express.Multer.File) {
-    const ext = sniffImage(file.buffer);
-    if (!ext) {
-      throw new BadRequestException('Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF');
-    }
-    const name = `${randomUUID()}.${ext}`;
-    await mkdir(this.dir, { recursive: true });
-    await writeFile(join(this.dir, name), file.buffer);
-    return name;
-  }
-
-  private removeImage(name: string) {
-    return unlink(join(this.dir, name)).catch(() => undefined);
+      tx,
+    );
   }
 }

@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
@@ -76,6 +76,9 @@ describe('Courses (e2e)', () => {
       .expect(201);
     return res.body as Course;
   }
+
+  const publish = (id: string) =>
+    prisma.course.update({ where: { id }, data: { published: true } });
 
   async function addChapter(courseId: string, title = 'Chương 1') {
     const res = await http()
@@ -178,12 +181,11 @@ describe('Courses (e2e)', () => {
     expect(mine.body).toEqual([]);
   });
 
-  it('không công bố được khóa học rỗng; khóa nháp không hiện ở danh mục', async () => {
+  it('không gửi duyệt được khóa học rỗng; khóa nháp không hiện ở danh mục', async () => {
     const course = await createCourse('Khóa nháp e2e');
     await http()
-      .patch(`/api/manage/courses/${course.id}`)
+      .post(`/api/manage/courses/${course.id}/submit`)
       .set(as(instructor))
-      .send({ published: true })
       .expect(400);
 
     await http().get(`/api/courses/${course.slug}`).expect(404);
@@ -208,11 +210,7 @@ describe('Courses (e2e)', () => {
     const code = randomUUID();
     const course = await createCourse(`Hóa học ${code}`);
     await addLesson((await addChapter(course.id)).id);
-    await http()
-      .patch(`/api/manage/courses/${course.id}`)
-      .set(as(instructor))
-      .send({ published: true })
-      .expect(200);
+    await publish(course.id);
     const search = async (q: string) =>
       (await http().get('/api/courses').query({ q }).expect(200)).body as {
         total: number;
@@ -232,11 +230,7 @@ describe('Courses (e2e)', () => {
     const course = await createCourse(title);
     const chapter = await addChapter(course.id);
     const lesson = await addLesson(chapter.id);
-    await http()
-      .patch(`/api/manage/courses/${course.id}`)
-      .set(as(instructor))
-      .send({ published: true })
-      .expect(200);
+    await publish(course.id);
 
     const list = await http()
       .get('/api/courses')
@@ -364,7 +358,7 @@ describe('Courses (e2e)', () => {
       encodeURIComponent('Bài giảng 1.txt'),
     );
 
-    // Xóa khóa học thì file trên đĩa cũng bị xóa
+    // Xóa mềm: không ai tải được nữa nhưng file vẫn được giữ
     const admin = await userToken(Role.ADMIN);
     await prisma.course.update({
       where: { id: course.id },
@@ -374,7 +368,12 @@ describe('Courses (e2e)', () => {
       .delete(`/api/manage/courses/${course.id}`)
       .set(as(admin))
       .expect(204);
-    expect(readdirSync(uploadDir)).toHaveLength(0);
-    expect(existsSync(uploadDir)).toBe(true);
+    expect(readdirSync(uploadDir)).toHaveLength(1);
+    for (const u of [instructor, admin, student]) {
+      await http()
+        .get(`/api/attachments/${attachment.id}/download`)
+        .set(as(u))
+        .expect(404);
+    }
   });
 });

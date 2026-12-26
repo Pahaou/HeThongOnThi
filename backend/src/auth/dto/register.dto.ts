@@ -1,4 +1,15 @@
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+import { Role } from '../../generated/prisma/client';
+
+/** Vai trò được tự chọn; quản trị viên thì không */
+export const SELF_ROLES = [Role.STUDENT, Role.INSTRUCTOR];
 
 export class RegisterDto {
   @IsEmail()
@@ -14,6 +25,11 @@ export class RegisterDto {
   @MinLength(1)
   @MaxLength(100)
   fullName!: string;
+}
 
-  // Không có trường role: tự đăng ký luôn là học viên, tài khoản giảng viên do admin cấp
+export class SelfRegisterDto extends RegisterDto {
+  /** Bỏ trống là học viên; giảng viên phải chờ admin duyệt */
+  @IsOptional()
+  @IsIn(SELF_ROLES)
+  role?: Role;
 }

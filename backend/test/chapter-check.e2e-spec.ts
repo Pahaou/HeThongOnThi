@@ -90,6 +90,7 @@ describe('Kiểm tra chương (e2e)', () => {
     });
     const chapter = course.chapters[0];
     const lessons = chapter.lessons.map((l) => l.id);
+    // 10 câu đầu là câu cố định của chương, còn lại chỉ nằm trong ngân hàng
     for (let i = 0; i < questionCount; i++) {
       await prisma.question.create({
         data: {
@@ -101,6 +102,10 @@ describe('Kiểm tra chương (e2e)', () => {
           difficulty: Difficulty.EASY,
           content: `Câu ${i}`,
           explanation: 'Vì thế',
+          fixedIn:
+            i < 10
+              ? { create: { chapterId: chapter.id, position: i } }
+              : undefined,
           options: {
             create: [
               { content: 'đúng', isCorrect: true, position: 0 },
@@ -124,6 +129,8 @@ describe('Kiểm tra chương (e2e)', () => {
         .expect(200);
     const start = () =>
       http().post(`/api/chapters/${chapter.id}/check`).set(as(token));
+    const final = () =>
+      http().post(`/api/courses/${course.id}/final-test`).set(as(token));
     const answer = (a: Attempt, index: number, content: string) => {
       const q = a.questions[index];
       return http()
@@ -149,6 +156,9 @@ describe('Kiểm tra chương (e2e)', () => {
       ).enrollment.completedChapterIds;
     return {
       token,
+      courseId: course.id,
+      slug,
+      final,
       chapterId: chapter.id,
       lessons,
       learn,
@@ -226,10 +236,21 @@ describe('Kiểm tra chương (e2e)', () => {
 
     const result = await c.finish(a, 1);
     expect(result.correctCount).toBe(9);
-    expect(result.questions[0]).toMatchObject({
-      isCorrect: false,
-      explanation: 'Vì thế',
-    });
+    // Chưa đạt: biết câu nào sai, chưa biết đáp án đúng, cũng không hỏi AI hay xem sổ câu sai được
+    expect(result.questions[0].isCorrect).toBe(false);
+    for (const q of result.questions) {
+      expect(q).not.toHaveProperty('correctOptionIds');
+      expect(q).not.toHaveProperty('explanation');
+    }
+    await http()
+      .post(`/api/ai/questions/${result.questions[0].questionId}/explain`)
+      .set(as(c.token))
+      .expect(403);
+    const wrong = await http()
+      .get(`/api/courses/${c.courseId}/wrong-questions`)
+      .set(as(c.token))
+      .expect(200);
+    expect((wrong.body as { items: unknown[] }).items).toEqual([]);
     expect(await c.completedChapters()).toEqual([]);
   });
 
@@ -252,7 +273,7 @@ describe('Kiểm tra chương (e2e)', () => {
     ).toEqual(first);
   });
 
-  it('làm lại sinh bộ câu mới; bài đang dở thì trả lại đúng bài đó', async () => {
+  it('làm lại vẫn đúng 10 câu cố định, chỉ đổi vị trí; bài đang dở thì trả lại đúng bài đó', async () => {
     const c = await setup(20);
     for (const l of c.lessons) await c.learn(l);
     // Hai request cùng lúc vẫn chỉ mở một bài
@@ -262,22 +283,138 @@ describe('Kiểm tra chương (e2e)', () => {
     expect((y.body as Attempt).id).toBe(a.id);
     expect(((await c.start().expect(201)).body as Attempt).id).toBe(a.id);
 
-    await c.finish(a, 1);
-    const b = (await c.start().expect(201)).body as Attempt;
-    expect(b.id).not.toBe(a.id);
-    expect(b.questions).toHaveLength(10);
-    expect(ids(b).filter((id) => ids(a).includes(id))).toEqual([]);
+    const orders = new Set([ids(a).join()]);
+    let last = a;
+    for (let i = 0; i < 3; i++) {
+      await c.finish(last, 1);
+      last = (await c.start().expect(201)).body as Attempt;
+      expect([...ids(last)].sort()).toEqual([...ids(a)].sort());
+      orders.add(ids(last).join());
+    }
+    expect(orders.size).toBeGreaterThan(1);
   });
 
-  it('chương không đủ câu mới thì dùng hết câu mới rồi mới lấy lại câu cũ', async () => {
-    const c = await setup(12);
+  it('đang làm kiểm tra thì câu đó không lộ đáp án qua ôn tập', async () => {
+    const c = await setup(10);
     for (const l of c.lessons) await c.learn(l);
-    const a = (await c.start().expect(201)).body as Attempt;
-    await c.finish(a, 1);
-    const b = (await c.start().expect(201)).body as Attempt;
-    expect(new Set(ids(b)).size).toBe(10);
-    expect(ids(b).filter((id) => !ids(a).includes(id))).toHaveLength(2);
+    const topic = (
+      await http()
+        .post('/api/practice/topic')
+        .set(as(c.token))
+        .send({ courseId: c.courseId, count: 10 })
+        .expect(201)
+    ).body as Attempt;
+    await c.answer(topic, 0, 'đúng');
+    const seen = topic.questions[0].questionId;
+    const check = (await c.start().expect(201)).body as Attempt;
+    const q = topic.questions[1];
+    await http()
+      .put(`/api/practice/${topic.id}/answers/${q.questionId}`)
+      .set(as(c.token))
+      .send({ selectedOptionIds: [q.options[0].id] })
+      .expect(409);
+    const reopened = (
+      await http().get(`/api/practice/${topic.id}`).set(as(c.token)).expect(200)
+    ).body as Attempt;
+    expect(
+      reopened.questions.find((x) => x.questionId === seen),
+    ).not.toHaveProperty('correctOptionIds');
+    await http()
+      .post(`/api/ai/questions/${seen}/explain`)
+      .set(as(c.token))
+      .expect(403);
+    await c.finish(check, 0);
+    await c.answer(topic, 1, 'đúng');
   });
+
+  it('test cuối khóa: mở khi xong mọi chương, gom đủ câu, nộp là hoàn thành, giữ điểm cao nhất', async () => {
+    const c = await setup(12);
+    // Thêm 6 chương đã hoàn thành: 7 chương x 10 câu = 70 câu
+    const enrollment = await prisma.enrollment.findFirstOrThrow({
+      where: { courseId: c.courseId },
+    });
+    const sample = await prisma.question.findFirstOrThrow({
+      where: { courseId: c.courseId },
+    });
+    for (let i = 1; i < 7; i++) {
+      const chapter = await prisma.chapter.create({
+        data: { courseId: c.courseId, title: `C${i + 1}`, position: i },
+      });
+      for (let position = 0; position < 10; position++) {
+        await prisma.question.create({
+          data: {
+            courseId: c.courseId,
+            topicId: sample.topicId,
+            createdById: instructor.id,
+            type: QuestionType.SINGLE,
+            difficulty: Difficulty.EASY,
+            content: `Chương ${i} câu ${position}`,
+            fixedIn: { create: { chapterId: chapter.id, position } },
+            options: {
+              create: [
+                { content: 'đúng', isCorrect: true, position: 0 },
+                { content: 'sai', isCorrect: false, position: 1 },
+              ],
+            },
+          },
+        });
+      }
+      await prisma.chapterProgress.create({
+        data: { enrollmentId: enrollment.id, chapterId: chapter.id },
+      });
+    }
+    await c.final().expect(409);
+    for (const l of c.lessons) await c.learn(l);
+    await c.finish((await c.start().expect(201)).body as Attempt, 0);
+
+    const [x, y] = await Promise.all([c.final(), c.final()]);
+    expect([x.status, y.status]).toEqual([201, 201]);
+    const a = x.body as Attempt;
+    expect((y.body as Attempt).id).toBe(a.id);
+    expect(a).toMatchObject({ mode: 'FINAL_TEST', totalCount: 70 });
+    expect(new Set(ids(a)).size).toBe(70);
+    expect(JSON.stringify(a)).not.toMatch(/isCorrect|correctOptionIds/);
+
+    const state = async () =>
+      (
+        (
+          await http()
+            .get(`/api/courses/${c.slug}`)
+            .set(as(c.token))
+            .expect(200)
+        ).body as {
+          enrollment: {
+            completedAt: string | null;
+            finalTest: { unlocked: boolean; bestScore: number | null };
+          };
+        }
+      ).enrollment;
+    expect(await state()).toMatchObject({
+      completedAt: null,
+      finalTest: { unlocked: true, questionCount: 70, bestScore: null },
+    });
+    expect((await c.finish(a, 7)).correctCount).toBe(63);
+    const first = await state();
+    expect(first).toMatchObject({
+      completedAt: expect.any(String) as string,
+      finalTest: { bestScore: 9 },
+    });
+    // Làm lại điểm thấp hơn: giữ điểm cao nhất và mốc hoàn thành
+    const again = (await c.final().expect(201)).body as Attempt;
+    await c.submit(again).expect(200);
+    expect(await state()).toEqual(first);
+    expect(
+      await prisma.notification.findMany({
+        where: { userId: enrollment.userId },
+        orderBy: { createdAt: 'asc' },
+        select: { type: true, body: true },
+      }),
+    ).toMatchObject([
+      { type: 'PROGRESS', body: expect.stringContaining('10/10') as string },
+      { type: 'PROGRESS', body: expect.stringContaining('63/70') as string },
+      { type: 'EXAM_RESULT', body: 'Bạn được 0/70 câu.' },
+    ]);
+  }, 30_000);
 
   it('chương có thêm bài trong lúc làm: phải học xong mới nộp được', async () => {
     const c = await setup(10);

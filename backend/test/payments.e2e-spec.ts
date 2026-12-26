@@ -374,6 +374,10 @@ describe('Thanh toán khóa học qua VNPay (e2e)', () => {
 
   it('giá: giảng viên đặt 0 hoặc 2.000–10.000.000; admin không đặt được', async () => {
     const c = await createCourse(0);
+    await prisma.course.update({
+      where: { id: c.id },
+      data: { published: false },
+    });
     const setPrice = (u: User, price: number) =>
       http().patch(`/api/manage/courses/${c.id}`).set(as(u)).send({ price });
     await setPrice(teacher, 1_000).expect(400);

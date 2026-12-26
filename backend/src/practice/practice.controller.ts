@@ -117,11 +117,21 @@ export class PracticeController {
     return this.practice.startTopic(user, dto);
   }
 
-  /** Bài kiểm tra chương: 10 câu, đúng cả 10 thì hoàn thành chương. */
+  /** Bài kiểm tra chương: 10 câu cố định, đúng cả 10 thì hoàn thành chương. */
   @UseGuards(OfficialExamLockGuard)
   @Post('chapters/:id/check')
   startChapterCheck(@CurrentUser() user: JwtPayload, @Id() id: string) {
     return this.practice.startChapterCheck(user, id);
+  }
+
+  /** Bài test cuối khóa, server tự gom câu cố định của mọi chương. */
+  @UseGuards(OfficialExamLockGuard)
+  @Post('courses/:courseId/final-test')
+  startFinalTest(
+    @CurrentUser() user: JwtPayload,
+    @Id('courseId') courseId: string,
+  ) {
+    return this.practice.startFinalTest(user, courseId);
   }
 
   @UseGuards(OfficialExamLockGuard)

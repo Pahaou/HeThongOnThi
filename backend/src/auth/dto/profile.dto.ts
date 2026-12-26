@@ -2,6 +2,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -21,6 +22,11 @@ export class UpdateProfileDto {
   @Min(6)
   @Max(12)
   grade?: number;
+
+  /** Avatar biển; ảnh riêng thì tải lên qua POST /auth/me/avatar */
+  @IsOptional()
+  @Matches(/^sea:([1-9]|1[0-2])$/)
+  avatar?: string;
 }
 
 export class ChangePasswordDto {

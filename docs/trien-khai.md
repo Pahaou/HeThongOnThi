@@ -111,3 +111,23 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d backend web
 - Bộ đếm rate limit lưu trong bộ nhớ từng tiến trình: chỉ đúng khi chạy **một** instance backend.
 - `npm audit`: còn 2 lỗi mức trung bình ở `uuid` (phụ thuộc của `exceljs`), chỉ xảy ra khi truyền tham số `buf`; bản sửa cần đổi phiên bản phá tương thích nên chưa áp dụng.
 - Đăng nhập giới hạn 10 lần/phút cho mỗi cặp IP + email: cả phòng thi chung một IP vẫn đăng nhập được, nhưng thử một mật khẩu trên nhiều email từ một IP không bị chặn ở route này ([ADR-004](decisions/ADR-004-rate-limit-theo-nguoi-dung.md)).
+
+## Đăng nhập Google
+Web chỉ cần **Client ID**, không dùng Client Secret.
+1. Mở https://console.cloud.google.com, tạo hoặc chọn một project.
+2. Vào **Google Auth Platform** (tên cũ: OAuth consent screen), nhập tên ứng dụng và email hỗ trợ, chọn **External**. Khi còn ở chế độ thử nghiệm, chỉ email trong mục **Test users** đăng nhập được; bấm **Publish app** để mở cho mọi người.
+3. Vào **Clients**, bấm **Create client**, chọn **Web application**.
+4. Ở **Authorized JavaScript origins**, thêm `http://localhost`, `http://localhost:5173` và địa chỉ web thật (`https://...`). Không cần Redirect URI.
+5. Chép Client ID vào `GOOGLE_CLIENT_ID` trong `backend/.env` (chạy thử) hoặc `.env.prod` (triển khai), rồi khởi động lại backend. Bỏ trống thì nút Google ẩn.
+
+## Đăng nhập Facebook
+Cần **App ID** và **App Secret**. App Secret chỉ đặt ở server, không đưa vào code hay gửi cho ai.
+1. Mở https://developers.facebook.com, đăng nhập, bấm **My Apps → Create App**, chọn trường hợp sử dụng đăng nhập bằng Facebook (Facebook Login).
+2. Trong phần Facebook Login, bật quyền `email` và `public_profile`.
+3. Ở phần cài đặt Facebook Login, bật **Client OAuth login** và **Web OAuth login**, thêm `https://<tên miền>/login` vào **Valid OAuth Redirect URIs**. Khi app ở chế độ Development, địa chỉ `http://localhost` được phép sẵn.
+4. Ở **App settings → Basic**, chép App ID và App Secret vào `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` trong `backend/.env` hoặc `.env.prod`, rồi khởi động lại backend.
+5. Ở chế độ Development, chỉ người có vai trò trong app (chủ app, người thử) đăng nhập được. Muốn mở cho mọi người thì điền link chính sách quyền riêng tư và chuyển app sang **Live**; Meta có thể yêu cầu xét duyệt.
+
+## Email và thông báo đẩy
+- **Email** (nhắc chuỗi, mã liên kết Google): đặt `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`. Với Gmail, `SMTP_HOST=smtp.gmail.com`, mật khẩu là **mật khẩu ứng dụng**, không phải mật khẩu Gmail.
+- **Thông báo đẩy**: chạy `npx web-push generate-vapid-keys` trong `backend`, đặt `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` và `VAPID_SUBJECT` (`mailto:` hoặc địa chỉ https). Giữ nguyên cặp khóa này; đổi khóa thì mọi thiết bị phải bật lại. Web phải chạy HTTPS.

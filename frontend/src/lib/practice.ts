@@ -1,6 +1,16 @@
 import type { Difficulty, QuestionType } from './questions'
 
-export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL' | 'ADAPTIVE' | 'CHAPTER_CHECK'
+export type PracticeMode = 'TOPIC' | 'MOCK' | 'WEAKNESS' | 'PERSONAL' | 'ADAPTIVE' | 'CHAPTER_CHECK' | 'FINAL_TEST'
+
+export const MODE_LABEL: Record<PracticeMode, string> = {
+  TOPIC: 'Ôn tập',
+  WEAKNESS: 'Ôn tập',
+  PERSONAL: 'Ôn tập',
+  MOCK: 'Thi thử',
+  ADAPTIVE: 'Kiểm tra năng lực',
+  CHAPTER_CHECK: 'Kiểm tra chương',
+  FINAL_TEST: 'Test cuối khóa',
+}
 
 export interface PracticeOptions {
   topics: { id: string; name: string; counts: Record<Difficulty, number> }[]
@@ -21,8 +31,8 @@ export interface AttemptQuestion {
   answered: boolean
   // Chỉ có khi câu đã được chấm
   isCorrect?: boolean
+  /** Không có khi kiểm tra chương chưa đúng hết: chỉ biết câu nào sai */
   correctOptionIds?: string[]
-  explanation?: string
 }
 
 export interface Attempt {
@@ -45,7 +55,6 @@ export interface Attempt {
 export interface TopicAnswerResult {
   isCorrect: boolean
   correctOptionIds: string[]
-  explanation: string
 }
 
 export interface AttemptSummary {
@@ -119,7 +128,6 @@ export interface WrongItem {
     type: QuestionType
     difficulty: Difficulty
     content: string
-    explanation: string
     topic: { id: string; name: string }
     options: { id: string; content: string; isCorrect: boolean }[]
   }

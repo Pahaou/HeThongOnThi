@@ -144,6 +144,31 @@ describe('Streak (e2e)', () => {
     await reminder.run(vn('2001-05-10T20:00:00'));
     await reminder.run(vn('2001-05-10T21:00:00'));
     expect(sent).toEqual([due.email]);
+    // Chuông cũng đúng một lần
+    expect(
+      await prisma.notification.findMany({
+        where: { userId: { in: [due, studied, off, broken].map((u) => u.id) } },
+        select: { userId: true, type: true },
+      }),
+    ).toEqual([{ userId: due.id, type: 'STREAK' }]);
+  });
+
+  it('san hô: báo khi chạm mốc 20 ngày, đúng một lần', async () => {
+    const { id } = await createUser();
+    await prisma.studyDay.createMany({
+      data: Array.from({ length: 18 }, (_, i) => ({
+        userId: id,
+        date: new Date(Date.UTC(2001, 7, 1 + i)),
+      })),
+    });
+    const coral = () =>
+      prisma.notification.count({ where: { userId: id, type: 'CORAL' } });
+    await streaks.record(id, vn('2001-08-19T10:00:00'));
+    expect(await coral()).toBe(0);
+    await streaks.record(id, vn('2001-08-20T10:00:00'));
+    await streaks.record(id, vn('2001-08-20T11:00:00'));
+    await streaks.record(id, vn('2001-08-21T10:00:00'));
+    expect(await coral()).toBe(1);
   });
 
   it('học xong bài thì thắp lửa; chỉ đăng nhập thì không; giảng viên bị chặn', async () => {

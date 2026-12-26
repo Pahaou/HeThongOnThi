@@ -6,7 +6,7 @@ import { ACTIVITY_EVENT, StreakContext, type Streak } from '../../lib/streak'
 import { StreakPopup } from './StreakPopup'
 
 export function StreakProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
+  const { user, welcome } = useAuth()
   const studentId = user?.role === 'STUDENT' ? user.id : null
   const [state, setState] = useState<{ owner: string; streak: Streak } | null>(null)
   const [celebrate, setCelebrate] = useState<number | null>(null)
@@ -46,7 +46,7 @@ export function StreakProvider({ children }: { children: ReactNode }) {
       value={{ streak, setStreak: (s) => studentId && setState({ owner: studentId, streak: s }) }}
     >
       {children}
-      {celebrate !== null && <StreakPopup days={celebrate} onClose={() => setCelebrate(null)} />}
+      {celebrate !== null && !welcome && <StreakPopup days={celebrate} onClose={() => setCelebrate(null)} />}
     </StreakContext.Provider>
   )
 }

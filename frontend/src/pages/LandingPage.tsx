@@ -1,10 +1,7 @@
-import { motion, useReducedMotion } from 'motion/react'
 import { Clock } from 'lucide-react'
 import { Link } from 'react-router'
 import { BannerSlider } from '../components/BannerSlider'
 import { Mascot } from '../components/Mascot'
-
-const SPRING = { type: 'spring', duration: 0.5, bounce: 0.2 } as const
 
 /** Ba chặng: học → ôn → thi, mỗi chặng một tư thế cá heo; nội dung theo tính năng thật */
 const STAGES = [
@@ -16,27 +13,12 @@ const STAGES = [
 const SAMPLE_OPTIONS = ['(2; +∞)', '(−∞; +∞)', '(−∞; 2)', '(0; 4)']
 
 export function LandingPage() {
-  const reduced = !!useReducedMotion()
-
-  // Vào trang một lần: tiêu đề đi trước và xa hơn, phụ đề và nút theo sau (bước không đều)
-  const enter = (delay: number, distance: number) =>
-    reduced
-      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.2, delay } }
-      : { initial: { opacity: 0, y: distance }, animate: { opacity: 1, y: 0 }, transition: { ...SPRING, delay } }
-
   return (
     <div className="landing bare">
-      {/* Khối chào bên trái; bên phải để trống cho cá heo bơi (ocean/DolphinCanvas) */}
-      <section className="landing-hero" aria-labelledby="hero-title">
-        <div className="card landing-hero-card">
-          <motion.p className="zone-tag" {...enter(0, 12)}>Cổng Vương quốc</motion.p>
-          <motion.h1 id="hero-title" {...enter(0.04, 28)}>Chào mừng đến Vương quốc Cá Heo</motion.h1>
-          <motion.p {...enter(0.1, 16)}>Học, ôn và thi cùng cá heo AI – lặn càng sâu, kiến thức càng vững</motion.p>
-          <motion.div className="landing-actions" {...enter(0.15, 12)}>
-            <Link className="button" to="/courses">Khám phá khóa học</Link>
-            <Link className="button coral" to="/register">Đăng ký miễn phí</Link>
-          </motion.div>
-        </div>
+      <h1 className="sr-only">QuizAce – Vương quốc Cá Heo</h1>
+      {/* Banner ở trên, bên dưới là khoảng nước trống cho cá heo bơi (ocean/DolphinCanvas) */}
+      <section className="landing-hero">
+        <BannerSlider />
         <div className="landing-dolphin" data-dolphin-zone aria-hidden="true" />
       </section>
 
@@ -95,21 +77,6 @@ export function LandingPage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      <div className="landing-banners">
-        <BannerSlider />
-      </div>
-
-      <section className="landing-cta" aria-labelledby="cta-title">
-        <div className="landing-cta-inner">
-          <Mascot size={150} pose="jump" crown />
-          <div className="card">
-            <h2 id="cta-title">Sẵn sàng lặn xuống chưa?</h2>
-            <p>Tạo tài khoản miễn phí và bắt đầu hải trình đầu tiên hôm nay.</p>
-            <Link className="button" to="/register">Đăng ký miễn phí</Link>
-          </div>
         </div>
       </section>
     </div>

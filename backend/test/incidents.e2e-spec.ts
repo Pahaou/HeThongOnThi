@@ -9,6 +9,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { Role } from '../src/generated/prisma/client';
+import { NotificationsService } from '../src/notifications/notifications.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApp } from '../src/setup-app';
 
@@ -23,9 +24,8 @@ interface Incident {
   affected: number;
   reports: {
     id: string;
-    message: string;
     reportCount: number;
-    hasImage: boolean;
+    conversationId: string;
     user: { id: string };
   }[];
 }
@@ -287,7 +287,7 @@ describe('Phân quyền tạo khóa, lưu nháp, sự cố và bảo trì (e2e)'
     expect(await prisma.courseDraft.count({ where: { id: draftId } })).toBe(0);
   });
 
-  it('khóa bị admin khóa: giảng viên không tự công bố lại được', async () => {
+  it('khóa bị admin khóa: giảng viên không tự hiện lại được, vẫn mở được bản sửa', async () => {
     const { id } = await newDraft(teacher, {
       title: 'Khóa vi phạm',
       chapters: [{ title: 'C', lessons: [lesson('Bài')] }],
@@ -298,9 +298,9 @@ describe('Phân quyền tạo khóa, lưu nháp, sự cố và bảo trì (e2e)'
       .send({ title: 'K', draftId: id })
       .expect(201);
     const url = `/api/manage/courses/${id}`;
-    const publish = () =>
-      http().patch(url).set(as(teacher)).send({ published: true });
-    await publish().expect(200);
+    const publish = (u: User) =>
+      http().patch(url).set(as(u)).send({ published: true });
+    await prisma.course.update({ where: { id }, data: { published: true } });
     await http()
       .put(`${url}/lock`)
       .set(as(teacher))
@@ -316,16 +316,14 @@ describe('Phân quyền tạo khóa, lưu nháp, sự cố và bảo trì (e2e)'
       .set(as(admin))
       .send({ reason: 'Vi phạm bản quyền' })
       .expect(200);
-    await publish().expect(403);
-    // Vẫn sửa được nội dung để khắc phục vi phạm
-    await http()
-      .patch(url)
-      .set(as(teacher))
-      .send({ title: 'Đã sửa' })
-      .expect(200);
+    await publish(teacher).expect(403);
+    await publish(admin).expect(403);
+    // Vẫn sửa được nội dung để khắc phục vi phạm, qua bản sửa
+    await http().post(`${url}/revision`).set(as(teacher)).expect(201);
     await http().delete(`${url}/lock`).set(as(teacher)).expect(403);
     await http().delete(`${url}/lock`).set(as(admin)).expect(200);
-    await publish().expect(200);
+    await publish(teacher).expect(403);
+    await publish(admin).expect(200);
   });
 
   it('10 giảng viên cùng lỗi: 1 sự cố, 10 người; khắc phục xong cả 10 nhận thông báo và mở được nháp', async () => {
@@ -365,9 +363,16 @@ describe('Phân quyền tạo khóa, lưu nháp, sự cố và bảo trì (e2e)'
 
     for (const [i, t] of teachers.entries()) {
       const res = await http().get('/api/notifications').set(as(t)).expect(200);
-      expect(res.body).toMatchObject([
-        { readAt: null, link: `/manage/courses/new?draft=${drafts[i].id}` },
-      ]);
+      expect(res.body).toMatchObject({
+        unread: 1,
+        items: [
+          {
+            type: 'INCIDENT',
+            readAt: null,
+            link: `/manage/courses/new?draft=${drafts[i].id}`,
+          },
+        ],
+      });
       await http()
         .get(`/api/manage/course-drafts/${drafts[i].id}`)
         .set(as(t))
@@ -402,35 +407,203 @@ describe('Phân quyền tạo khóa, lưu nháp, sự cố và bảo trì (e2e)'
     expect(codes.indexOf(many)).toBeLessThan(codes.indexOf(few));
   });
 
-  it('báo lỗi kèm ảnh: chỉ admin xem; file không phải ảnh bị từ chối', async () => {
+  it('báo lỗi kèm ảnh vào chat riêng; admin trả lời chung cho cả sự cố; người này không đọc được chat người khác', async () => {
     const errorCode = `E2E_IMG_${Date.now()}`;
-    const send = (buf: Buffer) =>
+    const send = (u: User, buf: Buffer) =>
       http()
         .post('/api/incidents/reports')
-        .set(as(teacher))
+        .set(as(u))
         .field('feature', 'COURSE_EDIT')
         .field('errorCode', errorCode)
         .field('message', 'Bấm Lưu thì lỗi')
         .attach('file', buf, 'a.png');
-    await send(Buffer.from('<svg onload=alert(1)>')).expect(400);
-    await send(PNG).expect(204);
-    await send(PNG).expect(204);
-    // Ảnh gửi lại thay ảnh cũ, không để file mồ côi
-    expect(readdirSync(join(uploads, 'incidents'))).toHaveLength(1);
+    await send(teacher, Buffer.from('<svg onload=alert(1)>')).expect(400);
+    await send(teacher, PNG).expect(204);
+    await send(other, PNG).expect(204);
+    // Ảnh bị từ chối không để lại file
+    expect(readdirSync(join(uploads, 'incidents'))).toHaveLength(2);
     const [incident] = await incidents(errorCode);
-    expect(incident.reports[0]).toMatchObject({
-      message: 'Bấm Lưu thì lỗi',
-      hasImage: true,
-    });
-    const url = `/api/incidents/reports/${incident.reports[0].id}/image`;
-    await http().get(url).set(as(teacher)).expect(403);
-    const img = await http().get(url).set(as(admin)).expect(200);
-    expect(img.body).toEqual(PNG);
+    expect(incident.affected).toBe(2);
+    const chatOf = (u: User) =>
+      incident.reports.find((r) => r.user.id === u.id)!.conversationId;
+    const open = (u: User, id: string) =>
+      http().get(`/api/inbox/${id}`).set(as(u));
+
+    const mine = (await open(teacher, chatOf(teacher)).expect(200)).body as {
+      messages: { id: string; body: string; hasImage: boolean }[];
+    };
+    expect(mine.messages).toMatchObject([
+      { body: 'Bấm Lưu thì lỗi', hasImage: true },
+    ]);
+    const image = `/api/inbox/messages/${mine.messages[0].id}/image`;
+    await http().get(image).set(as(other)).expect(404);
+    await open(other, chatOf(teacher)).expect(404);
+    await http()
+      .post(`/api/inbox/${chatOf(teacher)}/messages`)
+      .set(as(other))
+      .send({ body: 'chen vào' })
+      .expect(404);
+    for (const u of [teacher, admin]) {
+      const img = await http().get(image).set(as(u)).expect(200);
+      expect(img.body).toEqual(PNG);
+    }
+
+    const reply = `/api/incidents/${incident.id}/reply`;
+    await http().post(reply).set(as(teacher)).send({ body: 'x' }).expect(403);
+    const res = await http()
+      .post(reply)
+      .set(as(admin))
+      .send({ body: 'Đang sửa, bạn chờ chút' })
+      .expect(200);
+    expect(res.body).toEqual({ sent: 2 });
+    for (const u of [teacher, other]) {
+      const chat = (await open(u, chatOf(u)).expect(200)).body as {
+        messages: { body: string; fromAdmin: boolean }[];
+      };
+      expect(chat.messages.at(-1)).toMatchObject({
+        fromAdmin: true,
+        body: 'Đang sửa, bạn chờ chút',
+      });
+    }
   });
 
-  it('chỉ giảng viên báo lỗi, chỉ admin xử lý sự cố và bảo trì', async () => {
+  it('hộp thư: học viên chỉ gửi Báo lỗi và Khác, đếm tin chưa đọc hai chiều, admin lọc và không có chuông', async () => {
+    const send = (u: User, body: object) =>
+      http().post('/api/inbox').set(as(u)).send(body);
+    const subject = `Hỏi ${randomUUID()}`;
+    for (const kind of ['PUBLISH_REVIEW', 'DELETE_REVIEW']) {
+      await send(student, { kind, subject, body: 'x' }).expect(400);
+    }
+    await send(student, { kind: 'OTHER', subject }).expect(400);
+    await send(admin, { kind: 'OTHER', subject, body: 'x' }).expect(403);
+    const made = await send(student, {
+      kind: 'OTHER',
+      subject,
+      body: 'Cho em hỏi',
+    }).expect(201);
+    const { id } = made.body as { id: string };
+
+    const { email } = await prisma.user.findUniqueOrThrow({
+      where: { id: student.id },
+    });
+    type Row = { id: string; unread: number };
+    const rows = async (u: User, qs: string) =>
+      (
+        (await http().get(`/api/inbox?page=1&${qs}`).set(as(u)).expect(200))
+          .body as { items: Row[] }
+      ).items.filter((c) => c.id === id);
+    const q = `q=${encodeURIComponent(email.slice(0, 20))}`;
+    expect(await rows(admin, `${q}&kind=OTHER&role=STUDENT`)).toMatchObject([
+      { unread: 1 },
+    ]);
+    for (const miss of ['role=INSTRUCTOR', 'kind=BUG', 'status=CLOSED']) {
+      expect(await rows(admin, `${q}&${miss}`)).toEqual([]);
+    }
+    // Người khác không thấy, kể cả khi tìm theo email
+    expect(await rows(teacher, q)).toEqual([]);
+
+    await http().get(`/api/inbox/${id}`).set(as(admin)).expect(200);
+    expect(await rows(admin, q)).toMatchObject([{ unread: 0 }]);
+    for (const body of ['Chào em', 'Em cần gì?']) {
+      await http()
+        .post(`/api/inbox/${id}/messages`)
+        .set(as(admin))
+        .send({ body })
+        .expect(204);
+    }
+    const unread = await http()
+      .get('/api/inbox/unread')
+      .set(as(student))
+      .expect(200);
+    expect(unread.body).toEqual({ unread: 2 });
+    // Hai tin liền nhau chỉ một chuông
+    const bell = (
+      await http().get('/api/notifications').set(as(student)).expect(200)
+    ).body as { items: { id: string; link: string; type: string }[] };
+    const mine = bell.items.filter((n) => n.link === `/inbox/${id}`);
+    expect(mine).toMatchObject([{ type: 'MESSAGE' }]);
+    // Đánh dấu một thông báo, không đụng thông báo của người khác
+    await http()
+      .post('/api/notifications/read')
+      .set(as(teacher))
+      .send({ id: mine[0].id })
+      .expect(204);
+    const read = () =>
+      prisma.notification.count({
+        where: { id: mine[0].id, readAt: { not: null } },
+      });
+    expect(await read()).toBe(0);
+    await http()
+      .post('/api/notifications/read')
+      .set(as(student))
+      .send({ id: mine[0].id })
+      .expect(204);
+    expect(await read()).toBe(1);
+
+    await http()
+      .patch(`/api/inbox/${id}`)
+      .set(as(student))
+      .send({ status: 'CLOSED' })
+      .expect(403);
+    await http().get('/api/notifications').set(as(admin)).expect(403);
+  });
+
+  it('tắt loại thông báo nào thì không nhận loại đó; địa chỉ đẩy chỉ nhận máy chủ của trình duyệt', async () => {
+    const u = await createUser(Role.STUDENT);
+    const put = (muted: string[]) =>
+      http().put('/api/notifications/settings').set(as(u)).send({ muted });
+    await put(['STREAK']).expect(400);
+    await put(['MESSAGE']).expect(204);
+    const service = app.get(NotificationsService);
+    const notice = { userId: u.id, title: 't', body: 'b' };
+    await service.send([
+      { ...notice, type: 'MESSAGE' },
+      { ...notice, type: 'PROGRESS' },
+      { ...notice, type: 'PROGRESS', userId: admin.id },
+    ]);
+    expect(
+      await prisma.notification.findMany({
+        where: { userId: { in: [u.id, admin.id] } },
+        select: { type: true },
+      }),
+    ).toEqual([{ type: 'PROGRESS' }]);
+
+    const keys = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) };
+    const push = (endpoint: string) =>
+      http()
+        .post('/api/notifications/push')
+        .set(as(u))
+        .send({ endpoint, keys });
+    for (const bad of [
+      'http://localhost:6379/',
+      'https://169.254.169.254/x',
+      'https://fcm.googleapis.com.evil.test/x',
+    ]) {
+      await push(bad).expect(400);
+    }
+    const good = `https://fcm.googleapis.com/fcm/send/${randomUUID()}`;
+    await push(good).expect(204);
+    await push(good).expect(204);
+    expect(
+      await prisma.pushSubscription.count({ where: { userId: u.id } }),
+    ).toBe(1);
+    await http()
+      .delete('/api/notifications/push')
+      .set(as(u))
+      .send({ endpoint: good })
+      .expect(204);
+    expect(
+      await prisma.pushSubscription.count({ where: { userId: u.id } }),
+    ).toBe(0);
+  });
+
+  it('chỉ giảng viên và học viên báo lỗi, chỉ admin xử lý sự cố và bảo trì', async () => {
     const body = { feature: 'COURSE_CREATE', errorCode: 'HTTP_500' };
-    for (const u of [admin, student]) await report(u, body).expect(403);
+    await report(admin, body).expect(403);
+    await report(student, {
+      feature: 'LESSON',
+      errorCode: `E2E_HV_${Date.now()}`,
+    }).expect(204);
     await report(teacher, { ...body, errorCode: '<b>' }).expect(400);
     await report(teacher, { ...body, userId: other.id }).expect(400);
     for (const u of [teacher, student]) {
@@ -454,11 +627,10 @@ describe('Phân quyền tạo khóa, lưu nháp, sự cố và bảo trì (e2e)'
       .set(as(teacher))
       .send({ title: 'K', draftId: courseId })
       .expect(201);
-    await http()
-      .patch(`/api/manage/courses/${courseId}`)
-      .set(as(teacher))
-      .send({ published: true })
-      .expect(200);
+    await prisma.course.update({
+      where: { id: courseId },
+      data: { published: true },
+    });
 
     const on = await http()
       .put(maintenance)

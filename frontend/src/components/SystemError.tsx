@@ -67,8 +67,8 @@ function ReportBox({ code, feature, draftId }: { code: string; feature: Incident
         <span className="muted small">(Mã lỗi: {code})</span>
       </p>
       {/* Admin là người nhận báo lỗi nên không có nút này */}
-      {user?.role !== 'INSTRUCTOR' ? null : step === 'sent' ? (
-        <p className="notice">Đã gửi báo lỗi. Bạn sẽ nhận thông báo trong web khi lỗi được khắc phục.</p>
+      {!user || user.role === 'ADMIN' ? null : step === 'sent' ? (
+        <p className="notice">Đã gửi báo lỗi vào Hộp thư. Bạn sẽ nhận thông báo khi admin trả lời hoặc khi lỗi được khắc phục.</p>
       ) : step === 'closed' ? (
         <button type="button" className="secondary" onClick={() => setStep('open')}>
           <Send size={16} aria-hidden="true" /> Báo lỗi cho admin
@@ -87,7 +87,7 @@ function ReportBox({ code, feature, draftId }: { code: string; feature: Incident
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
           </label>
-          <p className="muted small">Tên bạn, thời gian, chức năng và mã lỗi được gửi kèm tự động. Nội dung bài soạn không được gửi.</p>
+          <p className="muted small">Tên bạn, thời gian, chức năng và mã lỗi được gửi kèm tự động. Nội dung bài soạn hay bài làm không được gửi.</p>
           {failed && <p className="error">{failed}</p>}
           <div className="row">
             <button type="button" className="ok" disabled={step === 'sending'} onClick={() => void send()}>

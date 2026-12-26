@@ -6,7 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
-import { Enrollment, OrderStatus } from '../generated/prisma/client';
+import {
+  Enrollment,
+  OrderStatus,
+  PracticeMode,
+} from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { StreakService } from '../streak/streak.service';
 import { canManageCourse, canViewCourse } from './course-access';
@@ -19,6 +23,13 @@ export interface EnrollmentSummary {
   completedChapterIds: string[];
   totalLessons: number;
   progressPercent: number;
+  /** Lần đầu nộp bài test cuối khóa */
+  completedAt: Date | null;
+  finalTest: {
+    unlocked: boolean;
+    questionCount: number;
+    bestScore: number | null;
+  };
 }
 
 function percent(done: number, total: number): number {
@@ -78,7 +89,12 @@ export class EnrollmentService {
    * và đã ghi danh. Trả về bản ghi ghi danh (null nếu là người quản lý).
    */
   async assertCanLearn(
-    course: { id: string; published: boolean; instructorId: string },
+    course: {
+      id: string;
+      published: boolean;
+      instructorId: string;
+      deletedAt: Date | null;
+    },
     viewer: JwtPayload,
     notFoundMessage: string,
   ): Promise<Enrollment | null> {
@@ -90,19 +106,38 @@ export class EnrollmentService {
   }
 
   async summary(enrollment: Enrollment): Promise<EnrollmentSummary> {
-    const [totalLessons, completed, chapters] = await Promise.all([
+    const { courseId } = enrollment;
+    const [totalLessons, completed, chapters, all, best] = await Promise.all([
       this.prisma.lesson.count({
         where: { chapter: { courseId: enrollment.courseId } },
       }),
       this.prisma.lessonProgress.findMany({
-        where: { enrollmentId: enrollment.id, completedAt: { not: null } },
+        where: {
+          enrollmentId: enrollment.id,
+          completedAt: { not: null },
+          // Mục đã gỡ khỏi khóa vẫn giữ tiến độ nhưng không tính phần trăm
+          lesson: { chapter: { courseId: enrollment.courseId } },
+        },
         select: { lessonId: true },
       }),
       this.prisma.chapterProgress.findMany({
         where: { enrollmentId: enrollment.id },
         select: { chapterId: true },
       }),
+      this.prisma.chapter.findMany({
+        where: { courseId },
+        select: { id: true, _count: { select: { fixedQuestions: true } } },
+      }),
+      this.prisma.practiceAttempt.aggregate({
+        where: {
+          userId: enrollment.userId,
+          courseId,
+          mode: PracticeMode.FINAL_TEST,
+        },
+        _max: { score: true },
+      }),
     ]);
+    const done = new Set(chapters.map((p) => p.chapterId));
     return {
       enrolledAt: enrollment.enrolledAt,
       lastLessonId: enrollment.lastLessonId,
@@ -110,6 +145,12 @@ export class EnrollmentService {
       completedChapterIds: chapters.map((p) => p.chapterId),
       totalLessons,
       progressPercent: percent(completed.length, totalLessons),
+      completedAt: enrollment.completedAt,
+      finalTest: {
+        unlocked: all.length > 0 && all.every((c) => done.has(c.id)),
+        questionCount: all.reduce((s, c) => s + c._count.fixedQuestions, 0),
+        bestScore: best._max.score,
+      },
     };
   }
 
@@ -181,7 +222,14 @@ export class EnrollmentService {
           },
         },
         _count: {
-          select: { progress: { where: { completedAt: { not: null } } } },
+          select: {
+            progress: {
+              where: {
+                completedAt: { not: null },
+                lesson: { chapter: { course: { deletedAt: null } } },
+              },
+            },
+          },
         },
       },
     });
@@ -192,6 +240,7 @@ export class EnrollmentService {
         ...info,
         enrolledAt: e.enrolledAt,
         lastLessonId: e.lastLessonId,
+        completedAt: e.completedAt,
         completedLessons: _count.progress,
         totalLessons,
         progressPercent: percent(_count.progress, totalLessons),

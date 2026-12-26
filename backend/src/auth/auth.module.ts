@@ -2,8 +2,10 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
+import { Mailer } from '../streak/mailer';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { FACEBOOK_VERIFIER, facebookVerifier } from './facebook-verifier';
 import { GOOGLE_VERIFIER, googleVerifier } from './google-verifier';
 import {
   TOKEN_CLEANUP_QUEUE,
@@ -29,12 +31,22 @@ import {
   controllers: [AuthController],
   providers: [
     AuthService,
+    Mailer,
     TokenCleanupProcessor,
     {
       provide: GOOGLE_VERIFIER,
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
         googleVerifier(config.get<string>('GOOGLE_CLIENT_ID')),
+    },
+    {
+      provide: FACEBOOK_VERIFIER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        facebookVerifier(
+          config.get<string>('FACEBOOK_APP_ID'),
+          config.get<string>('FACEBOOK_APP_SECRET'),
+        ),
     },
   ],
 })

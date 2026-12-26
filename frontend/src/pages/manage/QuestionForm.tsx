@@ -217,7 +217,7 @@ export function QuestionForm({
       </fieldset>
 
       <label>
-        Giải thích (hiện cho học viên sau khi trả lời)
+        Lời giải (không tự hiện, AI dựa vào đây khi học viên bấm giải thích)
         <textarea name="explanation" defaultValue={question?.explanation} rows={2} maxLength={5000} />
       </label>
 

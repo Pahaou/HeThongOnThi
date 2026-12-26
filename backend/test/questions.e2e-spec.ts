@@ -463,7 +463,7 @@ describe('Question bank (e2e)', () => {
       .expect(400);
   });
 
-  it('xóa khóa học thì xóa cả chủ đề và câu hỏi', async () => {
+  it('xóa khóa học là xóa mềm: chủ đề và câu hỏi còn nguyên', async () => {
     const course = await prisma.course.create({
       data: {
         slug: `qb-del-${randomUUID()}`,
@@ -488,7 +488,7 @@ describe('Question bank (e2e)', () => {
       .set(as(admin))
       .expect(204);
     expect(await prisma.topic.count({ where: { courseId: course.id } })).toBe(
-      0,
+      1,
     );
   });
 
@@ -608,7 +608,7 @@ describe('Question bank (e2e)', () => {
       await remove(inClosed.id).expect(204);
     });
 
-    it('khóa học đã có lượt ôn (chưa có bài thi) admin vẫn xóa được', async () => {
+    it('khóa học đã có lượt ôn (chưa có bài thi) admin xóa được, lượt ôn còn nguyên', async () => {
       const course = await prisma.course.create({
         data: {
           slug: `qb-used-${randomUUID()}`,
@@ -635,7 +635,7 @@ describe('Question bank (e2e)', () => {
         .expect(204);
       expect(
         await prisma.practiceAttempt.count({ where: { courseId: course.id } }),
-      ).toBe(0);
+      ).toBe(1);
     });
   });
 

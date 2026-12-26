@@ -227,12 +227,53 @@ describe('Auth (e2e)', () => {
       .expect(404);
   });
 
-  it('không tự đăng ký giảng viên được; admin cấp tài khoản giảng viên dùng được ngay', async () => {
+  it('giảng viên tự đăng ký phải chờ admin duyệt; không tự đăng ký admin được', async () => {
     const email = newEmail();
+    const signUp = (role: string) =>
+      http()
+        .post('/api/auth/register')
+        .send({ email, password: PASSWORD, fullName: 'GV', role });
+    await signUp('ADMIN').expect(400);
+    const res = await signUp('INSTRUCTOR').expect(201);
+    expect(res.body).toEqual({ pending: true });
+    expect(setCookies(res)).toHaveLength(0);
+
+    const login = () =>
+      http().post('/api/auth/login').send({ email, password: PASSWORD });
+    await login().expect(403);
+    const { auth } = await makeAdmin();
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { email } });
+    await setStatus(auth, id, true).expect(200);
+    await login().expect(200);
+  });
+
+  it('tải avatar: chỉ JPG, PNG, WEBP tối đa 5MB, xem theo nội dung file', async () => {
+    const { body } = await register();
+    const upload = (buf: Buffer) =>
+      http()
+        .post('/api/auth/me/avatar')
+        .set('Authorization', `Bearer ${body.accessToken}`)
+        .attach('file', buf, { filename: 'a.png', contentType: 'image/png' });
+    const png = Buffer.from('89504e470d0a1a0a', 'hex');
+    await http().post('/api/auth/me/avatar').expect(401);
+    await upload(Buffer.from('GIF89a')).expect(400);
+    await upload(Buffer.from('<svg/>')).expect(400);
+    await upload(Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)])).expect(
+      413,
+    );
+    const res = await upload(png).expect(201);
+    const { avatar } = res.body as { avatar: string };
+    expect(avatar).toMatch(/^file:.+\.png$/);
+    // Đổi sang avatar biển để file thử bị xóa khỏi đĩa
     await http()
-      .post('/api/auth/register')
-      .send({ email, password: PASSWORD, fullName: 'GV', role: 'INSTRUCTOR' })
-      .expect(400);
+      .patch('/api/auth/me')
+      .set('Authorization', `Bearer ${body.accessToken}`)
+      .send({ avatar: 'sea:1' })
+      .expect(200);
+  });
+
+  it('admin cấp tài khoản giảng viên dùng được ngay', async () => {
+    const email = newEmail();
 
     const { body: student } = await register();
     const create = (auth: string) =>

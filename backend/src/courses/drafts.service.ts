@@ -8,7 +8,7 @@ import {
 import { JwtPayload } from '../auth/auth.types';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { canManageCourse } from './course-access';
+import { assertEditable, canManageCourse } from './course-access';
 import { SaveDraftDto } from './dto/draft.dto';
 
 const MAX_DRAFTS = 50;
@@ -68,10 +68,10 @@ export class DraftsService {
     if (dto.courseId) {
       const course = await this.prisma.course.findUnique({
         where: { id: dto.courseId },
-        select: { instructorId: true },
       });
       if (!course) throw new NotFoundException('Không tìm thấy khóa học');
       if (!canManageCourse(course, actor)) throw new ForbiddenException();
+      assertEditable(course);
     } else if (await this.prisma.course.count({ where: { id } })) {
       // Khóa đã tạo xong từ nháp này: lần tự lưu đến muộn không được dựng lại nháp
       throw conflict();

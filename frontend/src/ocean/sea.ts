@@ -35,6 +35,9 @@ export function createSea(canvas: HTMLCanvasElement, options: SeaOptions) {
   let { still, calm, depth } = options
   let w = 0
   let h = 0
+  // góc trên trái của canvas trên màn hình: đổi tọa độ chuột sang tọa độ vẽ
+  let left = 0
+  let top = 0
   let sand = 0
   let frame = 0
   let last = 0
@@ -79,8 +82,8 @@ export function createSea(canvas: HTMLCanvasElement, options: SeaOptions) {
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = window.innerWidth
-    h = window.innerHeight
+    const box = canvas.getBoundingClientRect()
+    ;({ left, top, width: w, height: h } = box)
     canvas.width = w * dpr
     canvas.height = h * dpr
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -461,37 +464,43 @@ export function createSea(canvas: HTMLCanvasElement, options: SeaOptions) {
 
   function onMove(e: PointerEvent) {
     const now = performance.now()
+    const x = e.clientX - left
+    const y = e.clientY - top
+    // chuột đang ở menu: coi như đã rời mặt nước
+    if (x < 0 || x > w || y < 0 || y > h) return onLeave()
     if (pointer.x > -900) {
-      pointer.vx = Math.max(-60, Math.min(60, e.clientX - pointer.x))
-      pointer.vy = e.clientY - pointer.y
+      pointer.vx = Math.max(-60, Math.min(60, x - pointer.x))
+      pointer.vy = y - pointer.y
     }
-    pointer.x = e.clientX
-    pointer.y = e.clientY
+    pointer.x = x
+    pointer.y = y
     if (still || calm) return
     if (now - pointer.moved > 140 && Math.hypot(pointer.vx, pointer.vy) > 6) {
       pointer.moved = now
-      ripples.push({ x: e.clientX, y: e.clientY, vx: 0, vy: 0, r: 4, life: 0.6 })
+      ripples.push({ x, y, vx: 0, vy: 0, r: 4, life: 0.6 })
     }
-    if (e.clientY > h - sand && Math.abs(pointer.vx) > 8 && dust.length < 80)
-      dust.push({ x: e.clientX, y: e.clientY, vx: pointer.vx * 2, vy: -30 - Math.random() * 40, r: 2 + Math.random() * 3, life: 1 })
+    if (y > h - sand && Math.abs(pointer.vx) > 8 && dust.length < 80)
+      dust.push({ x, y, vx: pointer.vx * 2, vy: -30 - Math.random() * 40, r: 2 + Math.random() * 3, life: 1 })
   }
   const onLeave = () => {
     pointer.x = pointer.y = -999
   }
   function onDown(e: PointerEvent) {
     onMove(e)
-    if (still || calm || (e.target as Element).closest(INTERACTIVE)) return
+    if (still || calm || pointer.x < 0 || (e.target as Element).closest(INTERACTIVE)) return
     for (let i = 0; i < 6; i++)
-      food.push({ x: e.clientX + Math.random() * 40 - 20, y: e.clientY + Math.random() * 20 - 10, vx: 0, vy: 18 + Math.random() * 16, r: 2.5, life: 9 })
-    burst(e.clientX, e.clientY, 3)
+      food.push({ x: pointer.x + Math.random() * 40 - 20, y: pointer.y + Math.random() * 20 - 10, vx: 0, vy: 18 + Math.random() * 16, r: 2.5, life: 9 })
+    burst(pointer.x, pointer.y, 3)
   }
   const onBubbles = (e: Event) => {
     const { x, y, n } = (e as CustomEvent<{ x: number; y: number; n: number }>).detail
-    if (!still) burst(x, y, n)
+    if (!still) burst(x - left, y - top, n)
   }
   const onUp = (e: PointerEvent) => e.pointerType !== 'mouse' && onLeave()
 
-  window.addEventListener('resize', resize)
+  // Vùng biển là phần còn lại cạnh menu: menu thu gọn hay xoay máy đều đo lại
+  const observer = new ResizeObserver(resize)
+  observer.observe(canvas)
   window.addEventListener('pointermove', onMove, { passive: true })
   window.addEventListener('pointerdown', onDown, { passive: true })
   window.addEventListener('pointerup', onUp, { passive: true })
@@ -514,7 +523,7 @@ export function createSea(canvas: HTMLCanvasElement, options: SeaOptions) {
     },
     destroy() {
       cancelAnimationFrame(frame)
-      window.removeEventListener('resize', resize)
+      observer.disconnect()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointerup', onUp)

@@ -1,3 +1,4 @@
+import { Avatar } from './components/Avatar'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from './auth/auth-context'
@@ -12,6 +13,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   GraduationCap,
+  Inbox,
   Library,
   LogOut,
   Mail,
@@ -20,24 +22,25 @@ import {
   Menu,
   PencilLine,
   Route as RouteIcon,
-  Siren,
   UserRound,
   Users,
   Waves,
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { initials, ROLE_LABEL, type User } from './lib/api'
+import { ROLE_LABEL, type User } from './lib/api'
 import { SiteLogo } from './components/Logo'
 import { CoursesMenu } from './components/CoursesMenu'
 import { Ocean } from './ocean/Ocean'
 import { setEffects, useEffectsOn } from './ocean/settings'
 import { SeaState } from './components/SeaState'
 import { GradePrompt } from './components/GradePrompt'
-import { MaintenanceReminder } from './components/Maintenance'
+import { Mascot } from './components/Mascot'
+import { WelcomePopup } from './components/WelcomePopup'
 import { NotificationBell } from './components/NotificationBell'
 import { StreakBanner, StreakFlame } from './components/streak/Streak'
 import { StreakProvider } from './components/streak/StreakProvider'
+import { useInboxUnread } from './lib/incidents'
 import { isAuthPage } from './lib/routes'
 import { SiteProvider } from './site/SiteProvider'
 
@@ -68,9 +71,7 @@ const NewCoursePage = lazy(() =>
     default: m.NewCoursePage,
   })),
 )
-const AdminIncidentsPage = lazy(() =>
-  import('./pages/AdminIncidentsPage').then((m) => ({ default: m.AdminIncidentsPage })),
-)
+const InboxPage = lazy(() => import('./pages/InboxPage').then((m) => ({ default: m.InboxPage })))
 const ManageCoursesPage = lazy(() =>
   import('./pages/manage/ManageCoursesPage').then((m) => ({
     default: m.ManageCoursesPage,
@@ -156,9 +157,7 @@ function Main({ children }: { children: ReactNode }) {
 // Chỗ giữ cho trang chủ: cùng chiều cao hero và lề, để chờ phiên hay chờ tải chunk đều không làm bố cục nhảy
 const homePlaceholder = (
   <section className="landing-hero">
-    <div className="landing-wrap">
-      <p className="muted">Đang tải...</p>
-    </div>
+    <SeaState />
   </section>
 )
 
@@ -189,6 +188,7 @@ function Header() {
   const fullScreen = useFullScreenPage()
   const { user, loading, logout } = useAuth()
   const isAdmin = user?.role === 'ADMIN'
+  const unread = useInboxUnread(!!user)
   // Màn hẹp: menu thu gọn sau nút ☰, chuyển trang thì tự đóng
   const [open, setOpen] = useState(false)
   const location = useLocation()
@@ -229,12 +229,13 @@ function Header() {
             {isAdmin && <NavItem to="/admin/users" icon={Users} color="#0ea5e9" label="Người dùng" />}
             {isAdmin && <NavItem to="/manage" end icon={Library} color="#ff7f50" label="Quản lý khóa học" />}
             {isAdmin && <NavItem to="/manage/paths" icon={Map} color="#14b8a6" label="Quản lý lộ trình" />}
-            {isAdmin && <NavItem to="/admin/incidents" icon={Siren} color="#ef4444" label="Sự cố" />}
+            {isAdmin && <NavItem to="/inbox" icon={Inbox} color="#ef4444" label="Hộp thư & Báo cáo" count={unread} />}
             {isAdmin && <NavItem to="/admin/site" icon={Palette} color="#e65c00" label="Giao diện" />}
-            {user?.role === 'INSTRUCTOR' && <NotificationBell />}
+            {/* Admin không có chuông: việc cần xử lý nằm trong Hộp thư & Báo cáo */}
+            {user && !isAdmin && <NotificationBell />}
             <StreakFlame />
             {user ? (
-              <AccountMenu user={user} onLogout={() => void logout()} />
+              <AccountMenu user={user} unread={unread} onLogout={() => void logout()} />
             ) : (
               <>
                 <Link to="/login" className="button secondary sm">
@@ -247,6 +248,9 @@ function Header() {
             )}
           </div>
         )}
+        <div className="nav-dolphin" aria-hidden="true">
+          <Mascot pose="jump" crown />
+        </div>
         <EffectsToggle />
       </nav>
       <p className="copyright">© {new Date().getFullYear()} QuizAce · Vương quốc Cá Heo</p>
@@ -255,18 +259,22 @@ function Header() {
 }
 
 // Mục menu: icon màu riêng; đang chọn thì thành viên thuốc tô màu đó
-function NavItem(props: { to: string; end?: boolean; icon: LucideIcon; color: string; label: string }) {
+function NavItem(props: { to: string; end?: boolean; icon: LucideIcon; color: string; label: string; count?: number }) {
   const Icon = props.icon
   return (
     <NavLink to={props.to} end={props.end} className="nav-item" style={{ '--nav-c': props.color } as CSSProperties}>
-      <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
+      <span className="bell-icon">
+        <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
+        {!!props.count && <span className="bell-count">{props.count > 99 ? '99+' : props.count}</span>}
+      </span>
       {props.label}
+      {!!props.count && <span className="sr-only">, {props.count} tin chưa đọc</span>}
     </NavLink>
   )
 }
 
 // Bấm tên ở thanh menu: khung nhỏ hiện họ tên, email, vai trò và nút đăng xuất
-function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
+function AccountMenu({ user, unread, onLogout }: { user: User; unread: number; onLogout: () => void }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const location = useLocation()
@@ -292,18 +300,14 @@ function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
         aria-controls="account-pop"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className={`avatar role-${user.role.toLowerCase()}`} aria-hidden="true">
-          {initials(user.fullName)}
-        </span>
+        <Avatar user={user} />
         <span className="account-name">{user.fullName}</span>
         <ChevronDown size={18} strokeWidth={2.5} className="chevron" aria-hidden="true" />
       </button>
       {open && (
         <div id="account-pop" className="account-pop">
           <div className="account-head">
-            <span className={`avatar lg role-${user.role.toLowerCase()}`} aria-hidden="true">
-              {initials(user.fullName)}
-            </span>
+            <Avatar user={user} large />
             <div>
               <strong>{user.fullName}</strong>
               <span className={`role-chip role-${user.role.toLowerCase()}`}>{ROLE_LABEL[user.role]}</span>
@@ -317,6 +321,12 @@ function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
             <UserRound size={18} aria-hidden="true" />
             <span>Thông tin cá nhân{user.role === 'STUDENT' && user.grade ? ` · Lớp ${user.grade}` : ''}</span>
           </Link>
+          {user.role !== 'ADMIN' && (
+            <Link className="account-row account-link" to="/inbox">
+              <Inbox size={18} aria-hidden="true" />
+              <span>Hộp thư, báo lỗi{unread > 0 && ` (${unread} tin mới)`}</span>
+            </Link>
+          )}
           <button className="account-logout" onClick={onLogout}>
             <LogOut size={18} strokeWidth={2.5} aria-hidden="true" /> Đăng xuất
           </button>
@@ -332,12 +342,12 @@ function App() {
       <AuthProvider>
         <SiteProvider>
         <StreakProvider>
-        <Ocean />
         <div className="app">
         <Header />
+        <div className="stage">
+        <Ocean />
         <Main>
           <StreakBanner />
-          <MaintenanceReminder />
           <Suspense fallback={<SeaState />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -525,13 +535,14 @@ function App() {
                 }
               />
               <Route
-                path="/admin/incidents"
+                path="/inbox/:id?"
                 element={
-                  <RequireAuth roles={['ADMIN']}>
-                    <AdminIncidentsPage />
+                  <RequireAuth>
+                    <InboxPage />
                   </RequireAuth>
                 }
               />
+              <Route path="/admin/incidents" element={<Navigate to="/inbox?tab=su-co" replace />} />
               <Route
                 path="/manage/courses/new"
                 element={
@@ -553,10 +564,12 @@ function App() {
           </Suspense>
         </Main>
         </div>
+        </div>
         <Suspense fallback={null}>
           <AiChatWidget />
         </Suspense>
         <SignupPopup />
+        <WelcomePopup />
         <GradePrompt />
         </StreakProvider>
         </SiteProvider>

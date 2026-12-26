@@ -19,9 +19,9 @@ Hệ thống học tập và ôn thi trực tuyến tích hợp AI. Đồ án ch
 | Khách | Xem danh sách khóa học, đăng ký tài khoản |
 | Học viên | Học, ôn tập, thi thử, thi chính thức |
 | Giảng viên | Quản lý khóa học, câu hỏi, kỳ thi; giám thị; duyệt câu hỏi AI |
-| Admin | Duyệt giảng viên, ngưng và mở lại tài khoản; xem, ẩn/hiện, khóa khóa học; duyệt yêu cầu xóa khóa; ẩn/hiện, xóa lộ trình; xử lý sự cố và bảo trì |
+| Admin | Duyệt giảng viên, ngưng và mở lại tài khoản; xem, duyệt đăng, ẩn/hiện, khóa khóa học; duyệt yêu cầu xóa khóa; ẩn/hiện, xóa lộ trình; xử lý sự cố và bảo trì |
 
-Tự đăng ký chỉ tạo được tài khoản học viên; tài khoản giảng viên do admin cấp. Vai trò không đổi được; không ai tự đăng ký làm admin. Tài khoản có trạng thái `PENDING`, `ACTIVE` hoặc `DISABLED` ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md)): học viên đăng ký xong và giảng viên được admin cấp đều dùng ngay; `PENDING` chỉ còn ở tài khoản giảng viên tự đăng ký từ trước khi bỏ chức năng này, tài khoản bị ngưng không đăng nhập được (403 `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`). Hệ thống không có chức năng xóa tài khoản.
+Tự đăng ký được với vai trò học viên (dùng ngay) hoặc giảng viên (`PENDING`, chờ admin duyệt); admin cũng cấp được tài khoản giảng viên dùng ngay. Vai trò không đổi được; không ai tự đăng ký làm admin. Tài khoản có trạng thái `PENDING`, `ACTIVE` hoặc `DISABLED` ([ADR-008](decisions/ADR-008-vai-tro-va-trang-thai-tai-khoan.md), [ADR-013](decisions/ADR-013-avatar-va-lien-ket-google.md)); tài khoản chờ duyệt hoặc bị ngưng không đăng nhập được (403 `ACCOUNT_PENDING` hoặc `ACCOUNT_DISABLED`). Hệ thống không có chức năng xóa tài khoản.
 
 ### Quyền theo vai trò
 Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện chỉ ẩn menu theo.
@@ -33,16 +33,20 @@ Quyền kiểm ở backend (`@Roles` và kiểm chủ khóa học); giao diện 
 | Ghi danh, học, ôn tập, thi thử, bộ câu cá nhân AI | Không | Có | Có | Không |
 | Thi chính thức | Không | Có | Không | Không |
 | Tạo, sửa khóa học, lộ trình, câu hỏi, đề ôn, kỳ thi; giám thị, kết quả kỳ thi | Không | Không | Của mình | Không |
-| Ẩn/hiện khóa học và lộ trình | Không | Không | Của mình | Của mọi người |
+| Duyệt, từ chối đăng khóa học và bản sửa | Không | Không | Gửi duyệt khóa của mình | Của mọi người |
+| Ẩn/hiện khóa học đã đăng | Không | Không | Không | Của mọi người |
+| Ẩn/hiện lộ trình | Không | Không | Của mình | Của mọi người |
 | Khóa, mở khóa khóa học vi phạm | Không | Không | Không | Của mọi người |
 | Xóa khóa học | Không | Không | Gửi yêu cầu xóa khóa của mình, chờ admin duyệt | Chỉ khi giảng viên đã gửi yêu cầu |
-| Báo lỗi hệ thống | Không | Không | Có | Không |
+| Báo lỗi hệ thống, nhắn tin với admin | Không | Có | Có | Không |
+| Hộp thư của mọi người, phản hồi cả sự cố | Không | Không | Không | Có |
+| Chuông thông báo, thông báo đẩy | Không | Có | Có | Không |
 | Xử lý sự cố, bật/tắt bảo trì tạo khóa học | Không | Không | Không | Có |
 | Xóa lộ trình | Không | Không | Của mình | Của mọi người |
 | Duyệt, ngưng, mở lại tài khoản; xem danh sách người dùng | Không | Không | Không | Có |
 | Trợ lý AI chat | Không | Có | Có | Không |
 
-Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua không xóa được (409), chỉ ẩn. Khóa có phí: ghi danh khi chưa có đơn đã trả bị 402; người đã ghi danh trước khi khóa có giá vẫn học bình thường. Chỉ giảng viên chủ khóa đặt giá, admin chỉ xem. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, công bố lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Khóa bị admin khóa thì giảng viên không công bố lại được. Khi bảo trì tạo khóa học, `POST /manage/courses` trả 503, lưu nháp và việc học, thi vẫn chạy ([ADR-009](decisions/ADR-009-su-co-bao-tri-va-luu-nhap.md)). Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
+Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua không xóa được (409), chỉ ẩn. Khóa có phí: ghi danh khi chưa có đơn đã trả bị 402; người đã ghi danh trước khi khóa có giá vẫn học bình thường. Chỉ giảng viên chủ khóa đặt giá, admin chỉ xem. Khóa bị ẩn thì học viên, kể cả người đã ghi danh, không mở và không ôn tập được (404); tiến độ giữ nguyên, hiện lại là học tiếp. Kỳ thi chính thức của khóa vẫn chạy theo lịch. Khóa chỉ được đăng khi admin duyệt; sửa khóa đã đăng thì sửa trên bản sửa rồi gửi duyệt; xóa khóa là xóa mềm ([ADR-010](decisions/ADR-010-duyet-khoa-hoc-va-ban-sua.md)). Khi bảo trì tạo khóa học, `POST /manage/courses` trả 503, lưu nháp và việc học, thi vẫn chạy ([ADR-009](decisions/ADR-009-su-co-bao-tri-va-luu-nhap.md)). Ngưng tài khoản bị từ chối (409) khi người đó đang làm bài thi chính thức. Tìm kiếm khóa học và câu hỏi không phụ thuộc cách đặt dấu thanh ("Hoá" và "Hóa" ra cùng kết quả). Trang `/` chỉ hiện cho khách; người đã đăng nhập được chuyển tới `/courses` (admin tới `/admin/users`).
 
 ## 3. Yêu cầu chức năng
 | Mã | Yêu cầu | Tác nhân | GĐ |
@@ -54,7 +58,7 @@ Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua 
 | FR-05 | Lộ trình học, tìm kiếm khóa học | Khách, học viên | 1 |
 | FR-06 | Ngân hàng câu hỏi (một đáp án, nhiều đáp án, đúng/sai), gắn chủ đề và độ khó | Giảng viên | 2 |
 | FR-07 | Import câu hỏi từ Excel, báo lỗi theo dòng | Giảng viên | 2 |
-| FR-08 | Ôn tập theo chủ đề, xem đáp án và giải thích ngay | Học viên | 2 |
+| FR-08 | Ôn tập theo chủ đề, xem đáp án ngay; giải thích bằng AI khi học viên bấm | Học viên | 2 |
 | FR-09 | Thi thử tính giờ, tự chấm, sinh đề theo ma trận | Học viên | 2 |
 | FR-10 | Thống kê điểm mạnh yếu, sổ tay câu sai | Học viên | 2 |
 | FR-11 | Tạo kỳ thi: giờ mở/đóng, thời lượng, danh sách thí sinh, xáo trộn câu và đáp án | Giảng viên | 3 |
@@ -79,8 +83,14 @@ Ghi chú: khóa học đã có bài thi chính thức hoặc đã có đơn mua 
 | FR-30 | Phân tích sau thi thử từ số liệu thật, kèm kế hoạch ôn 7 ngày gắn với bài học và đề có trong hệ thống | Học viên | 7 |
 | FR-31 | *(mở rộng)* Tóm tắt bài học và tạo flashcard từ bài học | Học viên | 7 |
 | FR-32 | *(mở rộng)* Hỏi đáp trong bài học: trả lời chỉ dựa trên nội dung khóa học, kèm trích dẫn đoạn bài | Học viên | 7 |
-| FR-33 | Đăng nhập bằng Google (Google Identity Services); email Google phải đã xác minh; email trùng tài khoản có sẵn thì gắn vào tài khoản đó | Tất cả | 8 |
+| FR-33 | Đăng nhập, đăng ký bằng Google hoặc Facebook; email phải đã xác minh; người mới chọn vai trò; email trùng tài khoản có sẵn thì phải xác minh trước khi liên kết | Tất cả | 8 |
 | FR-34 | Giảng viên đặt giá khóa học (0 là miễn phí); học viên mua qua VNPay; chỉ ghi danh khi IPN có chữ ký hợp lệ | Học viên, giảng viên | 8 |
+| FR-35 | Khóa học và bản sửa phải được admin duyệt trước khi đăng; xóa khóa phải được admin đồng ý (ADR-010) | Giảng viên, admin | 9 |
+| FR-36 | Bài kiểm tra chương 10 câu cố định, đúng 10/10 mới hoàn thành; bài test cuối khóa gom câu của mọi chương (ADR-011) | Học viên, giảng viên | 9 |
+| FR-37 | Hộp thư 2 chiều với admin, gom báo lỗi thành sự cố, bảo trì chức năng tạo khóa (ADR-009, ADR-012) | Tất cả | 9 |
+| FR-38 | Chuông thông báo và Web Push cho giảng viên, học viên; tắt được từng loại (ADR-012) | Học viên, giảng viên | 9 |
+| FR-39 | San hô lớn theo chuỗi ngày học (ADR-012) | Học viên | 9 |
+| FR-40 | Avatar biển hoặc ảnh tự tải lên; Google chép ảnh về server (ADR-013) | Tất cả | 9 |
 
 ## 4. Yêu cầu phi chức năng
 | Mã | Yêu cầu | Cách kiểm chứng |

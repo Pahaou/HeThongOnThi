@@ -8,6 +8,7 @@
  *
  *   npm run seed:dataset
  */
+import { fillChapterQuestions } from './fill-chapter-questions';
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcryptjs';
@@ -564,6 +565,7 @@ async function main() {
     }),
   ]);
   console.log(`Lộ trình: /paths/${index.path.slug} (${courseIds.length} khóa)`);
+  await fillChapterQuestions(prisma);
 }
 
 main()

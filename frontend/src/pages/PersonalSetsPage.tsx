@@ -3,6 +3,7 @@ import { Eyebrow } from '../components/Eyebrow'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, apiQuestionStream, type StreamedQuestion } from '../lib/api'
+import { AiExplainButton } from '../components/AiExplainButton'
 import { MarkdownContent } from '../components/MarkdownContent'
 import { StreamedQuestions } from '../components/StreamedQuestions'
 import type { CourseDetail } from '../lib/courses'
@@ -268,7 +269,7 @@ export function PersonalSetsPage() {
                     </li>
                   ))}
                 </ul>
-                {q.explanation && <div className="muted small pre-line">Giải thích: <MarkdownContent>{q.explanation}</MarkdownContent></div>}
+                <AiExplainButton questionId={q.id} />
                 {q.sourceExcerpt && (
                   <blockquote className="source-excerpt small">
                     <strong>Căn cứ:</strong> {q.sourceExcerpt}

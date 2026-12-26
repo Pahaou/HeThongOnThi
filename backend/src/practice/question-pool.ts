@@ -30,7 +30,20 @@ export async function loadPools(
   return pools;
 }
 
-/** Thứ tự phương án của mỗi câu cho một lần làm: xáo trộn, riêng câu đúng/sai giữ "Đúng" rồi "Sai". */
+const REFERS_TO_OTHERS = [
+  // "Tất cả các phương án trên", "Không có đáp án nào ở trên"
+  /^(cả|tất cả|không|các|mọi)\s.*\strên\.?$/i,
+  // "Tất cả đều sai", "Không có phương án nào đúng"
+  /^(cả|tất cả|không)\s.*(đều|nào)\s+(đúng|sai)\.?$/i,
+  // "Cả A và B đúng", "a, b và c", "Đáp án A hoặc C"
+  /^((cả|chỉ|câu|ý|đáp án|phương án)\s+)*\(?[a-d]\)?(\s*(,|;|&|và|hoặc)\s*\(?[a-d]\)?)+(\s+(đều\s+)?(đúng|sai))?\.?$/i,
+];
+
+/** Phương án nhắc tới phương án khác theo vị trí: đảo thứ tự là sai nghĩa. */
+export const refersToOtherOptions = (content: string) =>
+  REFERS_TO_OTHERS.some((r) => r.test(content.trim().normalize('NFC')));
+
+/** Thứ tự phương án của mỗi câu cho một lần làm: xáo trộn, trừ câu đúng/sai và câu có "Cả A và B đúng". */
 export async function optionOrders(
   prisma: PrismaService,
   questionIds: string[],
@@ -41,23 +54,27 @@ export async function optionOrders(
     select: {
       id: true,
       questionId: true,
+      content: true,
       question: { select: { type: true } },
     },
   });
   const byQuestion = new Map<string, string[]>();
-  const trueFalse = new Set<string>();
+  const fixed = new Set<string>();
   for (const o of options) {
     byQuestion.set(o.questionId, [
       ...(byQuestion.get(o.questionId) ?? []),
       o.id,
     ]);
-    if (o.question.type === QuestionType.TRUE_FALSE)
-      trueFalse.add(o.questionId);
+    if (
+      o.question.type === QuestionType.TRUE_FALSE ||
+      refersToOtherOptions(o.content)
+    )
+      fixed.add(o.questionId);
   }
   return new Map(
     questionIds.map((id) => [
       id,
-      trueFalse.has(id)
+      fixed.has(id)
         ? (byQuestion.get(id) ?? [])
         : shuffle(byQuestion.get(id) ?? []),
     ]),

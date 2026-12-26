@@ -51,6 +51,7 @@ export function MyCoursesPage() {
                 <div className="course-card-body">
                   <p className="course-meta">
                     <span className="course-subject">{subjectOf(c.slug).label}</span>
+                    {c.completedAt && <span className="badge ok">Đã hoàn thành</span>}
                   </p>
                   <h2>
                     <Link to={`/courses/${c.slug}`}>{c.title}</Link>

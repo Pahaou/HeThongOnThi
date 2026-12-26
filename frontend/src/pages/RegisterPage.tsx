@@ -2,11 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { AuthLayout } from '../components/auth/AuthLayout'
+import { SocialSignIn } from '../components/auth/SocialSignIn'
+import { RoleChoice } from '../components/auth/RoleChoice'
 
 export function RegisterPage() {
   const { user, register } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   if (user) return <Navigate to="/" replace />
@@ -17,13 +20,33 @@ export function RegisterPage() {
     setError(null)
     setSubmitting(true)
     try {
-      await register(String(form.get('email')), String(form.get('password')), String(form.get('fullName')))
-      navigate('/', { replace: true })
+      const ready = await register(
+        String(form.get('email')),
+        String(form.get('password')),
+        String(form.get('fullName')),
+        String(form.get('role')),
+      )
+      if (ready) navigate('/', { replace: true })
+      else setPending(true)
     } catch (err) {
       setError((err as Error).message)
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (pending) {
+    return (
+      <AuthLayout variant="register">
+        <div className="login-form" role="status">
+          <h1>Đã gửi đăng ký</h1>
+          <p>Tài khoản giảng viên đang chờ quản trị viên duyệt. Khi được duyệt, bạn đăng nhập bằng email và mật khẩu vừa tạo.</p>
+          <p className="login-links login-links-center">
+            <Link to="/login">Về trang đăng nhập</Link>
+          </p>
+        </div>
+      </AuthLayout>
+    )
   }
 
   return (
@@ -48,6 +71,7 @@ export function RegisterPage() {
           </span>
           <input name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
         </label>
+        <RoleChoice />
         {error && (
           <p className="login-error" role="alert">
             {error}
@@ -63,6 +87,7 @@ export function RegisterPage() {
           </span>
         </p>
       </form>
+      <SocialSignIn remember={() => true} onSuccess={() => navigate('/', { replace: true })} />
     </AuthLayout>
   )
 }

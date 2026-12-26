@@ -1,3 +1,4 @@
+import { fillChapterQuestions } from './fill-chapter-questions';
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcryptjs';
@@ -993,6 +994,7 @@ async function main() {
   console.log('Học viên mẫu: hv@hton.local');
   await seedDemoExam(instructor.id, student.id);
   await seedAiDemo(instructor.id, student.id);
+  await fillChapterQuestions(prisma);
 }
 
 main()

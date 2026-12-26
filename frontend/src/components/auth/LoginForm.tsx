@@ -1,13 +1,12 @@
-import { Capacitor } from '@capacitor/core'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/auth-context'
 import { ApiError } from '../../lib/api'
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
-import { GoogleButton } from './GoogleButton'
+import { SocialSignIn } from './SocialSignIn'
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
-  const { login, loginWithGoogle } = useAuth()
+  const { login } = useAuth()
   const formRef = useRef<HTMLFormElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -31,21 +30,8 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
     }
   }
 
-  async function onGoogle(credential: string) {
-    const remember = formRef.current?.querySelector<HTMLInputElement>('[name=remember]')?.checked ?? true
-    setError(null)
-    setSubmitting(true)
-    try {
-      await loginWithGoogle(credential, remember)
-      onSuccess()
-    } catch (err) {
-      setError((err as Error).message)
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
   return (
+    <>
     <form className="login-form" onSubmit={onSubmit} ref={formRef}>
       <div className="login-head">
         <h1>Đăng nhập</h1>
@@ -106,9 +92,11 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         <span>Quên mật khẩu? Liên hệ quản trị viên</span>
         <Link to="/register">Đăng ký tài khoản</Link>
       </div>
-
-      {/* Google chặn đăng nhập trong WebView: app native ẩn nút (xem docs/da-nen-tang.md) */}
-      {!Capacitor.isNativePlatform() && <GoogleButton onCredential={(c) => void onGoogle(c)} />}
     </form>
+    <SocialSignIn
+      remember={() => formRef.current?.querySelector<HTMLInputElement>('[name=remember]')?.checked ?? true}
+      onSuccess={onSuccess}
+    />
+    </>
   )
 }

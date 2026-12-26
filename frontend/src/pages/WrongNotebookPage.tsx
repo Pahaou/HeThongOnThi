@@ -110,11 +110,6 @@ export function WrongNotebookPage() {
               </li>
             ))}
           </ul>
-          {q.explanation && (
-            <div className="explanation pre-line">
-              <strong>Giải thích:</strong> <MarkdownContent>{q.explanation}</MarkdownContent>
-            </div>
-          )}
           <AiExplainButton questionId={q.id} />
         </article>
       ))}

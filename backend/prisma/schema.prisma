@@ -23,45 +23,69 @@ enum Role {
 }
 
 model User {
-  id                String             @id @default(uuid()) @db.Uuid
-  email             String             @unique
+  id                 String             @id @default(uuid()) @db.Uuid
+  email              String             @unique
   // null: tài khoản chỉ đăng nhập bằng Google
-  passwordHash      String?            @map("password_hash")
+  passwordHash       String?            @map("password_hash")
   // `sub` của Google, gắn khi đăng nhập Google lần đầu
-  googleId          String?            @unique @map("google_id")
-  fullName          String             @map("full_name")
-  role              Role               @default(STUDENT)
-  status            UserStatus         @default(ACTIVE)
+  googleId           String?            @unique @map("google_id")
+  facebookId         String?            @unique @map("facebook_id")
+  fullName           String             @map("full_name")
+  role               Role               @default(STUDENT)
+  status             UserStatus         @default(ACTIVE)
   // Lớp học viên đang học (6–12); null = chưa khai, web hỏi sau lần đăng nhập đầu
-  grade             Int?               @db.SmallInt
-  lastActiveAt      DateTime?          @map("last_active_at") @db.Timestamptz
-  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz
-  refreshTokens     RefreshToken[]
-  courses           Course[]
-  enrollments       Enrollment[]
-  learningPaths     LearningPath[]
-  questions         Question[]         @relation("QuestionCreatedBy")
+  grade              Int?               @db.SmallInt
+  // "sea:<1-12>": avatar biển web tự vẽ, DB gán ngẫu nhiên khi tạo; "file:<tên>": ảnh trong UPLOAD_DIR/site
+  avatar             String             @default(dbgenerated("('sea:'::text || (floor((random() * (12)::double precision)) + (1)::double precision))"))
+  // Người dùng tự đổi avatar: đăng nhập Google không ghi đè
+  avatarCustom       Boolean            @default(false) @map("avatar_custom")
+  lastActiveAt       DateTime?          @map("last_active_at") @db.Timestamptz
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  refreshTokens      RefreshToken[]
+  courses            Course[]
+  enrollments        Enrollment[]
+  learningPaths      LearningPath[]
+  questions          Question[]         @relation("QuestionCreatedBy")
   // GĐ7: câu cá nhân (học viên) và câu học viên đề xuất cho giảng viên
-  ownedQuestions    Question[]         @relation("QuestionOwner")
-  proposedQuestions Question[]         @relation("QuestionProposedBy")
-  questionSets      QuestionSet[]
-  chats             ChatConversation[]
-  aiReports         AiReport[]
-  attempts          PracticeAttempt[]
-  examsCreated      Exam[]
-  extensionsGranted TimeExtension[]
-  candidacies       ExamCandidate[]
-  aiUsages          AiUsage[]
-  courseRequests    CourseRequest[]    @relation("CourseRequestBy")
-  orders            Order[]
-  streak            UserStreak?
-  studyDays         StudyDay[]
-  courseDrafts      CourseDraft[]
-  incidentReports   IncidentReport[]
-  notifications     Notification[]
+  ownedQuestions     Question[]         @relation("QuestionOwner")
+  proposedQuestions  Question[]         @relation("QuestionProposedBy")
+  questionSets       QuestionSet[]
+  chats              ChatConversation[]
+  aiReports          AiReport[]
+  attempts           PracticeAttempt[]
+  examsCreated       Exam[]
+  extensionsGranted  TimeExtension[]
+  candidacies        ExamCandidate[]
+  aiUsages           AiUsage[]
+  courseRequests     CourseRequest[]    @relation("CourseRequestBy")
+  orders             Order[]
+  streak             UserStreak?
+  studyDays          StudyDay[]
+  courseDrafts       CourseDraft[]
+  incidentReports    IncidentReport[]
+  notifications      Notification[]
+  // Loại thông báo người này đã tắt; nhắc chuỗi thì bật/tắt ở user_streaks.remind_enabled
+  mutedNotifications NotificationType[] @map("muted_notifications")
+  pushSubscriptions  PushSubscription[]
+  conversations      Conversation[]
+  messages           Message[]
+  linkCode           LinkCode?
 
   @@map("users")
+}
+
+/// Mã gửi qua email để liên kết Google hoặc Facebook vào tài khoản có sẵn; mỗi người một mã đang chờ
+model LinkCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  // "google:<id>" hoặc "facebook:<id>"
+  accountId String   @map("account_id")
+  codeHash  String   @map("code_hash")
+  attempts  Int      @default(0)
+  sentAt    DateTime @default(now()) @map("sent_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("link_codes")
 }
 
 model RefreshToken {
@@ -95,6 +119,13 @@ enum LessonType {
   READING
 }
 
+enum CourseReviewStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Course {
   id                String               @id @default(uuid()) @db.Uuid
   instructorId      String               @map("instructor_id") @db.Uuid
@@ -111,9 +142,18 @@ model Course {
   // Có giá trị: admin khóa vì vi phạm, giảng viên không tự công bố lại được
   lockedAt          DateTime?            @map("locked_at") @db.Timestamptz
   lockReason        String               @default("") @map("lock_reason")
+  // published chỉ là đang hiện với học viên; APPROVED mà không published là khóa bị admin ẩn
+  reviewStatus      CourseReviewStatus   @default(DRAFT) @map("review_status")
+  rejectReason      String               @default("") @map("reject_reason")
+  // Có giá trị: đây là bản sửa ẩn của khóa đã đăng, được duyệt thì gộp vào khóa đó (ADR-010)
+  revisionOfId      String?              @map("revision_of_id") @db.Uuid
+  // Xóa mềm: ẩn với mọi người, dữ liệu học viên còn nguyên
+  deletedAt         DateTime?            @map("deleted_at") @db.Timestamptz
   createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz
   instructor        User                 @relation(fields: [instructorId], references: [id])
+  revisionOf        Course?              @relation("CourseRevision", fields: [revisionOfId], references: [id], onDelete: Cascade)
+  revisions         Course[]             @relation("CourseRevision")
   chapters          Chapter[]
   enrollments       Enrollment[]
   paths             LearningPathCourse[]
@@ -126,9 +166,11 @@ model Course {
   requests          CourseRequest[]
   drafts            CourseDraft[]
   orders            Order[]
+  conversations     Conversation[]
 
   @@index([instructorId])
   @@index([published])
+  @@index([revisionOfId])
   @@map("courses")
 }
 
@@ -159,17 +201,33 @@ model CourseRequest {
 }
 
 model Chapter {
-  id       String            @id @default(uuid()) @db.Uuid
-  courseId String            @map("course_id") @db.Uuid
-  title    String
-  position Int
-  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lessons  Lesson[]
-  progress ChapterProgress[]
-  attempts PracticeAttempt[]
+  id             String            @id @default(uuid()) @db.Uuid
+  courseId       String            @map("course_id") @db.Uuid
+  title          String
+  position       Int
+  // Trong bản sửa: chương gốc của khóa đã đăng; null là chương mới
+  sourceId       String?           @map("source_id") @db.Uuid
+  course         Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons        Lesson[]
+  progress       ChapterProgress[]
+  attempts       PracticeAttempt[]
+  fixedQuestions ChapterQuestion[]
 
   @@index([courseId, position])
   @@map("chapters")
+}
+
+/// Câu cố định của bài kiểm tra chương, giảng viên chọn đúng 10 câu
+model ChapterQuestion {
+  chapterId  String   @map("chapter_id") @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  position   Int
+  chapter    Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([chapterId, questionId])
+  @@index([questionId])
+  @@map("chapter_questions")
 }
 
 model Lesson {
@@ -184,6 +242,8 @@ model Lesson {
   importantNote String           @default("") @map("important_note")
   durationSec   Int              @default(0) @map("duration_sec")
   position      Int
+  // Trong bản sửa: bài gốc của khóa đã đăng; null là bài mới
+  sourceId      String?          @map("source_id") @db.Uuid
   chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   attachments   Attachment[]
   progress      LessonProgress[]
@@ -200,13 +260,15 @@ model Attachment {
   lessonId   String   @map("lesson_id") @db.Uuid
   fileName   String   @map("file_name")
   // Tên file lưu trên đĩa (ngẫu nhiên), không phải tên người dùng upload
-  storageKey String   @unique @map("storage_key")
+  // Bản sửa dùng chung file với khóa gốc nên không duy nhất
+  storageKey String   @map("storage_key")
   mimeType   String   @map("mime_type")
   size       Int
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
   lesson     Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([lessonId])
+  @@index([storageKey])
   @@map("attachments")
 }
 
@@ -218,6 +280,8 @@ model Enrollment {
   lastLessonId    String?           @map("last_lesson_id") @db.Uuid
   enrolledAt      DateTime          @default(now()) @map("enrolled_at") @db.Timestamptz
   updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  // Lần đầu nộp bài test cuối khóa
+  completedAt     DateTime?         @map("completed_at") @db.Timestamptz
   user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   course          Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lastLesson      Lesson?           @relation(fields: [lastLessonId], references: [id], onDelete: SetNull)
@@ -365,6 +429,7 @@ model Question {
   set                  QuestionSet?         @relation(fields: [setId], references: [id], onDelete: Cascade)
   options              QuestionOption[]
   answers              PracticeAnswer[]
+  fixedIn              ChapterQuestion[]
   aiExplanation        AiExplanation?
   aiReview             AiQuestionReview?
   calibration          QuestionCalibration?
@@ -441,8 +506,10 @@ enum PracticeMode {
   PERSONAL
   // Kiểm tra thích ứng IRT: chọn từng câu theo năng lực, dừng sau 15–20 câu
   ADAPTIVE
-  // Kiểm tra chương: 10 câu, chỉ chấm khi nộp, đúng cả 10 mới hoàn thành chương
+  // Kiểm tra chương: 10 câu cố định, chỉ chấm khi nộp, đúng cả 10 mới hoàn thành chương
   CHAPTER_CHECK
+  // Bài test cuối khóa: mọi câu cố định của các chương, nộp là hoàn thành khóa
+  FINAL_TEST
 }
 
 model PracticeAttempt {
@@ -474,7 +541,8 @@ model PracticeAttempt {
   answers      PracticeAnswer[]
 
   // Chỉ mục duy nhất có điều kiện practice_attempts_one_open_adaptive (một bài ADAPTIVE đang làm mỗi học viên mỗi khóa)
-  // và practice_attempts_one_open_chapter_check (một bài kiểm tra đang mở mỗi học viên mỗi chương) nằm trong migration
+  // practice_attempts_one_open_chapter_check (một bài kiểm tra đang mở mỗi học viên mỗi chương)
+  // và practice_attempts_one_open_final_test (một bài test cuối khóa đang mở mỗi học viên mỗi khóa) nằm trong migration
   @@index([userId, courseId, startedAt])
   @@map("practice_attempts")
 }
@@ -585,6 +653,8 @@ model ExamAttempt {
   deadlineAt       DateTime          @map("deadline_at") @db.Timestamptz
   submittedAt      DateTime?         @map("submitted_at") @db.Timestamptz
   gradedAt         DateTime?         @map("graded_at") @db.Timestamptz
+  // Điểm chỉ báo sau giờ đóng kỳ thi, mỗi bài một lần
+  resultNotifiedAt DateTime?         @map("result_notified_at") @db.Timestamptz
   // Mỗi lượt chỉ một phiên (tab/thiết bị) được ghi bài; mở máy khác thì giành phiên
   activeSessionId  String?           @map("active_session_id") @db.Uuid
   sessionTakeovers Int               @default(0) @map("session_takeovers")
@@ -925,6 +995,10 @@ enum IncidentFeature {
   COURSE_EDIT
   DRAFT_SAVE
   ATTACHMENT_UPLOAD
+  LESSON
+  PRACTICE
+  EXAM
+  PAYMENT
 }
 
 enum IncidentStatus {
@@ -936,25 +1010,24 @@ enum IncidentStatus {
 /// Sự cố gom từ các báo lỗi cùng chức năng và mã lỗi.
 /// Chỉ mục incidents_one_open (một sự cố chưa khắc phục mỗi cặp) có điều kiện nên nằm trong migration.
 model Incident {
-  id         String           @id @default(uuid()) @db.Uuid
-  feature    IncidentFeature
-  errorCode  String           @map("error_code")
-  status     IncidentStatus   @default(NEW)
-  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  resolvedAt DateTime?        @map("resolved_at") @db.Timestamptz
-  reports    IncidentReport[]
+  id            String           @id @default(uuid()) @db.Uuid
+  feature       IncidentFeature
+  errorCode     String           @map("error_code")
+  status        IncidentStatus   @default(NEW)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  resolvedAt    DateTime?        @map("resolved_at") @db.Timestamptz
+  reports       IncidentReport[]
+  conversations Conversation[]
 
   @@index([status])
   @@map("incidents")
 }
 
-/// Mỗi giảng viên một dòng trong một sự cố; báo lại thì tăng report_count
+/// Mỗi người một dòng trong một sự cố; báo lại thì tăng report_count. Mô tả và ảnh nằm trong cuộc trò chuyện
 model IncidentReport {
   id          String   @id @default(uuid()) @db.Uuid
   incidentId  String   @map("incident_id") @db.Uuid
   userId      String   @map("user_id") @db.Uuid
-  message     String   @default("")
-  imageKey    String?  @map("image_key")
   // Bản nháp đang mở lúc lỗi, để mở lại khi khắc phục xong. Không khóa ngoại: nháp có thể chỉ nằm trên trình duyệt
   draftId     String?  @map("draft_id") @db.Uuid
   reportCount Int      @default(1) @map("report_count")
@@ -978,16 +1051,97 @@ model FeatureMaintenance {
   @@map("feature_maintenance")
 }
 
+enum NotificationType {
+  // Duyệt, từ chối, ẩn, khóa, xóa khóa học (giảng viên)
+  COURSE
+  INCIDENT
+  MESSAGE
+  STREAK
+  EXAM_RESULT
+  PROGRESS
+  CORAL
+  COURSE_UPDATE
+}
+
 model Notification {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
   title     String
   body      String
   link      String?
-  readAt    DateTime? @map("read_at") @db.Timestamptz
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt    DateTime?        @map("read_at") @db.Timestamptz
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@map("notifications")
+}
+
+/// Thiết bị đã bật thông báo đẩy (Web Push)
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+enum ConversationKind {
+  PUBLISH_REVIEW
+  DELETE_REVIEW
+  BUG
+  OTHER
+}
+
+enum ConversationStatus {
+  OPEN
+  CLOSED
+}
+
+/// Cuộc trò chuyện giữa một giảng viên/học viên và ban quản trị
+model Conversation {
+  id            String             @id @default(uuid()) @db.Uuid
+  userId        String             @map("user_id") @db.Uuid
+  kind          ConversationKind
+  status        ConversationStatus @default(OPEN)
+  subject       String
+  // Khóa cần duyệt (bản sửa thì ghi khóa gốc)
+  courseId      String?            @map("course_id") @db.Uuid
+  incidentId    String?            @map("incident_id") @db.Uuid
+  userUnread    Int                @default(0) @map("user_unread")
+  adminUnread   Int                @default(0) @map("admin_unread")
+  lastMessageAt DateTime           @default(now()) @map("last_message_at") @db.Timestamptz
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  incident      Incident?          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  messages      Message[]
+
+  @@unique([courseId, kind])
+  @@unique([incidentId, userId])
+  @@index([userId, lastMessageAt])
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  // null: hệ thống ghi thay (gửi duyệt, kết quả duyệt), hoặc tài khoản đã xóa
+  senderId       String?      @map("sender_id") @db.Uuid
+  fromAdmin      Boolean      @map("from_admin")
+  body           String       @default("")
+  imageKey       String?      @map("image_key")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }

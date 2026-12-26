@@ -70,6 +70,9 @@ export interface EnrollmentSummary {
   completedChapterIds: string[]
   totalLessons: number
   progressPercent: number
+  /** Lần đầu nộp bài test cuối khóa */
+  completedAt: string | null
+  finalTest: { unlocked: boolean; questionCount: number; bestScore: number | null }
 }
 
 export interface CourseDetail {
@@ -100,6 +103,7 @@ export interface MyCourse {
   instructor: InstructorRef
   enrolledAt: string
   lastLessonId: string | null
+  completedAt: string | null
   completedLessons: number
   totalLessons: number
   progressPercent: number
@@ -142,11 +146,52 @@ export interface ManageLesson {
   attachments: AttachmentInfo[]
 }
 
+/** Mỗi chương cần đúng chừng này câu kiểm tra (khớp CHAPTER_CHECK_COUNT ở server) */
+export const CHAPTER_CHECK_COUNT = 10
+
+/** Câu cố định của bài kiểm tra chương */
+export interface FixedQuestion {
+  id: string
+  content: string
+  options: { content: string; isCorrect: boolean }[]
+}
+
 export interface ManageChapter {
   id: string
   title: string
   position: number
+  fixedQuestions: { question: FixedQuestion }[]
   lessons: ManageLesson[]
+}
+
+export type ReviewStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED'
+
+interface Reviewed {
+  published: boolean
+  reviewStatus: ReviewStatus
+  lockedAt: string | null
+}
+
+/** Đã được duyệt đăng (có thể đang bị ẩn hoặc khóa): nội dung chỉ sửa qua bản sửa. */
+export const isApproved = (c: Pick<Reviewed, 'published' | 'reviewStatus'>) =>
+  c.published || c.reviewStatus === 'APPROVED'
+
+export function reviewBadge(c: Reviewed): { text: string; className: string } {
+  if (c.lockedAt) return { text: 'Bị khóa', className: 'badge wrong' }
+  if (c.published) return { text: 'Đã đăng', className: 'badge ok' }
+  if (c.reviewStatus === 'APPROVED') return { text: 'Đang ẩn', className: 'badge' }
+  if (c.reviewStatus === 'PENDING') return { text: 'Chờ duyệt', className: 'badge warn' }
+  if (c.reviewStatus === 'REJECTED') return { text: 'Bị từ chối', className: 'badge wrong' }
+  return { text: 'Nháp', className: 'badge' }
+}
+
+/** Bản sửa đang mở của khóa đã đăng; mỗi khóa có nhiều nhất một. */
+export interface CourseRevision {
+  id: string
+  slug: string
+  reviewStatus: ReviewStatus
+  rejectReason: string
+  updatedAt: string
 }
 
 export interface ManageCourse {
@@ -161,6 +206,11 @@ export interface ManageCourse {
   deleteRequestedAt: string | null
   lockedAt: string | null
   lockReason: string
+  reviewStatus: ReviewStatus
+  rejectReason: string
+  /** Có giá trị: đây là bản sửa của khóa có id này */
+  revisionOfId: string | null
+  revisions: CourseRevision[]
   instructor: InstructorRef
   chapters: ManageChapter[]
 }
@@ -175,6 +225,9 @@ export interface ManageCourseRow {
   /** Admin khóa vì vi phạm */
   lockedAt: string | null
   lockReason: string
+  reviewStatus: ReviewStatus
+  rejectReason: string
+  revisions: CourseRevision[]
   updatedAt: string
   instructor: InstructorRef
   _count: { chapters: number }

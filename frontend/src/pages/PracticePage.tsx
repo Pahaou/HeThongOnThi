@@ -1,3 +1,4 @@
+import { SystemError } from '../components/SystemError'
 import { SeaState } from '../components/SeaState'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -14,10 +15,10 @@ import {
   type TopicAnswerResult,
 } from '../lib/practice'
 import { DIFFICULTY_LABEL, LETTERS } from '../lib/questions'
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, House, RotateCcw, Send } from 'lucide-react'
 import { askConfirm } from '../lib/dialog'
 
-/** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai và hiện giải thích. */
+/** Một câu hỏi: chọn phương án; nếu đã chấm thì tô đúng/sai. */
 export function QuestionCard({
   index,
   question,
@@ -32,6 +33,8 @@ export function QuestionCard({
   action?: ReactNode
 }) {
   const multi = question.type === 'MULTIPLE'
+  const graded = question.isCorrect !== undefined
+  // Kiểm tra chương chưa đúng hết: đã chấm nhưng chưa được xem đáp án
   const revealed = question.correctOptionIds !== undefined
   const correct = new Set(question.correctOptionIds)
   const chosen = new Set(question.selectedOptionIds)
@@ -51,7 +54,7 @@ export function QuestionCard({
           {DIFFICULTY_LABEL[question.difficulty]}
         </span>
         {multi && <span className="badge">Chọn nhiều đáp án</span>}
-        {revealed && (
+        {graded && (
           <span className={question.isCorrect ? 'badge ok' : 'badge wrong'}>
             {question.isCorrect ? 'Đúng' : 'Sai'}
           </span>
@@ -67,7 +70,11 @@ export function QuestionCard({
                 ? 'wrong'
                 : undefined
             : chosen.has(o.id)
-              ? 'chosen'
+              ? graded
+                ? question.isCorrect
+                  ? 'correct'
+                  : 'wrong'
+                : 'chosen'
               : undefined
           return (
             <li key={o.id} className={cls}>
@@ -86,11 +93,6 @@ export function QuestionCard({
           )
         })}
       </ul>
-      {revealed && question.explanation && (
-        <div className="explanation pre-line">
-          <strong>Giải thích:</strong> <MarkdownContent>{question.explanation}</MarkdownContent>
-        </div>
-      )}
       {revealed && <AiExplainButton questionId={question.questionId} />}
       {action}
     </article>
@@ -103,7 +105,7 @@ export function PracticePage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [attempt, setAttempt] = useState<Attempt | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [remaining, setRemaining] = useState<number | null>(null)
@@ -125,7 +127,7 @@ export function PracticePage() {
     submitting.current = false
     api<Attempt>(`/practice/${id}`)
       .then(apply)
-      .catch((e: Error) => setError(e.message))
+      .catch(setError)
   }, [id, apply])
 
   const submit = useCallback(async () => {
@@ -138,7 +140,7 @@ export function PracticePage() {
       apply(await api<Attempt>(`/practice/${id}/submit`, { method: 'POST' }))
       document.querySelector('main')?.scrollTo({ top: 0 })
     } catch (e) {
-      setError((e as Error).message)
+      setError(e)
       submitting.current = false
     } finally {
       setBusy(null)
@@ -160,7 +162,7 @@ export function PracticePage() {
     return () => clearInterval(timer)
   }, [deadline, submit])
 
-  if (error && !attempt) return <p className="error">{error}</p>
+  if (error && !attempt) return <SystemError error={error} feature="PRACTICE" />
   if (!attempt) return <SeaState />
   const lessonUrl = (lessonId: string | null) =>
     lessonId && `/learn/${attempt.course.slug}/${encodeURIComponent(lessonId)}`
@@ -172,9 +174,10 @@ export function PracticePage() {
   if (attempt.mode === 'ADAPTIVE' && !done) return <Navigate to={`/courses/${attempt.course.slug}/adaptive`} replace />
   const isMock = attempt.mode === 'MOCK'
   const isCheck = attempt.mode === 'CHAPTER_CHECK'
+  const isFinal = attempt.mode === 'FINAL_TEST'
   const passed = attempt.correctCount === attempt.totalCount
   // Chỉ lưu lựa chọn, chấm khi nộp
-  const gradedOnSubmit = isMock || isCheck
+  const gradedOnSubmit = isMock || isCheck || isFinal
   const answeredCount = attempt.questions.filter((q) => (gradedOnSubmit ? q.selectedOptionIds.length > 0 : q.answered)).length
 
   function patchQuestion(questionId: string, patch: Partial<AttemptQuestion>) {
@@ -189,7 +192,7 @@ export function PracticePage() {
     setSaveState('saving')
     saveQueue.current = saveQueue.current
       .then(() => doSave(q.questionId, ids))
-      .catch((e: Error) => setError(e.message))
+      .catch(setError)
   }
 
   async function doSave(questionId: string, ids: string[]) {
@@ -202,11 +205,11 @@ export function PracticePage() {
     } catch (e) {
       setSaveState('error')
       if (e instanceof ApiError && e.status === 409) apply(await api<Attempt>(`/practice/${id}`))
-      else setError((e as Error).message)
+      else setError(e)
     }
   }
 
-  /** Ôn tập: gửi câu trả lời và nhận đáp án + giải thích ngay. */
+  /** Ôn tập: gửi câu trả lời và nhận đáp án ngay. */
   async function check(q: AttemptQuestion) {
     setBusy(q.questionId)
     setError(null)
@@ -218,20 +221,23 @@ export function PracticePage() {
       patchQuestion(q.questionId, { answered: true, ...res })
       setAttempt((a) => a && { ...a, correctCount: (a.correctCount ?? 0) + (res.isCorrect ? 1 : 0) })
     } catch (e) {
-      setError((e as Error).message)
+      setError(e)
     } finally {
       setBusy(null)
     }
   }
 
-  async function retryCheck() {
+  async function retry() {
     setBusy('retry')
     setError(null)
     try {
-      const next = await api<{ id: string }>(`/chapters/${attempt!.chapter!.id}/check`, { method: 'POST' })
+      const next = await api<{ id: string }>(
+        isFinal ? `/courses/${attempt!.course.id}/final-test` : `/chapters/${attempt!.chapter!.id}/check`,
+        { method: 'POST' },
+      )
       navigate(`/practice/${next.id}?${params}`)
     } catch (e) {
-      setError((e as Error).message)
+      setError(e)
     } finally {
       setBusy(null)
     }
@@ -248,7 +254,9 @@ export function PracticePage() {
       <div className="page-head">
         <div>
           <p className="muted small">
-            {fromLesson ? (
+            {isFinal ? (
+              <Link to={`/courses/${attempt.course.slug}`}><ArrowLeft size={16} /> Trang khóa học</Link>
+            ) : fromLesson ? (
               <Link to={fromLesson}><ArrowLeft size={16} /> Quay lại bài học</Link>
             ) : (
               <Link to={`/courses/${attempt.course.slug}/practice`}><ArrowLeft size={16} /> Ôn tập và thi thử</Link>
@@ -270,23 +278,31 @@ export function PracticePage() {
             )}
             <p>
               Đúng <strong>{attempt.correctCount}</strong>/{attempt.totalCount} câu
+              {isFinal && `, sai ${attempt.totalCount - (attempt.correctCount ?? 0)} câu`}
             </p>
+            {isFinal && <p>Bạn đã hoàn thành khóa học. Làm lại thì hệ thống giữ điểm cao nhất.</p>}
             {isCheck && (
               <p>
                 {passed
                   ? 'Bạn đã hoàn thành chương này.'
-                  : 'Chưa đạt: cần đúng tất cả các câu để hoàn thành chương. Hãy làm lại với bộ câu mới.'}
+                  : 'Chưa đạt: cần đúng tất cả các câu để hoàn thành chương. Làm lại vẫn 10 câu này, chỉ đổi thứ tự.'}
               </p>
             )}
-            {isCheck && !passed && attempt.chapter && (
+            {((isCheck && !passed && attempt.chapter) || isFinal) && (
               <p>
-                <button className="ok" onClick={() => void retryCheck()} disabled={busy === 'retry'}>
-                  <RotateCcw size={18} aria-hidden="true" /> {busy === 'retry' ? 'Đang tạo...' : 'Làm lại bài kiểm tra'}
+                <button className={isFinal ? 'secondary' : 'ok'} onClick={() => void retry()} disabled={busy === 'retry'}>
+                  <RotateCcw size={18} aria-hidden="true" /> {busy === 'retry' ? 'Đang tạo...' : isFinal ? 'Làm lại bài test' : 'Làm lại bài kiểm tra'}
                 </button>
               </p>
             )}
-            <p className="muted small">Xem lại từng câu bên dưới, câu sai có đáp án đúng và giải thích.</p>
-            {fromLesson ? (
+            <p className="muted small">
+              {isCheck && !passed
+                ? 'Bên dưới cho biết câu nào sai. Đáp án đúng hiện khi bạn làm đúng cả 10 câu.'
+                : 'Xem lại từng câu bên dưới. Chưa hiểu câu nào thì bấm "Giải thích bằng AI".'}
+            </p>
+            {isFinal ? (
+              <Link className="button ok" to="/courses"><House size={18} aria-hidden="true" /> Về trang chủ</Link>
+            ) : fromLesson ? (
               <div className="row">
                 {nextLesson ? (
                   <Link className="button ok" to={nextLesson}>
@@ -342,7 +358,7 @@ export function PracticePage() {
         </nav>
       )}
 
-      {error && <p className="error">{error}</p>}
+      <SystemError error={error} feature="PRACTICE" />
 
       {attempt.questions.map((q, i) => {
         const locked = done || (!gradedOnSubmit && q.answered)

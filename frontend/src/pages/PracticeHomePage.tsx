@@ -1,3 +1,4 @@
+import { SystemError } from '../components/SystemError'
 import { SeaState } from '../components/SeaState'
 import { Eyebrow } from '../components/Eyebrow'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -8,6 +9,7 @@ import { api } from '../lib/api'
 import type { CourseDetail } from '../lib/courses'
 import {
   formatDateTime,
+  MODE_LABEL,
   type Attempt,
   type AttemptSummary,
   type PracticeOptions,
@@ -24,7 +26,7 @@ export function PracticeHomePage() {
   const [history, setHistory] = useState<AttemptSummary[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const [starting, setStarting] = useState(false)
 
   useEffect(() => {
@@ -38,13 +40,13 @@ export function PracticeHomePage() {
         setOptions(opts)
         setHistory(hist)
       })
-      .catch((e: Error) => setError(e.message))
+      .catch(setError)
   }, [slug])
 
   if (error && !options) {
     return (
       <div className="card stack">
-        <p className="error">{error}</p>
+        <SystemError error={error} feature="PRACTICE" />
         <div>
           <Link className="button secondary" to={`/courses/${slug}`}><ArrowLeft size={18} aria-hidden="true" /> Về trang khóa học</Link>
         </div>
@@ -67,7 +69,7 @@ export function PracticeHomePage() {
       const attempt = await api<Attempt>(path, { method: 'POST', body: JSON.stringify(body) })
       navigate(`/practice/${attempt.id}`)
     } catch (e) {
-      setError((e as Error).message)
+      setError(e)
       setStarting(false)
     }
   }
@@ -111,13 +113,13 @@ export function PracticeHomePage() {
           <Link className="button secondary" to={`/courses/${course.slug}/wrong`}><NotebookPen size={18} aria-hidden="true" /> Sổ tay câu sai</Link>
         </div>
       </div>
-      {error && <p className="error">{error}</p>}
+      <SystemError error={error} feature="PRACTICE" />
 
       <div className="practice-grid">
         <form className="card stack" onSubmit={onStartTopic}>
           <div>
             <h2>Ôn tập theo chủ đề</h2>
-            <p className="muted small">Trả lời từng câu, xem đáp án và giải thích ngay. Không tính giờ.</p>
+            <p className="muted small">Trả lời từng câu, xem đúng hay sai ngay. Không tính giờ.</p>
           </div>
           {options.topics.length === 0 ? (
             <p className="muted">Khóa học chưa có câu hỏi để ôn tập.</p>
@@ -258,7 +260,7 @@ export function PracticeHomePage() {
                 {history.map((h) => (
                   <tr key={h.id}>
                     <td>{h.title}</td>
-                    <td>{h.mode === 'MOCK' ? 'Thi thử' : h.mode === 'ADAPTIVE' ? 'Kiểm tra năng lực' : h.mode === 'CHAPTER_CHECK' ? 'Kiểm tra chương' : 'Ôn tập'}</td>
+                    <td>{MODE_LABEL[h.mode]}</td>
                     <td>{formatDateTime(h.startedAt)}</td>
                     <td>
                       {h.submittedAt ? (

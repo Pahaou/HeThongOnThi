@@ -75,7 +75,7 @@ Bản phát hành trỏ vào tên miền thật (HTTPS) nên không gặp giới
 
 ## Đăng nhập Google: ẩn trong app
 
-Google chặn đăng nhập OAuth trong WebView (`disallowed_useragent`). Khi `isNativePlatform()`, nút Google bị ẩn (`LoginForm.tsx`). Học viên đăng nhập bằng email và mật khẩu. Tài khoản chỉ có Google (`googleOnly`) chưa có mật khẩu: phải nhờ quản trị viên đặt lại mật khẩu thì mới đăng nhập được trong app.
+Google chặn đăng nhập OAuth trong WebView (`disallowed_useragent`). Khi `isNativePlatform()`, nút Google bị ẩn (`SocialSignIn.tsx`). Học viên đăng nhập bằng email và mật khẩu. Tài khoản chỉ có Google (`googleOnly`) chưa có mật khẩu: phải nhờ quản trị viên đặt lại mật khẩu thì mới đăng nhập được trong app.
 
 ## Giám thị khi thi trên điện thoại
 

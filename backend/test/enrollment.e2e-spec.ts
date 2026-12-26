@@ -233,23 +233,24 @@ describe('Enrollment (e2e)', () => {
       progressPercent: 67,
     });
 
-    await http()
-      .delete(`/api/manage/lessons/${l2}`)
-      .set(as(instructor))
-      .expect(204);
+    await prisma.lesson.delete({ where: { id: l2 } });
     mine = (await http().get('/api/me/courses').set(as(student)).expect(200))
       .body as MyCourse[];
     expect(mine[0]).toMatchObject({ totalLessons: 2, progressPercent: 100 });
   });
 
   it('tài liệu đính kèm chỉ tải được sau khi ghi danh', async () => {
-    const course = await createCourse();
+    const course = await createCourse(false);
     const up = await http()
       .post(`/api/manage/lessons/${course.lessons[0]}/attachments`)
       .set(as(instructor))
       .attach('file', Buffer.from('abc'), 'tai-lieu.txt')
       .expect(201);
     const id = (up.body as { id: string }).id;
+    await prisma.course.update({
+      where: { id: course.id },
+      data: { published: true },
+    });
 
     await http()
       .get(`/api/attachments/${id}/download`)

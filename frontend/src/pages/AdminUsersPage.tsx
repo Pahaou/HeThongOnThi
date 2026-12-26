@@ -82,7 +82,7 @@ export function AdminUsersPage() {
     }
   }
 
-  // Giảng viên không tự đăng ký được: admin cấp tài khoản rồi gửi email + mật khẩu cho họ
+  // Ngoài giảng viên tự đăng ký chờ duyệt, admin cấp được tài khoản dùng ngay rồi gửi email + mật khẩu
   async function createInstructor(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formEl = e.currentTarget

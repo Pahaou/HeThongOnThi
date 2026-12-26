@@ -8,6 +8,7 @@ import { EnrollmentController } from './enrollment.controller';
 import { EnrollmentService } from './enrollment.service';
 import { ManageController } from './manage.controller';
 import { ManageService } from './manage.service';
+import { ReviewService } from './review.service';
 import { StorageService, uploadDir } from './storage.service';
 import { attachmentMulterOptions } from './upload.config';
 
@@ -24,6 +25,7 @@ import { attachmentMulterOptions } from './upload.config';
     CatalogService,
     ManageService,
     DraftsService,
+    ReviewService,
     StorageService,
     EnrollmentService,
   ],

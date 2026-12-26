@@ -34,6 +34,7 @@ const COURSE_CARD_SELECT = {
   description: true,
   thumbnailUrl: true,
   published: true,
+  deletedAt: true,
   instructorId: true,
   instructor: { select: { id: true, fullName: true } },
   chapters: { select: { _count: { select: { lessons: true } } } },
@@ -182,7 +183,14 @@ export class PathsService {
       select: {
         courseId: true,
         _count: {
-          select: { progress: { where: { completedAt: { not: null } } } },
+          select: {
+            progress: {
+              where: {
+                completedAt: { not: null },
+                lesson: { chapter: { course: { deletedAt: null } } },
+              },
+            },
+          },
         },
       },
     });
@@ -277,7 +285,12 @@ export class PathsService {
     await this.assertPath(actor, pathId);
     const courses = await this.prisma.course.findMany({
       where: { id: { in: dto.courseIds } },
-      select: { id: true, published: true, instructorId: true },
+      select: {
+        id: true,
+        published: true,
+        instructorId: true,
+        deletedAt: true,
+      },
     });
     const allowed = new Set(
       courses
